@@ -12,6 +12,7 @@
   };
   const defaultLeft = "vera-astra-62";
   const defaultRight = "codex-astra-62";
+  const Lambda = "astra-62-lambda";
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
@@ -273,6 +274,27 @@
 
   const reviewsByCase = new Map();
   const fullOpinionRequests = new Map();
+  const testlegalByCase = new Map();
+
+  function getTestlegalCase(caseId) {
+    if (!testlegalByCase.has(caseId)) {
+      const request = fetch(`lambda/${encodeURIComponent(caseId)}.json`)
+        .then((response) => {
+          if (!response.ok) throw new Error("Dettaglio non disponibile");
+          return response.json();
+        })
+        .then((review) => {
+          if (review.id !== caseId) throw new Error("Dettaglio non valido");
+          return review;
+        })
+        .catch((error) => {
+          testlegalByCase.delete(caseId);
+          throw error;
+        });
+      testlegalByCase.set(caseId, request);
+    }
+    return testlegalByCase.get(caseId);
+  }
 
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
@@ -307,7 +329,16 @@
     const status = node("p", "Caricamento dei singoli punti…", "muted");
     status.setAttribute("role", "status");
     container.replaceChildren(status);
-    getPointReview(item.id)
+    const request = tools.includes(Lambda)
+      ? Promise.all([getPointReview(item.id), getTestlegalCase(item.id)]).then(([review, extra]) => ({
+        ...review,
+        points: review.points.map((point) => ({
+          ...point,
+          results: {...point.results, [Lambda]: extra.points[point.id]}
+        }))
+      }))
+      : getPointReview(item.id);
+    request
       .then(render)
       .catch(() => {
         if (!container.isConnected) return;
@@ -398,7 +429,7 @@
           passages.append(node("blockquote", text), node("p", locator, "muted"));
         }
         card.append(passages);
-      } else if (caseReference) {
+      } else if (caseReference && id !== Lambda) {
         appendVerifiedPassages(card, caseReference.passages[id] || []);
       } else {
         appendRegisteredPassages(card, result);
@@ -477,6 +508,9 @@
   }
 
   async function fetchOpinion(id, caseId) {
+    if (id === Lambda) {
+      return (await getTestlegalCase(caseId)).opinion;
+    }
     if (id === defaultLeft || id === defaultRight) {
       const review = await getPointReview(caseId);
       if (!review.opinions[id]) throw new Error("Parere non disponibile");
