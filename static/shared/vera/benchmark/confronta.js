@@ -12,7 +12,11 @@
   };
   const defaultLeft = "vera-astra-62";
   const defaultRight = "codex-astra-62";
-  const testlegal = "testlegal-astra-62";
+  const supplementalDirectories = {
+    "testlegal-astra-62": "testlegal",
+    "vera-opus-55-rigo-mcp": "rigo-mcp"
+  };
+  const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
@@ -108,8 +112,9 @@
   const outcomeLabels = ["Non concorda", "Esito variabile", "Concorda"];
 
   function caseScore(item, id, metric) {
-    if (metric !== "outcome") return item.scores[id][metric];
+    if (metric !== "outcome") return item.scores[id]?.[metric];
     const records = outcomes[item.id].results[id];
+    if (!records?.length) return undefined;
     return [records.filter(({result}) => result === "pass").length, records.length, false];
   }
 
@@ -128,7 +133,7 @@
   }
 
   function scoredCases() {
-    return data.cases.map((item) => {
+    return data.cases.filter((item) => item.scores[state.left] && item.scores[state.right]).map((item) => {
       const gap = state.measure === "outcome"
         ? outcomeRate(item, state.left) - outcomeRate(item, state.right)
         : item.scores[state.left].content[0] - item.scores[state.right].content[0];
@@ -151,14 +156,16 @@
     controls.sort.value = state.sort;
   }
 
-  function renderTotals() {
+  function renderTotals(cases) {
     const cards = ["left", "right"].map((side) => {
       const id = state[side];
       const card = node("div", undefined, `total ${side}-card`);
       card.append(node("strong", configNames.get(id)));
       for (const [key, title] of metrics) {
-        const total = data.cases.reduce(([n, d, minimum], item) => {
-          const [caseNumerator, caseDenominator, caseMinimum] = caseScore(item, id, key);
+        const total = cases.reduce(([n, d, minimum], item) => {
+          const score = caseScore(item, id, key);
+          if (!score) return [n, d, minimum];
+          const [caseNumerator, caseDenominator, caseMinimum] = score;
           return [
             n + caseNumerator,
             d === null || caseDenominator === null ? null : d + caseDenominator,
@@ -204,9 +211,9 @@
     }
   }
 
-  function renderList() {
+  function renderList(cases = scoredCases()) {
     const query = normalized(state.query.trim());
-    const visible = scoredCases().filter(({item, gap, different}) => {
+    const visible = cases.filter(({item, gap, different}) => {
       const match = state.filter === "all" ||
         (state.filter === "different" ? different : resultType(gap) === state.filter);
       const searchable = `${item.id} ${item.title} ${examples[item.id]?.summary || ""} ${outcomes[item.id].question}`;
@@ -215,7 +222,7 @@
     if (state.sort === "gap") visible.sort((a,b) =>
       Math.abs(b.gap) - Math.abs(a.gap) || Number(b.different) - Number(a.different));
 
-    controls.count.textContent = `${visible.length} di ${data.cases.length} quesiti`;
+    controls.count.textContent = `${visible.length} di ${cases.length} quesiti`;
     controls.cases.replaceChildren(...visible.map(({item, gap, different}) => {
       const row = button(undefined, () => openCase(item.id), "case-row");
       row.dataset.case = item.id;
@@ -274,11 +281,13 @@
 
   const reviewsByCase = new Map();
   const fullOpinionRequests = new Map();
-  const testlegalByCase = new Map();
+  const supplementalReviews = new Map();
 
-  function getTestlegalCase(caseId) {
-    if (!testlegalByCase.has(caseId)) {
-      const request = fetch(`testlegal/${encodeURIComponent(caseId)}.json`)
+  function getSupplementalReview(id, caseId) {
+    const key = `${id}/${caseId}`;
+    if (!supplementalReviews.has(key)) {
+      const directory = supplementalDirectories[id];
+      const request = fetch(`${directory}/${encodeURIComponent(caseId)}.json`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
@@ -288,12 +297,12 @@
           return review;
         })
         .catch((error) => {
-          testlegalByCase.delete(caseId);
+          supplementalReviews.delete(key);
           throw error;
         });
-      testlegalByCase.set(caseId, request);
+      supplementalReviews.set(key, request);
     }
-    return testlegalByCase.get(caseId);
+    return supplementalReviews.get(key);
   }
 
   function getPointReview(caseId) {
@@ -329,16 +338,21 @@
     const status = node("p", "Caricamento dei singoli punti…", "muted");
     status.setAttribute("role", "status");
     container.replaceChildren(status);
-    const request = tools.includes(testlegal)
-      ? Promise.all([getPointReview(item.id), getTestlegalCase(item.id)]).then(([review, extra]) => ({
-        ...review,
-        points: review.points.map((point) => ({
-          ...point,
-          results: {...point.results, [testlegal]: extra.points[point.id]}
-        }))
-      }))
-      : getPointReview(item.id);
-    request
+    const supplemental = tools.filter((id) => supplementalDirectories[id]);
+    Promise.all([getPointReview(item.id), ...supplemental.map((id) => getSupplementalReview(id, item.id))])
+      .then(([review, ...extras]) => {
+        if (!extras.length) return review;
+        return {
+          ...review,
+          points: review.points.map((point) => ({
+            ...point,
+            results: {
+              ...point.results,
+              ...Object.fromEntries(supplemental.map((id, index) => [id, extras[index].points[point.id]]))
+            }
+          }))
+        };
+      })
       .then(render)
       .catch(() => {
         if (!container.isConnected) return;
@@ -429,7 +443,7 @@
           passages.append(node("blockquote", text), node("p", locator, "muted"));
         }
         card.append(passages);
-      } else if (caseReference && id !== testlegal) {
+      } else if (caseReference && !supplementalDirectories[id]) {
         appendVerifiedPassages(card, caseReference.passages[id] || []);
       } else {
         appendRegisteredPassages(card, result);
@@ -508,8 +522,8 @@
   }
 
   async function fetchOpinion(id, caseId) {
-    if (id === testlegal) {
-      return (await getTestlegalCase(caseId)).opinion;
+    if (supplementalDirectories[id]) {
+      return (await getSupplementalReview(id, caseId)).opinion;
     }
     if (id === defaultLeft || id === defaultRight) {
       const review = await getPointReview(caseId);
@@ -661,6 +675,11 @@
     }
     if (example) controls.detail.append(node("p", example.summary));
     if (example?.scoreNote) controls.detail.append(node("p", example.scoreNote));
+    const ungraded = [state.left, state.right].filter((id) => !item.scores[id]);
+    if (ungraded.length) {
+      const names = ungraded.map((id) => configNames.get(id));
+      controls.detail.append(node("p", `Quesito in attesa di valutazione per ${names.join(" e ")}.`, "muted"));
+    }
     const available = [state.left, state.right].filter((id) => pointRegisters[item.id]?.includes(id));
     const review = node("div");
     review.id = "point-review";
@@ -680,7 +699,7 @@
     controls.detail.append(table);
     if (available.length === 2) {
       controls.detail.append(button("Confronta punto per punto", () => show(available, true), "detail-back"));
-    } else if (available.length < 2) {
+    } else if (!ungraded.length) {
       const missing = [state.left, state.right].filter((id) => !available.includes(id)).map((id) => configNames.get(id));
       controls.detail.append(node("p", `Dettaglio dei singoli punti non disponibile per ${missing.join(" e ")} su questo quesito.`, "muted"));
     }
@@ -713,15 +732,30 @@
   }
 
   function renderAll() {
+    const missingOutcomes = [state.left, state.right].filter((id) => withoutOutcomes.has(id));
+    if (missingOutcomes.length && state.measure === "outcome") {
+      state.measure = "content";
+      state.filter = "all";
+    }
     if (state.filter === "different" && !showsDifferentPoints()) state.filter = "all";
     for (const control of controls.measure.children) {
       control.setAttribute("aria-pressed", String(control.dataset.measure === state.measure));
+      control.disabled = control.dataset.measure === "outcome" && Boolean(missingOutcomes.length);
     }
+    const cases = scoredCases();
+    const cohort = byId("cohort-note");
+    cohort.hidden = cases.length === data.cases.length && !missingOutcomes.length;
+    const note = [`Confronto sugli stessi ${cases.length} di ${data.cases.length} quesiti valutati.`];
+    if (missingOutcomes.length) {
+      const names = missingOutcomes.map((id) => configNames.get(id));
+      note.push(`Concordanza non disponibile per ${names.join(" e ")}.`);
+    }
+    cohort.textContent = note.join(" ");
     byId("outcome-note").hidden = state.measure !== "outcome";
     updateSelectors();
-    renderTotals();
-    renderFilters(scoredCases());
-    renderList();
+    renderTotals(cases.map(({item}) => item));
+    renderFilters(cases);
+    renderList(cases);
     renderDetail();
   }
 
