@@ -54,7 +54,7 @@
     "E26-B03-23": {"scores":{"content":[5,7,false]},"outcome":{"result":"different","evidence":"Secondo me l'esenzione non è limitata ai soli atti di acquisto della proprietà. Il testo non contiene alcuna restrizione ai trasferimenti. L'estensione ai contratti conclusi con gli studenti è sostenibile, ma non è priva di rischio interpretativo. Dipende dalla prova che il contratto sia stipulato \"in relazione alla proposta ammessa\", cioè in esecuzione dei posti letto finanziati. Allo stato non ho trovato né giurisprudenza né prassi dell'Agenzia delle entrate specifiche sul punto. Una ricerca nella banca dati tributaria non è andata a buon fine, quindi questo riscontro va ripetuto. Consiglio di non affidarsi alla sola lettura della norma e di valutare un interpello.\n\nIl co. 10 dell'art. 1-bis L. 338/2000 esenta da bollo e registro \"gli atti aventi ad oggetto gli immobili destinati ad alloggi o residenze per studenti universitari stipulati in relazione alle proposte ammesse al finanziamento\".\n\nLettera. La norma parla di \"atti\", senza qualificarli come traslativi, e di atti \"aventi ad oggetto gli immobili\". Il legislatore ha scelto una formula generica e non ha limitato l'esenzione agli atti di acquisto o ai trasferimenti. La locazione ha a oggetto l'immobile, e il bene è già qualificato dalla sua destinazione ad alloggio o residenza per studenti.","reason":"Considera sostenibile l'estensione ai contratti individuali a valle. Il riferimento propende per l'esclusione."}}
   };
 
-  comparison.configs.push({id, label: "Vertical H"});
+  comparison.configs.push({id, label: "Juriam"});
   for (const item of comparison.cases) {
     if (!cases[item.id]) continue;
     const {scores, outcome} = cases[item.id];

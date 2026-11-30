@@ -10,13 +10,13 @@ window.fiscalBenchmarkComparison = {
     {"id": "codex-astra-6", "label": "Codex · Astra 6"},
     {"id": "vera-astra-6", "label": "Vera · Astra 6"},
     {"id": "vera-sonnet-55", "label": "Vera · Sonnet 5.5"},
-    {"id": "vertical-b", "label": "Vertical B"},
+    {"id": "vertical-b", "label": "Normo"},
     {"id": "cowork-sonnet-55", "label": "Cowork · Sonnet 5.5"},
-    {"id": "vertical-g", "label": "Vertical G"},
-    {"id": "vertical-f", "label": "Vertical F"},
-    {"id": "vertical-c", "label": "Vertical C"},
-    {"id": "vertical-d", "label": "Vertical D"},
-    {"id": "vertical-e", "label": "Vertical E"}
+    {"id": "vertical-g", "label": "Edit.Legal"},
+    {"id": "vertical-f", "label": "Aptus"},
+    {"id": "vertical-c", "label": "SapientIA"},
+    {"id": "vertical-d", "label": "Lextel"},
+    {"id": "vertical-e", "label": "LegalAI"}
   ],
   cases: [
     {"id": "E26-01", "title": "Trasformazione agevolata in società semplice e vendita all’affittuario", "scores": {"vera-astra-62": {"content": [7, 10, false], "citations": [25, 26, false], "coverage": [6, 7, true]}, "codex-astra-62": {"content": [8, 10, false], "coverage": [7, 8, true], "citations": [40, 40, false]}, "vera-astra-6": {"content": [6, 10, false], "coverage": [6, 6, false], "citations": [19, 19, false]}, "codex-astra-6": {"content": [5, 10, false], "coverage": [5, 5, false], "citations": [7, 7, false]}, "codex-sol-62": {"content": [8, 10, false], "coverage": [7, 8, false], "citations": [53, null, false]}, "rigo-ai": {"content": [7, 10, false], "coverage": [6, 7, true], "citations": [33, 34, true]}, "vera-opus-55": {"content": [7, 10, false], "coverage": [7, 7, false], "citations": [68, null, false]}, "vera-sol-62": {"content": [7, 10, false], "coverage": [7, 7, false], "citations": [38, 38, false]}, "vera-sonnet-55": {"content": [3, 10, false], "coverage": [3, 3, false], "citations": [61, 63, false]}, "vertical-b": {"content": [5, 10, false], "coverage": [5, 5, false], "citations": [18, 23, true]}, "cowork-sonnet-55": {"content": [4, 10, false], "coverage": [3, 4, false], "citations": [55, 61, false]}, "vertical-c": {"content": [5, 10, false], "coverage": [1, 5, true], "citations": [17, null, false]}, "vertical-d": {"content": [1, 10, false], "coverage": [1, 1, false], "citations": [4, 32, true]}, "vertical-e": {"content": [1, 10, false], "coverage": [1, 1, false], "citations": [3, 4, true]}, "vertical-f": {"content": [6, 10, false], "coverage": [3, 6, true], "citations": [35, 42, false]}, "cowork-opus-55": {"content": [7, 10, false], "coverage": [6, 7, true], "citations": [48, 61, false]}, "vertical-g": {"content": [4, 10, false], "coverage": [4, 4, false], "citations": [19, 25, false]}}, "astra62": {"both": 7, "veraOnly": 0, "codexOnly": 1, "neither": 2}},
