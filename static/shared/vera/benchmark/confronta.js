@@ -15,7 +15,8 @@
   const supplementalDirectories = {
     "astra-62-lambda": "lambda",
     "vera-opus-55-zeta-mcp": "zeta-mcp",
-    "vera-astra-62-alfa": "alfa"
+    "vera-astra-62-alfa": "alfa",
+    "specialista-beta": "beta"
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
@@ -110,7 +111,7 @@
     return "tie";
   }
 
-  const outcomeLabels = ["Non concorda", "Esito variabile", "Concorda"];
+  const outcomeLabels = ["Non concorda", "Esito variabile", "Concorda", "Concordanza non accertata"];
 
   function caseScore(item, id, metric) {
     if (metric !== "outcome") return item.scores[id]?.[metric];
@@ -125,6 +126,8 @@
   }
 
   function outcomeLevel(item, id) {
+    const records = outcomes[item.id].results[id];
+    if (records.length === 1 && records[0].result === "not_established") return 3;
     const rate = outcomeRate(item, id);
     return rate === 0 ? 0 : rate === 1 ? 2 : 1;
   }
@@ -233,7 +236,7 @@
         const id = state[side];
         const agreement = state.measure === "outcome";
         const outcome = agreement ? outcomeLevel(item, id) : null;
-        const score = agreement ? ["No", "Varia", "Sì"][outcome] : formatScore(item.scores[id].content);
+        const score = agreement ? ["No", "Varia", "Sì", "Non acc."][outcome] : formatScore(item.scores[id].content);
         const badge = node("span", score, `score ${side}${agreement ? " outcome-score" : ""}`);
         const label = agreement ? outcomeLabels[outcome] : score;
         badge.setAttribute("aria-label", `${configNames.get(id)} · ${label}`);
@@ -623,11 +626,11 @@
 
     const columns = node("div", undefined, "excerpts");
     for (const id of [state.left, state.right]) {
-      const records = outcome.results[id];
-      const result = outcomeLabels[outcomeLevel(item, id)];
+      const records = outcome.results[id] || [];
+      const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : "Valutazione non disponibile";
       const column = node("div", undefined, "excerpt");
       column.append(node("h3", configNames.get(id)), node("p", result, "outcome-result"));
-      column.append(opinionButton(id, item.id));
+      if (records.length) column.append(opinionButton(id, item.id));
       for (const [index, record] of records.entries()) {
         if (index > 0 && record.result === records[0].result &&
             record.evidence === records[0].evidence && record.reason === records[0].reason) continue;
