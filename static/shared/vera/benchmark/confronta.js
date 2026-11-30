@@ -454,7 +454,10 @@
       }
       card.append(opinionButton(id, review.id, review.opinions[id]));
       const verdict = result.score ? "Perché il valutatore ha dato un punto" : "Perché il valutatore ha dato zero";
-      card.append(node("h4", verdict, "review-verdict"), node("p", result.reason));
+      // Some archived grading reasons still refer to providers by their original aliases.
+      const reason = result.reason?.replace(/\bVertical ([B-H])\b/g, (_, letter) =>
+        configNames.get(`vertical-${letter.toLowerCase()}`));
+      card.append(node("h4", verdict, "review-verdict"), node("p", reason));
       if (result.unresolved) card.append(node("p", "Punto da riesaminare.", "muted"));
       cards.append(card);
     }
@@ -570,7 +573,7 @@
         }
       } else {
         body.replaceChildren(
-          node("p", "Intestazione e link del fornitore omessi per mantenere l’anonimato.", "muted"),
+          node("p", "La trascrizione omette l’intestazione e i link di Aptus.", "muted"),
           node("div", answer.text, "opinion-transcript")
         );
       }
