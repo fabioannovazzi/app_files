@@ -14,7 +14,8 @@
   const defaultRight = "codex-astra-62";
   const supplementalDirectories = {
     "astra-62-lambda": "lambda",
-    "vera-opus-55-zeta-mcp": "zeta-mcp"
+    "vera-opus-55-zeta-mcp": "zeta-mcp",
+    "vera-astra-62-alfa": "alfa"
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
@@ -678,7 +679,7 @@
     const ungraded = [state.left, state.right].filter((id) => !item.scores[id]);
     if (ungraded.length) {
       const names = ungraded.map((id) => configNames.get(id));
-      controls.detail.append(node("p", `Quesito in attesa di valutazione per ${names.join(" e ")}.`, "muted"));
+      controls.detail.append(node("p", `Valutazione non disponibile per ${names.join(" e ")} su questo quesito.`, "muted"));
     }
     const available = [state.left, state.right].filter((id) => pointRegisters[item.id]?.includes(id));
     const review = node("div");
