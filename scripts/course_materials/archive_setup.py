@@ -36,7 +36,7 @@ def render_archive_setup(destination: Path) -> str:
             f'<title>{text["title"]} · Vera</title>'
             '<link rel="stylesheet" href="../../../course.css">'
             '<link rel="stylesheet" href="../../../archive-setup.css">'
-            '<script defer src="../../../course-start.js"></script></head><body class="archive-setup">'
+            '<script defer src="../../../course-start.js"></script></head><body class="archive-setup" data-vera-course-mode="self-guided">'
             f'<header class="masthead"><b>Vera</b><a href="../../../index.html#studio-archive-setup">← {text["back"]}</a></header><main>'
             f'<div class="hero"><h1>{text["title"]}</h1><p class="lead">{text["lead"]}</p></div>'
             '<div class="archive-story">'
@@ -65,7 +65,7 @@ def render_archive_setup(destination: Path) -> str:
         )
     italian = locales["it"]
     return (
-        '<section id="vera" class="archive-start" aria-labelledby="studio-archive-setup">'
+        '<section id="vera" class="archive-start" aria-labelledby="studio-archive-setup" data-vera-course-mode="self-guided">'
         '<h2 id="studio-archive-setup"><a href="vera/set-up-studio-archive/it/course.html">'
         f'{html.escape(italian["title"])} ↗</a></h2>'
         "<p>Il primo corso di Vera. Scopri che cos’è Studio Archive, come funziona "

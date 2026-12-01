@@ -451,20 +451,32 @@ def test_course_completions_and_professional_runs_advance_independently(setup):
     assert courses()["fatture-xml-check"] == "tried"
 
 
-def test_every_public_vera_course_and_language_uses_its_own_course_id():
+def test_public_vera_courses_use_their_own_ids_when_they_record_completion():
     directory = ROOT / "static/shared/courses"
     catalogue = BeautifulSoup((directory / "index.html").read_text(), "html.parser")
     ids = [icon["data-vera-course"] for icon in catalogue.select("[data-vera-course]")]
-    public = {page.parents[1].name for page in directory.glob("vera/*/*/course.html")}
-    assert len(ids) == len(public) and set(ids) == public
     assert not catalogue.select("#clara [data-vera-course], #lucia [data-vera-course]")
+    self_guided = catalogue.select_one('#vera[data-vera-course-mode="self-guided"]')
+    assert self_guided is not None and not self_guided.select("[data-vera-course]")
+
+    measured = set()
+    standalone = set()
     for page in directory.glob("vera/*/*/course.html"):
+        course_id = page.parents[1].name
         html = BeautifulSoup(page.read_text(), "html.parser")
-        assert (
-            html.select_one("h1 [data-vera-course]")["data-vera-course"]
-            == page.parents[1].name
+        status_script = html.select_one(
+            'script[src="/static/shared/courses/course-status.js"]'
         )
-        assert html.select_one('script[src="/static/shared/courses/course-status.js"]')
+        if html.select_one('body[data-vera-course-mode="self-guided"]'):
+            standalone.add(course_id)
+            assert not html.select("[data-vera-course]")
+            assert status_script is None
+            continue
+        measured.add(course_id)
+        assert html.select_one("h1 [data-vera-course]")["data-vera-course"] == course_id
+        assert status_script is not None
+    assert standalone == {"set-up-studio-archive"}
+    assert len(ids) == len(measured) and set(ids) == measured
 
 
 def test_page_resets_every_icon_and_maps_package_aliases_to_primary_pipelines():
