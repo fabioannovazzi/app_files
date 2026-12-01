@@ -112,10 +112,15 @@ def test_setup_is_the_first_row_in_the_vera_course_table():
     course = ROOT / "static/shared/courses/vera/set-up-studio-archive/en/course.html"
     lesson = course.read_text()
     assert "<h1>Set up Studio Archive</h1>" in lesson
+    assert lesson.index("Start the course in Codex") < lesson.index(
+        "What Studio Archive is"
+    )
     assert "What Studio Archive is" in lesson
     assert "How it works" in lesson
     assert "Connect your own archive" in lesson
-    assert "main folder that already contains our client folders" in lesson
+    assert "Wait until I say I am ready before opening the folder chooser." in lesson
+    italian = course.parent.parent / "it/course.html"
+    assert "Vera, avvia il corso Configura Studio Archive." in italian.read_text()
 
     for link in Page(catalogue).links:
         if link and "get-started/" in link:
