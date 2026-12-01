@@ -70,6 +70,8 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
             (product_root / "assets/courses/index.json").read_text(encoding="utf-8")
         )
         groups = {"workflow": [], "supporting_task": []}
+        if product == "vera":
+            groups["workflow"].append(archive_setup)
         for workflow, entry in index["courses"].items():
             if public and withdrawn_public_lesson(ROOT, product, workflow):
                 continue
@@ -156,8 +158,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
             groups[entry["group"]].append(
                 f'<tr><td>{title}</td><td>{goal}</td><td>{" · ".join(links)}</td></tr>'
             )
-        section_id = "vera-workflows" if product == "vera" else product
-        content = [f'<section id="{section_id}"><h2>{product.title()}</h2>']
+        content = [f'<section id="{product}"><h2>{product.title()}</h2>']
         if product == "vera":
             content.append(
                 "<p>Il cerchio indica le prove con dati sintetici e i completamenti registrati per ciascun corso. Per i completamenti, ogni computer conta una volta.</p>"
@@ -208,7 +209,6 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'\">"
         '<title>Lezioni per usare Vera, Clara e Lucia</title><link rel="stylesheet" href="course.css">'
-        '<link rel="stylesheet" href="archive-setup.css">'
         + status_assets("")
         + "</head><body>"
         '<header class="masthead"><b>Vera · Clara · Lucia</b><span>Materiali delle lezioni</span></header><main>'
@@ -217,11 +217,11 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         "il risultato da aprire e una breve prova da fare.</p>"
         + notice
         + "</div>"
-        + archive_setup
         + introduction
         + '<section id="come-iniziare"><h2>Come avviare una lezione</h2>'
-        "<p>Scegli qui sotto una funzione e apri la lezione nella tua lingua. "
-        "All’inizio della pagina trovi <strong>Avvia questa lezione</strong>: copia la richiesta, "
+        "<p>Apri la lezione nella tua lingua. Per Configura Studio Archive, segui i passaggi "
+        "per collegare il tuo archivio. Per le lezioni guidate, "
+        "all’inizio della pagina trovi <strong>Avvia questa lezione</strong>: copia la richiesta, "
         "scegli Codex oppure Claude Cowork con il plugin indicato installato. In Codex seleziona @Vera, @Clara o @Lucia "
         "e invia la richiesta nella chat. Attiva la voce; l’assistente ti guiderà ad aprire "
         "la seconda chat di lavoro in un’altra finestra. In Cowork usa la richiesta dedicata: la lezione è scritta, "

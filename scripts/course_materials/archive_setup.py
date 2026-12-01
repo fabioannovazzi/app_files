@@ -63,14 +63,11 @@ def render_archive_setup(destination: Path) -> str:
         links.append(
             f'<a href="{relative.as_posix()}" lang="{language}">{language_name}</a>'
         )
-    italian = locales["it"]
     return (
-        '<section id="vera" class="archive-start" aria-labelledby="studio-archive-setup" data-vera-course-mode="self-guided">'
-        '<h2 id="studio-archive-setup"><a href="vera/set-up-studio-archive/it/course.html">'
-        f'{html.escape(italian["title"])} ↗</a></h2>'
-        "<p>Il primo corso di Vera. Scopri che cos’è Studio Archive, come funziona "
-        "e come collegare la cartella principale del tuo studio.</p>"
-        '<nav aria-label="Lingua del corso Studio Archive">'
+        '<tr id="studio-archive-setup" data-vera-course-mode="self-guided">'
+        f'<td>{html.escape(locales["it"]["title"])}</td>'
+        "<td>Scopri che cos’è Studio Archive, come funziona e come collegare "
+        "la cartella principale del tuo studio.</td><td>"
         + " · ".join(links)
-        + "</nav></section>"
+        + "</td></tr>"
     )
