@@ -109,9 +109,6 @@ def add_course_start(
     """Add localized, copyable entry instructions to a public lesson page."""
     copy = COPY[language]
     name = product.title()
-    # Keep the new public title usable with packages that show the old title.
-    if product == "vera" and workflow == "studio-archive":
-        title = f"{title} (studio-archive)"
     steps = "".join(
         f"<li>{html.escape(step.format(product=name))}</li>" for step in copy["steps"]
     )

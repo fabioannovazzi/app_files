@@ -1,28 +1,28 @@
 {
   "vera/studio-archive": {
-    "title": "Configurar Studio Archive",
-    "goal": "Elige la carpeta del despacho, crea su índice local y verifica la configuración abriendo un documento del cliente correcto.",
-    "scenario": "El despacho configura Studio Archive por primera vez. La carpeta de prueba contiene dos clientes, Ciclo Arco y Delta, cada uno con su propio contrato.",
+    "title": "Encontrar documentos de un cliente con Vera",
+    "goal": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos.",
+    "scenario": "El despacho quiere encontrar el mantenimiento acordado por Ciclo Arco y el final indicado en su acuerdo. El archivo ficticio también contiene otro cliente.",
     "scope": "Búsqueda en documentos locales. Gmail, WhatsApp y Google Drive son rutas separadas con sus propias conexiones; no se activan en esta lección.",
     "inputs": "Abre archive: contiene Ciclo Arco y Delta, cada uno con su acuerdo. Vera prepara una copia didáctica y un índice local separado, manteniendo los ajustes del archivo habitual.",
-    "request": "Vera, configura Studio Archive con esta carpeta de prueba. Muéstrame las carpetas de clientes que has encontrado y después busca el contrato de Ciclo Arco con Tecnica Esempio. ¿Qué servicio prevé y hasta cuándo?",
+    "request": "Vera, busca el acuerdo de Ciclo Arco con Tecnica Esempio. ¿Qué servicio se prevé y hasta cuándo? Muéstrame los pasajes que respaldan la respuesta.",
     "steps": [
-      "Elige la carpeta principal archive, que contiene las dos carpetas de clientes. En el chat de trabajo, Vera hace una copia didáctica, comprueba el acceso y crea un índice local independiente.",
-      "Comprueba la carpeta conectada, los clientes identificados y si se ha excluido algún archivo. Selecciona Ciclo Arco, busca el contrato y abre la fuente para verificar el servicio y el periodo.",
+      "En la conversación de trabajo, Vera prepara la carpeta didáctica, comprueba el acceso e indexa los documentos legibles. Si hay que elegir una carpeta, selecciona la del ejercicio.",
+      "Selecciona Ciclo Arco. El flujo actual busca dentro de ese cliente y abre las fuentes pertinentes; la conversación de voz explica cómo pasar del resultado al documento.",
       "Lee la respuesta y abre las citas. Comprueba cliente, servicio mensual y periodo indicado. Localiza también límites de lectura o documentos no indexados."
     ],
     "deliverables": [
-      "Estado del índice y registro de búsqueda: cliente, fuentes abiertas y límites encontrados.",
-      "Respuesta con enlaces: servicio, periodo y pasajes de los documentos que los describen."
+      "Respuesta con enlaces: servicio, periodo y pasajes de los documentos que los describen.",
+      "Estado del índice y registro de búsqueda: cliente, fuentes abiertas y límites encontrados."
     ],
     "review": "Comprueba el cliente seleccionado y lee el pasaje citado. La búsqueda encuentra lo indexado; no demuestra que estén todos los acuerdos ni la validez jurídica de un documento.",
     "checkpoints": [
-      "Antes de buscar, distingue la carpeta del despacho de la de Ciclo Arco. Comprueba que el índice también reconoce a Delta.",
+      "Antes de buscar, identifica la carpeta de Ciclo Arco.",
       "En la respuesta, abre una cita y encuentra el dato en el documento."
     ],
     "practice": "Añade update-es.md desde los archivos de práctica a la copia didáctica de Ciclo Arco, conserva el acuerdo y pide actualizar el índice. Repite la pregunta sobre el final del servicio y abre ambas fuentes.",
     "success": "La respuesta recoge la ampliación hasta el 30 de junio de 2027 y conserva la referencia al acuerdo inicial. Explica cuándo actualizar el índice.",
-    "repeat": "Para configurar tu propio archivo, elige la carpeta que contiene las carpetas de tus clientes, guardada en el equipo o ya sincronizada. Pide a Vera que configure el índice. Comprueba los clientes que reconoce y prueba una búsqueda para uno de ellos."
+    "repeat": "Indica cliente y pregunta concreta. Actualiza cuando lleguen documentos y abre las fuentes antes de usar la respuesta."
   },
   "vera/archive-organization": {
     "title": "Ordenar la carpeta de un cliente con Vera",

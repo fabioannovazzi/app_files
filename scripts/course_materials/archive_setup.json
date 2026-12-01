@@ -1,0 +1,117 @@
+{
+  "it": {
+    "title": "Configura Studio Archive",
+    "back": "Impara con Vera",
+    "lead": "Parti dall’archivio che lo studio usa già. Scegli una volta la cartella principale e Vera saprà dove tenere il lavoro di ogni cliente.",
+    "what": "Che cos’è Studio Archive",
+    "what_text": "È il collegamento tra Vera e le cartelle del tuo studio. Nella cartella di ciascun cliente, Vera può conservare le pratiche, i documenti di lavoro e i risultati, così puoi riaprire una pratica anche in un’altra chat.",
+    "how": "Come funziona",
+    "how_text": "Vera parte dalla cartella principale e riconosce le cartelle dei clienti al suo interno. Gli originali restano dove sono. Vera mantiene sul computer un indice dei documenti leggibili, che puoi aggiornare quando aggiungi o modifichi file. Quando salvi un lavoro con Vera, lo ritrovi nella pratica del cliente a cui appartiene.",
+    "example": "Lo Studio Bianchi ha due clienti",
+    "question": "Quale cartella collegheresti?",
+    "root_label": "Cartella principale dello studio",
+    "correct": "Esatto. Studio Bianchi contiene entrambe le cartelle cliente. È la cartella da scegliere una volta per tutto lo studio.",
+    "try_again": "Questa è la cartella di un solo cliente. Risali di un livello per includere tutti i clienti dello studio.",
+    "setup": "Collega il tuo archivio",
+    "steps": [
+      "Individua la cartella principale che contiene già le cartelle dei tuoi clienti. Può essere locale, oppure condivisa e accessibile sul computer.",
+      "Apri Vera in Codex Desktop e invia la richiesta qui sotto. Nella finestra di scelta seleziona la cartella principale dello studio.",
+      "Controlla che Vera confermi il collegamento e riconosca le cartelle cliente attese. La cartella scelta diventa l’archivio dello studio per le nuove chat."
+    ],
+    "prompt_label": "Richiesta da inviare a Vera",
+    "prompt": "Vera, aiutami a configurare Studio Archive per il mio studio. Apri la finestra di scelta così posso collegare la cartella principale che contiene già le cartelle dei clienti. Dopo la scelta, verifica che l’archivio sia collegato e dimmi quante cartelle cliente riconosce.",
+    "finish": "Hai finito quando Vera conferma il collegamento e riconosci nell’archivio le cartelle cliente che ti aspetti."
+  },
+  "en": {
+    "title": "Set up Studio Archive",
+    "back": "Learn with Vera",
+    "lead": "Start with the archive your firm already uses. Choose its main folder once so Vera knows where each client’s work belongs.",
+    "what": "What Studio Archive is",
+    "what_text": "Studio Archive connects Vera to your firm’s folders. Within each client’s folder, Vera can keep that client’s engagements, working documents and results, so you can reopen an engagement from another chat.",
+    "how": "How it works",
+    "how_text": "Vera starts from the main folder and recognises the client folders inside it. Your originals stay where they are. Vera keeps a local index of readable documents, which you can refresh when files change. When you save work with Vera, it belongs to that client’s engagement.",
+    "example": "Studio Bianchi has two clients",
+    "question": "Which folder would you connect?",
+    "root_label": "The firm’s main folder",
+    "correct": "Exactly. Studio Bianchi contains both client folders. It’s the folder you choose once for the whole firm.",
+    "try_again": "This folder belongs to just one client. Go up one level to include all the firm’s client folders.",
+    "setup": "Connect your own archive",
+    "steps": [
+      "Locate the main folder that already contains your client folders. It can be stored locally or shared and accessible on your computer.",
+      "Open Vera in Codex Desktop and send the request below. When the folder chooser opens, select your firm’s main folder.",
+      "Check that Vera confirms the connection and recognises the client folders you expect. The folder you selected becomes your firm’s archive for new chats."
+    ],
+    "prompt_label": "Request to send to Vera",
+    "prompt": "Vera, help me set up Studio Archive for my firm. Open the folder chooser so I can connect the main folder that already contains our client folders. After I select it, verify that the archive is connected and tell me how many client folders you recognise.",
+    "finish": "You’re done when Vera confirms the connection and you recognise the client folders you expect to see."
+  },
+  "fr": {
+    "title": "Configurer Studio Archive",
+    "back": "Apprendre avec Vera",
+    "lead": "Partez de l’archive que votre cabinet utilise déjà. Choisissez son dossier principal une fois pour que Vera sache où conserver le travail de chaque client.",
+    "what": "Qu’est-ce que Studio Archive ?",
+    "what_text": "Studio Archive relie Vera aux dossiers de votre cabinet. Dans le dossier de chaque client, Vera peut conserver ses missions, documents de travail et résultats. Vous pouvez ainsi rouvrir une mission dans une autre conversation.",
+    "how": "Comment ça fonctionne",
+    "how_text": "Vera part du dossier principal et reconnaît les dossiers clients qu’il contient. Les originaux restent à leur emplacement. Vera conserve un index local des documents lisibles, que vous pouvez actualiser quand des fichiers changent. Les travaux enregistrés avec Vera restent dans la mission du client concerné.",
+    "example": "Le cabinet Studio Bianchi a deux clients",
+    "question": "Quel dossier connecteriez-vous ?",
+    "root_label": "Dossier principal du cabinet",
+    "correct": "Exact. Studio Bianchi contient les deux dossiers clients. C’est le dossier à choisir une fois pour tout le cabinet.",
+    "try_again": "Ce dossier correspond à un seul client. Remontez d’un niveau pour inclure tous les dossiers clients du cabinet.",
+    "setup": "Connectez votre propre archive",
+    "steps": [
+      "Repérez le dossier principal qui contient déjà vos dossiers clients. Il peut être local ou partagé et accessible sur votre ordinateur.",
+      "Ouvrez Vera dans Codex Desktop et envoyez la demande ci-dessous. Dans le sélecteur, choisissez le dossier principal du cabinet.",
+      "Vérifiez que Vera confirme la connexion et reconnaît les dossiers clients attendus. Le dossier choisi devient l’archive du cabinet pour les nouvelles conversations."
+    ],
+    "prompt_label": "Demande à envoyer à Vera",
+    "prompt": "Vera, aide-moi à configurer Studio Archive pour mon cabinet. Ouvre le sélecteur pour que je puisse connecter le dossier principal qui contient déjà nos dossiers clients. Après mon choix, vérifie que l’archive est connectée et indique-moi combien de dossiers clients tu reconnais.",
+    "finish": "La configuration est terminée lorsque Vera confirme la connexion et que vous reconnaissez les dossiers clients attendus."
+  },
+  "de": {
+    "title": "Studio Archive einrichten",
+    "back": "Mit Vera lernen",
+    "lead": "Beginnen Sie mit dem Archiv, das Ihre Kanzlei bereits nutzt. Wählen Sie einmal den Hauptordner, damit Vera weiß, zu welchem Mandanten die jeweilige Arbeit gehört.",
+    "what": "Was ist Studio Archive?",
+    "what_text": "Studio Archive verbindet Vera mit den Ordnern Ihrer Kanzlei. Im jeweiligen Mandantenordner kann Vera Aufträge, Arbeitsdokumente und Ergebnisse ablegen. So lässt sich ein Auftrag auch in einem anderen Chat wieder öffnen.",
+    "how": "So funktioniert es",
+    "how_text": "Vera beginnt im Hauptordner und erkennt die darin enthaltenen Mandantenordner. Die Originale bleiben an ihrem Platz. Vera führt einen lokalen Index lesbarer Dokumente, den Sie bei Änderungen aktualisieren können. Gespeicherte Arbeiten bleiben beim Auftrag des jeweiligen Mandanten.",
+    "example": "Studio Bianchi hat zwei Mandanten",
+    "question": "Welchen Ordner würden Sie verbinden?",
+    "root_label": "Hauptordner der Kanzlei",
+    "correct": "Genau. Studio Bianchi enthält beide Mandantenordner. Diesen Ordner wählen Sie einmal für die ganze Kanzlei.",
+    "try_again": "Dieser Ordner gehört nur einem Mandanten. Gehen Sie eine Ebene nach oben, um alle Mandantenordner einzubeziehen.",
+    "setup": "Das eigene Archiv verbinden",
+    "steps": [
+      "Suchen Sie den Hauptordner, der bereits Ihre Mandantenordner enthält. Er kann lokal gespeichert oder freigegeben und auf Ihrem Computer zugänglich sein.",
+      "Öffnen Sie Vera in Codex Desktop und senden Sie die Anfrage unten. Wählen Sie im Dialog den Hauptordner der Kanzlei.",
+      "Prüfen Sie, ob Vera die Verbindung bestätigt und die erwarteten Mandantenordner erkennt. Der gewählte Ordner gilt als Kanzleiarchiv für neue Chats."
+    ],
+    "prompt_label": "Anfrage an Vera",
+    "prompt": "Vera, hilf mir, Studio Archive für meine Kanzlei einzurichten. Öffne die Ordnerauswahl, damit ich den Hauptordner mit unseren vorhandenen Mandantenordnern verbinden kann. Prüfe nach meiner Auswahl die Verbindung und sag mir, wie viele Mandantenordner du erkennst.",
+    "finish": "Die Einrichtung ist abgeschlossen, wenn Vera die Verbindung bestätigt und Sie die erwarteten Mandantenordner wiedererkennen."
+  },
+  "es": {
+    "title": "Configurar Studio Archive",
+    "back": "Aprende con Vera",
+    "lead": "Parte del archivo que tu despacho ya utiliza. Elige una vez su carpeta principal para que Vera sepa dónde guardar el trabajo de cada cliente.",
+    "what": "Qué es Studio Archive",
+    "what_text": "Studio Archive conecta Vera con las carpetas de tu despacho. En la carpeta de cada cliente, Vera puede conservar sus expedientes, documentos de trabajo y resultados. Así puedes reabrir un expediente desde otra conversación.",
+    "how": "Cómo funciona",
+    "how_text": "Vera parte de la carpeta principal y reconoce las carpetas de clientes que hay dentro. Los originales se quedan en su sitio. Vera mantiene un índice local de los documentos legibles que puedes actualizar cuando cambien los archivos. Cada trabajo guardado queda en el expediente de su cliente.",
+    "example": "El despacho Studio Bianchi tiene dos clientes",
+    "question": "¿Qué carpeta conectarías?",
+    "root_label": "Carpeta principal del despacho",
+    "correct": "Exacto. Studio Bianchi contiene las dos carpetas de clientes. Es la carpeta que eliges una vez para todo el despacho.",
+    "try_again": "Esta carpeta pertenece a un solo cliente. Sube un nivel para incluir las carpetas de todos los clientes del despacho.",
+    "setup": "Conecta tu propio archivo",
+    "steps": [
+      "Localiza la carpeta principal que ya contiene las carpetas de tus clientes. Puede estar guardada en el equipo o compartida y accesible desde él.",
+      "Abre Vera en Codex Desktop y envía la petición de abajo. Cuando se abra el selector, elige la carpeta principal de tu despacho.",
+      "Comprueba que Vera confirma la conexión y reconoce las carpetas de clientes que esperas. La carpeta elegida pasa a ser el archivo del despacho para las conversaciones nuevas."
+    ],
+    "prompt_label": "Petición para enviar a Vera",
+    "prompt": "Vera, ayúdame a configurar Studio Archive para mi despacho. Abre el selector para que pueda conectar la carpeta principal que ya contiene las carpetas de nuestros clientes. Después de que la elija, verifica la conexión e indícame cuántas carpetas de clientes reconoces.",
+    "finish": "Has terminado cuando Vera confirma la conexión y reconoces las carpetas de clientes que esperabas ver."
+  }
+}

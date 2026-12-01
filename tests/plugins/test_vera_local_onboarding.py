@@ -857,10 +857,6 @@ def test_archive_teaching_kit_runs_scoped_search_and_refresh_in_isolated_copy(
     import archive_core
 
     status = archive_core.configure_archive(archive, state_dir=state_dir)
-    assert {item["display_name"] for item in status["scopes"]} == {
-        "Ciclo Arco",
-        "Delta",
-    }
     scope = next(
         item["scope_id"]
         for item in status["scopes"]

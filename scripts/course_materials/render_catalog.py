@@ -9,6 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from archive_setup import render_archive_setup
 from build_catalog import ROOT, _eligible, build
 from course_start import add_course_start, course_indicator, status_assets
 from get_started import render_introduction
@@ -59,6 +60,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
     (destination / "workflow-theme.css").write_text(
         THEME_PATH.read_text(), encoding="utf-8"
     )
+    archive_setup = render_archive_setup(destination)
     introduction = render_introduction(ROOT, destination)
     sections = []
     for product in ("vera", "clara", "lucia"):
@@ -67,7 +69,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         index = json.loads(
             (product_root / "assets/courses/index.json").read_text(encoding="utf-8")
         )
-        groups = {"first_course": [], "workflow": [], "supporting_task": []}
+        groups = {"workflow": [], "supporting_task": []}
         for workflow, entry in index["courses"].items():
             if public and withdrawn_public_lesson(ROOT, product, workflow):
                 continue
@@ -151,15 +153,11 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
             if product == "vera":
                 title += course_indicator(workflow)
             goal = html.escape(entry["goals"][default_language])
-            group = (
-                "first_course"
-                if product == "vera" and workflow == "studio-archive"
-                else entry["group"]
-            )
-            groups[group].append(
+            groups[entry["group"]].append(
                 f'<tr><td>{title}</td><td>{goal}</td><td>{" · ".join(links)}</td></tr>'
             )
-        content = [f'<section id="{product}"><h2>{product.title()}</h2>']
+        section_id = "vera-workflows" if product == "vera" else product
+        content = [f'<section id="{section_id}"><h2>{product.title()}</h2>']
         if product == "vera":
             content.append(
                 "<p>Il cerchio indica le prove con dati sintetici e i completamenti registrati per ciascun corso. Per i completamenti, ogni computer conta una volta.</p>"
@@ -181,7 +179,6 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
                 + "</div>"
             )
         for group, label in (
-            ("first_course", "Primo corso"),
             ("workflow", "Flussi di lavoro"),
             ("supporting_task", "Operazioni di supporto al nuovo cliente"),
         ):
@@ -191,8 +188,6 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
                     "<th>Che cosa impari a fare</th><th>Obiettivo</th><th>Apri la lezione</th>"
                     f'</tr></thead><tbody>{"".join(groups[group])}</tbody></table></div>'
                 )
-            if product == "vera" and group == "first_course":
-                content.append(introduction)
         if unavailable_local_workflows(product):
             content.append(
                 "<h3>Non disponibili nelle lezioni locali</h3>"
@@ -213,6 +208,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'\">"
         '<title>Lezioni per usare Vera, Clara e Lucia</title><link rel="stylesheet" href="course.css">'
+        '<link rel="stylesheet" href="archive-setup.css">'
         + status_assets("")
         + "</head><body>"
         '<header class="masthead"><b>Vera · Clara · Lucia</b><span>Materiali delle lezioni</span></header><main>'
@@ -221,6 +217,8 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         "il risultato da aprire e una breve prova da fare.</p>"
         + notice
         + "</div>"
+        + archive_setup
+        + introduction
         + '<section id="come-iniziare"><h2>Come avviare una lezione</h2>'
         "<p>Scegli qui sotto una funzione e apri la lezione nella tua lingua. "
         "All’inizio della pagina trovi <strong>Avvia questa lezione</strong>: copia la richiesta, "

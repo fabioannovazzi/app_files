@@ -872,129 +872,129 @@
   ],
   "locales": {
     "it": {
-      "title": "Configura Studio Archive",
-      "goal": "Scegli la cartella dello studio, crea l’indice locale e verifica la configurazione aprendo un documento del cliente giusto.",
-      "scenario": "Lo studio configura Studio Archive per la prima volta. La cartella di prova contiene due clienti, Ciclo Arco e Delta, ciascuno con il proprio accordo.",
+      "title": "Cercare documenti di un cliente con Vera",
+      "goal": "Imparare a collegare una cartella di studio, cercare nel cliente corretto e ottenere una risposta con riferimenti ai documenti.",
+      "scenario": "Lo studio vuole ritrovare il servizio di manutenzione concordato da Ciclo Arco e il termine indicato nell’accordo. L’archivio fittizio contiene anche un altro cliente.",
       "scope": "Ricerca nei documenti locali. Gmail, WhatsApp e Google Drive sono altri percorsi della funzione e richiedono le rispettive connessioni; non vengono attivati in questa lezione.",
       "inputs": "Apri la cartella archive: contiene Ciclo Arco e Delta, ciascuno con il proprio accordo. Vera prepara una copia didattica e un indice locale separato; le impostazioni del tuo archivio di studio restano quelle esistenti.",
-      "request": "Vera, configura Studio Archive usando questa cartella di prova. Mostrami le cartelle cliente riconosciute, poi cerca l’accordo di Ciclo Arco con Tecnica Esempio. Quale servizio è previsto e fino a quando?",
+      "request": "Vera, cerca nei documenti di Ciclo Arco l’accordo con Tecnica Esempio. Quale servizio è previsto e fino a quando? Mostrami i passaggi che sostengono la risposta.",
       "steps": [
-        "Scegli la cartella principale archive, che contiene entrambe le cartelle cliente. Nella chat di lavoro Vera ne prepara una copia didattica, verifica l’accesso e crea un indice locale separato.",
-        "Controlla la cartella collegata, i clienti riconosciuti ed eventuali file esclusi. Seleziona Ciclo Arco, cerca l’accordo e apri la fonte per verificare servizio e periodo.",
+        "Nella chat di lavoro Vera prepara la cartella didattica, ne verifica l’accesso e indicizza i documenti leggibili. Se serve la scelta della cartella, seleziona quella dell’esercizio.",
+        "Seleziona Ciclo Arco. Il flusso corrente cerca nell’ambito di quel cliente e apre le fonti pertinenti; la voce spiega come passare dai risultati di ricerca al documento.",
         "Leggi la risposta e apri le citazioni. Verifica che riportino cliente, servizio mensile e periodo dell’accordo. Individua anche eventuali limiti di lettura o documenti non indicizzati."
       ],
       "deliverables": [
-        "Stato dell’indice e traccia della ricerca: cliente selezionato, fonti aperte e limiti incontrati.",
-        "Risposta con citazioni apribili: servizio, periodo e passaggi dei documenti che li descrivono."
+        "Risposta con citazioni apribili: servizio, periodo e passaggi dei documenti che li descrivono.",
+        "Stato dell’indice e traccia della ricerca: cliente selezionato, fonti aperte e limiti incontrati."
       ],
       "review": "Controlla il cliente selezionato e leggi il passaggio citato. La ricerca trova ciò che è nei file indicizzati; non dimostra che l’archivio contenga tutti gli accordi o che un documento sia giuridicamente valido.",
       "checkpoints": [
-        "Prima della ricerca, mostra la differenza tra la cartella dello studio e la cartella di Ciclo Arco. Controlla che l’indice riconosca anche Delta.",
+        "Prima della ricerca, identifica la cartella di Ciclo Arco.",
         "Alla risposta, apri una citazione e ritrova il dato nel documento."
       ],
       "practice": "Aggiungi update-it.md dai file di prova alla copia didattica di Ciclo Arco, conserva l’accordo e chiedi di aggiornare l’indice. Ripeti la domanda sul termine del servizio e apri entrambe le fonti.",
       "success": "La risposta tiene conto dell’aggiornamento fino al 30 giugno 2027 e conserva il riferimento all’accordo iniziale. Spiega quando serve aggiornare l’indice.",
-      "repeat": "Per configurare il tuo archivio, scegli la cartella che contiene le cartelle dei clienti, locale o già sincronizzata sul computer. Chiedi a Vera di configurare l’indice. Controlla i clienti riconosciuti e prova una ricerca su uno di loro prima di proseguire."
+      "repeat": "Indica cliente e domanda concreta. Dopo nuovi documenti chiedi di aggiornare l’archivio; apri le fonti usate prima di affidarti alla risposta."
     },
     "en": {
-      "title": "Set up Studio Archive",
-      "goal": "Choose your studio folder, build its local index and verify the setup by opening a document for the right client.",
-      "scenario": "The firm is setting up Studio Archive for the first time. The sample studio folder contains two clients, Ciclo Arco and Delta, each with its own agreement.",
+      "title": "Find a client’s documents with Vera",
+      "goal": "Learn to connect a studio folder, search the right client and obtain an answer linked to its source documents.",
+      "scenario": "The studio wants to find Ciclo Arco’s agreed maintenance service and the end date stated in its agreement. The fictional archive also contains another client.",
       "scope": "Local document search. Gmail, WhatsApp and Google Drive are separate routes requiring their own connections; this lesson does not activate them.",
       "inputs": "Open archive: it contains Ciclo Arco and Delta, each with its own agreement. Vera prepares a teaching copy and separate local index while retaining your existing studio archive settings.",
-      "request": "Vera, set up Studio Archive using this sample folder. Show me the client folders you found, then find Ciclo Arco’s agreement with Tecnica Esempio. What service does it cover, and until when?",
+      "request": "Vera, find Ciclo Arco’s agreement with Tecnica Esempio. What service is provided and until when? Show the passages supporting your answer.",
       "steps": [
-        "Choose the top-level archive folder, which contains both client folders. In the working chat, Vera makes a teaching copy, checks access and builds a separate local index.",
-        "Check the connected folder, the clients found and any files left out. Select Ciclo Arco, look up the agreement and open the source to verify the service and dates.",
+        "In the working chat, Vera prepares the teaching folder, checks access and indexes readable documents. If a folder selection is needed, choose the exercise folder.",
+        "Select Ciclo Arco. The current workflow searches within that client and opens relevant sources; the voice chat explains the move from a search result to its document.",
         "Read the answer and open its citations. Check the client, monthly service and stated period. Locate any extraction limits or documents that were not indexed."
       ],
       "deliverables": [
-        "Index status and search trail: selected client, opened sources and encountered limits.",
-        "Answer with source links: service, period and the document passages describing them."
+        "Answer with source links: service, period and the document passages describing them.",
+        "Index status and search trail: selected client, opened sources and encountered limits."
       ],
       "review": "Check the selected client and read the cited passage. Search finds content in indexed files; it does not prove that all agreements are present or that a document is legally valid.",
       "checkpoints": [
-        "Before searching, show the difference between the studio folder and Ciclo Arco’s folder. Check that the index also recognises Delta.",
+        "Before searching, identify Ciclo Arco’s folder.",
         "At delivery, open a citation and find the stated fact in its document."
       ],
       "practice": "Add update-en.md from the practice files to the Ciclo Arco teaching copy, keep the agreement and ask Vera to refresh the index. Repeat the end-date question and open both sources.",
       "success": "The answer reflects the extension to 30 June 2027 and retains the original agreement reference. Explain when the index needs refreshing.",
-      "repeat": "To set up your own archive, choose the folder that contains your client folders, stored locally or already synced to your computer. Ask Vera to set up the index. Check the clients it finds and try a search for one of them."
+      "repeat": "Name the client and a concrete question. Refresh after new documents arrive and open the sources before relying on the answer."
     },
     "fr": {
-      "title": "Configurer Studio Archive",
-      "goal": "Choisissez le dossier du cabinet, créez son index local et vérifiez la configuration en ouvrant un document du bon client.",
-      "scenario": "Le cabinet configure Studio Archive pour la première fois. Le dossier d’exercice contient deux clients, Ciclo Arco et Delta, avec un contrat pour chacun.",
+      "title": "Retrouver les documents d’un client avec Vera",
+      "goal": "Apprendre à connecter un dossier de cabinet, chercher chez le bon client et obtenir une réponse reliée aux documents sources.",
+      "scenario": "Le cabinet veut retrouver le service de maintenance convenu par Ciclo Arco et la fin indiquée dans l’accord. L’archive fictive contient aussi un autre client.",
       "scope": "Recherche dans des documents locaux. Gmail, WhatsApp et Google Drive sont des parcours distincts avec leurs propres connexions ; ils ne sont pas activés ici.",
       "inputs": "Ouvrez archive : Ciclo Arco et Delta ont chacun leur accord. Vera prépare une copie pédagogique et un index local séparé, en conservant les paramètres de votre archive habituelle.",
-      "request": "Vera, configure Studio Archive avec ce dossier d’exercice. Montre-moi les dossiers clients reconnus, puis retrouve le contrat de Ciclo Arco avec Tecnica Esempio. Quelle prestation prévoit-il et jusqu’à quand ?",
+      "request": "Vera, retrouve l’accord de Ciclo Arco avec Tecnica Esempio. Quel service est prévu et jusqu’à quand ? Montre les passages qui étayent la réponse.",
       "steps": [
-        "Choisissez le dossier principal archive, qui contient les deux dossiers clients. Dans la conversation de travail, Vera prépare une copie d’exercice, vérifie l’accès et crée un index local distinct.",
-        "Vérifiez le dossier connecté, les clients reconnus et les éventuels fichiers exclus. Sélectionnez Ciclo Arco, retrouvez le contrat et ouvrez la source pour vérifier la prestation et la période.",
+        "Dans la conversation de travail, Vera prépare le dossier pédagogique, vérifie l’accès et indexe les documents lisibles. Si un dossier doit être choisi, sélectionnez celui de l’exercice.",
+        "Sélectionnez Ciclo Arco. Le flux actuel cherche dans ce client et ouvre les sources pertinentes ; la conversation vocale explique le passage du résultat de recherche au document.",
         "Lisez la réponse et ouvrez les citations. Vérifiez client, service mensuel et période indiquée. Repérez les limites de lecture ou documents non indexés."
       ],
       "deliverables": [
-        "État de l’index et trace de recherche : client choisi, sources ouvertes et limites rencontrées.",
-        "Réponse avec liens : service, période et passages des documents qui les décrivent."
+        "Réponse avec liens : service, période et passages des documents qui les décrivent.",
+        "État de l’index et trace de recherche : client choisi, sources ouvertes et limites rencontrées."
       ],
       "review": "Vérifiez le client sélectionné et lisez le passage cité. La recherche trouve les contenus indexés ; elle ne prouve ni l’exhaustivité des accords ni leur validité juridique.",
       "checkpoints": [
-        "Avant la recherche, distinguez le dossier du cabinet de celui de Ciclo Arco. Vérifiez que l’index reconnaît aussi Delta.",
+        "Avant la recherche, identifiez le dossier de Ciclo Arco.",
         "À la remise, ouvrez une citation et retrouvez l’information dans le document."
       ],
       "practice": "Ajoutez update-fr.md depuis les fichiers d’exercice à la copie pédagogique de Ciclo Arco, conservez l’accord et demandez d’actualiser l’index. Répétez la question sur la fin du service et ouvrez les deux sources.",
       "success": "La réponse tient compte de la prolongation au 30 juin 2027 et garde la référence à l’accord initial. Expliquez quand actualiser l’index.",
-      "repeat": "Pour configurer votre propre archive, choisissez le dossier qui contient vos dossiers clients, stocké localement ou déjà synchronisé sur votre ordinateur. Demandez à Vera de créer l’index. Vérifiez les clients reconnus et testez une recherche pour l’un d’eux."
+      "repeat": "Indiquez client et question concrète. Actualisez après l’arrivée de nouveaux documents et ouvrez les sources avant d’utiliser la réponse."
     },
     "de": {
-      "title": "Studio Archive einrichten",
-      "goal": "Wählen Sie den Kanzleiordner, erstellen Sie den lokalen Index und prüfen Sie die Einrichtung anhand eines Dokuments des richtigen Kunden.",
-      "scenario": "Die Kanzlei richtet Studio Archive erstmals ein. Der Übungsordner enthält die Kunden Ciclo Arco und Delta mit jeweils einem Vertrag.",
+      "title": "Kundendokumente mit Vera finden",
+      "goal": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
+      "scenario": "Die Kanzlei möchte den vereinbarten Wartungsservice von Ciclo Arco und dessen angegebenes Ende finden. Das fiktive Archiv enthält auch einen anderen Kunden.",
       "scope": "Suche in lokalen Dokumenten. Gmail, WhatsApp und Google Drive sind eigene Wege mit eigenen Verbindungen; sie werden hier nicht aktiviert.",
       "inputs": "Öffnen Sie archive: Ciclo Arco und Delta haben jeweils ihre eigene Vereinbarung. Vera erstellt eine Übungskopie und einen getrennten lokalen Index; Ihre bestehenden Archiveinstellungen bleiben erhalten.",
-      "request": "Vera, richte Studio Archive mit diesem Übungsordner ein. Zeige mir die gefundenen Kundenordner und suche dann den Vertrag von Ciclo Arco mit Tecnica Esempio. Welche Leistung ist vereinbart und bis wann?",
+      "request": "Vera, finde die Vereinbarung von Ciclo Arco mit Tecnica Esempio. Welcher Service ist vorgesehen und bis wann? Zeige die Belegstellen für deine Antwort.",
       "steps": [
-        "Wählen Sie den übergeordneten Ordner archive mit beiden Kundenordnern. Im Arbeitschat erstellt Vera eine Übungskopie, prüft den Zugriff und legt einen eigenen lokalen Index an.",
-        "Prüfen Sie den verbundenen Ordner, die erkannten Kunden und mögliche ausgeschlossene Dateien. Wählen Sie Ciclo Arco, suchen Sie den Vertrag und öffnen Sie die Quelle, um Leistung und Zeitraum zu prüfen.",
+        "Im Arbeitschat bereitet Vera den Übungsordner vor, prüft den Zugriff und indexiert lesbare Dokumente. Falls eine Ordnerauswahl erforderlich ist, wählen Sie den Übungsordner.",
+        "Wählen Sie Ciclo Arco. Der aktuelle Ablauf sucht nur bei diesem Kunden und öffnet passende Quellen. Der Sprachchat erklärt den Weg vom Suchtreffer zum Dokument.",
         "Lesen Sie die Antwort und öffnen Sie die Quellenverweise. Prüfen Sie Kunde, monatlichen Service und Zeitraum sowie mögliche Leselücken oder nicht indexierte Dokumente."
       ],
       "deliverables": [
-        "Indexstatus und Suchverlauf: ausgewählter Kunde, geöffnete Quellen und Grenzen.",
-        "Antwort mit Quellenlinks: Service, Zeitraum und zugehörige Dokumentstellen."
+        "Antwort mit Quellenlinks: Service, Zeitraum und zugehörige Dokumentstellen.",
+        "Indexstatus und Suchverlauf: ausgewählter Kunde, geöffnete Quellen und Grenzen."
       ],
       "review": "Prüfen Sie den gewählten Kunden und lesen Sie die zitierte Stelle. Die Suche findet indexierte Inhalte; sie beweist weder die Vollständigkeit des Archivs noch die rechtliche Gültigkeit eines Dokuments.",
       "checkpoints": [
-        "Unterscheiden Sie vor der Suche den Kanzleiordner vom Ordner von Ciclo Arco. Prüfen Sie, ob der Index auch Delta erkennt.",
+        "Identifizieren Sie vor der Suche den Ordner von Ciclo Arco.",
         "Öffnen Sie bei der Antwort einen Quellenverweis und finden Sie die Information im Dokument."
       ],
       "practice": "Fügen Sie update-de.md aus den Übungsdateien zur Ciclo-Arco-Übungskopie hinzu, behalten Sie die Vereinbarung und lassen Sie den Index aktualisieren. Fragen Sie erneut nach dem Ende und öffnen Sie beide Quellen.",
       "success": "Die Antwort berücksichtigt die Verlängerung bis zum 30. Juni 2027 und behält den Verweis auf die ursprüngliche Vereinbarung. Erklären Sie, wann der Index aktualisiert werden muss.",
-      "repeat": "Wählen Sie für Ihr eigenes Archiv den Ordner mit Ihren Kundenordnern. Er kann lokal gespeichert oder bereits mit dem Computer synchronisiert sein. Bitten Sie Vera, den Index einzurichten. Prüfen Sie die erkannten Kunden und testen Sie die Suche für einen von ihnen."
+      "repeat": "Nennen Sie Kunde und konkrete Frage. Aktualisieren Sie nach neuen Dokumenten und öffnen Sie die verwendeten Quellen, bevor Sie die Antwort nutzen."
     },
     "es": {
-      "title": "Configurar Studio Archive",
-      "goal": "Elige la carpeta del despacho, crea su índice local y verifica la configuración abriendo un documento del cliente correcto.",
-      "scenario": "El despacho configura Studio Archive por primera vez. La carpeta de prueba contiene dos clientes, Ciclo Arco y Delta, cada uno con su propio contrato.",
+      "title": "Encontrar documentos de un cliente con Vera",
+      "goal": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos.",
+      "scenario": "El despacho quiere encontrar el mantenimiento acordado por Ciclo Arco y el final indicado en su acuerdo. El archivo ficticio también contiene otro cliente.",
       "scope": "Búsqueda en documentos locales. Gmail, WhatsApp y Google Drive son rutas separadas con sus propias conexiones; no se activan en esta lección.",
       "inputs": "Abre archive: contiene Ciclo Arco y Delta, cada uno con su acuerdo. Vera prepara una copia didáctica y un índice local separado, manteniendo los ajustes del archivo habitual.",
-      "request": "Vera, configura Studio Archive con esta carpeta de prueba. Muéstrame las carpetas de clientes que has encontrado y después busca el contrato de Ciclo Arco con Tecnica Esempio. ¿Qué servicio prevé y hasta cuándo?",
+      "request": "Vera, busca el acuerdo de Ciclo Arco con Tecnica Esempio. ¿Qué servicio se prevé y hasta cuándo? Muéstrame los pasajes que respaldan la respuesta.",
       "steps": [
-        "Elige la carpeta principal archive, que contiene las dos carpetas de clientes. En el chat de trabajo, Vera hace una copia didáctica, comprueba el acceso y crea un índice local independiente.",
-        "Comprueba la carpeta conectada, los clientes identificados y si se ha excluido algún archivo. Selecciona Ciclo Arco, busca el contrato y abre la fuente para verificar el servicio y el periodo.",
+        "En la conversación de trabajo, Vera prepara la carpeta didáctica, comprueba el acceso e indexa los documentos legibles. Si hay que elegir una carpeta, selecciona la del ejercicio.",
+        "Selecciona Ciclo Arco. El flujo actual busca dentro de ese cliente y abre las fuentes pertinentes; la conversación de voz explica cómo pasar del resultado al documento.",
         "Lee la respuesta y abre las citas. Comprueba cliente, servicio mensual y periodo indicado. Localiza también límites de lectura o documentos no indexados."
       ],
       "deliverables": [
-        "Estado del índice y registro de búsqueda: cliente, fuentes abiertas y límites encontrados.",
-        "Respuesta con enlaces: servicio, periodo y pasajes de los documentos que los describen."
+        "Respuesta con enlaces: servicio, periodo y pasajes de los documentos que los describen.",
+        "Estado del índice y registro de búsqueda: cliente, fuentes abiertas y límites encontrados."
       ],
       "review": "Comprueba el cliente seleccionado y lee el pasaje citado. La búsqueda encuentra lo indexado; no demuestra que estén todos los acuerdos ni la validez jurídica de un documento.",
       "checkpoints": [
-        "Antes de buscar, distingue la carpeta del despacho de la de Ciclo Arco. Comprueba que el índice también reconoce a Delta.",
+        "Antes de buscar, identifica la carpeta de Ciclo Arco.",
         "En la respuesta, abre una cita y encuentra el dato en el documento."
       ],
       "practice": "Añade update-es.md desde los archivos de práctica a la copia didáctica de Ciclo Arco, conserva el acuerdo y pide actualizar el índice. Repite la pregunta sobre el final del servicio y abre ambas fuentes.",
       "success": "La respuesta recoge la ampliación hasta el 30 de junio de 2027 y conserva la referencia al acuerdo inicial. Explica cuándo actualizar el índice.",
-      "repeat": "Para configurar tu propio archivo, elige la carpeta que contiene las carpetas de tus clientes, guardada en el equipo o ya sincronizada. Pide a Vera que configure el índice. Comprueba los clientes que reconoce y prueba una búsqueda para uno de ellos."
+      "repeat": "Indica cliente y pregunta concreta. Actualiza cuando lleguen documentos y abre las fuentes antes de usar la respuesta."
     }
   }
 }

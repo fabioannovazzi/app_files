@@ -2,34 +2,6 @@
   "schema": "mparanza.teaching_catalog.v2",
   "product": "vera",
   "courses": {
-    "studio-archive": {
-      "path": "studio-archive/course.json",
-      "sha256": "5fe7cbcc8b66e84f90a2bd3310812bd394f2b448e6a5120c51afc7aae56ea280",
-      "languages": [
-        "it",
-        "en",
-        "fr",
-        "de",
-        "es"
-      ],
-      "duration_seconds": 390,
-      "group": "workflow",
-      "parent_workflow": null,
-      "titles": {
-        "it": "Configura Studio Archive",
-        "en": "Set up Studio Archive",
-        "fr": "Configurer Studio Archive",
-        "de": "Studio Archive einrichten",
-        "es": "Configurar Studio Archive"
-      },
-      "goals": {
-        "it": "Scegli la cartella dello studio, crea l’indice locale e verifica la configurazione aprendo un documento del cliente giusto.",
-        "en": "Choose your studio folder, build its local index and verify the setup by opening a document for the right client.",
-        "fr": "Choisissez le dossier du cabinet, créez son index local et vérifiez la configuration en ouvrant un document du bon client.",
-        "de": "Wählen Sie den Kanzleiordner, erstellen Sie den lokalen Index und prüfen Sie die Einrichtung anhand eines Dokuments des richtigen Kunden.",
-        "es": "Elige la carpeta del despacho, crea su índice local y verifica la configuración abriendo un documento del cliente correcto."
-      }
-    },
     "adeguati-assetti": {
       "path": "adeguati-assetti/course.json",
       "sha256": "25172e354b358add064c9db440326d9a6a57c6b63d74d319717604e82029e002",
@@ -1017,6 +989,34 @@
         "fr": "Préparer un dossier versionné, lire les tableaux et réexaminer les décisions après un changement.",
         "de": "Eine versionierte Akte vorbereiten, Aufstellungen lesen und Entscheidungen nach Änderungen erneut prüfen.",
         "es": "Preparar un expediente versionado, leer cuadros y revisar decisiones tras un cambio."
+      }
+    },
+    "studio-archive": {
+      "path": "studio-archive/course.json",
+      "sha256": "473d898fa76e19e7a5074e34e44db7126f85813a23bb7356645b320a74874347",
+      "languages": [
+        "it",
+        "en",
+        "fr",
+        "de",
+        "es"
+      ],
+      "duration_seconds": 390,
+      "group": "workflow",
+      "parent_workflow": null,
+      "titles": {
+        "it": "Cercare documenti di un cliente con Vera",
+        "en": "Find a client’s documents with Vera",
+        "fr": "Retrouver les documents d’un client avec Vera",
+        "de": "Kundendokumente mit Vera finden",
+        "es": "Encontrar documentos de un cliente con Vera"
+      },
+      "goals": {
+        "it": "Imparare a collegare una cartella di studio, cercare nel cliente corretto e ottenere una risposta con riferimenti ai documenti.",
+        "en": "Learn to connect a studio folder, search the right client and obtain an answer linked to its source documents.",
+        "fr": "Apprendre à connecter un dossier de cabinet, chercher chez le bon client et obtenir une réponse reliée aux documents sources.",
+        "de": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
+        "es": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos."
       }
     },
     "studio-document-format": {

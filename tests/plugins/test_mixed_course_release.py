@@ -148,16 +148,20 @@ def test_public_catalogue_links_every_language_and_contains_no_local_requests():
     directory = ROOT / "static/shared/courses"
     guides = set(directory.glob("*/*/*/course.html"))
     introductions = set(directory.glob("vera/get-started/*/course.html"))
+    archive_setup = set(directory.glob("vera/set-up-studio-archive/*/course.html"))
     expected_public_guides = (
         258  # Includes both restored tax-litigation courses in all five languages.
     )
-    assert len(guides - introductions) == expected_public_guides
+    assert len(guides - introductions - archive_setup) == expected_public_guides
     assert {path.parent.name for path in introductions} == {
         "it",
         "en",
         "fr",
         "de",
         "es",
+    }
+    assert {path.parent.name for path in archive_setup} == {
+        path.parent.name for path in introductions
     }
     assert not list(directory.rglob("execution-request.json"))
     documents = {}

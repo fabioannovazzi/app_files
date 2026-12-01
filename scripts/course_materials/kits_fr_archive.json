@@ -1,28 +1,28 @@
 {
   "vera/studio-archive": {
-    "title": "Configurer Studio Archive",
-    "goal": "Choisissez le dossier du cabinet, créez son index local et vérifiez la configuration en ouvrant un document du bon client.",
-    "scenario": "Le cabinet configure Studio Archive pour la première fois. Le dossier d’exercice contient deux clients, Ciclo Arco et Delta, avec un contrat pour chacun.",
+    "title": "Retrouver les documents d’un client avec Vera",
+    "goal": "Apprendre à connecter un dossier de cabinet, chercher chez le bon client et obtenir une réponse reliée aux documents sources.",
+    "scenario": "Le cabinet veut retrouver le service de maintenance convenu par Ciclo Arco et la fin indiquée dans l’accord. L’archive fictive contient aussi un autre client.",
     "scope": "Recherche dans des documents locaux. Gmail, WhatsApp et Google Drive sont des parcours distincts avec leurs propres connexions ; ils ne sont pas activés ici.",
     "inputs": "Ouvrez archive : Ciclo Arco et Delta ont chacun leur accord. Vera prépare une copie pédagogique et un index local séparé, en conservant les paramètres de votre archive habituelle.",
-    "request": "Vera, configure Studio Archive avec ce dossier d’exercice. Montre-moi les dossiers clients reconnus, puis retrouve le contrat de Ciclo Arco avec Tecnica Esempio. Quelle prestation prévoit-il et jusqu’à quand ?",
+    "request": "Vera, retrouve l’accord de Ciclo Arco avec Tecnica Esempio. Quel service est prévu et jusqu’à quand ? Montre les passages qui étayent la réponse.",
     "steps": [
-      "Choisissez le dossier principal archive, qui contient les deux dossiers clients. Dans la conversation de travail, Vera prépare une copie d’exercice, vérifie l’accès et crée un index local distinct.",
-      "Vérifiez le dossier connecté, les clients reconnus et les éventuels fichiers exclus. Sélectionnez Ciclo Arco, retrouvez le contrat et ouvrez la source pour vérifier la prestation et la période.",
+      "Dans la conversation de travail, Vera prépare le dossier pédagogique, vérifie l’accès et indexe les documents lisibles. Si un dossier doit être choisi, sélectionnez celui de l’exercice.",
+      "Sélectionnez Ciclo Arco. Le flux actuel cherche dans ce client et ouvre les sources pertinentes ; la conversation vocale explique le passage du résultat de recherche au document.",
       "Lisez la réponse et ouvrez les citations. Vérifiez client, service mensuel et période indiquée. Repérez les limites de lecture ou documents non indexés."
     ],
     "deliverables": [
-      "État de l’index et trace de recherche : client choisi, sources ouvertes et limites rencontrées.",
-      "Réponse avec liens : service, période et passages des documents qui les décrivent."
+      "Réponse avec liens : service, période et passages des documents qui les décrivent.",
+      "État de l’index et trace de recherche : client choisi, sources ouvertes et limites rencontrées."
     ],
     "review": "Vérifiez le client sélectionné et lisez le passage cité. La recherche trouve les contenus indexés ; elle ne prouve ni l’exhaustivité des accords ni leur validité juridique.",
     "checkpoints": [
-      "Avant la recherche, distinguez le dossier du cabinet de celui de Ciclo Arco. Vérifiez que l’index reconnaît aussi Delta.",
+      "Avant la recherche, identifiez le dossier de Ciclo Arco.",
       "À la remise, ouvrez une citation et retrouvez l’information dans le document."
     ],
     "practice": "Ajoutez update-fr.md depuis les fichiers d’exercice à la copie pédagogique de Ciclo Arco, conservez l’accord et demandez d’actualiser l’index. Répétez la question sur la fin du service et ouvrez les deux sources.",
     "success": "La réponse tient compte de la prolongation au 30 juin 2027 et garde la référence à l’accord initial. Expliquez quand actualiser l’index.",
-    "repeat": "Pour configurer votre propre archive, choisissez le dossier qui contient vos dossiers clients, stocké localement ou déjà synchronisé sur votre ordinateur. Demandez à Vera de créer l’index. Vérifiez les clients reconnus et testez une recherche pour l’un d’eux."
+    "repeat": "Indiquez client et question concrète. Actualisez après l’arrivée de nouveaux documents et ouvrez les sources avant d’utiliser la réponse."
   },
   "vera/archive-organization": {
     "title": "Ranger le dossier d’un client avec Vera",
