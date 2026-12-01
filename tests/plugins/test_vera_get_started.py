@@ -96,18 +96,14 @@ def test_installed_introduction_references_are_complete(surface):
             assert prefix + "scripts/local_teaching.py" not in archive.namelist()
 
 
-def test_catalogue_opens_with_archive_setup_then_introduction_and_workflows():
+def test_setup_is_the_first_row_in_the_vera_course_table():
     catalogue = (ROOT / "static/shared/courses/index.html").read_text()
-    assert catalogue.index('id="inizia-con-vera"') < catalogue.index(
-        'id="come-iniziare"'
-    )
-    assert (
-        catalogue.index('id="vera"')
-        < catalogue.index('id="inizia-con-vera"')
-        < catalogue.index('id="vera-workflows"')
-    )
+    vera = catalogue.split('id="vera"', 1)[1].split("</section>", 1)[0]
+    first_row = vera.split("<tbody>", 1)[1].split("</tr>", 1)[0]
+    assert first_row.startswith('<tr id="studio-archive-setup"')
+    assert "Configura Studio Archive" in first_row
     course_links = [
-        link for link in Page(catalogue).links if link and "/course.html" in link
+        link for link in Page(first_row).links if link and "/course.html" in link
     ]
     assert (
         course_links[0]

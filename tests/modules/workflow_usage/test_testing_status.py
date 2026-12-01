@@ -456,7 +456,9 @@ def test_public_vera_courses_use_their_own_ids_when_they_record_completion():
     catalogue = BeautifulSoup((directory / "index.html").read_text(), "html.parser")
     ids = [icon["data-vera-course"] for icon in catalogue.select("[data-vera-course]")]
     assert not catalogue.select("#clara [data-vera-course], #lucia [data-vera-course]")
-    self_guided = catalogue.select_one('#vera[data-vera-course-mode="self-guided"]')
+    self_guided = catalogue.select_one(
+        '#vera tbody tr:first-child[data-vera-course-mode="self-guided"]'
+    )
     assert self_guided is not None and not self_guided.select("[data-vera-course]")
 
     measured = set()
