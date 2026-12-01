@@ -67,7 +67,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         index = json.loads(
             (product_root / "assets/courses/index.json").read_text(encoding="utf-8")
         )
-        groups = {"workflow": [], "supporting_task": []}
+        groups = {"first_course": [], "workflow": [], "supporting_task": []}
         for workflow, entry in index["courses"].items():
             if public and withdrawn_public_lesson(ROOT, product, workflow):
                 continue
@@ -151,7 +151,12 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
             if product == "vera":
                 title += course_indicator(workflow)
             goal = html.escape(entry["goals"][default_language])
-            groups[entry["group"]].append(
+            group = (
+                "first_course"
+                if product == "vera" and workflow == "studio-archive"
+                else entry["group"]
+            )
+            groups[group].append(
                 f'<tr><td>{title}</td><td>{goal}</td><td>{" · ".join(links)}</td></tr>'
             )
         content = [f'<section id="{product}"><h2>{product.title()}</h2>']
@@ -176,6 +181,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
                 + "</div>"
             )
         for group, label in (
+            ("first_course", "Primo corso"),
             ("workflow", "Flussi di lavoro"),
             ("supporting_task", "Operazioni di supporto al nuovo cliente"),
         ):
@@ -185,6 +191,8 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
                     "<th>Che cosa impari a fare</th><th>Obiettivo</th><th>Apri la lezione</th>"
                     f'</tr></thead><tbody>{"".join(groups[group])}</tbody></table></div>'
                 )
+            if product == "vera" and group == "first_course":
+                content.append(introduction)
         if unavailable_local_workflows(product):
             content.append(
                 "<h3>Non disponibili nelle lezioni locali</h3>"
@@ -213,7 +221,6 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
         "il risultato da aprire e una breve prova da fare.</p>"
         + notice
         + "</div>"
-        + introduction
         + '<section id="come-iniziare"><h2>Come avviare una lezione</h2>'
         "<p>Scegli qui sotto una funzione e apri la lezione nella tua lingua. "
         "All’inizio della pagina trovi <strong>Avvia questa lezione</strong>: copia la richiesta, "

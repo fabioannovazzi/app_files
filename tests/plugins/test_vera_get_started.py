@@ -96,12 +96,15 @@ def test_installed_introduction_references_are_complete(surface):
             assert prefix + "scripts/local_teaching.py" not in archive.namelist()
 
 
-def test_catalogue_offers_introduction_before_workflow_selection():
+def test_catalogue_offers_studio_archive_as_veras_first_course():
     catalogue = (ROOT / "static/shared/courses/index.html").read_text()
-    assert catalogue.index('id="inizia-con-vera"') < catalogue.index(
-        'id="come-iniziare"'
+    links = [link for link in Page(catalogue).links if link and "/course.html" in link]
+    assert links[0] == "/static/shared/courses/vera/studio-archive/it/course.html"
+    assert catalogue.index("Configura Studio Archive") < catalogue.index(
+        'id="inizia-con-vera"'
     )
-    assert catalogue.index('id="inizia-con-vera"') < catalogue.index('id="vera"')
+    english = ROOT / "static/shared/courses/vera/studio-archive/en/course.html"
+    assert "<h1>Set up Studio Archive<" in english.read_text()
     for link in Page(catalogue).links:
         if link and "get-started/" in link:
             assert (ROOT / link.lstrip("/")).is_file()

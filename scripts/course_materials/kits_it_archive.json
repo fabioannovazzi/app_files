@@ -1,28 +1,28 @@
 {
   "vera/studio-archive": {
-    "title": "Cercare documenti di un cliente con Vera",
-    "goal": "Imparare a collegare una cartella di studio, cercare nel cliente corretto e ottenere una risposta con riferimenti ai documenti.",
-    "scenario": "Lo studio vuole ritrovare il servizio di manutenzione concordato da Ciclo Arco e il termine indicato nell’accordo. L’archivio fittizio contiene anche un altro cliente.",
+    "title": "Configura Studio Archive",
+    "goal": "Scegli la cartella dello studio, crea l’indice locale e verifica la configurazione aprendo un documento del cliente giusto.",
+    "scenario": "Lo studio configura Studio Archive per la prima volta. La cartella di prova contiene due clienti, Ciclo Arco e Delta, ciascuno con il proprio accordo.",
     "scope": "Ricerca nei documenti locali. Gmail, WhatsApp e Google Drive sono altri percorsi della funzione e richiedono le rispettive connessioni; non vengono attivati in questa lezione.",
     "inputs": "Apri la cartella archive: contiene Ciclo Arco e Delta, ciascuno con il proprio accordo. Vera prepara una copia didattica e un indice locale separato; le impostazioni del tuo archivio di studio restano quelle esistenti.",
-    "request": "Vera, cerca nei documenti di Ciclo Arco l’accordo con Tecnica Esempio. Quale servizio è previsto e fino a quando? Mostrami i passaggi che sostengono la risposta.",
+    "request": "Vera, configura Studio Archive usando questa cartella di prova. Mostrami le cartelle cliente riconosciute, poi cerca l’accordo di Ciclo Arco con Tecnica Esempio. Quale servizio è previsto e fino a quando?",
     "steps": [
-      "Nella chat di lavoro Vera prepara la cartella didattica, ne verifica l’accesso e indicizza i documenti leggibili. Se serve la scelta della cartella, seleziona quella dell’esercizio.",
-      "Seleziona Ciclo Arco. Il flusso corrente cerca nell’ambito di quel cliente e apre le fonti pertinenti; la voce spiega come passare dai risultati di ricerca al documento.",
+      "Scegli la cartella principale archive, che contiene entrambe le cartelle cliente. Nella chat di lavoro Vera ne prepara una copia didattica, verifica l’accesso e crea un indice locale separato.",
+      "Controlla la cartella collegata, i clienti riconosciuti ed eventuali file esclusi. Seleziona Ciclo Arco, cerca l’accordo e apri la fonte per verificare servizio e periodo.",
       "Leggi la risposta e apri le citazioni. Verifica che riportino cliente, servizio mensile e periodo dell’accordo. Individua anche eventuali limiti di lettura o documenti non indicizzati."
     ],
     "deliverables": [
-      "Risposta con citazioni apribili: servizio, periodo e passaggi dei documenti che li descrivono.",
-      "Stato dell’indice e traccia della ricerca: cliente selezionato, fonti aperte e limiti incontrati."
+      "Stato dell’indice e traccia della ricerca: cliente selezionato, fonti aperte e limiti incontrati.",
+      "Risposta con citazioni apribili: servizio, periodo e passaggi dei documenti che li descrivono."
     ],
     "review": "Controlla il cliente selezionato e leggi il passaggio citato. La ricerca trova ciò che è nei file indicizzati; non dimostra che l’archivio contenga tutti gli accordi o che un documento sia giuridicamente valido.",
     "checkpoints": [
-      "Prima della ricerca, identifica la cartella di Ciclo Arco.",
+      "Prima della ricerca, mostra la differenza tra la cartella dello studio e la cartella di Ciclo Arco. Controlla che l’indice riconosca anche Delta.",
       "Alla risposta, apri una citazione e ritrova il dato nel documento."
     ],
     "practice": "Aggiungi update-it.md dai file di prova alla copia didattica di Ciclo Arco, conserva l’accordo e chiedi di aggiornare l’indice. Ripeti la domanda sul termine del servizio e apri entrambe le fonti.",
     "success": "La risposta tiene conto dell’aggiornamento fino al 30 giugno 2027 e conserva il riferimento all’accordo iniziale. Spiega quando serve aggiornare l’indice.",
-    "repeat": "Indica cliente e domanda concreta. Dopo nuovi documenti chiedi di aggiornare l’archivio; apri le fonti usate prima di affidarti alla risposta."
+    "repeat": "Per configurare il tuo archivio, scegli la cartella che contiene le cartelle dei clienti, locale o già sincronizzata sul computer. Chiedi a Vera di configurare l’indice. Controlla i clienti riconosciuti e prova una ricerca su uno di loro prima di proseguire."
   },
   "vera/archive-organization": {
     "title": "Riordinare la cartella di un cliente con Vera",

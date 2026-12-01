@@ -1,28 +1,28 @@
 {
   "vera/studio-archive": {
-    "title": "Find a client’s documents with Vera",
-    "goal": "Learn to connect a studio folder, search the right client and obtain an answer linked to its source documents.",
-    "scenario": "The studio wants to find Ciclo Arco’s agreed maintenance service and the end date stated in its agreement. The fictional archive also contains another client.",
+    "title": "Set up Studio Archive",
+    "goal": "Choose your studio folder, build its local index and verify the setup by opening a document for the right client.",
+    "scenario": "The firm is setting up Studio Archive for the first time. The sample studio folder contains two clients, Ciclo Arco and Delta, each with its own agreement.",
     "scope": "Local document search. Gmail, WhatsApp and Google Drive are separate routes requiring their own connections; this lesson does not activate them.",
     "inputs": "Open archive: it contains Ciclo Arco and Delta, each with its own agreement. Vera prepares a teaching copy and separate local index while retaining your existing studio archive settings.",
-    "request": "Vera, find Ciclo Arco’s agreement with Tecnica Esempio. What service is provided and until when? Show the passages supporting your answer.",
+    "request": "Vera, set up Studio Archive using this sample folder. Show me the client folders you found, then find Ciclo Arco’s agreement with Tecnica Esempio. What service does it cover, and until when?",
     "steps": [
-      "In the working chat, Vera prepares the teaching folder, checks access and indexes readable documents. If a folder selection is needed, choose the exercise folder.",
-      "Select Ciclo Arco. The current workflow searches within that client and opens relevant sources; the voice chat explains the move from a search result to its document.",
+      "Choose the top-level archive folder, which contains both client folders. In the working chat, Vera makes a teaching copy, checks access and builds a separate local index.",
+      "Check the connected folder, the clients found and any files left out. Select Ciclo Arco, look up the agreement and open the source to verify the service and dates.",
       "Read the answer and open its citations. Check the client, monthly service and stated period. Locate any extraction limits or documents that were not indexed."
     ],
     "deliverables": [
-      "Answer with source links: service, period and the document passages describing them.",
-      "Index status and search trail: selected client, opened sources and encountered limits."
+      "Index status and search trail: selected client, opened sources and encountered limits.",
+      "Answer with source links: service, period and the document passages describing them."
     ],
     "review": "Check the selected client and read the cited passage. Search finds content in indexed files; it does not prove that all agreements are present or that a document is legally valid.",
     "checkpoints": [
-      "Before searching, identify Ciclo Arco’s folder.",
+      "Before searching, show the difference between the studio folder and Ciclo Arco’s folder. Check that the index also recognises Delta.",
       "At delivery, open a citation and find the stated fact in its document."
     ],
     "practice": "Add update-en.md from the practice files to the Ciclo Arco teaching copy, keep the agreement and ask Vera to refresh the index. Repeat the end-date question and open both sources.",
     "success": "The answer reflects the extension to 30 June 2027 and retains the original agreement reference. Explain when the index needs refreshing.",
-    "repeat": "Name the client and a concrete question. Refresh after new documents arrive and open the sources before relying on the answer."
+    "repeat": "To set up your own archive, choose the folder that contains your client folders, stored locally or already synced to your computer. Ask Vera to set up the index. Check the clients it finds and try a search for one of them."
   },
   "vera/archive-organization": {
     "title": "Organise a client folder with Vera",

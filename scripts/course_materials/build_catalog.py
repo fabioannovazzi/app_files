@@ -372,7 +372,13 @@ def build(*, require_complete: bool = True, check: bool = False) -> dict[str, An
             "product": product,
             "courses": {},
         }
-        for workflow in sorted(_eligible(product)):
+        for workflow in sorted(
+            _eligible(product),
+            key=lambda workflow: (
+                not (product == "vera" and workflow == "studio-archive"),
+                workflow,
+            ),
+        ):
             key = f"{product}/{workflow}"
             if key in retained:
                 course = _retained_course(product, workflow, retained[key], check=check)
