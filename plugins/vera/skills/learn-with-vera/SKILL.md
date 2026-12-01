@@ -1,6 +1,6 @@
 ---
 name: learn-with-vera
-description: Teach only this installation's supported Vera workflows through a native voice conversation and a parallel working chat that runs real examples. Use for first onboarding, demonstrations, guided practice, discovering what Vera can do, revisiting an example, or applying it to user-selected files. Starts in desktop Codex; Claude Cowork is outside this feature.
+description: Teach only this installation's supported Vera workflows through a native voice conversation and a parallel working chat that runs real examples. Use for Configura Studio Archive (Set up Studio Archive), first onboarding, demonstrations, guided practice, discovering what Vera can do, revisiting an example, or applying it to user-selected files. Starts in desktop Codex; Claude Cowork is outside this feature.
 ---
 
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
@@ -26,12 +26,22 @@ and use ordinary workflows without finishing. After the introduction this skill
 can teach one workflow or a user-chosen sequence anytime.
 Do not require the user to know skill names or how to write technical prompts.
 
-## Required file access before any course step
+## First course · Configura Studio Archive
+
+Present **Configura Studio Archive** (**Set up Studio Archive**) first when
+listing Vera's courses. Start it directly when requested by title or selected
+from that list. In the current Codex chat, read
+`references/archive-setup-course.md` and follow its sequence. This course uses
+the learner's explicit local folder choice through the maintained Studio
+Archive setup. It needs no prepared work files, paired chat or course profile.
+The prepared-course prerequisites below apply to the workflow courses.
+
+## Required file access before any prepared course step
 
 Before the interview, lesson explanation, window/voice setup or first exercise,
 read `references/file-access.md`, connect the shared course workspace and run
 its setup command to save and reload the actual profile. This applies
-to every course and language, first onboarding, repeated lessons and resumes.
+to every prepared course and language, first onboarding, repeated lessons and resumes.
 If access or saving fails, stop teaching and guide the user through the exact
 permission request and verified retry. Do not continue with prompt preparation,
 text-only practice or theory while files cannot be saved. Each working chat must
