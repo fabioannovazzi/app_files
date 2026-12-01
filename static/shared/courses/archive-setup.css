@@ -1,0 +1,90 @@
+.archive-setup .masthead a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.archive-setup .hero { padding-block: clamp(2rem, 7vw, 5rem) 2rem; }
+.archive-setup .hero .lead { max-width: 35em; }
+.archive-setup .archive-story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 4vw, 3rem);
+  margin-block: 1rem 3rem;
+}
+.archive-setup .archive-story section { border-top: 2px solid #2c6086; }
+.archive-setup .archive-example {
+  background: #edf6fb;
+  border: 1px solid #a5c6db;
+  border-radius: .875rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+.archive-setup .archive-example h2 { margin-top: 0; }
+.archive-setup .archive-example details {
+  background: #fff;
+  border: 1px solid #a5c6db;
+  border-radius: .5rem;
+}
+.archive-setup .archive-example summary {
+  cursor: pointer;
+  padding: .75rem 1rem;
+  font-weight: 650;
+}
+.archive-setup .archive-example summary:focus-visible,
+.archive-setup .archive-connect button:focus-visible {
+  outline: 3px solid #006f9e;
+  outline-offset: 3px;
+}
+.archive-setup .archive-example details p { margin: 0; padding: 0 1rem .85rem; }
+.archive-setup .archive-example .archive-root { border: 2px solid #2c6086; }
+.archive-setup .archive-root small { display: block; margin-left: 1rem; font-weight: 400; }
+.archive-setup .archive-children {
+  border-left: 2px solid #a5c6db;
+  margin-left: 1rem;
+  padding: .75rem 0 0 1rem;
+  display: grid;
+  gap: .65rem;
+}
+.archive-setup .archive-connect { margin-block: 3rem; }
+.archive-setup .archive-connect li { margin-bottom: .6rem; }
+.archive-setup .archive-connect label { display: block; font-weight: 650; }
+.archive-setup .archive-connect textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: .45rem 0 .65rem;
+  padding: .8rem;
+  border: 1px solid #799db7;
+  border-radius: .4rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+.archive-setup .archive-connect button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  color: #fff;
+  background: #174665;
+  border: 1px solid #174665;
+  border-radius: .4rem;
+  padding: .7rem 1rem;
+}
+.archive-setup .archive-finish {
+  border-left: 3px solid #2c6086;
+  padding: .45rem 0 .45rem 1rem;
+  font-weight: 650;
+}
+@media (max-width: 620px) {
+  .archive-setup .archive-story { grid-template-columns: 1fr; }
+}
+
+.archive-start {
+  background: #edf6fb;
+  border: 1px solid #a5c6db;
+  border-left: .35rem solid #2c6086;
+  border-radius: .75rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+.archive-start h2 { margin-top: 0; }
+.archive-start h2 a,
+.archive-start nav a { text-underline-offset: .2em; }
