@@ -253,7 +253,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "e3174b6b1ecac2ddf1d0a27e99c988893a22d6ff4c59be840dd956448e038669",
+  "course_sha256": "847cc5475ecd664a75da92276cf23290724126d938097a7995a5c79e04d2fb0a",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "a7c5c3fce891ca11c69b50d929a02c09252c608d41f1b2f6170d815918d6796a",
@@ -281,6 +281,13 @@
     "reviewer": "Codex /root - bounded reporting source compatibility review",
     "source_review": "Compared every authored field with the exact previously reviewed green baseline. Changes are reporting reference-path resolution, native host discovery/linkage guidance and chat-only model-data report instructions. No professional algorithm or authored lesson/input changed. Existing editorial judgments and inspected artifact hashes remain historical and unchanged.",
     "validation": "530 incident, usage, receipt and native tests passed; 96 privacy/reference/icon checks passed. Current CI must still validate every native demo/practice identity against this exact compiled course hash."
+  },
+  "deferred_archive_chat_source_binding_20261201": {
+    "current_course_sha256": "847cc5475ecd664a75da92276cf23290724126d938097a7995a5c79e04d2fb0a",
+    "previous_course_sha256": "e3174b6b1ecac2ddf1d0a27e99c988893a22d6ff4c59be840dd956448e038669",
+    "reviewed_at": "2026-12-01",
+    "reviewer": "Codex",
+    "scope": "Complete course content was compared with main. Only source bindings changed. Archive batch preparation can defer chat association without changing lesson inputs, text, execution or expected outputs. Existing editorial judgments and evidence are retained. Fresh native teaching CI is required."
   },
   "deploy_final_source_compatibility_20261018": {
     "authored_content_unchanged": true,
@@ -331,6 +338,16 @@
     "reviewed_at": "2026-10-26",
     "reviewer": "Codex /root",
     "scope": "Only source inventory changed. All authored lesson content, inputs and expectations are unchanged. Reviewing unresolved items now preserves replayed system-exact-match PASS records unless explicitly acted on. Both real MCP and browser Apply/regeneration regressions pass; installed candidate acceptance remains separate."
+  },
+  "explicit_runtime_source_binding_review_20261119": {
+    "authored_content_unchanged": true,
+    "course_sha256": "aeb77fe0de1c828612685f0bfcd7516734de9ffa559096fe00cb4f7581b5ef48",
+    "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance.",
+    "previous_course_sha256": "ba44e3bd937d5cdf625fc3e8f65173709a453c117bda253bdbb672b69c3b0663",
+    "review_record": "docs/acceptance/lucia-runtime-course-source-review-2026-11-19.json",
+    "reviewed_ancestor_commit": "d8ddc3aa902b5f6c3dbf5967ca468b37b28b2e87",
+    "reviewed_at": "2026-11-19T10:45:47.751696+00:00",
+    "reviewer": "Codex /root - bounded source compatibility review"
   },
   "freshness_review": {
     "content_review": "Reconstructing the accepted course with its preserved source list matches its exact prior SHA-256. The localized lesson content, fictional file definitions, checkpoints and practice are unchanged. I reviewed the shared footer diff: French and German wording now uses the same formal address as the lesson. I also reviewed the reporting-table diff: it changes fixed translated labels and number punctuation, not values, signs or scales. No other pinned Python or JavaScript execution source in this kit references reporting_table. The original artifact reviews and their stated limitations are retained; this is not a new independent or learner review.",
@@ -1048,6 +1065,42 @@
     "reviewer": "Codex /root",
     "scope": "Only source inventory changed. All authored lesson content and execution expectations remain unchanged. The worker now receives the existing reviewed direction_policy and distinguishes absent descriptions from conflicting settlement evidence. Generic advances with competing invoices remain ambiguous. Semantic and privacy regressions pass; installed acceptance is separate."
   },
+  "shared_archive_source_binding_review_20261116": {
+    "baseline_commit": "46aa5bce047f54e32d5f811ac16d9764c20733a0",
+    "changed_source_paths": [
+      "modules/open-item-reconciliation/scripts/implementation_bootstrap.py",
+      "modules/open-item-reconciliation/vendor/modules/vera_assurance/archive_paths.py",
+      "modules/open-item-reconciliation/vendor/modules/vera_assurance/contracts.py",
+      "modules/open-item-reconciliation/vendor/modules/vera_assurance/recovery.py",
+      "modules/studio-archive/assets/archive-host.js",
+      "modules/studio-archive/assets/archive-ui.js",
+      "modules/studio-archive/assets/archive.css",
+      "modules/studio-archive/assets/archive.html",
+      "modules/studio-archive/scripts/archive_core.py",
+      "modules/studio-archive/scripts/archive_panel.py",
+      "modules/studio-archive/scripts/archive_preferences.py",
+      "modules/studio-archive/scripts/client_ledger.py",
+      "modules/studio-archive/scripts/folder_intake.py",
+      "modules/studio-archive/scripts/readable_archive.py",
+      "modules/studio-archive/scripts/studio_archive.py",
+      "modules/studio-archive/scripts/work_folder.py",
+      "modules/studio-archive/vendor/modules/archive_report_store.py",
+      "modules/studio-archive/vendor/modules/vera_assurance/archive_paths.py",
+      "modules/studio-archive/vendor/modules/vera_assurance/contracts.py",
+      "modules/studio-archive/vendor/modules/vera_assurance/recovery.py",
+      "vendor/modules/vera_assurance/archive_paths.py",
+      "vendor/modules/vera_assurance/contracts.py",
+      "vendor/modules/vera_assurance/recovery.py"
+    ],
+    "comparison": "Compared the complete compiled course with the exact historical snapshot matching the previous reviewed digest. Every field except sources is identical, including all localized lessons, input identities, requests, checkpoints, expected results and timing.",
+    "course_sha256": "ba44e3bd937d5cdf625fc3e8f65173709a453c117bda253bdbb672b69c3b0663",
+    "execution_evidence": "GitHub Actions run 43949658512, job 133594447114 at 664990876e4d1e6bb7416d38f6507e395ddd0a6c: 1752 tests passed, 3 skipped, 85.05% coverage. Retained teaching-native.xml binds the actual localized demo/practice cases to the current compiled course digests.",
+    "limits": "Preserves prior named editorial and output-artifact judgments. This source-binding comparison does not assert new human learner, visual, installed-host or professional acceptance. The unchanged release verifier must pass against the retained actual JUnit evidence and fresh CI.",
+    "previous_course_sha256": "484ba1851d5b83894c4a9268bf6a51b450912e942e293b71eff9fd32dd7321c7",
+    "reviewed_at": "2026-11-16T21:18:40.070123+00:00",
+    "reviewer": "Codex /root - bounded source-binding comparison",
+    "source_scope": "Shared Archive root and lowercase product folders, product-owned views and source access, shared Vera Archive UI and adapters, and the previously authorized Vera search and Clara UI/media releases. These source changes are reviewed in PR 1008; their regression and package evidence is separate from historical editorial judgments."
+  },
   "source_binding_review_20261009": {
     "accepted_material_baseline": "8df0157d52b1e322f9f85fdb77376b39e17db446",
     "changed_fields": [
@@ -1234,51 +1287,5 @@
     "reviewer": "Codex bounded task-usage and helper-environment source compatibility review",
     "scope": "Exact authored lesson fields, locales, inputs, timing and execution contracts match the reviewed baseline. Source identities incorporate task usage instructions, their explicit tutorial exclusion, and the integrated shared helper environment changes. Historical editorial and output-artifact judgments are retained; no new visual, learner, installed-host or professional acceptance is asserted.",
     "source_review": "docs/releases/2026-10-17-vera-workflow-usage-source-review.json"
-  },
-  "shared_archive_source_binding_review_20261116": {
-    "reviewer": "Codex /root - bounded source-binding comparison",
-    "reviewed_at": "2026-11-16T21:18:40.070123+00:00",
-    "baseline_commit": "46aa5bce047f54e32d5f811ac16d9764c20733a0",
-    "previous_course_sha256": "484ba1851d5b83894c4a9268bf6a51b450912e942e293b71eff9fd32dd7321c7",
-    "course_sha256": "ba44e3bd937d5cdf625fc3e8f65173709a453c117bda253bdbb672b69c3b0663",
-    "changed_source_paths": [
-      "modules/open-item-reconciliation/scripts/implementation_bootstrap.py",
-      "modules/open-item-reconciliation/vendor/modules/vera_assurance/archive_paths.py",
-      "modules/open-item-reconciliation/vendor/modules/vera_assurance/contracts.py",
-      "modules/open-item-reconciliation/vendor/modules/vera_assurance/recovery.py",
-      "modules/studio-archive/assets/archive-host.js",
-      "modules/studio-archive/assets/archive-ui.js",
-      "modules/studio-archive/assets/archive.css",
-      "modules/studio-archive/assets/archive.html",
-      "modules/studio-archive/scripts/archive_core.py",
-      "modules/studio-archive/scripts/archive_panel.py",
-      "modules/studio-archive/scripts/archive_preferences.py",
-      "modules/studio-archive/scripts/client_ledger.py",
-      "modules/studio-archive/scripts/folder_intake.py",
-      "modules/studio-archive/scripts/readable_archive.py",
-      "modules/studio-archive/scripts/studio_archive.py",
-      "modules/studio-archive/scripts/work_folder.py",
-      "modules/studio-archive/vendor/modules/archive_report_store.py",
-      "modules/studio-archive/vendor/modules/vera_assurance/archive_paths.py",
-      "modules/studio-archive/vendor/modules/vera_assurance/contracts.py",
-      "modules/studio-archive/vendor/modules/vera_assurance/recovery.py",
-      "vendor/modules/vera_assurance/archive_paths.py",
-      "vendor/modules/vera_assurance/contracts.py",
-      "vendor/modules/vera_assurance/recovery.py"
-    ],
-    "comparison": "Compared the complete compiled course with the exact historical snapshot matching the previous reviewed digest. Every field except sources is identical, including all localized lessons, input identities, requests, checkpoints, expected results and timing.",
-    "source_scope": "Shared Archive root and lowercase product folders, product-owned views and source access, shared Vera Archive UI and adapters, and the previously authorized Vera search and Clara UI/media releases. These source changes are reviewed in PR 1008; their regression and package evidence is separate from historical editorial judgments.",
-    "execution_evidence": "GitHub Actions run 43949658512, job 133594447114 at 664990876e4d1e6bb7416d38f6507e395ddd0a6c: 1752 tests passed, 3 skipped, 85.05% coverage. Retained teaching-native.xml binds the actual localized demo/practice cases to the current compiled course digests.",
-    "limits": "Preserves prior named editorial and output-artifact judgments. This source-binding comparison does not assert new human learner, visual, installed-host or professional acceptance. The unchanged release verifier must pass against the retained actual JUnit evidence and fresh CI."
-  },
-  "explicit_runtime_source_binding_review_20261119": {
-    "reviewer": "Codex /root - bounded source compatibility review",
-    "reviewed_at": "2026-11-19T10:45:47.751696+00:00",
-    "review_record": "docs/acceptance/lucia-runtime-course-source-review-2026-11-19.json",
-    "reviewed_ancestor_commit": "d8ddc3aa902b5f6c3dbf5967ca468b37b28b2e87",
-    "previous_course_sha256": "ba44e3bd937d5cdf625fc3e8f65173709a453c117bda253bdbb672b69c3b0663",
-    "course_sha256": "aeb77fe0de1c828612685f0bfcd7516734de9ffa559096fe00cb4f7581b5ef48",
-    "authored_content_unchanged": true,
-    "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
   }
 }

@@ -713,7 +713,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "e3174b6b1ecac2ddf1d0a27e99c988893a22d6ff4c59be840dd956448e038669",
+      "sha256": "847cc5475ecd664a75da92276cf23290724126d938097a7995a5c79e04d2fb0a",
       "languages": [
         "it",
         "en",
@@ -993,7 +993,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "473d898fa76e19e7a5074e34e44db7126f85813a23bb7356645b320a74874347",
+      "sha256": "8e3ea7bfb2155d933cfa386d71c134fe5b4655930855e6b57d9a335f1c99cd31",
       "languages": [
         "it",
         "en",
@@ -1021,7 +1021,7 @@
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "eef471d40402544a145a724c1ccc6a19f4cce819f0fe3b2d9153ffe9f101f0d3",
+      "sha256": "d5bf5ce8e9737e6c5ee55d5e7e1d22672dbf27aad07887eb7fb93e64550bc3e4",
       "languages": [
         "it",
         "en",

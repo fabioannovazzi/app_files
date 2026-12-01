@@ -1192,8 +1192,8 @@
   "review": {
     "basis": "external_boundary_review_of_shared_service_source",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "dbfc1e7342217f644b9197ff37ee1ad49fdb199538996a688ecce9b49a468a92",
-    "reviewed_at": "2026-11-14"
+    "source_fingerprint": "b1d22aa31cc5950cdaf3b0abbf6fbad4495e77437bdc50d5da26cff471a1588e",
+    "reviewed_at": "2026-12-01"
   },
   "governed_repository_paths": [
     "scripts/serve_review_workbench.py",

@@ -401,3 +401,56 @@ def test_begin_without_origin_does_not_claim_an_older_chat_is_current(
         )["revision"]
         == repaired["revision"]
     )
+
+
+def test_batch_preparation_leaves_the_coordinator_out_of_conversation_links(
+    registry_workspace,
+):
+    env, root, _, _, client_id, _ = registry_workspace
+    ledger = _load_customer_ledger()
+    folder = root / "Cliente Beta"
+    engagement_id = ledger.create_engagement(folder, client_id, "Prepared case")[
+        "engagement_id"
+    ]
+    coordinator = "11111111-1111-4111-8111-111111111111"
+    args = {
+        "client_id": client_id,
+        "engagement_id": engagement_id,
+        "workflow_id": "business-planning",
+        "purpose": "Prepare a business plan",
+    }
+    preparation = {**args, "defer_conversation_link": True}
+    deferred = native_call(
+        {**env, "CODEX_THREAD_ID": coordinator}, "vera_incarico_begin", preparation
+    )
+    assert deferred["conversation_link_status"] == "deferred"
+    assert deferred["conversation_linked"] is False
+    assert deferred["conversations"] == []
+
+    origin = {
+        "host": "codex",
+        "thread_id": "22222222-2222-4222-8222-222222222222",
+        "title": "Prepare the business plan",
+        "url": "",
+    }
+    with pytest.raises(ValueError, match="Choose either deferred linking"):
+        native_call(
+            env,
+            "vera_incarico_begin",
+            {**preparation, "originating_conversation": origin},
+        )
+    started = native_call(
+        env, "vera_incarico_begin", {**args, "originating_conversation": origin}
+    )
+    assert started["conversation_link_status"] == "linked"
+    assert started["conversations"] == [origin]
+    retried = native_call(
+        {**env, "CODEX_THREAD_ID": coordinator}, "vera_incarico_begin", preparation
+    )
+    assert retried["revision"] == started["revision"]
+    assert retried["conversations"] == [origin]
+    pages = list((folder / "vera" / "Pratiche").glob(f"*--{engagement_id}/Indice.html"))
+    assert len(pages) == 1
+    html = pages[0].read_text(encoding="utf-8")
+    assert coordinator not in html
+    assert f"codex://threads/{origin['thread_id']}" in html
