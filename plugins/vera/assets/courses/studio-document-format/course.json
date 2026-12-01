@@ -810,7 +810,7 @@
     {
       "path": "scripts/local_courses.py",
       "repository_path": "plugins/vera/scripts/local_courses.py",
-      "sha256": "9639c147bfe8eb22231f3323267a744f6d63481d4ba571a93f1bd1859af8950d"
+      "sha256": "841c7173d7e628d456033b8b1c1fec6168bb03d936287c60b91f878bed758fa6"
     },
     {
       "path": "scripts/local_onboarding.py",

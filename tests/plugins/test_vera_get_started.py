@@ -120,3 +120,39 @@ def test_setup_is_the_first_row_in_the_vera_course_table():
     for link in Page(catalogue).links:
         if link and "get-started/" in link:
             assert (ROOT / link.lstrip("/")).is_file()
+
+
+def test_native_archive_setup_is_first_and_exposes_the_read_only_lesson():
+    import json
+    import subprocess
+    import sys
+
+    command = [sys.executable, str(ROOT / "plugins/vera/scripts/local_courses.py")]
+    catalogue = json.loads(subprocess.check_output([*command, "list"], text=True))
+    setup, *prepared = catalogue
+    assert setup["workflow"] == "set-up-studio-archive"
+    assert setup["titles"]["it"] == "Configura Studio Archive"
+    assert setup["execution"] == {"mode": "guided_archive_setup"}
+    assert any(course["workflow"] == "studio-archive" for course in prepared)
+    for language in setup["languages"]:
+        shown = json.loads(
+            subprocess.check_output(
+                [
+                    *command,
+                    "show",
+                    "--workflow",
+                    setup["workflow"],
+                    "--language",
+                    language,
+                ],
+                text=True,
+            )
+        )
+        assert shown["content"]["title"] == setup["titles"][language]
+        assert shown["content"]["what_text"] and shown["content"]["how_text"]
+        assert shown["files"] == []
+    reference = (
+        ROOT / "plugins/vera/skills/learn-with-vera/references/archive-setup-course.md"
+    )
+    plan = reference.read_text(encoding="utf-8")
+    assert plan.index("End this turn") < plan.index("call `setup_studio_archive`")
