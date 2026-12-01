@@ -60,7 +60,7 @@ def render(destination: Path, *, preview: bool = False, public: bool = False) ->
     (destination / "workflow-theme.css").write_text(
         THEME_PATH.read_text(), encoding="utf-8"
     )
-    archive_setup = render_archive_setup(destination)
+    archive_setup = render_archive_setup(ROOT, destination)
     introduction = render_introduction(ROOT, destination)
     sections = []
     for product in ("vera", "clara", "lucia"):

@@ -11,13 +11,15 @@ from course_start import COPY
 from get_started import LANGUAGES
 
 
-def render_archive_setup(destination: Path) -> str:
+def render_archive_setup(root: Path, destination: Path) -> str:
     """Teach the real folder setup without starting a fictional workflow."""
-    source = Path(__file__).with_name("archive_setup.json")
+    source = root / "plugins/vera/skills/learn-with-vera/references/archive-setup.json"
     locales = json.loads(source.read_text(encoding="utf-8"))
     if locales.keys() != LANGUAGES.keys():
         raise ValueError("Studio Archive setup requires all five catalogue languages")
-    shutil.copyfile(source.with_suffix(".css"), destination / "archive-setup.css")
+    shutil.copyfile(
+        Path(__file__).with_suffix(".css"), destination / "archive-setup.css"
+    )
     links = []
     for language, language_name in LANGUAGES.items():
         copy = locales[language]

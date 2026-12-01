@@ -19,7 +19,10 @@ what they already told you; one useful follow-up is enough when the goal is clea
 An existing user's current interests take priority over an old profile. Skip
 the interview if requested. Do not collect client identifiers or credentials.
 
-Read the installed Vera workflow catalogue and `local_courses.py list`. Suggest
+Read the installed Vera workflow catalogue and `local_courses.py list`. The
+first catalogue entry, Configura Studio Archive, is its own same-chat setup
+course. If the learner selects it, follow `archive-setup-course.md` in Codex.
+For the general introduction's prepared exercise, suggest
 3–4 distinct relevant operational workflows with supported kits in the user's
 language, each with its plain name and concrete output. Apply the specialist's
 jurisdiction and input scope; language alone does not establish jurisdiction.
