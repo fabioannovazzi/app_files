@@ -93,9 +93,9 @@
   },
   "review": {
     "basis": "external_boundary_review_of_workflow_source",
-    "reviewed_at": "2026-11-04",
+    "reviewed_at": "2026-12-01",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "73e5771697dbbe1d2c983594a0ab2a3373c7583a6e9b098972608e198074e884"
+    "source_fingerprint": "43f023f5a285cf15dc9ef38b54c06354fff41c54d80ac45f2ee0455b68b6c214"
   },
   "role": "workflow",
   "runtime_profiles": [

@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
   "root": "/Users/fabio/Documents/Codex/2026-11-24/ca/work/vera-lipe-deploy/plugins/vera",
-  "version": "0.1.668",
-  "captured_at": "2026-11-26T16:05:15.378404+00:00",
-  "catalogue_fingerprint": "c58a18d5bcf71d574add02019104055ab510914da55259e2dac7b35ba694d15a",
-  "manifest_sha256": "4e6b51dddd27d634eebd390bf7222482afc1d38141f24aa3f451ed84061b7c3a",
+  "version": "0.1.673",
+  "captured_at": "2026-12-01T19:21:07.380318+00:00",
+  "catalogue_fingerprint": "9d4143b0bcb03daf17d1c3e3be04bf9348615ab7d08e74785bd7adddf83cb275",
+  "manifest_sha256": "64d3ab149089f65c9e35c96a1af60ff08765f57f74e073fb9c4001c040472df4",
   "entries": [
     {
       "function_id": "adeguati-assetti",

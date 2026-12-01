@@ -87,9 +87,9 @@
   ],
   "public_explanations": {},
   "review": {
-    "reviewed_at": "2026-11-14",
+    "reviewed_at": "2026-12-01",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "8d382c9cd2880425996a9ef9526bbc1c075f918d3ea05c573ce2c8c0c892e7a7"
+    "source_fingerprint": "caf4dff2754b16d5d0eeebc57e7c1f90b2ca865d2bab79919931e4bd76d948f7"
   }
 }

@@ -2737,6 +2737,45 @@ def test_transfer_changed_after_check_cannot_register_an_input(
     )
 
 
+def test_mcp_can_defer_chat_association_during_batch_setup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    studio = tmp_path / "studio"
+    (studio / "Fictional client").mkdir(parents=True)
+    state_dir = tmp_path / "state"
+
+    def call(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        response = _mcp_tool(name, arguments, state_dir=state_dir)
+        assert not response["isError"], response
+        return response["structuredContent"]
+
+    configured = call("configure_studio_archive", {"archive_root": str(studio)})
+    client = call(
+        "configure_studio_archive_client",
+        {
+            "scope_id": configured["scopes"][0]["scope_id"],
+            "legal_names": ["Fictional client"],
+        },
+    )["client"]
+    created = call(
+        "create_studio_client_engagement",
+        {"client_id": client["client_id"], "engagement_label": "Batch-prepared case"},
+    )["engagement"]
+    monkeypatch.setenv("CODEX_THREAD_ID", "11111111-1111-4111-8111-111111111111")
+    result = call(
+        "begin_studio_incarico",
+        {
+            "client_id": client["client_id"],
+            "engagement_id": created["engagement_id"],
+            "workflow_id": "business-planning",
+            "purpose": "Prepare the requested work",
+            "defer_conversation_link": True,
+        },
+    )
+    assert result["conversation_link_status"] == "deferred"
+    assert result["conversations"] == []
+
+
 def test_mcp_lists_strict_local_tools(tmp_path: Path) -> None:
     response = _mcp_request(
         {

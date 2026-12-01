@@ -2693,15 +2693,24 @@ def begin_studio_incarico(
     purpose: str,
     *,
     originating_conversation: dict[str, str] | None = None,
+    defer_conversation_link: bool = False,
     state_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Bind one job and its draft area before model or engine work begins."""
+    if defer_conversation_link and originating_conversation is not None:
+        raise ArchiveError(
+            "Choose either deferred linking or an originating conversation."
+        )
     folder = Path(
         get_studio_client_folder(client_id, state_dir=state_dir)["client_folder"][
             "client_root"
         ]
     )
-    if originating_conversation is None and os.environ.get("CODEX_THREAD_ID"):
+    if (
+        not defer_conversation_link
+        and originating_conversation is None
+        and os.environ.get("CODEX_THREAD_ID")
+    ):
         originating_conversation = {
             "host": "codex",
             "thread_id": os.environ["CODEX_THREAD_ID"],
@@ -2714,6 +2723,12 @@ def begin_studio_incarico(
         )
     except ledger.LedgerError as exc:
         raise ArchiveError(str(exc)) from exc
+    if defer_conversation_link:
+        result["conversation_link_status"] = "deferred"
+        result["conversation_link_action"] = (
+            "The chat that performs the assignment must repeat begin with its verified "
+            "originating_conversation before starting substantive work."
+        )
     return {"client_id": client_id, "engagement_id": engagement_id, **result}
 
 

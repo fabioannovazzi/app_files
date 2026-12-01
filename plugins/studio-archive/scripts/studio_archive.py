@@ -240,6 +240,7 @@ def _parser() -> argparse.ArgumentParser:
     for flag in ("client-id", "engagement-id", "workflow-id", "purpose"):
         begin_incarico.add_argument("--" + flag, required=True)
     begin_incarico.add_argument("--originating-conversation-json")
+    begin_incarico.add_argument("--defer-conversation-link", action="store_true")
     publish_result = subparsers.add_parser("publish-incarico-result")
     for flag in (
         "client-id",
@@ -552,6 +553,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
                     if args.originating_conversation_json
                     else None
                 ),
+                defer_conversation_link=args.defer_conversation_link,
             )
         elif args.command == "publish-incarico-result":
             result = publish_studio_incarico_result(

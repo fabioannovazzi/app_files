@@ -88,6 +88,7 @@ def dispatch(
             args["workflow_id"],
             args["purpose"],
             originating_conversation=args.get("originating_conversation"),
+            defer_conversation_link=args.get("defer_conversation_link", False),
         )
     if tool in {"vera_incarico_publish_result", "vera_incarico_reuse_result"}:
         if not reviewer():
