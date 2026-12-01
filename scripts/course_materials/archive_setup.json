@@ -15,12 +15,14 @@
     "setup": "Collega il tuo archivio",
     "steps": [
       "Individua la cartella principale che contiene già le cartelle dei tuoi clienti. Può essere locale, oppure condivisa e accessibile sul computer.",
-      "Apri Vera in Codex Desktop e invia la richiesta qui sotto. Nella finestra di scelta seleziona la cartella principale dello studio.",
+      "Quando sei pronto, dillo a Vera. Nella finestra di scelta seleziona la cartella principale dello studio.",
       "Controlla che Vera confermi il collegamento e riconosca le cartelle cliente attese. La cartella scelta diventa l’archivio dello studio per le nuove chat."
     ],
     "prompt_label": "Richiesta da inviare a Vera",
-    "prompt": "Vera, aiutami a configurare Studio Archive per il mio studio. Apri la finestra di scelta così posso collegare la cartella principale che contiene già le cartelle dei clienti. Dopo la scelta, verifica che l’archivio sia collegato e dimmi quante cartelle cliente riconosce.",
-    "finish": "Hai finito quando Vera conferma il collegamento e riconosci nell’archivio le cartelle cliente che ti aspetti."
+    "prompt": "Vera, avvia il corso Configura Studio Archive. Prima spiegami che cos’è e come funziona. Aspetta che ti dica che sono pronto prima di aprire la finestra di scelta.",
+    "finish": "Hai finito quando Vera conferma il collegamento e riconosci nell’archivio le cartelle cliente che ti aspetti.",
+    "launch_title": "Avvia il corso in Codex",
+    "launch_intro": "Apri una nuova chat con Vera in Codex Desktop, poi copia e invia questo messaggio."
   },
   "en": {
     "title": "Set up Studio Archive",
@@ -38,12 +40,14 @@
     "setup": "Connect your own archive",
     "steps": [
       "Locate the main folder that already contains your client folders. It can be stored locally or shared and accessible on your computer.",
-      "Open Vera in Codex Desktop and send the request below. When the folder chooser opens, select your firm’s main folder.",
+      "When you are ready, tell Vera. In the folder chooser, select your firm’s main folder.",
       "Check that Vera confirms the connection and recognises the client folders you expect. The folder you selected becomes your firm’s archive for new chats."
     ],
     "prompt_label": "Request to send to Vera",
-    "prompt": "Vera, help me set up Studio Archive for my firm. Open the folder chooser so I can connect the main folder that already contains our client folders. After I select it, verify that the archive is connected and tell me how many client folders you recognise.",
-    "finish": "You’re done when Vera confirms the connection and you recognise the client folders you expect to see."
+    "prompt": "Vera, start the Set up Studio Archive course. First explain what it is and how it works. Wait until I say I am ready before opening the folder chooser.",
+    "finish": "You’re done when Vera confirms the connection and you recognise the client folders you expect to see.",
+    "launch_title": "Start the course in Codex",
+    "launch_intro": "Open a new chat with Vera in Codex Desktop, then copy and send this message."
   },
   "fr": {
     "title": "Configurer Studio Archive",
@@ -61,12 +65,14 @@
     "setup": "Connectez votre propre archive",
     "steps": [
       "Repérez le dossier principal qui contient déjà vos dossiers clients. Il peut être local ou partagé et accessible sur votre ordinateur.",
-      "Ouvrez Vera dans Codex Desktop et envoyez la demande ci-dessous. Dans le sélecteur, choisissez le dossier principal du cabinet.",
+      "Quand vous êtes prêt, dites-le à Vera. Dans le sélecteur, choisissez le dossier principal du cabinet.",
       "Vérifiez que Vera confirme la connexion et reconnaît les dossiers clients attendus. Le dossier choisi devient l’archive du cabinet pour les nouvelles conversations."
     ],
     "prompt_label": "Demande à envoyer à Vera",
-    "prompt": "Vera, aide-moi à configurer Studio Archive pour mon cabinet. Ouvre le sélecteur pour que je puisse connecter le dossier principal qui contient déjà nos dossiers clients. Après mon choix, vérifie que l’archive est connectée et indique-moi combien de dossiers clients tu reconnais.",
-    "finish": "La configuration est terminée lorsque Vera confirme la connexion et que vous reconnaissez les dossiers clients attendus."
+    "prompt": "Vera, lance le cours Configurer Studio Archive. Explique-moi d’abord ce que c’est et comment ça fonctionne. Attends que je te dise que je suis prêt avant d’ouvrir le sélecteur de dossiers.",
+    "finish": "La configuration est terminée lorsque Vera confirme la connexion et que vous reconnaissez les dossiers clients attendus.",
+    "launch_title": "Lancer le cours dans Codex",
+    "launch_intro": "Ouvrez une nouvelle conversation avec Vera dans Codex Desktop, puis copiez et envoyez ce message."
   },
   "de": {
     "title": "Studio Archive einrichten",
@@ -84,12 +90,14 @@
     "setup": "Das eigene Archiv verbinden",
     "steps": [
       "Suchen Sie den Hauptordner, der bereits Ihre Mandantenordner enthält. Er kann lokal gespeichert oder freigegeben und auf Ihrem Computer zugänglich sein.",
-      "Öffnen Sie Vera in Codex Desktop und senden Sie die Anfrage unten. Wählen Sie im Dialog den Hauptordner der Kanzlei.",
+      "Sagen Sie Vera, wenn Sie bereit sind. Wählen Sie dann in der Ordnerauswahl den Hauptordner Ihrer Kanzlei.",
       "Prüfen Sie, ob Vera die Verbindung bestätigt und die erwarteten Mandantenordner erkennt. Der gewählte Ordner gilt als Kanzleiarchiv für neue Chats."
     ],
     "prompt_label": "Anfrage an Vera",
-    "prompt": "Vera, hilf mir, Studio Archive für meine Kanzlei einzurichten. Öffne die Ordnerauswahl, damit ich den Hauptordner mit unseren vorhandenen Mandantenordnern verbinden kann. Prüfe nach meiner Auswahl die Verbindung und sag mir, wie viele Mandantenordner du erkennst.",
-    "finish": "Die Einrichtung ist abgeschlossen, wenn Vera die Verbindung bestätigt und Sie die erwarteten Mandantenordner wiedererkennen."
+    "prompt": "Vera, starte den Kurs Studio Archive einrichten. Erkläre mir zuerst, was Studio Archive ist und wie es funktioniert. Warte, bis ich bereit bin, bevor du die Ordnerauswahl öffnest.",
+    "finish": "Die Einrichtung ist abgeschlossen, wenn Vera die Verbindung bestätigt und Sie die erwarteten Mandantenordner wiedererkennen.",
+    "launch_title": "Kurs in Codex starten",
+    "launch_intro": "Öffnen Sie in Codex Desktop einen neuen Chat mit Vera. Kopieren und senden Sie dann diese Nachricht."
   },
   "es": {
     "title": "Configurar Studio Archive",
@@ -107,11 +115,13 @@
     "setup": "Conecta tu propio archivo",
     "steps": [
       "Localiza la carpeta principal que ya contiene las carpetas de tus clientes. Puede estar guardada en el equipo o compartida y accesible desde él.",
-      "Abre Vera en Codex Desktop y envía la petición de abajo. Cuando se abra el selector, elige la carpeta principal de tu despacho.",
+      "Cuando estés listo, díselo a Vera. En el selector, elige la carpeta principal de tu despacho.",
       "Comprueba que Vera confirma la conexión y reconoce las carpetas de clientes que esperas. La carpeta elegida pasa a ser el archivo del despacho para las conversaciones nuevas."
     ],
     "prompt_label": "Petición para enviar a Vera",
-    "prompt": "Vera, ayúdame a configurar Studio Archive para mi despacho. Abre el selector para que pueda conectar la carpeta principal que ya contiene las carpetas de nuestros clientes. Después de que la elija, verifica la conexión e indícame cuántas carpetas de clientes reconoces.",
-    "finish": "Has terminado cuando Vera confirma la conexión y reconoces las carpetas de clientes que esperabas ver."
+    "prompt": "Vera, inicia el curso Configurar Studio Archive. Primero explícame qué es y cómo funciona. Espera a que te diga que estoy listo antes de abrir el selector de carpetas.",
+    "finish": "Has terminado cuando Vera confirma la conexión y reconoces las carpetas de clientes que esperabas ver.",
+    "launch_title": "Iniciar el curso en Codex",
+    "launch_intro": "Abre un chat nuevo con Vera en Codex Desktop. Copia y envía este mensaje."
   }
 }

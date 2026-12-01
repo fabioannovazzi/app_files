@@ -39,6 +39,14 @@ def render_archive_setup(destination: Path) -> str:
             '<script defer src="../../../course-start.js"></script></head><body class="archive-setup" data-vera-course-mode="self-guided">'
             f'<header class="masthead"><b>Vera</b><a href="../../../index.html#studio-archive-setup">← {text["back"]}</a></header><main>'
             f'<div class="hero"><h1>{text["title"]}</h1><p class="lead">{text["lead"]}</p></div>'
+            '<section class="archive-launch" aria-labelledby="archive-launch">'
+            f'<h2 id="archive-launch">{text["launch_title"]}</h2><p>{text["launch_intro"]}</p>'
+            f'<label for="archive-request">{text["prompt_label"]}</label>'
+            f'<textarea id="archive-request" rows="4" readonly>{text["prompt"]}</textarea>'
+            '<button type="button" data-copy-target="archive-request" data-copy-status="archive-copy-status"'
+            f' data-copied="{html.escape(controls["copied"], quote=True)}" data-fallback="{html.escape(controls["fallback"], quote=True)}">'
+            f'{html.escape(controls["button"])}</button><p id="archive-copy-status" role="status"></p>'
+            "</section>"
             '<div class="archive-story">'
             f'<section aria-labelledby="archive-what"><h2 id="archive-what">{text["what"]}</h2><p>{text["what_text"]}</p></section>'
             f'<section aria-labelledby="archive-how"><h2 id="archive-how">{text["how"]}</h2><p>{text["how_text"]}</p></section>'
@@ -52,11 +60,6 @@ def render_archive_setup(destination: Path) -> str:
             f'<details name="folder-choice"><summary>Verdi S.r.l.</summary><p>{text["try_again"]}</p></details>'
             "</div></section>"
             f'<section class="archive-connect" aria-labelledby="archive-connect"><h2 id="archive-connect">{text["setup"]}</h2><ol>{steps}</ol>'
-            f'<label for="archive-request">{text["prompt_label"]}</label>'
-            f'<textarea id="archive-request" rows="6" readonly>{text["prompt"]}</textarea>'
-            '<button type="button" data-copy-target="archive-request" data-copy-status="archive-copy-status"'
-            f' data-copied="{html.escape(controls["copied"], quote=True)}" data-fallback="{html.escape(controls["fallback"], quote=True)}">'
-            f'{html.escape(controls["button"])}</button><p id="archive-copy-status" role="status"></p>'
             f'<p class="archive-finish">{text["finish"]}</p></section></main></body></html>',
             encoding="utf-8",
         )
@@ -67,7 +70,6 @@ def render_archive_setup(destination: Path) -> str:
         '<tr id="studio-archive-setup" data-vera-course-mode="self-guided">'
         f'<td>{html.escape(locales["it"]["title"])}</td>'
         "<td>Scopri che cos’è Studio Archive, come funziona e come collegare "
-        "la cartella principale del tuo studio.</td><td>"
-        + " · ".join(links)
-        + "</td></tr>"
+        "la cartella principale del tuo studio. La lezione include il messaggio "
+        "per iniziare in Codex.</td><td>" + " · ".join(links) + "</td></tr>"
     )
