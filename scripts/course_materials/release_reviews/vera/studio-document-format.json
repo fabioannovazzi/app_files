@@ -1,4 +1,11 @@
 {
+  "deferred_archive_chat_source_binding_20261201": {
+    "previous_course_sha256": "eef471d40402544a145a724c1ccc6a19f4cce819f0fe3b2d9153ffe9f101f0d3",
+    "current_course_sha256": "d5bf5ce8e9737e6c5ee55d5e7e1d22672dbf27aad07887eb7fb93e64550bc3e4",
+    "reviewed_at": "2026-12-01",
+    "reviewer": "Codex",
+    "scope": "Complete course content was compared with main. Only source bindings changed. Archive batch preparation can defer chat association without changing lesson inputs, text, execution or expected outputs. Existing editorial judgments and evidence are retained. Fresh native teaching CI is required."
+  },
   "archive_boundary_extension_source_review_20261027": {
     "content_review": "Complete course JSON excluding source fingerprints is unchanged. Existing learner/editorial evidence is preserved; no new learner or installed-plugin acceptance is asserted.",
     "course_sha256": "8443673c956c865129b795f0333fb4ce2a0125e5d274b9a1967e76d8c6150231",
@@ -334,7 +341,7 @@
     "reviewer": "Codex /root - bounded report output source review",
     "source_review": "Inspected report-builder Markdown omission repair, compact-table pagination and continuous audit appendix; numeric review, source capture and integrity validation unchanged. The component version advances to0.1.47. Shared studio-format preview code calls the same renderer. Full compiled course comparison shows only source inventory changes; original editorial judgments and outputs remain historical. Fresh current-digest localized execution remains required."
   },
-  "course_sha256": "eef471d40402544a145a724c1ccc6a19f4cce819f0fe3b2d9153ffe9f101f0d3",
+  "course_sha256": "d5bf5ce8e9737e6c5ee55d5e7e1d22672dbf27aad07887eb7fb93e64550bc3e4",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "e81595cc138fcea68e0681c56ccbfec5f965b2ecb1cfd9e5a7ce7fcce18d72cf",

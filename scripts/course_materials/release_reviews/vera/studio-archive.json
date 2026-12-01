@@ -1,4 +1,11 @@
 {
+  "deferred_archive_chat_source_binding_20261201": {
+    "previous_course_sha256": "473d898fa76e19e7a5074e34e44db7126f85813a23bb7356645b320a74874347",
+    "current_course_sha256": "8e3ea7bfb2155d933cfa386d71c134fe5b4655930855e6b57d9a335f1c99cd31",
+    "reviewed_at": "2026-12-01",
+    "reviewer": "Codex",
+    "scope": "Complete course content was compared with main. Only source bindings changed. Archive batch preparation can defer chat association without changing lesson inputs, text, execution or expected outputs. Existing editorial judgments and evidence are retained. Fresh native teaching CI is required."
+  },
   "archive_boundary_extension_source_review_20261027": {
     "content_review": "Complete course JSON excluding source fingerprints is unchanged. Existing learner/editorial evidence is preserved; no new learner or installed-plugin acceptance is asserted.",
     "course_sha256": "5a11623b2fb9a2d0b54e204dc508971cb30d97343174f9189c7e1aa293415129",
@@ -392,7 +399,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "473d898fa76e19e7a5074e34e44db7126f85813a23bb7356645b320a74874347",
+  "course_sha256": "8e3ea7bfb2155d933cfa386d71c134fe5b4655930855e6b57d9a335f1c99cd31",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "5a4df060961e211259f272a9c309f1b2b4f3cda9d161b25b2e7f6a2a734aea2d",

@@ -65,6 +65,11 @@ engine work, model generation or delegation. Read `vera_incarico_read`, then cal
 workflow resolved from that request. Include `originating_conversation` from the
 actual user-visible host chat (host, thread_id, title, url), verified with the host
 reader. Begin saves it with the assignment, preserving earlier links on retries.
+For batch preparation before the substantive chats exist, call begin with
+`defer_conversation_link: true` and omit `originating_conversation` (CLI:
+`--defer-conversation-link`). The `deferred` response leaves the coordinator
+chat out. Each substantive chat repeats begin with its own verified identity
+before doing the work.
 When supplied directly by the host, `CODEX_THREAD_ID` is captured automatically;
 the Archive session ID is never a chat ID. If the service cannot see host identity,
 pass the actual chat identity explicitly instead of leaving the link until later.
