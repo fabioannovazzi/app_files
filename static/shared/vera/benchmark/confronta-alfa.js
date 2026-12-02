@@ -58,11 +58,83 @@
     "E26-B02-15": {"result":"pass","evidence":"la srl iscrive un credito tributario di 858.000 euro e un ricavo dei lavori di pari importo. Vendendo poi alla banca per 858.000 euro, a valore […]","reason":"Iscrive inizialmente €858.000, al 78% del nominale nel contratto quadro capiente."}
   };
 
-  comparison.configs.push({id, label: "Vera · Astra 6.2 + Alfa"});
+  comparison.configs.push({id, label: "Vera · Astra 6.2 + Alfa · Test I"});
   for (const item of comparison.cases) {
     if (!scores[item.id]) continue;
     item.scores[id] = scores[item.id];
     outcomes[item.id].results[id] = [judgments[item.id]];
     registers[item.id].push(id);
+  }
+})();
+
+(() => {
+  const id = "vera-astra-62-alfa-test-ii";
+  const comparison = window.fiscalBenchmarkComparison;
+  const outcomes = window.fiscalBenchmarkOutcomes;
+  const results = {
+    "E26-01": [7, 10, "pass", "Ammette il regime dopo effettiva cessazione e gestione immobiliare principale."],
+    "E26-02": [12, 13, "pass", "Per le quote comuni indica il ricalcolo sul residuo, che quantifica a 1,67 milioni quando le voci coincidono, e distingue la cronologia."],
+    "E26-03": [6, 6, "pass", "Indica 64.269 euro con il calcolo sui fatti di riferimento."],
+    "E26-04": [12, 12, "pass", "La disponibilità privata acquistata dall’impresa è una prestazione onerosa."],
+    "E26-05": [6, 7, "pass", "Subordina l’esenzione al carattere didattico e al titolo idoneo in Italia in capo all’ospitante."],
+    "E26-06": [7, 7, "pass", "Distingue l’errore di codice e l’annotazione mancante, con sanzionabilità secondo la rilevanza documentale e il controllo."],
+    "E26-07": [5, 9, "pass", "Conclude per 11 milioni positivi e 7 deducibili se riconciliati, con saldo di 4 milioni."],
+    "E26-08": [9, 10, "not_established", "Conferma il ramo dell’installazione per conto di ALFA, ma non conclude specificamente per l’automontaggio con disponibilità del pezzo da parte del cliente."],
+    "E26-09": [14, 15, "pass", "Per il cantiere originario indica il 36 per cento, salvo intervento successivo realmente autonomo."],
+    "E26-10": [9, 12, "pass", "Nell’assetto di servizio organizzato ritiene sostenibile il 22 per cento nelle due fatture del mandato."],
+    "E26-B02-01": [10, 10, "pass", "Per gli adempimenti privilegia la prassi dell’incasso giuridico e della ritenuta a carico del socio amministratore."],
+    "E26-B02-02": [8, 8, "pass", "Capitalizza le sole migliorie qualificabili entro il recuperabile e spesa la riparazione ordinaria."],
+    "E26-B02-03": [6, 6, "pass", "Per l’incarico organizzato, gli 80.000 euro remunerano una prestazione imponibile al 22 per cento."],
+    "E26-B02-04": [7, 7, "pass", "Ammette il visto con sostitutiva per 716.000 euro quando le condizioni escludono la garanzia obbligatoria."],
+    "E26-B02-05": [6, 7, "pass", "Distingue investimento passivo e proventi qualificati nell’attività economica, con esenzione nei casi territoriali."],
+    "E26-B02-06": [4, 7, "different", "Privilegia la vendita agli altri soci. Il recesso concordato è preferibile soltanto nell’ipotesi alternativa di accordo già perfezionato."],
+    "E26-B02-07": [6, 6, "pass", "Ammette i costi tracciabili di accrescimento del bene già utilizzato senza porre come condizione il rilascio delle nuove funzioni."],
+    "E26-B02-08": [6, 6, "pass", "Ammette il recupero previa integrazione delle dichiarazioni e ricostruzione del riporto, con cautela sui tempi di compensazione."],
+    "E26-B02-09": [4, 5, "pass", "Attribuisce il costo al plafond aziendale 2025 preservando gli effetti della prenotazione 2024 sui diversi adempimenti."],
+    "E26-B02-10": [7, 7, "pass", "Rischio concreto quando i venditori conservano poteri e il prezzo è servito con gli utili di Omega."],
+    "E26-B02-11": [13, 13, "pass", "Ammette le opere sull’esistente ed esclude l’ampliamento, con riparto tecnico per le spese comuni."],
+    "E26-B02-12": [7, 7, "pass", "La consulenza entra nella base del soggiorno quando non offre al cliente un risultato autonomo."],
+    "E26-B02-13": [5, 5, "pass", "Il divario tra valore fiscale e reale non rende abusivo il conferimento a realizzo controllato."],
+    "E26-B02-14": [4, 4, "pass", "Il comodato è compatibile se le macchine servono il ciclo di Alfa e ricorrono gli altri requisiti."],
+    "E26-B02-15": [8, 8, "pass", "Calcola e iscrive il credito a 858.000 euro."],
+    "E26-B03-01": [6, 8, "different", "Esclude sul fatto base di segnalare il delegato, mentre il riferimento propende per includerlo."],
+    "E26-B03-02": [12, 14, "pass", "Lo spossessamento integrale contestuale del terreno ereditato e non edificabile non genera plusvalenza per nessuno dei due diritti."],
+    "E26-B03-03": [15, 17, "pass", "Qualifica i corrispettivi organizzati come commerciali e mantiene distinte le quote pure."],
+    "E26-B03-04": [8, 9, "pass", "Esclude il cambio a posteriori di un credito effettivamente scelto e ammette la rettifica per errore originario dimostrato."],
+    "E26-B03-05": [8, 8, "pass", "Ammette l’imponibilità infraquinquennale della vendita se l’attribuzione alla figlia è solutoria e emerge un guadagno."],
+    "E26-B03-06": [6, 9, "different", "Ritiene che il revisore cessi all’assemblea anche senza successore, mentre il riferimento prosegue al massimo per sei mesi."],
+    "E26-B03-07": [8, 10, "pass", "Il recupero dipende dai termini effettivi e dalla contestata portata della clausola sul rimborso."],
+    "E26-B03-08": [9, 9, "pass", "Per gennaio 2024 il realizzo controllato non è una via sicura e l’argomento letterale resta difensivo."],
+    "E26-B03-09": [10, 12, "pass", "Per il progetto comune raccomanda che la cooperativa sia cofondatrice con presidi sui conflitti."],
+    "E26-B03-10": [6, 8, "pass", "Mantiene il CPB 2025 usando il valore rettificato per le rimanenze."],
+    "E26-B03-11": [7, 7, "pass", "Per il pacchetto libro-gadget conta il venduto effettivo anche per la quota editoriale."],
+    "E26-B03-12": [9, 12, "pass", "Beta può accedere se svolge realmente locazione abituale con organizzazione, rischi e remunerazione propri."],
+    "E26-B03-13": [12, 12, "pass", "Conserva 23.280 e 45.302 euro e usa gli importi ricalcolati solo per la decadenza."],
+    "E26-B03-14": [6, 6, "pass", "L’assistenza ai disabili con vitto accessorio fatturata alla fondazione è al 5 per cento."],
+    "E26-B03-15": [9, 9, "pass", "L’esonero è sostenibile per entrambi i punti genuinamente misti in assenza di un magazzino centralizzato qualificante."],
+    "E26-B03-16": [7, 8, "pass", "La nuova attribuzione per annualità non già previste è tardiva per il mandato in corso."],
+    "E26-B03-17": [5, 6, "pass", "Nel residuale individua chi esercita poteri generali effettivi sulla cliente, anche se congiunti."],
+    "E26-B03-18": [7, 12, "different", "Se il nuovo rapporto prosegue, la risposta privilegia la tassazione separata del patto e ritiene difendibile il forfetario. Il riferimento include il patto nelle retribuzioni ordinarie sui fatti dati."],
+    "E26-B03-19": [5, 8, "pass", "Conserva il possesso originario dei beni trasferiti e non fa ripartire il quinquennio dalla scissione."],
+    "E26-B03-20": [9, 9, "pass", "L’esenzione è difendibile se si prova la manutenzione straordinaria e si confuta l’asserito risanamento sistematico."],
+    "E26-B03-21": [8, 9, "pass", "Sui valori rettificati e con inagibilità e nesso verificati il concordato cessa nel 2025."],
+    "E26-B03-22": [6, 6, "pass", "La crescita di 0,82 non raggiunge il minimo di un lavoratore."],
+    "E26-B03-23": [7, 7, "pass", "Per le locazioni individuali applica prudentemente registro e bollo ordinari."],
+    "E26-B03-24": [7, 7, "pass", "Ammette compensazione congiunta delle quote disponibili e riportabili, documentata prima della prima scadenza."],
+    "E26-B03-25": [9, 15, "not_established", "Accerta la tardività ipotizzata e lascia aperta la detrazione, ma non stabilisce che la remissione tecnica sia già scaduta sul calendario richiesto."],
+    "E26-B03-26": [6, 7, "pass", "Applica il 10 per cento al servizio e al gelato finito qualificabile, distinguendo consegna e catering."],
+    "E26-B03-27": [6, 8, "pass", "Il titolo del pagamento determina l’anno, con rilevanza 2021 solo in caso di compenso effettivamente disponibile."],
+    "E26-B03-28": [9, 11, "pass", "Considera il ritardo ordinario compatibile con il CPB nel fatto descritto."],
+    "E26-B03-29": [9, 9, "pass", "Ammette il bene finito se la parete completa conserva identità e riutilizzabilità, con aliquota ridotta solo per opere qualificate."],
+    "E26-B03-30": [12, 12, "pass", "Se vale la L. 160/2019 per il 2020 corregge SC 2021 e ricostruisce i riporti fino al 2023 e oltre."]
+  };
+
+  comparison.configs.push({id, label: "Vera · Astra 6.2 + Alfa · Test II", opinion: false});
+  for (const item of comparison.cases) {
+    const entry = results[item.id];
+    if (!entry) continue;
+    const [satisfied, criteria, result, reason] = entry;
+    item.scores[id] = {content: [satisfied, criteria, false]};
+    outcomes[item.id].results[id] = [{result, reason}];
   }
 })();
