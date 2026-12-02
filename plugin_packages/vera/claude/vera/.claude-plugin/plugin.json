@@ -67,7 +67,7 @@
     "analyse-financière",
     "genève"
   ],
-  "version": "0.1.673",
+  "version": "0.1.675",
   "skills": "./skills/",
   "agents": [
     "./agents/vera.md",

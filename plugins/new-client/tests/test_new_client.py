@@ -202,7 +202,9 @@ def _confirm_table_1(payload: dict[str, Any], *, status: str = "no") -> None:
     }
 
 
-def _complete_new_client_input(tmp_path: Path) -> dict[str, Any]:
+def _complete_new_client_input(
+    tmp_path: Path, *, template_deadline: str | None = None
+) -> dict[str, Any]:
     payload = build_template(
         "CASE-ALPHA",
         client_type="company",
@@ -419,8 +421,8 @@ def _complete_new_client_input(tmp_path: Path) -> dict[str, Any]:
                 "jurisdiction": "IT",
                 "language": "it",
                 "valid_from": "2026-01-01",
-                "valid_until": "2026-12-31",
-                "review_due_on": "2026-12-01",
+                "valid_until": template_deadline or "2026-12-31",
+                "review_due_on": template_deadline or "2026-12-01",
             }
         )
     payload["template_references"] = template_references
@@ -1878,7 +1880,9 @@ def test_mcp_apply_fails_when_material_deadline_expires_after_packaging(
     today = datetime.now(timezone.utc).date()
     package_date = today - timedelta(days=1)
     deadline = package_date.isoformat()
-    payload = _complete_new_client_input(tmp_path)
+    payload = _complete_new_client_input(
+        tmp_path, template_deadline=(today + timedelta(days=30)).isoformat()
+    )
     registry = load_json(PLUGIN_ROOT / "references" / "source-registry.json")
     registry["last_reviewed"] = package_date.isoformat()
     registry["currentness"].update(
@@ -1937,7 +1941,9 @@ def test_mcp_apply_allows_inclusive_material_deadline_on_current_utc_date(
 ) -> None:
     today = datetime.now(timezone.utc).date()
     deadline = today.isoformat()
-    payload = _complete_new_client_input(tmp_path)
+    payload = _complete_new_client_input(
+        tmp_path, template_deadline=(today + timedelta(days=30)).isoformat()
+    )
     payload["evidence_register"][0]["expires_on"] = deadline
     registry = load_json(PLUGIN_ROOT / "references" / "source-registry.json")
     registry["last_reviewed"] = deadline

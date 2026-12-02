@@ -207,7 +207,7 @@
     },
     "business-planning": {
       "path": "business-planning/course.json",
-      "sha256": "2b7a71a217abd62e2f27334b10da643e894a076ab539a832d8dd2f356cf6ff68",
+      "sha256": "788acced0ed84345efd4461d1e9240f4dfcece6eaa9326691d14bd95f813749c",
       "languages": [
         "it",
         "en"

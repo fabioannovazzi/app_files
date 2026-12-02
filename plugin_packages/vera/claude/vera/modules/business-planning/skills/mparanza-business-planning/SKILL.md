@@ -338,6 +338,16 @@ Use `financial: null` and an empty `periods` list when no forecast horizon is
 supported. The currency may be `null` until established. Do not invent dates,
 zero costs, opening balances or professional confirmations to satisfy a schema.
 
+For HTML delivery, use the shared report compiler and the same linked statements
+as the financial plan. Scenario controls must select or rebuild a canonical
+scenario. Reconcile opening equity to the dated source: if year-to-date profit
+is separate from the equity accounts, include it once; if already included,
+retain the reported total. Document the source lines and treatment. From an
+interim opening, forecast only subsequent period earnings and the remaining
+tax charge. Check the HTML equity bridge for every modeled scenario and period:
+opening equity plus period net income plus contributions less distributions
+must equal closing balance-sheet equity. Show missing scenarios as unavailable.
+
 Use the existing shared financial engine for linked monthly scenarios and
 reconciliation. The optional `commercial` driver rows calculate price/volume,
 contribution and break-even before a complete cash model exists. Disclose their

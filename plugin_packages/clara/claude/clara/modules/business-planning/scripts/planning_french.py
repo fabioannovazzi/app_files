@@ -5,6 +5,13 @@ from __future__ import annotations
 __all__ = ["FRENCH"]
 
 FRENCH = {
+    "Equity reconciliation": "Variation des capitaux propres",
+    "Opening equity": "Capitaux propres initiaux",
+    "Net income": "Résultat net",
+    "Equity contributions": "Apports des associés",
+    "Distributions paid": "Distributions versées",
+    "Closing equity": "Capitaux propres finaux",
+    "Equity unavailable": "Capitaux propres indisponibles",
     "Period": "Période",
     "Comparison": "Comparaison",
     "Print current view": "Imprimer la vue actuelle",
