@@ -130,7 +130,7 @@
     },
     {
       "path": "modules/business-planning/skills/mparanza-business-planning/SKILL.md",
-      "sha256": "523f2b9d5b427c2fb84d97cbfe33f162c5a9cb44802d0549529572c7a9a6738c"
+      "sha256": "2e9076c7dd7389f7678755a50a63da46d245c8d42c24c55e2a3c7638155dad8e"
     },
     {
       "path": "modules/business-planning/skills/mparanza-business-planning/references/geneva.md",
@@ -554,5 +554,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "4ed100005114a7227af49474b0ecb61ec4ced8b96cb215066f06057118913572"
+  "canonical_course_sha256": "29a8d343d41ddc7304676126dae8404d41a4508a6e386ea70788f6dde32ec6f6"
 }

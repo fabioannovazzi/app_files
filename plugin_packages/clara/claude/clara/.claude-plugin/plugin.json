@@ -35,7 +35,7 @@
     "reporting",
     "data-analysis"
   ],
-  "version": "0.1.435",
+  "version": "0.1.436",
   "skills": "./skills/",
   "agents": [
     "./agents/clara.md"
