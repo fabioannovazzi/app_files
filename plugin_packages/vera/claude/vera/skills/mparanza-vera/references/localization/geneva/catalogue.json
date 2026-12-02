@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/Users/fabio/Documents/Codex/2026-12-02/vera-riprendi-questo-business-plan-valuta/work/release/plugins/vera",
-  "version": "0.1.675",
-  "captured_at": "2026-12-02T17:31:03.137653+00:00",
-  "catalogue_fingerprint": "05043738cff4a8b2b35de7e8bd82959ff54ce653e85a4e2e95d3bf1520433472",
-  "manifest_sha256": "784869a0cf6f970ec685e73088f51d16bb760d9f40c2516da46d26ad26e4e300",
+  "root": "/Users/fabio/Documents/Codex/2026-12-02/vera-riprendi-questo-business-plan-valuta/work/accounts-release/plugins/vera",
+  "version": "0.1.676",
+  "captured_at": "2026-12-02T22:14:01.165095+00:00",
+  "catalogue_fingerprint": "457480635964025da767936a9adc17cdea494fcabb39d0a526aaa1ca7dc108ef",
+  "manifest_sha256": "759964d4af8e4229d709ab6f592ce38bebf22fab78313aaf1861a451d8cff7bb",
   "entries": [
     {
       "function_id": "adeguati-assetti",
