@@ -90,7 +90,7 @@
     },
     {
       "path": "modules/business-planning/scripts/planning_french.py",
-      "sha256": "3ad166b7f13337280aa13de20da6e56d3167b1ac0f882e763a1f963b338e9780"
+      "sha256": "89b997506edcbc3ffe80a1fd5045ae38a06ee7ff35823aef19517af718d1aadf"
     },
     {
       "path": "modules/business-planning/scripts/planning_interaction.py",
@@ -98,11 +98,11 @@
     },
     {
       "path": "modules/business-planning/scripts/planning_presentation.py",
-      "sha256": "f9ccfc89c1ecf912e22b989b033bd7abd95964b26c7b5706e213f89464576e3a"
+      "sha256": "19b8b938a8fe666f8829c8f753841841a027a339a80a337c334b87197a10793f"
     },
     {
       "path": "modules/business-planning/scripts/planning_report.py",
-      "sha256": "077d47c8bb10d28b0dfb5d20140d60da9247d9483d5697dbe0924a69b7992822"
+      "sha256": "dcaaf1cdbe09778ca5034f36dad9e2b497087cb3e092bc00a48ee9de2070255c"
     },
     {
       "path": "modules/business-planning/scripts/planning_site.py",
@@ -130,7 +130,7 @@
     },
     {
       "path": "modules/business-planning/skills/mparanza-business-planning/SKILL.md",
-      "sha256": "c099fb2857536f4b9d5330f8c57cde1a7842b02c67b1177cfeb6ce42deba4b63"
+      "sha256": "523f2b9d5b427c2fb84d97cbfe33f162c5a9cb44802d0549529572c7a9a6738c"
     },
     {
       "path": "modules/business-planning/skills/mparanza-business-planning/references/geneva.md",
@@ -554,5 +554,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "1b3cb85c0bf971ddedc502331bcaf6214f2d32eb7f97c2de00c22a4ec53c4aca"
+  "canonical_course_sha256": "4ed100005114a7227af49474b0ecb61ec4ced8b96cb215066f06057118913572"
 }

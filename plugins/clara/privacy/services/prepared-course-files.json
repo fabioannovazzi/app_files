@@ -39,7 +39,7 @@
     "basis": "external_boundary_review_of_shared_service_source",
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "da52d25e0304c619e0a22419ef3318031afa5f49bd24a3a1845dd8a83ffad166"
+    "source_fingerprint": "9019f0cd717bc0324c2275eef643cf52871783f9c989e8ea9e5da511d0d51914"
   },
   "runtime_profiles": [
     "openai-codex",

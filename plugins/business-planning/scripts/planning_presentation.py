@@ -26,6 +26,13 @@ __all__ = [
 ]
 
 ITALIAN = {
+    "Equity reconciliation": "Patrimonio netto",
+    "Opening equity": "Patrimonio netto iniziale",
+    "Net income": "Utile netto",
+    "Equity contributions": "Versamenti dei soci",
+    "Distributions paid": "Distribuzioni pagate",
+    "Closing equity": "Patrimonio netto finale",
+    "Equity unavailable": "Patrimonio netto non disponibile",
     "Period": "Periodo",
     "Comparison": "Confronto",
     "Print current view": "Stampa la vista corrente",

@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/Users/fabio/Documents/Codex/2026-11-24/ca/work/vera-lipe-deploy/plugins/vera",
-  "version": "0.1.673",
-  "captured_at": "2026-12-01T19:21:07.380318+00:00",
-  "catalogue_fingerprint": "9d4143b0bcb03daf17d1c3e3be04bf9348615ab7d08e74785bd7adddf83cb275",
-  "manifest_sha256": "64d3ab149089f65c9e35c96a1af60ff08765f57f74e073fb9c4001c040472df4",
+  "root": "/Users/fabio/Documents/Codex/2026-12-02/vera-riprendi-questo-business-plan-valuta/work/release/plugins/vera",
+  "version": "0.1.675",
+  "captured_at": "2026-12-02T17:31:03.137653+00:00",
+  "catalogue_fingerprint": "05043738cff4a8b2b35de7e8bd82959ff54ce653e85a4e2e95d3bf1520433472",
+  "manifest_sha256": "784869a0cf6f970ec685e73088f51d16bb760d9f40c2516da46d26ad26e4e300",
   "entries": [
     {
       "function_id": "adeguati-assetti",
