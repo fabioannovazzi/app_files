@@ -120,7 +120,7 @@
     },
     "business-planning": {
       "path": "business-planning/course.json",
-      "sha256": "1a76deceee163eee4f706e17b0b2650692908ec35df03473ea8330a42a6f2ca3",
+      "sha256": "9ea3705744b3eb99c5cc69cd96a97d91a25f0f676a256e9785eb55a9479e2b81",
       "languages": [
         "it",
         "en"
@@ -136,7 +136,7 @@
         "it": "Imparare a partire da una proposta, fornire i dati disponibili e ottenere un report che aiuti a decidere cosa provare, cambiare o approfondire.",
         "en": "Learn to start from a proposal, supply available information and obtain a report that helps decide what to test, change or investigate."
       },
-      "source_sha256": "3af10dc192bb97220e9aa365da6025c2562bd73e63feb2524ba83f390bb48672"
+      "source_sha256": "b6b3c4bf0868f1abd9eced704c3dd4507acca043fcb2e1b24ea4564e0d200e15"
     },
     "html-deck": {
       "path": "html-deck/course.json",

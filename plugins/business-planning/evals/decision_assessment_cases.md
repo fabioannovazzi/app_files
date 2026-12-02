@@ -46,3 +46,29 @@ For an established company, retain the same questions but anchor them in actual
 customer retention, pricing, capacity, costs, cash obligations and the specific
 investment or continuation decision. Do not infer viability from historical profit
 or automatically recommend a startup-style pilot when the decision is different.
+
+## Interim trial balance, fixed capacity and a mixed cost pool
+
+Run through both product entry points with the same case. An October ledger
+shows 100 of equity accounts plus 20 of separately presented year-to-date
+profit, 150 of assets and 30 of liabilities. Include a material accrual whose
+counterpart needs confirmation. For a forecast period use 100 units, 2 per unit
+of variable operating cost and 300 of fixed cost. Keep price, unit cost and
+capacity unchanged in a volume-only alternative.
+
+Check the delivered client report and its supported revision path:
+
+- Opening equity is 120 and opening assets equal liabilities plus equity.
+  Only post-opening results and owner movements enter subsequent equity.
+- At 80 units, variable cost moves from 200 to 160, fixed cost stays at 300
+  and total operating cost moves from 500 to 460. A separate increase of 25
+  in fixed costs at 100 units gives 525. The baseline is still 500.
+- Each scenario exposes the opening and closing balance sheets, both totals,
+  and the model's reconciliation result. Annual stocks equal the final monthly
+  positions. No balancing entry is introduced. Perturbing only opening assets
+  by 1 must expose the discrepancy.
+- The client request identifies the accrual, asks for its ledger/counterpart,
+  states the provisional treatment and explains its effect on the forecast.
+- Exercise the actual cost edit and rebuild. Merely selecting a saved view or
+  changing a displayed subtotal does not pass. If live HTML editing is claimed,
+  repeat the edit in the delivered HTML.

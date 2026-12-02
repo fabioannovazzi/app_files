@@ -338,6 +338,65 @@ Use `financial: null` and an empty `periods` list when no forecast horizon is
 supported. The currency may be `null` until established. Do not invent dates,
 zero costs, opening balances or professional confirmations to satisfy a schema.
 
+### Plans starting from historical accounts
+
+Apply this section when an existing business supplies a balance sheet, trial
+balance or interim accounting export. Keep the source date and the boundary
+between observed months and forecast months visible.
+
+**Full balance sheet.** Map each material opening account once, preserving its
+sign and distinguishing ledger detail from subtotals. Explain netting, unusual
+debit/credit balances and unresolved classifications. Link the opening economic
+result to the equity bridge below. In the client HTML show the opening position
+and the closing position of every forecast year for each scenario, including
+assets, liabilities, equity, both totals and the reconciliation difference.
+Use the last modeled balance at each year end; never add monthly stocks.
+Show the last available date for an incomplete year. Include receivables, cash,
+fixed assets and depreciation, other assets, trade and financial debt, provisions,
+tax and payroll balances, accruals/deferrals and owner movements to the extent
+present in the accounts. Where the engine aggregates lines, retain the
+source-backed breakdown and reconcile it to the canonical parent. Show why any
+material balance is carried unchanged. Use the canonical linked statements for
+capital expenditure, collections/payments, taxes, debt service and changes in
+equity. Check assets against liabilities plus equity at opening and in every
+modeled period of every scenario, before display rounding, using the disclosed
+model tolerance. Surface the difference and missing evidence in incomplete cases.
+Never plug a difference into cash, other assets, liabilities or equity.
+
+**Editable cost assumptions.** Reconcile the opening cost pool to the ledger.
+For each material group record its base amount, fixed/variable split, evidence
+or estimate, and driver. Build operating costs from fixed capacity costs and
+variable units times unit cost; model mixed groups with complementary shares.
+Show capacity steps, inflation or hiring only when assumed. Distinguish changes
+in selling price, volume, variable unit cost and fixed structure. Keep depreciation,
+interest and tax identifiable and counted once. Expose the cost split and these
+assumptions for revision by scenario, with units, effective dates and defaults.
+Map operating inputs into the canonical schedule (including variable_cogs and
+variable_operating_expenses, which are subsets of their respective totals).
+Rebuild the linked statements and report from the revised assumptions. Preserve
+the base scenario and its evidence. A dropdown that switches between prepared
+tables alone does not implement editable assumptions. Use the supported case
+revision route where the HTML is static; identify how to make a change and
+distinguish this from live in-browser recalculation. When live editing is
+requested, verify the actual delivery supports it before claiming completion.
+
+**Data to request from the client.** Put a visible, case-specific section in the
+report body. For each material gap give the balance or assumption affected, the
+specific document or answer needed, the interim treatment, and what decision or
+forecast line it may change. Derive requests from the supplied evidence. For
+example, an anomalous accrual calls for its ledger and counterpart; estimated
+payroll accruals call for payroll schedules; unsupported collection days call
+for an aged receivables listing. A cleared item drops from the next revision.
+Use the report language (Italian heading: “Dati da chiedere al cliente”).
+
+Before delivery inspect the rendered report for each scenario. Change a volume
+driver while holding price and capacity fixed; verify variable costs respond,
+fixed costs stay at the selected capacity level, and cash, equity and both sides
+of the balance sheet reconcile. Change a fixed cost at constant volume and check
+the affected periods and scenario isolation. Identify any unsupported interaction
+or unreconciled opening/period explicitly in the report.
+
+
 For HTML delivery, use the shared report compiler and the same linked statements
 as the financial plan. Scenario controls must select or rebuild a canonical
 scenario. Reconcile opening equity to the dated source: if year-to-date profit
