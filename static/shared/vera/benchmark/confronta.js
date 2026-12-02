@@ -19,6 +19,7 @@
     "vertical-h": "vertical-h"
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
+  const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
@@ -633,7 +634,7 @@
       const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : "Valutazione non disponibile";
       const column = node("div", undefined, "excerpt");
       column.append(node("h3", configNames.get(id)), node("p", result, "outcome-result"));
-      if (records.length) column.append(opinionButton(id, item.id));
+      if (records.length && !withoutOpinions.has(id)) column.append(opinionButton(id, item.id));
       for (const [index, record] of records.entries()) {
         if (index > 0 && record.result === records[0].result &&
             record.evidence === records[0].evidence && record.reason === records[0].reason) continue;
