@@ -528,6 +528,55 @@ def _check_audience(case: dict[str, Any]) -> None:
         )
 
 
+def _equity_tables(plan: dict[str, Any], lang: str) -> str:
+    from planning_presentation import format_number, label
+
+    statements = plan["statements"]
+    if not statements:
+        return ""
+    columns = (
+        "Period",
+        "Opening equity",
+        "Net income",
+        "Equity contributions",
+        "Distributions paid",
+        "Closing equity",
+    )
+    headings = "".join(f"<th>{html.escape(label(c, lang))}</th>" for c in columns)
+    parts = []
+    for scenario in statements["scenarios"]:
+        opening = number(plan["case"]["financial"]["opening_balance"]["equity"])
+        rows = []
+        for period in scenario["periods"]:
+            income = number(period["profit_and_loss"]["net_income"])
+            cash = period["cash_flow"]
+            contributions = number(cash["equity_contributions"])
+            distributions = -number(cash["dividends"])
+            closing = number(period["balance_sheet"]["equity"])
+            require(
+                opening + income + contributions - distributions == closing,
+                f"Equity reconciliation failed: {scenario['id']}/{period['period']}",
+            )
+            amounts = (opening, income, contributions, distributions, closing)
+            cells = "".join(f"<td>{format_number(v, lang, 2)}</td>" for v in amounts)
+            rows.append(f"<tr><th>{html.escape(period['period'])}</th>{cells}</tr>")
+            opening = closing
+        caption = html.escape(
+            f"{scenario['label']} · {plan['case']['reporting_currency']}"
+        )
+        parts.append(
+            f"<table><caption>{caption}</caption><thead><tr>{headings}</tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+        )
+    for sid in statements["unavailable_scenarios"]:
+        parts.append(f"<p>{html.escape(sid)} · {label('Equity unavailable', lang)}</p>")
+    return (
+        f'<section id="equity"><h2>{label("Equity reconciliation", lang)}</h2>'
+        + "".join(parts)
+        + "</section>"
+    )
+
+
 def compile_html(plan: dict[str, Any], *, source_root: Path) -> str:
     """Revalidate inputs and outputs before compiling the sole report structure."""
     validate_plan(plan, source_root=source_root)
@@ -711,6 +760,7 @@ def compile_html(plan: dict[str, Any], *, source_root: Path) -> str:
         )
     from planning_decision_report import render_financing
 
+    parts.append(_equity_tables(plan, lang))
     parts.append(render_financing(plan, lambda i: paragraph(i, repeat=True)))
     parts.append(
         "<section><h2>" + tr("Material uncertainties and limitations") + "</h2><ul>"

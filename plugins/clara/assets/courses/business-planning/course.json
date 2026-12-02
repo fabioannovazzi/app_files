@@ -107,7 +107,7 @@
     {
       "path": "modules/business-planning/scripts/planning_french.py",
       "repository_path": "plugins/business-planning/scripts/planning_french.py",
-      "sha256": "3ad166b7f13337280aa13de20da6e56d3167b1ac0f882e763a1f963b338e9780"
+      "sha256": "89b997506edcbc3ffe80a1fd5045ae38a06ee7ff35823aef19517af718d1aadf"
     },
     {
       "path": "modules/business-planning/scripts/planning_interaction.py",
@@ -117,12 +117,12 @@
     {
       "path": "modules/business-planning/scripts/planning_presentation.py",
       "repository_path": "plugins/business-planning/scripts/planning_presentation.py",
-      "sha256": "f9ccfc89c1ecf912e22b989b033bd7abd95964b26c7b5706e213f89464576e3a"
+      "sha256": "19b8b938a8fe666f8829c8f753841841a027a339a80a337c334b87197a10793f"
     },
     {
       "path": "modules/business-planning/scripts/planning_report.py",
       "repository_path": "plugins/business-planning/scripts/planning_report.py",
-      "sha256": "077d47c8bb10d28b0dfb5d20140d60da9247d9483d5697dbe0924a69b7992822"
+      "sha256": "dcaaf1cdbe09778ca5034f36dad9e2b497087cb3e092bc00a48ee9de2070255c"
     },
     {
       "path": "modules/business-planning/scripts/planning_site.py",
@@ -157,7 +157,7 @@
     {
       "path": "modules/business-planning/skills/business-planning/SKILL.md",
       "repository_path": "plugins/business-planning/skills/business-planning/SKILL.md",
-      "sha256": "76a7c1d31a6be7be73eb917b33784f513211d6feeae04b8a72584f996c681aea"
+      "sha256": "fb66748e4a6200602b5cde26391132c8f00191f19706ffa4d2732b5d2057796f"
     },
     {
       "path": "modules/business-planning/skills/business-planning/references/geneva.md",

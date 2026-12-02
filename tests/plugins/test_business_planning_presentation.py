@@ -328,3 +328,58 @@ def test_authored_currency_does_not_duplicate_bound_calculation_unit():
     page = compile_html(plan, source_root=FIXTURE)
     assert ">-100 EUR</a>." in page
     assert ">-100 EUR</a> EUR" not in page
+
+
+def test_october_interim_equity_reaches_html_once_in_each_scenario():
+    import re
+    from decimal import Decimal
+
+    # Move the fixture horizon to the three months following the October close.
+    case = json.loads(
+        re.sub(
+            r"2027-0[123]",
+            lambda m: {
+                "2027-01": "2026-11",
+                "2027-02": "2026-12",
+                "2027-03": "2027-01",
+            }[m.group()],
+            json.dumps(case_data()),
+        )
+    )
+    financial = case["financial"]
+    opening = Decimal("115219.23") + Decimal("180761.13")
+    financial["opening_balance"].update(equity=str(opening), cash=str(opening + 300))
+    for scenario in financial["scenarios"]:
+        scenario["schedule"][1].update(dividends="10000", equity_contributions="2000")
+    plan = build_plan(case, source_root=FIXTURE)
+    rendered = compile_html(plan, source_root=FIXTURE)
+    section = rendered.split('<section id="equity">')[1].split("</section>")[0]
+    for scenario in plan["statements"]["scenarios"]:
+        table = section.split(f"<caption>{scenario['label']} · EUR</caption>")[1].split(
+            "</table>"
+        )[0]
+        expected = opening
+        for i, period in enumerate(scenario["periods"]):
+            start = expected
+            profit = Decimal(period["profit_and_loss"]["net_income"])
+            expected += profit - (8000 if i == 1 else 0)
+            assert Decimal(period["balance_sheet"]["equity"]) == expected
+            row = table.split(f"<th>{period['period']}</th>")[1].split("</tr>")[0]
+            cells = re.findall(r"<td>(.*?)</td>", row)
+            assert cells == [
+                f"{v:,.2f}"
+                for v in (
+                    start,
+                    profit,
+                    2000 if i == 1 else 0,
+                    10000 if i == 1 else 0,
+                    expected,
+                )
+            ]
+
+    # Keeping the independent asset/liability balances fixed exposes a duplicated
+    # October result at opening, even if all later roll-forwards are consistent.
+    financial["opening_balance"]["equity"] = str(opening + Decimal("180761.13"))
+    duplicate = build_plan(case, source_root=FIXTURE)
+    assert not duplicate["statements"]["reconciliation"]["all_passed"]
+    assert "Financial statement reconciliation failed" in duplicate["unresolved_matters"]
