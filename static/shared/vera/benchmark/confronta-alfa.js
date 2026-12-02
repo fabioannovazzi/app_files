@@ -58,7 +58,7 @@
     "E26-B02-15": {"result":"pass","evidence":"la srl iscrive un credito tributario di 858.000 euro e un ricavo dei lavori di pari importo. Vendendo poi alla banca per 858.000 euro, a valore […]","reason":"Iscrive inizialmente €858.000, al 78% del nominale nel contratto quadro capiente."}
   };
 
-  comparison.configs.push({id, label: "Vera · Astra 6.2 + Alfa · Test I"});
+  comparison.configs.push({id, label: "Astra 6.2 — Vera + Alfa · I"});
   for (const item of comparison.cases) {
     if (!scores[item.id]) continue;
     item.scores[id] = scores[item.id];
@@ -129,7 +129,7 @@
     "E26-B03-30": [12, 12, "pass", "Se vale la L. 160/2019 per il 2020 corregge SC 2021 e ricostruisce i riporti fino al 2023 e oltre."]
   };
 
-  comparison.configs.push({id, label: "Vera · Astra 6.2 + Alfa · Test II", opinion: false});
+  comparison.configs.push({id, label: "Astra 6.2 — Vera + Alfa · II", opinion: false});
   for (const item of comparison.cases) {
     const entry = results[item.id];
     if (!entry) continue;

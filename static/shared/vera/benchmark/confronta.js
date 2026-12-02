@@ -614,6 +614,7 @@
 
   const judgmentLabels = {
     pass: "Concorda",
+    fail: "Non concorda",
     different: "Conclusione diversa",
     not_established: "Concordanza non accertata"
   };

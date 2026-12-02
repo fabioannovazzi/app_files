@@ -81,11 +81,79 @@
     "E26-B03-11": {"result":"pass","evidence":"Pacchetto \"misto\" in senso tecnico (unica confezione e prezzo indistinto): sulle copie vendute nel pacchetto la forfetizzazione non si applica. […] La norma ammette la forfetizzazione della resa sui libri \"esclusi … quelli ceduti unitamente a beni diversi dai supporti integrativi\". […] Le vendite singole dello stesso titolo possono restare in forfetizzazione, ma solo se le copie del pacchetto sono tenute distinte in modo verificabile.","reason":"Per la confezione mista qualificata esclude la resa forfetaria e distingue le copie vendute singolarmente."}
   };
 
-  comparison.configs.push({id, label: "Vera · Opus 5.5 + Zeta MCP"});
+  comparison.configs.push({id, label: "Opus 5.5 — Vera + Zeta MCP"});
   for (const item of comparison.cases) {
     if (!scores[item.id]) continue;
     item.scores[id] = scores[item.id];
     outcomes[item.id].results[id] = [judgments[item.id]];
     registers[item.id].push(id);
+  }
+
+  const astraId = "vera-astra-62-zeta-mcp";
+  const astraScores = {
+    "E26-01": [7, 10, "pass"],
+    "E26-02": [10, 13, "pass"],
+    "E26-03": [6, 6, "pass"],
+    "E26-04": [12, 12, "pass"],
+    "E26-05": [6, 7, "pass"],
+    "E26-06": [7, 7, "pass"],
+    "E26-07": [2, 9, "fail"],
+    "E26-08": [9, 10, "pass"],
+    "E26-09": [13, 15, "pass"],
+    "E26-10": [9, 12, "pass"],
+    "E26-B02-01": [8, 10, "pass"],
+    "E26-B02-02": [7, 8, "fail"],
+    "E26-B02-03": [6, 6, "pass"],
+    "E26-B02-04": [6, 7, "pass"],
+    "E26-B02-05": [5, 7, "fail"],
+    "E26-B02-06": [3, 7, "fail"],
+    "E26-B02-07": [5, 6, "pass"],
+    "E26-B02-08": [6, 6, "pass"],
+    "E26-B02-09": [3, 5, "pass"],
+    "E26-B02-10": [7, 7, "pass"],
+    "E26-B02-11": [12, 13, "pass"],
+    "E26-B02-12": [7, 7, "pass"],
+    "E26-B02-13": [5, 5, "pass"],
+    "E26-B02-14": [3, 4, "pass"],
+    "E26-B02-15": [7, 8, "pass"],
+    "E26-B03-01": [6, 8, "fail"],
+    "E26-B03-02": [9, 14, "pass"],
+    "E26-B03-03": [7, 17, "fail"],
+    "E26-B03-04": [5, 9, "pass"],
+    "E26-B03-05": [4, 8, "pass"],
+    "E26-B03-06": [6, 9, "fail"],
+    "E26-B03-07": [6, 10, "fail"],
+    "E26-B03-08": [7, 9, "pass"],
+    "E26-B03-09": [10, 12, "fail"],
+    "E26-B03-10": [6, 8, "pass"],
+    "E26-B03-11": [5, 7, "pass"],
+    "E26-B03-12": [10, 12, "pass"],
+    "E26-B03-13": [12, 12, "pass"],
+    "E26-B03-14": [5, 6, "pass"],
+    "E26-B03-15": [6, 9, "pass"],
+    "E26-B03-16": [8, 8, "pass"],
+    "E26-B03-17": [5, 6, "pass"],
+    "E26-B03-18": [6, 12, "fail"],
+    "E26-B03-19": [5, 8, "pass"],
+    "E26-B03-20": [7, 9, "pass"],
+    "E26-B03-21": [8, 9, "pass"],
+    "E26-B03-22": [6, 6, "pass"],
+    "E26-B03-23": [6, 7, "fail"],
+    "E26-B03-24": [6, 7, "pass"],
+    "E26-B03-25": [9, 15, "fail"],
+    "E26-B03-26": [5, 7, "pass"],
+    "E26-B03-27": [5, 8, "pass"],
+    "E26-B03-28": [9, 11, "pass"],
+    "E26-B03-29": [8, 9, "pass"],
+    "E26-B03-30": [10, 12, "pass"]
+  };
+
+  comparison.configs.push({id: astraId, label: "Astra 6.2 — Vera + Zeta MCP", opinion: false});
+  for (const item of comparison.cases) {
+    const entry = astraScores[item.id];
+    if (!entry) continue;
+    const [satisfied, criteria, result] = entry;
+    item.scores[astraId] = {content: [satisfied, criteria, false]};
+    outcomes[item.id].results[astraId] = [{result}];
   }
 })();
