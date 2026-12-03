@@ -371,7 +371,7 @@
   }
 
   function pointsBreakdown(review, tools) {
-    const name = (id) => id === defaultLeft ? "Vera" : id === defaultRight ? "Codex" : configNames.get(id);
+    const name = (id) => sole && id === defaultLeft ? "Vera" : sole && id === defaultRight ? "Codex" : configNames.get(id);
     const [left, right] = tools;
     const verification = verificationByCase[review.id];
     const showAll = right && (sole || review.verification || (verification && review.points.every((point) =>
@@ -441,7 +441,7 @@
       const side = id === state.left ? "left" : "right";
       const result = point.results[id];
       const card = node("div", undefined, `excerpt ${side}-card`);
-      const product = id === defaultLeft ? "Vera" : id === defaultRight ? "Codex" : configNames.get(id);
+      const product = sole && id === defaultLeft ? "Vera" : sole && id === defaultRight ? "Codex" : configNames.get(id);
       if (result.requirement && tools.length === 2) {
         card.append(node("h4", "Requisito usato per questo strumento"), node("p", result.requirement));
       }
@@ -510,7 +510,7 @@
   }
 
   function opinionButton(id, caseId, opinion) {
-    const name = id === defaultLeft ? "Vera" : id === defaultRight ? "Codex" : configNames.get(id);
+    const name = sole && id === defaultLeft ? "Vera" : sole && id === defaultRight ? "Codex" : configNames.get(id);
     const control = button("Apri il parere completo", () => openOpinion(id, caseId, opinion), "detail-back");
     control.setAttribute("aria-label", `Apri il parere completo di ${name}`);
     return control;
