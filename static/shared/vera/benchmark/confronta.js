@@ -536,13 +536,13 @@
     if (supplementalDirectories[id]) {
       return (await getSupplementalReview(id, caseId)).opinion;
     }
-    if (id === defaultLeft || id === defaultRight) {
+    if (!sole && (id === defaultLeft || id === defaultRight)) {
       const review = await getPointReview(caseId);
       if (!review.opinions[id]) throw new Error("Parere non disponibile");
       return {html: review.opinions[id]};
     }
     const file = `${encodeURIComponent(caseId)}.json`;
-    const path = id === "vertical-f" ? `pareri-vertical-f/${file}` :
+    const path = sole ? `sole-24-ore-pareri/${encodeURIComponent(id)}/${file}` : id === "vertical-f" ? `pareri-vertical-f/${file}` :
       `pareri-integrali/${encodeURIComponent(id)}/${file}`;
     const response = await fetch(path);
     if (!response.ok) throw new Error("Parere non disponibile");
@@ -550,7 +550,7 @@
     if (answer.case !== caseId || (id !== "vertical-f" && answer.tool !== id)) {
       throw new Error("Parere non valido");
     }
-    const content = id === "vertical-f" ? answer.text : answer.html;
+    const content = sole || id === "vertical-f" ? answer.text : answer.html;
     if (typeof content !== "string" || !content.trim()) throw new Error("Parere non valido");
     return answer;
   }
@@ -575,6 +575,8 @@
         if (answer.redacted) {
           body.prepend(node("p", "Riferimenti interni o identificativi omessi nella versione pubblica.", "muted"));
         }
+      } else if (sole) {
+        body.replaceChildren(node("div", answer.text, "opinion-transcript"));
       } else {
         body.replaceChildren(
           node("p", "La trascrizione omette l’intestazione e i link di Aptus.", "muted"),
