@@ -51,7 +51,10 @@
 <p>L’indice di concordanza, invece, misura se la risposta arriva alla stessa conclusione della soluzione canonica.</p>
 <p>I servizi di AI legale fanno anche altro. Rivedono contratti, analizzano documenti e preparano bozze. Queste attività restano fuori dall’ambito del benchmark.</p>
 
-<h2>Come funziona il benchmark</h2>
+<h2>Due raccolte di quesiti fiscali</h2>
+<p>La prima prova comprende <a href="#risultati">55 quesiti Eutekne</a>. La seconda comprende <a href="#sole-24-ore">111 quesiti del Sole 24 Ore</a>. Per ogni quesito confrontiamo le risposte degli strumenti con la soluzione pubblicata dalla rispettiva redazione.</p>
+<p>I testi del Sole 24 Ore sono in genere più brevi. Contando le parole nei testi archiviati, la mediana è di 84 parole per quesito, contro 241 per Eutekne. Anche le griglie differiscono: in media 4,3 punti da verificare per risposta sul Sole 24 Ore (481 su 111 quesiti) e 8,9 su Eutekne (491 su 55). La lunghezza del testo e il numero di punti descrivono il livello di dettaglio. La difficoltà giuridica richiederebbe una misura distinta.</p>
+<h2>Come funziona la prova Eutekne</h2>
 <p>Il benchmark deve essere il più semplice possibile, valutabile in automatico da AI, con un’assegnazione dei punteggi il più oggettiva possibile, e difficile da aggirare.</p>
 <p>Abbiamo preso 55 quesiti fiscali con soluzioni redatte da esperti e pubblicate dietro paywall. Il paywall rende difficile per il modello trovare la soluzione già pronta durante la prova. Per semplicità, abbiamo preso ciascuna soluzione pubblicata come canonica e l’abbiamo assunta come corretta ai fini del benchmark. Uno dei vantaggi del benchmark è che è facilmente replicabile con un set diverso di domande e risposte.</p>
 <p>Per poter assegnare i punteggi in automatico, abbiamo fatto scomporre all’AI ciascuna soluzione in singoli punti da verificare. In tutto sono 491. Questi punti formano la griglia, che fissiamo prima di assegnare i punteggi. L’AI usa la stessa griglia per tutte le risposte a uno stesso quesito e assegna un punto per ogni requisito soddisfatto.</p>
@@ -86,7 +89,7 @@
 <p>Una volta ottenuto l’accesso, puoi <a href="mailto:fabio@mparanza.com?subject=Benchmark%20fiscale%20-%20griglia%20di%20valutazione">contattarci</a> per la griglia di valutazione. L’abbiamo ricavata dalle soluzioni pubblicate da Eutekne e preferiamo condividerla solo con il suo consenso scritto.</p>
 </section>
 
-<h2 id="risultati">Risultati del benchmark</h2>
+<h2 id="risultati">Risultati Eutekne</h2>
 <p><a href="confronta.html">Confronta due configurazioni sui quesiti valutati per entrambe</a>.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="risultati" tabindex="0">
 <table class="benchmark-totals benchmark-results">
@@ -122,13 +125,28 @@
 
 <p><a href="confronta.html?a=vera-astra-62-massimaria&amp;b=vera-astra-62-massimaria-test-ii">Confronta MassimarIA · I e II sui 25 quesiti in comune</a>.</p>
 
-<h2>Che cosa ci dicono i risultati</h2>
+<h2>Che cosa ci dicono i risultati Eutekne</h2>
 <p><strong>Sol 6.2 in Codex è primo per contenuti sui 55 quesiti.</strong> Soddisfa 433 punti su 491, seguito da Vera con Astra 6.2 e MassimarIA · II (431) e da Astra 6.2 in Codex (425). Sulla concordanza, MassimarIA · II e Opus 5.5 in Cowork ottengono entrambi 49/55 con un giudizio per quesito. Tra le configurazioni con due giudizi per quesito, Vera con Astra 6.2 è prima all’87%.</p>
 <p><strong>Rigo AI molto competitivo.</strong> Ottiene l’85% sui contenuti e l’80% di concordanza. Tra gli altri verticali valutati su tutti i 55 quesiti, la concordanza arriva al 65%. Sonnet 5.5 in Cowork, ultimo tra i generalisti, li supera con il 69%. Sui contenuti ne supera cinque su sei.</p>
 <p><strong>Nuovi modelli (Sol e Astra 6.2) molto migliorati.</strong> Sui contenuti Codex sale dall’80% all’87% e Vera dall’80% all’84%. Sulla concordanza Codex passa dal 75% all’85% e Vera dal 79% all’87%.</p>
 <p><strong>Vera non mostra vantaggio su Codex.</strong> Con Astra 6.2, Vera arriva più spesso alla conclusione canonica (87% contro 85%), mentre Codex copre più punti della griglia (87% contro 84%). Con Sol 6.2, Codex è avanti su entrambi gli indicatori.</p>
 
-<h2>Tre casi per capire come funziona il punteggio</h2>
+<h2 id="sole-24-ore">Risultati Il Sole 24 Ore</h2>
+<p>Le quattro configurazioni hanno risposto agli stessi 111 quesiti. Il riesame indipendente delle 444 risposte assegna un punto per ogni requisito soddisfatto. La conclusione concorda con quella editoriale quando la risposta soddisfa tutti i requisiti centrali del quesito.</p>
+<div class="benchmark-scroll" role="region" aria-labelledby="sole-24-ore" tabindex="0">
+<table class="benchmark-totals">
+<caption>GPT-6.2 Astra · 111 quesiti · 481 punti nella griglia</caption>
+<thead><tr><th scope="col">Configurazione</th><th scope="col">Punti richiesti soddisfatti</th><th scope="col">Concordanza centrale</th></tr></thead>
+<tbody>
+<tr><th scope="row">Vera Astra</th><td>341/481 (71%)</td><td>86/111 (77%)</td></tr>
+<tr><th scope="row">Codex Astra</th><td>333/481 (69%)</td><td>84/111 (76%)</td></tr>
+<tr><th scope="row">Vera Astra Rigo MCP</th><td>333/481 (69%)</td><td>85/111 (77%)</td></tr>
+<tr><th scope="row">Vera Astra MassimarIA</th><td>323/481 (67%)</td><td>82/111 (74%)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Tre casi Eutekne per capire come funziona il punteggio</h2>
 <h3>1. L’albergo viene venduto più avanti. Aspettare cambia qualcosa?</h3>
 <p>Una società vuole smettere di gestire il proprio albergo. Affitta l’attività e dà in locazione l’immobile allo stesso operatore. Poi vuole trasformarsi in società semplice per usufruire di un’agevolazione fiscale sull’immobile. Più avanti potrebbe vendere allo stesso operatore sia l’attività sia l’immobile. Il quesito chiede se la società possa accedere all’agevolazione e se il fisco possa contestare la vendita come abuso del diritto.</p>
 <p><strong>Che cosa ha risposto Vera</strong></p>
