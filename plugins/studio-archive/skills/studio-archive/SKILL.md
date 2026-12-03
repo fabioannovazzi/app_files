@@ -418,8 +418,9 @@ Continue the client workflow after the input checks above:
    generally, `journal` for Journal Sampling, and `support` for Check Entries
    evidence. Every import must use the selected client and engagement. Import
    returns an `input_id`; it does not create or start a workflow run.
-7. Call `prepare_studio_client_workflow` with the selected workflow ID and the
-   exact `input_ids` and same-engagement upstream artifacts needed for this run.
+7. Pass the selected project’s `client_id` and the selected engagement’s
+   `engagement_id` to `prepare_studio_client_workflow`. Include the workflow ID,
+   exact `input_ids`, and same-engagement upstream artifacts for this run.
    Preparation creates an immutable input manifest and a closed run-local input
    view. Repeating the same request returns the same run; set `new_run=true`
    only when the user explicitly wants a separate run. Generate and durably
@@ -944,7 +945,7 @@ python scripts/studio_archive.py create-engagement --client-id client_... --enga
 python scripts/studio_archive.py check-import-sources --source-path /absolute/path/journal.xlsx
 python scripts/studio_archive.py import-document --client-id client_... --engagement-id eng_... --source-path /absolute/path/journal.xlsx --role journal
 python scripts/studio_archive.py verify-inputs --client-id client_... --engagement-id eng_... --input-id input_...
-python scripts/studio_archive.py prepare-workflow --engagement-id eng_... --workflow-id journal-sampling --input-id input_...
+python scripts/studio_archive.py prepare-workflow --client-id client_... --engagement-id eng_... --workflow-id journal-sampling --input-id input_...
 python scripts/studio_archive.py start-workflow --client-id client_... --engagement-id eng_... --run-id run_...
 python scripts/studio_archive.py finalize-workflow --client-id client_... --engagement-id eng_... --run-id run_... --artifacts-json '[{"artifact_id":"deliverable.result","path":"result.pdf","purpose":"Reviewed client deliverable","audience":"deliverable","media_type":"application/pdf"}]'
 python scripts/studio_archive.py complete-workflow --client-id client_... --engagement-id eng_... --run-id run_...

@@ -521,6 +521,7 @@ def dispatch(
         prepared = core.prepare_studio_client_workflow(
             binding["engagement_id"],
             root.name,
+            client_id=binding["client_id"],
             input_ids=ids,
             label="Registro Imprese: seguito del riesame",
             purpose=selected["question"],

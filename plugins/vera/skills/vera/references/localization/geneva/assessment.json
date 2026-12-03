@@ -246,7 +246,7 @@
     "scope": "Canonical version only; all skill entrypoint hashes and existing jurisdiction judgments unchanged. No new jurisdiction acceptance.",
     "version": "0.1.520"
   },
-  "catalogue_fingerprint": "457480635964025da767936a9adc17cdea494fcabb39d0a526aaa1ca7dc108ef",
+  "catalogue_fingerprint": "5e54f32317d1cfe809965ebe7a5644d3b9bdb41d909e04ab529d9a5b85d5f290",
   "catalogue_update": {
     "date": "2026-09-30",
     "scope": "Integrated upstream main f09267a16fc906f813de80675b2b8328f33c979d including the synthetic-only transformation prototype and assetti construction source. Existing Geneva dispositions and evidence limits are retained; business-valuation and transformation remain Unresolved. This is catalogue coverage, not new Swiss professional qualification.",
@@ -2881,5 +2881,10 @@
     "previous_catalogue_fingerprint": "240c44bd58057623cc42858e3fd8080b63ae83547ecd25efc43ea2684e2c6c3a",
     "scope": "Vera startup hook removal and version update. Geneva territorial assessments are unchanged.",
     "version": "0.1.668"
+  },
+  "archive_project_selection_release_binding": {
+    "previous_catalogue_fingerprint": "457480635964025da767936a9adc17cdea494fcabb39d0a526aaa1ca7dc108ef",
+    "scope": "Studio Archive workflow preparation preserves the selected project and engagement. Existing Geneva territorial assessments are unchanged.",
+    "version": "0.1.677"
   }
 }

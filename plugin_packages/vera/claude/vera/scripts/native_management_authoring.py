@@ -459,6 +459,7 @@ def conserve(
     prepared = core.prepare_studio_client_workflow(
         binding["engagement_id"],
         "management-control-pack",
+        client_id=binding["client_id"],
         input_ids=list(
             dict.fromkeys(
                 [

@@ -569,6 +569,7 @@ def lifecycle_action(root: Path, tool: str, args: dict[str, Any]) -> dict[str, A
         prepared = core.prepare_studio_client_workflow(
             args["engagement_id"],
             args["workflow_id"],
+            client_id=args["client_id"],
             input_ids=inputs,
             upstream_artifacts=upstream,
             label=args["label"],
