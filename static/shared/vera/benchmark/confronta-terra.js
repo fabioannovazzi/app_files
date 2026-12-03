@@ -61,7 +61,7 @@
     "E26-B03-30": {"scores":{"content":[9,12,false]},"outcome":{"result":"pass","reason":"Corregge la dichiarazione del periodo di effettuazione 2020 e i successivi riporti.","evidence":"integrare anzitutto la dichiarazione del periodo di effettuazione"}}
   };
 
-  comparison.configs.push({id, label: "Codex · Terra 6.1"});
+  comparison.configs.push({id, label: "Terra 6.1 — Codex"});
   for (const item of comparison.cases) {
     if (!cases[item.id]) continue;
     const {scores, outcome} = cases[item.id];
