@@ -16,7 +16,8 @@
     "astra-62-lambda": "lambda",
     "vera-opus-55-zeta-mcp": "zeta-mcp",
     "vera-astra-62-alfa": "alfa",
-    "specialista-beta": "beta"
+    "specialista-beta": "beta",
+    "specialista-epsilon": "epsilon"
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
