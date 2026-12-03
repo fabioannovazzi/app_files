@@ -14,6 +14,7 @@
   const defaultLeft = sole ? "vera" : "vera-astra-62";
   const defaultRight = sole ? "codex" : "codex-astra-62";
   const supplementalDirectories = {
+    "codex-terra-61": "terra-codex",
     "testlegal-astra-62": "testlegal",
     "vera-opus-55-rigo-mcp": "rigo-mcp",
     "vera-astra-62-massimaria": "massimaria",
