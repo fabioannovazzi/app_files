@@ -61,7 +61,7 @@
     "E26-B03-30": {"scores":{"content":[9,12,false],"coverage":[9,9,false],"citations":[78,101,false]},"outcome":{"result":"different","evidence":"Se l’effettuazione risale invece al **2021**, si parte da **REDDITI SC 2022**","reason":"Concorda sull’integrativa per il 2020 e sul riporto se l’investimento è effettuato nel 2020. Mantiene però applicabile il regime 2020 anche al ramo della prenotazione qualificata con effettuazione entro giugno 2021 e in quel ramo indica di integrare il periodo 2021, mentre l’esito congelato indica il 2020."}}
   };
 
-  comparison.configs.push({id, label: "Lambda · Astra 6.2"});
+  comparison.configs.push({id, label: "Astra 6.2 — Lambda"});
   for (const item of comparison.cases) {
     const {scores, outcome} = cases[item.id];
     item.scores[id] = scores;
