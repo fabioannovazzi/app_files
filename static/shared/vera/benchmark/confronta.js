@@ -542,7 +542,7 @@
       return {html: review.opinions[id]};
     }
     const file = `${encodeURIComponent(caseId)}.json`;
-    const path = sole ? `sole-24-ore-pareri/${encodeURIComponent(id)}/${file}` : id === "vertical-f" ? `pareri-vertical-f/${file}` :
+    const path = sole ? `sole-24-ore-pareri/${encodeURIComponent(id)}/${file}?v=2` : id === "vertical-f" ? `pareri-vertical-f/${file}` :
       `pareri-integrali/${encodeURIComponent(id)}/${file}`;
     const response = await fetch(path);
     if (!response.ok) throw new Error("Parere non disponibile");
