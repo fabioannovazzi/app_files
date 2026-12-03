@@ -1192,7 +1192,7 @@
   "review": {
     "basis": "external_boundary_review_of_shared_service_source",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "b1d22aa31cc5950cdaf3b0abbf6fbad4495e77437bdc50d5da26cff471a1588e",
+    "source_fingerprint": "e78b00d9c040079285333048f536519d44649e9519aa82f31e1382ba7826235a",
     "reviewed_at": "2026-12-01"
   },
   "governed_repository_paths": [

@@ -741,7 +741,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "aceeafe1b6c080ca4f9d402c3d6b87859bf8478a6aa6caf58b0cc7fbd2e28a01",
+      "sha256": "d8d4f498cca8e2dde62d18ac1d3045410d0e71ea12c6f301998a24dcd258549d",
       "languages": [
         "it",
         "en",
@@ -766,7 +766,7 @@
         "de": "Lernen, eine Liste gemeldeter offener Posten zu prüfen und Rechnungen mit Zahlungsnachweis von noch zu klärenden Rechnungen zum Stichtag zu unterscheiden.",
         "es": "Aprender a comprobar una lista de impagados y distinguir las facturas con prueba de pago de las que siguen pendientes de aclaración en una fecha concreta."
       },
-      "source_sha256": "847cc5475ecd664a75da92276cf23290724126d938097a7995a5c79e04d2fb0a"
+      "source_sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e"
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
@@ -1031,7 +1031,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "cc2a42edebf4c5e105aa2f1397c29b0dd08f4392ab2450e0e39e161ecccfe59a",
+      "sha256": "d28fa77b5ee1c835f00aaae2c5d39e742e2d135f9784f598d47c7f9f3581855b",
       "languages": [
         "it",
         "en",
@@ -1056,11 +1056,11 @@
         "de": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
         "es": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos."
       },
-      "source_sha256": "8e3ea7bfb2155d933cfa386d71c134fe5b4655930855e6b57d9a335f1c99cd31"
+      "source_sha256": "a8bc3b9fc0acf4839e66d9dc5e39d06bdfecb58fb448aa779521092cac85b03c"
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "0d97ab94be812ce4c9f384dc7ef38fc02636f014fc8693eb3aa584ec292113dc",
+      "sha256": "9807ce893721273a64b22701b0212ac97b3b5ea2d7925cb5b3974932e5f68ef8",
       "languages": [
         "it",
         "en",
@@ -1085,7 +1085,7 @@
         "de": "Aus ausgewählten Beispielen einen geprüften, wiederverwendbaren Word-Standard erstellen.",
         "es": "Convertir ejemplos seleccionados en un estándar Word revisado y reutilizable."
       },
-      "source_sha256": "d5bf5ce8e9737e6c5ee55d5e7e1d22672dbf27aad07887eb7fb93e64550bc3e4"
+      "source_sha256": "c3ebb2c35d74e2c6c55a946a9954394102c22c26713393a0963ed5be56a4a64d"
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
