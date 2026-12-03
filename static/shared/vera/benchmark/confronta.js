@@ -23,6 +23,8 @@
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
+  const selectorConfigs = sole ? data.configs : [...data.configs].sort((a, b) =>
+    a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
   const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
@@ -153,7 +155,7 @@
   function updateSelectors() {
     for (const side of ["left", "right"]) {
       const other = side === "left" ? state.right : state.left;
-      const options = data.configs.map(({ id, label }) => {
+      const options = selectorConfigs.map(({ id, label }) => {
         const option = new Option(label, id, false, state[side] === id);
         option.disabled = id === other;
         return option;
