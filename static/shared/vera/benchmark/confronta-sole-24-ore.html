@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confronta due strumenti · Il Sole 24 Ore</title>
+<link rel="stylesheet" href="confronta.css?v=10">
+<style>
+.results { overflow-x: auto; margin-top: 1rem }
+.results table { width: 100%; border-collapse: collapse }
+.results th, .results td { text-align: left; padding: .65rem; border-bottom: 1px solid var(--line) }
+.results thead { background: var(--left-tint) }
+.results tbody th { font-weight: 500 }
+.results small { display: block; color: var(--muted) }
+</style>
+<script defer src="sole-24-ore-dati.js"></script>
+<script defer src="confronta-sole-24-ore.js"></script>
+</head>
+<body><main>
+<a class="page-back" href="metodologia.html#sole-24-ore">← Risultati del benchmark</a>
+<header><h1>Confronta due strumenti</h1><p>Confronta due configurazioni sui 111 quesiti del Sole 24 Ore.</p></header>
+<nav aria-label="Benchmark"><a href="confronta.html">Eutekne · 55 quesiti</a> · <strong>Il Sole 24 Ore · 111 quesiti</strong></nav>
+<section class="setup" aria-label="Configurazioni a confronto">
+<label>Primo strumento<select id="left"></select></label>
+<button type="button" id="swap" aria-label="Inverti gli strumenti">⇄</button>
+<label>Secondo strumento<select id="right"></select></label>
+</section>
+<div class="tools"><label>Indicatore<select id="metric"><option value="0">Punti richiesti soddisfatti</option><option value="1">Concordanza centrale</option></select></label>
+<label>Cerca per titolo o codice<input type="search" id="search"></label></div>
+<div class="results"><table><caption id="caption"></caption><thead><tr><th scope="col">Quesito</th><th scope="col" id="first"></th><th scope="col" id="second"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<noscript>Per confrontare i risultati per quesito occorre attivare JavaScript.</noscript>
+</main></body></html>
