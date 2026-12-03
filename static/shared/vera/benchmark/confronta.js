@@ -16,7 +16,8 @@
     "testlegal-astra-62": "testlegal",
     "vera-opus-55-rigo-mcp": "rigo-mcp",
     "vera-astra-62-massimaria": "massimaria",
-    "vertical-h": "vertical-h"
+    "vertical-h": "vertical-h",
+    "valore24ai": "valore24ai"
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
