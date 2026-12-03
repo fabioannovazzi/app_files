@@ -1,6 +1,7 @@
 (() => {
   const data = window.fiscalBenchmarkComparison;
-  const examples = window.fiscalBenchmarkExamples;
+  const sole = document.documentElement.dataset.benchmark === "sole";
+  const examples = window.fiscalBenchmarkExamples || {};
   const outcomes = window.fiscalBenchmarkOutcomes;
   const pointRegisters = window.fiscalBenchmarkPointRegisters;
   const verificationByCase = window.fiscalBenchmarkPointVerification || {};
@@ -10,8 +11,8 @@
     totals: byId("totals"), measure: byId("measure"), filters: byId("filters"), cases: byId("cases"),
     count: byId("visible-count"), detail: byId("detail"), workspace: byId("workspace")
   };
-  const defaultLeft = "vera-astra-62";
-  const defaultRight = "codex-astra-62";
+  const defaultLeft = sole ? "vera" : "vera-astra-62";
+  const defaultRight = sole ? "codex" : "codex-astra-62";
   const supplementalDirectories = {
     "testlegal-astra-62": "testlegal",
     "vera-opus-55-rigo-mcp": "rigo-mcp",
@@ -30,7 +31,7 @@
     ["outcome", "Concordanza"],
     ["coverage", "Copertura delle fonti"],
     ["citations", "Citazioni pertinenti"]
-  ];
+  ].slice(0, sole ? 2 : 4);
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -135,7 +136,7 @@
   }
 
   function showsDifferentPoints() {
-    return state.measure === "content" && isAstra62Pair(state);
+    return !sole && state.measure === "content" && isAstra62Pair(state);
   }
 
   function scoredCases() {
@@ -313,12 +314,13 @@
 
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
-      const detail = fetch(`dettagli-estesi/${encodeURIComponent(caseId)}.json`)
+      const directory = sole ? "sole-24-ore-punti" : "dettagli-estesi";
+      const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
         });
-      const evidence = fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=1`)
+      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=1`)
         .then((response) => response.ok ? response.json() : null)
         .catch(() => null);
       const request = Promise.all([detail, evidence])
@@ -371,7 +373,7 @@
     const name = (id) => id === defaultLeft ? "Vera" : id === defaultRight ? "Codex" : configNames.get(id);
     const [left, right] = tools;
     const verification = verificationByCase[review.id];
-    const showAll = right && (review.verification || (verification && review.points.every((point) =>
+    const showAll = right && (sole || review.verification || (verification && review.points.every((point) =>
       verification[point.id]?.passages[left] && verification[point.id].passages[right])));
     const ideas = right ? [
       ...(showAll ? [["all", "Tutti i punti", () => true]] : []),
@@ -422,7 +424,7 @@
     const article = node("article", undefined, "review-point");
     const requirement = tools.length === 1 ? point.results[tools[0]].requirement || point.requirement : point.requirement;
     const caseReference = review.verification?.points[point.id];
-    article.append(node("p", point.id, "muted"),
+    article.append(node("p", point.central ? point.id + " · Requisito centrale" : point.id, "muted"),
       node("h3", "Cosa doveva spiegare la risposta"), node("p", requirement));
     const savedVerification = verificationByCase[review.id]?.[point.id];
     const verification = tools.every((id) => savedVerification?.passages[id]) ? savedVerification : null;
@@ -454,7 +456,7 @@
       } else {
         appendRegisteredPassages(card, result);
       }
-      card.append(opinionButton(id, review.id, review.opinions[id]));
+      if (!withoutOpinions.has(id)) card.append(opinionButton(id, review.id, review.opinions?.[id]));
       const verdict = result.score ? "Perché il valutatore ha dato un punto" : "Perché il valutatore ha dato zero";
       // Some archived grading reasons still refer to providers by their original aliases.
       const reason = result.reason?.replace(/\bVertical ([B-H])\b/g, (_, letter) =>
@@ -627,7 +629,7 @@
     const question = node("p", outcome.question);
     const reference = node("p", outcome.reference);
     context.append(node("h3", "Domanda centrale"), question,
-      node("h3", "Conclusione canonica"), reference);
+      node("h3", sole ? "Requisiti centrali" : "Conclusione canonica"), reference);
     section.append(context);
 
     const columns = node("div", undefined, "excerpts");
@@ -690,7 +692,7 @@
       const names = ungraded.map((id) => configNames.get(id));
       controls.detail.append(node("p", `Valutazione non disponibile per ${names.join(" e ")} su questo quesito.`, "muted"));
     }
-    const available = [state.left, state.right].filter((id) => pointRegisters[item.id]?.includes(id));
+    const available = [state.left, state.right].filter((id) => sole || pointRegisters[item.id]?.includes(id));
     const review = node("div");
     review.id = "point-review";
     review.tabIndex = -1;
@@ -714,7 +716,7 @@
       controls.detail.append(node("p", `Dettaglio dei singoli punti non disponibile per ${missing.join(" e ")} su questo quesito.`, "muted"));
     }
     controls.detail.append(review);
-    if (isAstra62Pair(state)) show(available);
+    if (sole || isAstra62Pair(state)) show(available);
     controls.detail.append(shareCase());
   }
 
