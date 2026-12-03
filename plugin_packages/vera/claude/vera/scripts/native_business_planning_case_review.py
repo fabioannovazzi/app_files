@@ -480,6 +480,7 @@ def dispatch(
         prepared = core.prepare_studio_client_workflow(
             binding["engagement_id"],
             "business-planning",
+            client_id=binding["client_id"],
             input_ids=[*inputs, imported["input_id"], review_receipt["input_id"]],
             upstream_artifacts=upstream,
             label=loaded["run"]["label"],

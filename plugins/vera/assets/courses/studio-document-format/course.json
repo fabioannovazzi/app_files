@@ -525,7 +525,7 @@
     {
       "path": "modules/studio-archive/scripts/archive_core.py",
       "repository_path": "plugins/studio-archive/scripts/archive_core.py",
-      "sha256": "53843ec1c66311ef132b6e12cd36bfb137a077e424574b9a68c6f0c6dc80854d"
+      "sha256": "5504b720f9aa3b581d11eb59035cca3d920468a0dcb568961d30b207883bfef4"
     },
     {
       "path": "modules/studio-archive/scripts/archive_error_reporting.py",
@@ -605,7 +605,7 @@
     {
       "path": "modules/studio-archive/scripts/reconcile_open_items.py",
       "repository_path": "plugins/studio-archive/scripts/reconcile_open_items.py",
-      "sha256": "eb6ed11dbdb89786670db58a767204bbb7a5cc09d3594235f08bb46e1c9344fc"
+      "sha256": "12f0887e13b2cfd4419e525c4c70e4e5f6775e9f2e2646963905b13fcb99aed3"
     },
     {
       "path": "modules/studio-archive/scripts/run_reporting.py",
@@ -615,7 +615,7 @@
     {
       "path": "modules/studio-archive/scripts/studio_archive.py",
       "repository_path": "plugins/studio-archive/scripts/studio_archive.py",
-      "sha256": "233ed16c43eed06750ff6c4c9944d12302464b6bbfe2fcccf0c6fd9f1a2384d5"
+      "sha256": "1cd79f34492cc61caf1fddcdc9f10b216df0d45746970e1d2fd775d7909cb075"
     },
     {
       "path": "modules/studio-archive/scripts/whatsapp_desktop_guard.mjs",

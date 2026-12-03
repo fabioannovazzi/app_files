@@ -49,6 +49,43 @@ def case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     return core, studio, state, root, cid, engagement, imported["input_id"]
 
 
+def test_prepare_selects_project_when_engagement_id_is_shared(case):
+    core, studio, state, root, cid, eid, input_id = case
+    other = studio / "Copied benchmark project"
+    shutil.copytree(root, other)
+    other_id = "client_" + "a" * 24
+    for relative in (
+        "vera/client.json",
+        f"vera/engagements/{eid}/engagement.json",
+        f"vera/engagements/{eid}/inputs/{input_id}/receipt.json",
+    ):
+        path = other / relative
+        record = core.ledger._validate_seal(
+            core.ledger._read_json(path, label=relative), label=relative
+        )
+        assert record.pop("client_id") == cid
+        record.pop("content_sha256")
+        core.ledger._write_json(
+            path, core.ledger._sealed({**record, "client_id": other_id})
+        )
+
+    with pytest.raises(core.ArchiveError, match="ambiguous"):
+        core.prepare_studio_client_workflow(
+            eid, "prompt-optimizer", input_ids=[input_id], state_dir=state
+        )
+
+    prepared = core.prepare_studio_client_workflow(
+        eid,
+        "prompt-optimizer",
+        client_id=other_id,
+        input_ids=[input_id],
+        state_dir=state,
+    )
+    assert prepared["client_engagement"]["client_id"] == other_id
+    assert Path(prepared["client_engagement"]["output_dir"]).is_relative_to(other)
+    assert not core.ledger.list_runs(root, eid)
+
+
 def test_process_exit_during_preparation_preserves_evidence_and_allows_retry(case):
     core, _, _, root, cid, eid, input_id = case
     script = """

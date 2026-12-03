@@ -3866,6 +3866,7 @@ def prepare_studio_client_workflow(
     engagement_id: str,
     workflow_id: str,
     *,
+    client_id: str | None = None,
     input_ids: Sequence[str] = (),
     upstream_artifacts: Sequence[Mapping[str, Any]] = (),
     label: str | None = None,
@@ -3880,11 +3881,18 @@ def prepare_studio_client_workflow(
     if workflow_id not in CLIENT_WORKFLOW_IDS:
         raise ArchiveError("Workflow is not supported by the client engagement gate.")
     private_state = _state_location(state_dir)
-    client_root = _retained_scope_root(private_state, None, engagement_id)
+    client_root = (
+        _selected_ledger_root(client_id, engagement_id, state_dir=private_state)
+        if client_id is not None
+        else _retained_scope_root(private_state, None, engagement_id)
+    )
     if client_root is not None:
-        client_id = ledger.load_engagement_manifest(client_root, engagement_id)[
-            "client_id"
-        ]
+        selected_client_id = ledger.load_engagement_manifest(
+            client_root, engagement_id
+        )["client_id"]
+        if client_id is not None and client_id != selected_client_id:
+            raise ArchiveError("Selected engagement belongs to another client.")
+        client_id = selected_client_id
         inventory = {"blocked_clients": [], "complete": True, "directory_issues": []}
     else:
         config = _load_config(private_state, validate_scope_roots=False)

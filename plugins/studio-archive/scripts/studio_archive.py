@@ -261,6 +261,7 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     prepare_workflow = subparsers.add_parser("prepare-workflow")
+    prepare_workflow.add_argument("--client-id")
     prepare_workflow.add_argument("--engagement-id", required=True)
     prepare_workflow.add_argument(
         "--workflow-id",
@@ -603,6 +604,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
             result = prepare_studio_client_workflow(
                 args.engagement_id,
                 args.workflow_id,
+                client_id=args.client_id,
                 input_ids=args.input_id,
                 continue_from_run=args.continue_from_run,
                 upstream_artifacts=upstream_artifacts,

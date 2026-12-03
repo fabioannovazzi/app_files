@@ -770,6 +770,7 @@ def dispatch(archive_root: Path, root: Path, tool: str, args: dict, api: Any) ->
         prepared = core.prepare_studio_client_workflow(
             args["engagement_id"],
             "business-planning",
+            client_id=args["client_id"],
             input_ids=[*value["descriptor"]["input_ids"], imported["input_id"]],
             upstream_artifacts=(
                 [
