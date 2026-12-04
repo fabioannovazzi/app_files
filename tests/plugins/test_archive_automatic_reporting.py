@@ -29,7 +29,6 @@ PIPELINES = (
     "report-enti-locali",
     "management-control-pack",
     "variance-analysis",
-    "agenzia-acquisition",
     "archive-organization",
 )
 USER_ID = "397d2de9-0ec5-4db8-a01a-b91ae41d13b0"
@@ -1132,66 +1131,6 @@ def test_identity_failure_keeps_local_report(archive_core, client_case, monkeypa
     assert report["user_id"] is None
     assert "vera_machine_identity_unavailable" in report["errors"]
     assert report["collection_status"] == "incomplete"
-
-
-@pytest.mark.parametrize("changed", [False, True])
-def test_acquisition_registers_only_verified_originals_in_its_archive_run(
-    archive_core, client_case, tmp_path, monkeypatch, changed
-):
-    from archive_report_store import RunStore
-
-    monkeypatch.syspath_prepend(
-        str(Path(__file__).resolve().parents[2] / "plugins/browser-automation/scripts")
-    )
-    from ade_acquisition import archive_runs, contracts, storage
-
-    monkeypatch.setattr(archive_runs, "_archive", lambda: archive_core)
-    loaded = start(archive_core, client_case, "agenzia-acquisition")
-    worker = tmp_path / "acquisition-worker"
-    worker.mkdir()
-    (worker / "archive-runs.json").write_text(
-        json.dumps(
-            {
-                "01234567890": {
-                    "context_path": str(Path(loaded["run_root"]) / "context.json"),
-                    "client_id": client_case.client_id,
-                    "engagement_id": client_case.engagement_id,
-                    "run_id": loaded["run"]["run_id"],
-                }
-            }
-        )
-    )
-    retained = storage.Store(tmp_path / "retained-originals")
-    client = contracts.Client.parse(
-        {
-            "name": "Synthetic client",
-            "tax_code": "01234567890",
-            "vat_number": "01234567890",
-        }
-    )
-    record = retained.retain(
-        client,
-        "ricevute",
-        "synthetic-download",
-        2026,
-        1,
-        "original.xml",
-        b"<invoice>private original</invoice>",
-        {},
-    )
-    if changed:
-        retained.safe_path(record["artifacts"][0]["path"]).write_bytes(b"changed")
-
-    archive_runs.record_acquired_event(
-        worker, retained, {"client": client.vat_number, "record": record}
-    )
-
-    sources = RunStore(Path(loaded["run_root"])).sources()
-    assert len(sources) == (1 if changed else 2)
-    assert (
-        any(item["source_id"].startswith("acquired_") for item in sources)
-        is not changed
-    )
 
 
 def test_mcp_entrypoint_records_its_exact_return_without_a_host_observer(

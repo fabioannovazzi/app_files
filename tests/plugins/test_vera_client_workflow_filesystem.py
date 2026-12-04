@@ -34,7 +34,6 @@ DIRECT_CLIENT_SKILLS = {
     "fatture-xml-check": ROOT / "plugins/vera/skills/fatture-xml-check/SKILL.md",
     "report-enti-locali": ROOT
     / "plugins/vera/skills/financial-report-builder/SKILL.md",
-    "agenzia-acquisition": ROOT / "plugins/vera/skills/agenzia-acquisition/SKILL.md",
     "posizioni-negoziali": ROOT / "plugins/vera/skills/posizioni-negoziali/SKILL.md",
     "contenzioso-tributario": ROOT
     / "plugins/vera/skills/contenzioso-tributario/SKILL.md",
@@ -467,7 +466,7 @@ def test_client_workflow_entrypoints_and_direct_skills_cover_registry() -> None:
 
     assert observed_workflows | set(DIRECT_CLIENT_SKILLS) == set(
         VERA_CLIENT_WORKFLOW_IDS
-    )
+    ) - {"agenzia-acquisition"}
     assert all(path.is_file() for path in DIRECT_CLIENT_SKILLS.values())
 
 
@@ -476,9 +475,9 @@ def test_client_workflow_registry_covers_every_vera_component() -> None:
         (ROOT / "plugins" / "vera" / "components.json").read_text(encoding="utf-8")
     )
 
-    assert set(VERA_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) == set(
-        components["plugins"]
-    ) - {
+    assert set(VERA_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) - {
+        "agenzia-acquisition"
+    } == set(components["plugins"]) - {
         # The merger foundation explicitly has no live multi-company Archive adapter.
         "fusione-guidata",
         # The transformation route is synthetic-only and has no Archive adapter.

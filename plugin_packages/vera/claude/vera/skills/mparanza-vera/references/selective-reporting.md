@@ -28,7 +28,6 @@ The fixed scope is the `model_data_reporting.pipelines` list in
 - `report-enti-locali`
 - `management-control-pack`
 - `variance-analysis`
-- `agenzia-acquisition`
 - `archive-organization`
 
 There is one report boundary per Studio Archive run, never per chat or inferred

@@ -37,8 +37,8 @@ if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 12):
     raise SystemExit(1)
 
 from archive_core import (
+    ACTIVE_VERA_CLIENT_WORKFLOW_IDS,
     CLIENT_WORKFLOW_IDS,
-    VERA_CLIENT_WORKFLOW_IDS,
     ArchiveError,
     authorize_studio_google_drive,
     begin_studio_incarico,
@@ -240,6 +240,7 @@ def _parser() -> argparse.ArgumentParser:
     for flag in ("client-id", "engagement-id", "workflow-id", "purpose"):
         begin_incarico.add_argument("--" + flag, required=True)
     begin_incarico.add_argument("--originating-conversation-json")
+    begin_incarico.add_argument("--defer-conversation-link", action="store_true")
     publish_result = subparsers.add_parser("publish-incarico-result")
     for flag in (
         "client-id",
@@ -260,13 +261,14 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     prepare_workflow = subparsers.add_parser("prepare-workflow")
+    prepare_workflow.add_argument("--client-id")
     prepare_workflow.add_argument("--engagement-id", required=True)
     prepare_workflow.add_argument(
         "--workflow-id",
         choices=list(
             CLIENT_WORKFLOW_IDS
             if os.environ.get("LUCIA_ASSURANCE_HOST") == "1"
-            else VERA_CLIENT_WORKFLOW_IDS
+            else ACTIVE_VERA_CLIENT_WORKFLOW_IDS
         ),
         required=True,
     )
@@ -552,6 +554,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
                     if args.originating_conversation_json
                     else None
                 ),
+                defer_conversation_link=args.defer_conversation_link,
             )
         elif args.command == "publish-incarico-result":
             result = publish_studio_incarico_result(
@@ -601,6 +604,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
             result = prepare_studio_client_workflow(
                 args.engagement_id,
                 args.workflow_id,
+                client_id=args.client_id,
                 input_ids=args.input_id,
                 continue_from_run=args.continue_from_run,
                 upstream_artifacts=upstream_artifacts,

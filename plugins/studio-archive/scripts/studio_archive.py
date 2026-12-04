@@ -37,8 +37,8 @@ if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 12):
     raise SystemExit(1)
 
 from archive_core import (
+    ACTIVE_VERA_CLIENT_WORKFLOW_IDS,
     CLIENT_WORKFLOW_IDS,
-    VERA_CLIENT_WORKFLOW_IDS,
     ArchiveError,
     authorize_studio_google_drive,
     begin_studio_incarico,
@@ -268,7 +268,7 @@ def _parser() -> argparse.ArgumentParser:
         choices=list(
             CLIENT_WORKFLOW_IDS
             if os.environ.get("LUCIA_ASSURANCE_HOST") == "1"
-            else VERA_CLIENT_WORKFLOW_IDS
+            else ACTIVE_VERA_CLIENT_WORKFLOW_IDS
         ),
         required=True,
     )

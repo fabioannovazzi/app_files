@@ -596,7 +596,7 @@ def test_browser_automation_skill_is_generic_model_led_and_low_friction() -> Non
         "hybrid",
         "developer pack",
         "recoveryHandler",
-        "Agenzia delle Entrate, TeamSystem, Gmail",
+        "TeamSystem, Gmail",
         "two distinct passed",
         "no native desktop-control fallback",
         "native_gap",

@@ -10,10 +10,7 @@
     "scripts",
     "references",
     "capabilities",
-    "requirements.txt",
-    "requirements-agenzia.txt",
-    "mcp",
-    "ui"
+    "requirements.txt"
   ],
   "runtime_profiles": [
     "openai-codex",
@@ -307,11 +304,10 @@
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "164281baf9aa5aec5ce390cbec4906399bdbf76975eccb7564e9b70051e60cec"
+    "source_fingerprint": "337d99b87797efb04c4a48e9da840839ef3436f32344aa79d8f7f8bbfdfc5257"
   },
   "governed_repository_paths": [
     "plugins/vera/skills/vera/references/connected-studio-knowledge.md",
-    "plugins/vera/skills/agenzia-acquisition/SKILL.md",
     "plugins/vera/.mcp.json",
     "plugins/vera/scripts/run_component_mcp.cjs",
     "plugins/vera/scripts/native_browser.py",

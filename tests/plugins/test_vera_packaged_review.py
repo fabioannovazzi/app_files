@@ -23,7 +23,6 @@ def test_codex_package_exposes_one_pipeline_editor_and_only_distinct_companion_t
         "courseChats": "ui://vera/course-chats-v1.html",
         "researchSources": "ui://vera/research-sources.html",
         "studioWork": "ui://vera/studio-work-v1.html",
-        "agenziaAcquisition": "ui://vera/agenzia-acquisition-v1.html",
     }
     with ZipFile(archive) as package:
         catalog = json.loads(
@@ -60,7 +59,7 @@ def test_codex_package_exposes_one_pipeline_editor_and_only_distinct_companion_t
         for t in service["tools"]
         if t["name"].startswith("render_") and t["name"].endswith("_review")
     ]
-    # A discovery entry alone did not make the three auxiliary interfaces open
+    # A discovery entry alone did not make the auxiliary interfaces open
     # in Desktop. Exercise their actual resource responses and app handshake.
     node = shutil.which("node")
     assert node is not None, "Node is required for packaged MCP resources"
@@ -71,10 +70,6 @@ def test_codex_package_exposes_one_pipeline_editor_and_only_distinct_companion_t
         for entry, uri in (
             ("scripts/course_chat_mcp.cjs", expected["courseChats"]),
             ("mcp/research-sources.cjs", expected["researchSources"]),
-            (
-                "modules/browser-automation/mcp/server.cjs",
-                expected["agenziaAcquisition"],
-            ),
         ):
             request = {
                 "jsonrpc": "2.0",

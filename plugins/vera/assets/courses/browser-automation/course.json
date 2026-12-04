@@ -60,12 +60,12 @@
     {
       "path": "modules/browser-automation/references/econs-review.md",
       "repository_path": "plugins/browser-automation/references/econs-review.md",
-      "sha256": "4c1a52e804fb8775cfa79958e3cd5c54278d359d429047ba6f956ae3188529d9"
+      "sha256": "df166e5fc1a800a92f9c4a4d4022ee288609d155449e0e80649e9259c0cf0ff5"
     },
     {
       "path": "modules/browser-automation/references/ordinary-use.md",
       "repository_path": "plugins/browser-automation/references/ordinary-use.md",
-      "sha256": "09a82f41be6ee5356c574f72d35c40289c5d738759ad66845e90600ee4aa8ffb"
+      "sha256": "4f8b810f90b271ac3a53989a63acace341ed51fbe55f79eb6c319fbf37c6d7fe"
     },
     {
       "path": "modules/browser-automation/references/passive-invoice-procedure.md",
@@ -98,71 +98,6 @@
       "sha256": "e24928b0a984ed45fc3acb08439d7a4451bfc8d57be043efb601215f9481d13a"
     },
     {
-      "path": "modules/browser-automation/scripts/ade_acquisition/__init__.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/__init__.py",
-      "sha256": "2f088d3f895341b4046bc36a2d00d40de67a048a437c64b499e0d0fecd0bd175"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/archive_runs.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/archive_runs.py",
-      "sha256": "5e7289cfa302709e5c8cb0ae40466a9ac0027f08cebe2eacecb387cadea2f5cb"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/artifacts.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/artifacts.py",
-      "sha256": "f9f08166ee525811e599d92b8e4d24a1d9b8d4eb1975e451f94c8d621a457948"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/contracts.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/contracts.py",
-      "sha256": "3090bd59d7caec492c004b27a26303507c6802fd6bd6fb9e974c263f0d7fb9c3"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/disclosure.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/disclosure.py",
-      "sha256": "955b68ac95415be8910dada0a85534b98d1571a1917bcae2e708d77e6106c9fd"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/engine.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/engine.py",
-      "sha256": "dbb3801bf804a5a0131f34bfc53819fcbe60b14a238625d64ca8b8ccce31ef7b"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/portal.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/portal.py",
-      "sha256": "4412a39406d8317a44b738d870f66ffa3c9b7df26ab951ff344191e0b381b234"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/reports.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/reports.py",
-      "sha256": "45050ec3b742aaa77330ecc0630e5ba32974da653d7d6c23e2246d70c634d140"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/storage.py",
-      "repository_path": "plugins/browser-automation/scripts/ade_acquisition/storage.py",
-      "sha256": "19eb39ea6ee354b9bb71088fd7cff014d87c1e829399654e15de9d5292bbf662"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_acquire.py",
-      "repository_path": "plugins/browser-automation/scripts/agenzia_acquire.py",
-      "sha256": "598006c0632fa54a1e7c755921a9087dc4029d902e976ab57255833277d50d2a"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_demo.py",
-      "repository_path": "plugins/browser-automation/scripts/agenzia_demo.py",
-      "sha256": "954a7032c1fd272c45cc9bf620ab2db25050e5adaa3cb034089b94ddc03d4e6c"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_runtime.py",
-      "repository_path": "plugins/browser-automation/scripts/agenzia_runtime.py",
-      "sha256": "a7fe4232516a21f988030f89311464876d7b30081f3eaa65c3c6119c917060cb"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_ui.py",
-      "repository_path": "plugins/browser-automation/scripts/agenzia_ui.py",
-      "sha256": "46dcaf9e09aab642eb72c89419018eff05776ef9c354615b7adbe5bf4528cf16"
-    },
-    {
       "path": "modules/browser-automation/scripts/batch_review.py",
       "repository_path": "plugins/browser-automation/scripts/batch_review.py",
       "sha256": "1f1e348b1cdcbd2c0a56f67d74e27c527ada36c0b053f09c0c04fe9e42feb56e"
@@ -190,7 +125,7 @@
     {
       "path": "modules/browser-automation/scripts/check_installation.py",
       "repository_path": "plugins/browser-automation/scripts/check_installation.py",
-      "sha256": "450f70ae92956302113c7b0bd29e448c50a2dced649ac464ecd2bdfc0bc744a9"
+      "sha256": "d7176b1c2979fdd939e7e9f78f59ce80a611f51aaf54a2f7881cced0e64f025c"
     },
     {
       "path": "modules/browser-automation/scripts/development_request.py",
@@ -250,12 +185,12 @@
     {
       "path": "modules/browser-automation/skills/browser-automation/SKILL.md",
       "repository_path": "plugins/browser-automation/skills/browser-automation/SKILL.md",
-      "sha256": "a2ee8a04a2da942fb5ca55f6e00a7116ae8caed9345ba2bcd32afe9f59c48039"
+      "sha256": "99727428b14b2a5c56ddf34cdb48c52e9a0e13ef7e412455d716c069a3bc7372"
     },
     {
       "path": "skills/browser-automation/SKILL.md",
       "repository_path": "plugins/vera/skills/browser-automation/SKILL.md",
-      "sha256": "3a5a726a531a7ec81a7b3c6b7f72b7b897b84278c8c8bd9bc497dc04a20d7440"
+      "sha256": "037bf13aecd1944aaa0c7113ca92e9fbd93fdf374f32a154c547e419e6906486"
     },
     {
       "path": "skills/vera/references/connected-studio-knowledge.md",

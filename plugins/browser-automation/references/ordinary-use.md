@@ -13,8 +13,8 @@ Read `process-lifecycle.md` for the register and executable entry points.
    This imports only that skill's bound process and pins its procedure version.
    It returns the ordinary-use attempt, declared inputs and runtime path, or a
    report explaining the missing verification/support. Publishing the named skill
-   does not import another machine's qualification. Existing ECONS/Agenzia
-   specialist routes retain their own protections and prototype limitations.
+   does not import another machine's qualification. The ECONS
+   specialist route retains its own protections and validation limits.
 3. Obtain only missing business inputs from the typed declarations and context,
    such as selected client, period and destination. Do not put those values in
    the process description or external feedback. Use the operator's current

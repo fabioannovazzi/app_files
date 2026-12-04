@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-description: Use when an authorized operator or developer wants Vera to teach, discover, build, validate, or repair a repeatable process on Agenzia delle Entrate, TeamSystem, Gmail, or another website through the operator's existing Chrome session, including when the developer cannot access the target system.
+description: Use when an authorized operator or developer wants Vera to teach, discover, build, validate, or repair a repeatable process on TeamSystem, Gmail, or another website through the operator's existing Chrome session, including when the developer cannot access the target system.
 ---
 
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
@@ -63,11 +63,6 @@ Current user requests take precedence over saved preferences.
 <!-- VERA_OPENAI_ONBOARDING_END -->
 
 # Automazione web
-
-For ordinary Agenzia invoice, corrispettivi or stamp-duty acquisition, use
-`../agenzia-acquisition/SKILL.md` immediately. That is the single installed
-acquisition route, with its own local Chrome worker and optional native panel.
-The rest of this skill covers generic teaching, development and other processes.
 
 ## Optional native progress and batch-review panel
 

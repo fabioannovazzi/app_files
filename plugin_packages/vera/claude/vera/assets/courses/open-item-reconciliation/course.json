@@ -204,7 +204,7 @@
     },
     {
       "path": "modules/studio-archive/scripts/archive_core.py",
-      "sha256": "f91b3fc031487dc68645f75d70a2b6b782a8e37e7606ee78866d49a3e96f5d2b"
+      "sha256": "6f02818cb6d8d6653d93203e4cfc5a82c4f5716bbf289e76939c8f073c48c16b"
     },
     {
       "path": "modules/studio-archive/scripts/archive_error_reporting.py",
@@ -276,11 +276,11 @@
     },
     {
       "path": "modules/studio-archive/scripts/studio_archive.py",
-      "sha256": "1cd79f34492cc61caf1fddcdc9f10b216df0d45746970e1d2fd775d7909cb075"
+      "sha256": "15121f2955bfca80d2ac37db32cba7561dd996fed29f15e6a9c018d3e89e93d2"
     },
     {
       "path": "modules/studio-archive/scripts/work_folder.py",
-      "sha256": "4fa0c64ae5728e234884f599f30b527af0201d483e8b77ec0aa82698e1d03602"
+      "sha256": "98b5d66383d90ff19013567f3cc32bed50c6df14a333b94c7fb366f54f0720c4"
     },
     {
       "path": "modules/studio-archive/vendor/modules/__init__.py",
@@ -324,7 +324,7 @@
     },
     {
       "path": "modules/studio-archive/vendor/modules/selective_reporting.py",
-      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
+      "sha256": "b62977240e92125e2ce31caf4cf8e4c50cd3dd56efd89239fd9cc63709dc76ba"
     },
     {
       "path": "modules/studio-archive/vendor/modules/vera_assurance/__init__.py",
@@ -845,5 +845,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "a11c92a1d6babfa934903385063f9567056002ff6abecef6515f3bea2d306765"
+  "canonical_course_sha256": "47b0cec6ebd9ae58bee3ece9b4e001a38508bd2b18444fab6cfe96e6cdc21310"
 }

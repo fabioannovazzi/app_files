@@ -79,7 +79,6 @@ const TOOL_NAMES = {
   matchEmail: "match_studio_archive_email",
 };
 const VERA_CLIENT_WORKFLOW_IDS = Object.freeze([
-  "agenzia-acquisition",
   "fatture-xml-check",
   "report-enti-locali",
   "posizioni-negoziali",
@@ -501,6 +500,11 @@ function toolDefinitions() {
         "Prepare or replay one exact customer-folder run bound to selected immutable input receipts and upstream artifacts. A repeated request is idempotent; new_run must be explicit.",
       inputSchema: objectSchema(
         {
+          client_id: {
+            type: "string",
+            pattern: "^client_[0-9a-f]{24}$",
+            description: "ID of the selected project. Pass it with the engagement ID when the project is known.",
+          },
           engagement_id: {
             type: "string",
             pattern: "^eng_[0-9a-f]{24}$",
@@ -1449,6 +1453,7 @@ function commandForTool(name, rawArgs) {
     assertOnlyKeys(
       args,
       new Set([
+        "client_id",
         "engagement_id",
         "workflow_id",
         "input_ids",
@@ -1474,6 +1479,13 @@ function commandForTool(name, rawArgs) {
       "--workflow-id",
       workflowId,
     ];
+    if (args.client_id !== undefined) {
+      const clientId = requireString(args.client_id, "client_id");
+      if (!/^client_[0-9a-f]{24}$/.test(clientId)) {
+        throw new Error("client_id is invalid.");
+      }
+      command.push("--client-id", clientId);
+    }
     for (const inputId of optionalStringArray(
       args.input_ids,
       "input_ids",
