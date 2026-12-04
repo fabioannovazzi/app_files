@@ -328,6 +328,17 @@
         .catch(() => null);
       const request = Promise.all([detail, evidence])
         .then(([review, verification]) => {
+          if (sole) {
+            const scores = dataCases.get(caseId).scores;
+            for (const point of review.points) {
+              for (const {id} of data.configs) {
+                const score = scores[id].points[point.id];
+                const earlier = point.results[id];
+                const reuse = hasOpinion(id, caseId) && earlier?.score === score;
+                point.results[id] = {score, evidence: reuse ? earlier.evidence : [], historicalReason: reuse ? earlier.reason : ""};
+              }
+            }
+          }
           if (verification?.id === caseId) review.verification = verification;
           return review;
         })
@@ -447,6 +458,16 @@
       if (result.requirement && tools.length === 2) {
         card.append(node("h4", "Requisito usato per questo strumento"), node("p", result.requirement));
       }
+      if (sole) {
+        card.append(node("h4", product), node("p", result.score ? "1 punto · Requisito soddisfatto" : "0 punti · Requisito non soddisfatto", "review-verdict"));
+        if (result.evidence.length) appendRegisteredPassages(card, result);
+        if (result.historicalReason) {
+          card.append(node("p", "Motivazione della precedente valutazione pubblicata", "muted"), node("p", result.historicalReason));
+        }
+        if (hasOpinion(id, review.id)) card.append(opinionButton(id, review.id));
+        cards.append(card);
+        continue;
+      }
       card.append(node("h4", `Cosa ha scritto ${product}`));
       if (verification) {
         const passages = node("div", undefined, "verification-passages");
@@ -509,6 +530,11 @@
     if (!result.context && !result.summary && !result.evidence.length) {
       card.append(node("p", "Il registro non indica un brano della risposta per questo punto.", "muted"));
     }
+  }
+
+  function hasOpinion(id, caseId) {
+    // The public Vera text for case 024 predates the revision graded by Astra.
+    return !withoutOpinions.has(id) && !(sole && id === "vera" && caseId === "S24-2026-024");
   }
 
   function opinionButton(id, caseId, opinion) {
@@ -643,7 +669,7 @@
       const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : "Valutazione non disponibile";
       const column = node("div", undefined, "excerpt");
       column.append(node("h3", configNames.get(id)), node("p", result, "outcome-result"));
-      if (records.length && !withoutOpinions.has(id)) column.append(opinionButton(id, item.id));
+      if (records.length && hasOpinion(id, item.id)) column.append(opinionButton(id, item.id));
       for (const [index, record] of records.entries()) {
         if (index > 0 && record.result === records[0].result &&
             record.evidence === records[0].evidence && record.reason === records[0].reason) continue;
