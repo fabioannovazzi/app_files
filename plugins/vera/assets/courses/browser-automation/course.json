@@ -185,12 +185,12 @@
     {
       "path": "modules/browser-automation/skills/browser-automation/SKILL.md",
       "repository_path": "plugins/browser-automation/skills/browser-automation/SKILL.md",
-      "sha256": "99727428b14b2a5c56ddf34cdb48c52e9a0e13ef7e412455d716c069a3bc7372"
+      "sha256": "d8aa80baa458e830843319385997afc11af62d0a1a12f2196205c0b52a7fc4ae"
     },
     {
       "path": "skills/browser-automation/SKILL.md",
       "repository_path": "plugins/vera/skills/browser-automation/SKILL.md",
-      "sha256": "037bf13aecd1944aaa0c7113ca92e9fbd93fdf374f32a154c547e419e6906486"
+      "sha256": "a0c49bfd2de5b8ed0b442695bffec2deb06792a5a0b0d46f631ee0e5d089654a"
     },
     {
       "path": "skills/vera/references/connected-studio-knowledge.md",

@@ -163,7 +163,7 @@
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
-      "sha256": "53aa4cac22bb1eeb5283aec1cfcc11297e200837395dedf159bd2cfb30f3d163",
+      "sha256": "1247c184257cf4945ec7c0fb077a6bf44b3077cb7d52b50353aeb54288de6280",
       "languages": [
         "it",
         "en",

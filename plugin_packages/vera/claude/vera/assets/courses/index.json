@@ -169,7 +169,7 @@
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
-      "sha256": "f853c7731413f3ae3a05789471ca1117928a064ddc069682587711eac6f1f8e3",
+      "sha256": "ebda37ca89f008878172693ff3a28dad547a1b770b46a77f3150c55140e88856",
       "languages": [
         "it",
         "en",
@@ -194,7 +194,7 @@
         "de": "Lernen, Vera eine wiederkehrende Browseraufgabe zu zeigen, den gespeicherten Ablauf zu prüfen und den Weg zur getesteten Automatisierung zu verstehen.",
         "es": "Aprender a mostrar a Vera una tarea repetitiva, revisar el procedimiento guardado y comprender cómo se convierte en una automatización comprobada."
       },
-      "source_sha256": "53aa4cac22bb1eeb5283aec1cfcc11297e200837395dedf159bd2cfb30f3d163"
+      "source_sha256": "1247c184257cf4945ec7c0fb077a6bf44b3077cb7d52b50353aeb54288de6280"
     },
     "business-planning": {
       "path": "business-planning/course.json",

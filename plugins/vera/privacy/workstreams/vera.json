@@ -255,7 +255,7 @@
     "basis": "external_boundary_review_of_workflow_source",
     "reviewed_at": "2026-12-01",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "4edf6566e7eddce0113d94c9bf038c9797fdc947fa7a63e9ab86d36cf55f0f5f"
+    "source_fingerprint": "abe10d9e82a121e98c36a7e4b0a338bd8942905d23a1c3f838efed03f845771c"
   },
   "role": "internal_engine",
   "runtime_profiles": [

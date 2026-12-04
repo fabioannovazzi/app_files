@@ -2,8 +2,8 @@
   "schema": "vera.localization.catalogue.v1",
   "root": "/Users/fabio/Documents/Codex/2026-12-04/we-x20/work/app_files/plugins/vera",
   "version": "0.1.678",
-  "captured_at": "2026-12-04T22:34:19.681447+00:00",
-  "catalogue_fingerprint": "49e5627d034b633ba9d606465c64c05e303f9c76cc4fe2c6428a163f40cd7fb6",
+  "captured_at": "2026-12-04T23:36:37.207597+00:00",
+  "catalogue_fingerprint": "a489b130efcb9421a96c66f18fe93ecfd9760a9b14a9cf9d5d9874f2cec62321",
   "manifest_sha256": "12aad9ea17cc59155e48eb98eb399972bf3569df5217f509ed53c96fe579a82d",
   "entries": [
     {
@@ -49,7 +49,7 @@
     {
       "function_id": "browser-automation",
       "skill_path": "skills/browser-automation/SKILL.md",
-      "sha256": "037bf13aecd1944aaa0c7113ca92e9fbd93fdf374f32a154c547e419e6906486"
+      "sha256": "a0c49bfd2de5b8ed0b442695bffec2deb06792a5a0b0d46f631ee0e5d089654a"
     },
     {
       "function_id": "business-planning",
@@ -269,7 +269,7 @@
     {
       "function_id": "vera",
       "skill_path": "skills/vera/SKILL.md",
-      "sha256": "8e0fe86dd874301cab3278ad637f307ea9bffebca70a73cd496a5ff3fb0b2c9b"
+      "sha256": "24dbcac2bffbecfd9b1a984183b1398483563bcd6cc0cdb02a91cd6c2d35ce41"
     },
     {
       "function_id": "vouching",

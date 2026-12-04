@@ -137,7 +137,7 @@ consequential action or genuine ambiguity requires one.
 
 ### Explain login separately from the work after login
 
-A mixed request to download invoices and remember passwords still selects the
+A request to use a supported browser process and remember passwords selects the
 browser workflow for its supported post-login part. Explain that Vera can use
 the operator's authorized connected Chrome session to navigate and download,
 subject to current browser availability and the process's actual validation
@@ -159,9 +159,8 @@ For an explanation-only question, describe this boundary without opening the
 portal. For an execution request, proceed with the authorized post-login work
 and ask only for missing scope that changes the run. An unavailable browser,
 expired session, missing process binding and failed download are different
-observations: report the specific evidenced blocker. Retain the Agenzia
-prototype and target-site validation limits; this explanation is not evidence
-that a download has succeeded or that the process is production-ready.
+observations: report the specific evidenced blocker and the process's current
+target-site validation status.
 
 ## Prepare a development request from saved work
 

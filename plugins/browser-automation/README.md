@@ -48,7 +48,6 @@ Il modulo include:
   mittente e data visibile senza aprire i messaggi né leggere o archiviare
   query, oggetti o contenuto, ma richiede una nuova approvazione di authoring e
   due replay puliti dopo il passaggio al contratto Chrome-only;
-- uno scaffold Agenzia per richiesta fatture e recupero ZIP;
 - uno scaffold TeamSystem da specializzare sul prodotto e processo reali.
 
 Le capability non contengono credenziali, cookie, storage del browser, sessioni,
