@@ -21,7 +21,7 @@
     "specialista-beta": "beta",
     "specialista-epsilon": "epsilon"
   };
-  const excludedConfig = sole ? "specialista-iota" : "specialista-iota";
+  const excludedConfig = "specialista-iota";
   const configs = data.configs.filter(({id}) => id !== excludedConfig);
   const withoutOutcomes = new Set(configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(configs.filter(({opinion}) => opinion === false).map(({id}) => id));
@@ -301,7 +301,7 @@
     const key = `${id}/${caseId}`;
     if (!supplementalReviews.has(key)) {
       const directory = supplementalDirectories[id];
-      const request = fetch(`${directory}/${encodeURIComponent(caseId)}.json`)
+      const request = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=29`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
@@ -322,12 +322,12 @@
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
       const directory = sole ? "sole-24-ore-punti" : "dettagli-estesi";
-      const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json`)
+      const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=29`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
         });
-      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=1`)
+      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=29`)
         .then((response) => response.ok ? response.json() : null)
         .catch(() => null);
       const request = Promise.all([detail, evidence])
@@ -539,8 +539,7 @@
   }
 
   function canOpenOpinion(id, caseId) {
-    const vertical = id.startsWith("specialista-") || ["specialista-iota", "specialista-zeta", "specialista-zeta-browser", "specialista-epsilon"].includes(id);
-    return !vertical && hasOpinion(id, caseId);
+    return !id.startsWith("specialista-") && hasOpinion(id, caseId);
   }
 
   function opinionButton(id, caseId, opinion) {
@@ -577,15 +576,15 @@
       return {html: review.opinions[id]};
     }
     const file = `${encodeURIComponent(caseId)}.json`;
-    const path = sole ? `sole-24-ore-pareri/${encodeURIComponent(id)}/${file}?v=2` : id === "specialista-iota" ? `pareri-specialista-iota/${file}` :
-      `pareri-integrali/${encodeURIComponent(id)}/${file}`;
+    const path = sole ? `sole-24-ore-pareri/${encodeURIComponent(id)}/${file}?v=29` :
+      `pareri-integrali/${encodeURIComponent(id)}/${file}?v=29`;
     const response = await fetch(path);
     if (!response.ok) throw new Error("Parere non disponibile");
     const answer = await response.json();
-    if (answer.case !== caseId || (id !== "specialista-iota" && answer.tool !== id)) {
+    if (answer.case !== caseId || answer.tool !== id) {
       throw new Error("Parere non valido");
     }
-    const content = sole || id === "specialista-iota" ? answer.text : answer.html;
+    const content = sole ? answer.text : answer.html;
     if (typeof content !== "string" || !content.trim()) throw new Error("Parere non valido");
     return answer;
   }
@@ -614,7 +613,7 @@
         body.replaceChildren(node("div", answer.text, "opinion-transcript"));
       } else {
         body.replaceChildren(
-          node("p", "La trascrizione omette l’intestazione e i link di Iota.", "muted"),
+          node("p", "La trascrizione omette l’intestazione e i link del servizio.", "muted"),
           node("div", answer.text, "opinion-transcript")
         );
       }
