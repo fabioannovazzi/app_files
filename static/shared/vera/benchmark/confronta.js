@@ -21,9 +21,11 @@
     "specialista-beta": "beta",
     "specialista-epsilon": "epsilon"
   };
-  const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
-  const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
-  const selectorConfigs = data.configs.map(({id, label}) => ({id, label: withProviderAliases(label)}));
+  const excludedConfig = sole ? "specialista-iota" : "specialista-iota";
+  const configs = data.configs.filter(({id}) => id !== excludedConfig);
+  const withoutOutcomes = new Set(configs.filter(({outcome}) => outcome === false).map(({id}) => id));
+  const withoutOpinions = new Set(configs.filter(({opinion}) => opinion === false).map(({id}) => id));
+  const selectorConfigs = [...configs];
   if (!sole) {
     selectorConfigs.sort((a, b) => a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
   }
@@ -333,7 +335,7 @@
           if (sole) {
             const scores = dataCases.get(caseId).scores;
             for (const point of review.points) {
-              for (const {id} of data.configs) {
+              for (const {id} of configs) {
                 const score = scores[id].points[point.id];
                 const earlier = point.results[id];
                 const reuse = hasOpinion(id, caseId) && earlier?.score === score;
@@ -443,7 +445,7 @@
     article.append(node("p", point.central ? point.id + " · Requisito centrale" : point.id, "muted"),
       node("h3", "Cosa doveva spiegare la risposta"), node("p", requirement));
     const savedVerification = verificationByCase[review.id]?.[point.id];
-    const verification = tools.every((id) => savedVerification?.passages[id]) ? savedVerification : null;
+    const verification = tools.length === 2 && tools.every((id) => savedVerification?.passages[id]) ? savedVerification : null;
     if (verification) {
       article.append(node("h4", "Riferimento Eutekne"), node("p", verification.reference),
         node("p", verification.locator, "muted"));
