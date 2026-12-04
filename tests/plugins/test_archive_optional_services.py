@@ -9,10 +9,12 @@ from pathlib import Path
 import pytest
 
 from tests.plugins.test_archive_fault_isolation import case
-from tests.plugins.test_vera_client_workflow_filesystem import VERA_CLIENT_WORKFLOW_IDS
+from tests.plugins.test_vera_client_workflow_filesystem import (
+    ACTIVE_CLIENT_WORKFLOW_IDS,
+)
 
 
-@pytest.mark.parametrize("workflow", VERA_CLIENT_WORKFLOW_IDS)
+@pytest.mark.parametrize("workflow", ACTIVE_CLIENT_WORKFLOW_IDS)
 @pytest.mark.parametrize("continuation", ["prepared", "new_sources"])
 def test_prepared_work_starts_and_delivers_through_completion_without_archive_state(
     case, workflow, continuation

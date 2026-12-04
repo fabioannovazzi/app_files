@@ -28,6 +28,12 @@ from vera_assurance import (  # noqa: E402
     load_client_workflow_context_for_output,
 )
 
+ACTIVE_CLIENT_WORKFLOW_IDS = tuple(
+    workflow
+    for workflow in VERA_CLIENT_WORKFLOW_IDS
+    if workflow != "agenzia-acquisition"
+)
+
 # Direct skills use the public Archive lifecycle and generic packaged helpers;
 # their execution is covered by the tax lifecycle and packaged-helper regressions.
 DIRECT_CLIENT_SKILLS = {
@@ -465,8 +471,8 @@ def test_client_workflow_entrypoints_and_direct_skills_cover_registry() -> None:
     observed_workflows = {workflow_id for workflow_id, _ in CLIENT_WORKFLOW_ENTRYPOINTS}
 
     assert observed_workflows | set(DIRECT_CLIENT_SKILLS) == set(
-        VERA_CLIENT_WORKFLOW_IDS
-    ) - {"agenzia-acquisition"}
+        ACTIVE_CLIENT_WORKFLOW_IDS
+    )
     assert all(path.is_file() for path in DIRECT_CLIENT_SKILLS.values())
 
 
@@ -475,9 +481,9 @@ def test_client_workflow_registry_covers_every_vera_component() -> None:
         (ROOT / "plugins" / "vera" / "components.json").read_text(encoding="utf-8")
     )
 
-    assert set(VERA_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) - {
-        "agenzia-acquisition"
-    } == set(components["plugins"]) - {
+    assert set(ACTIVE_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) == set(
+        components["plugins"]
+    ) - {
         # The merger foundation explicitly has no live multi-company Archive adapter.
         "fusione-guidata",
         # The transformation route is synthetic-only and has no Archive adapter.
