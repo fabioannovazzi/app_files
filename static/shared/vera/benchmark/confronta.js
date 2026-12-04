@@ -464,7 +464,7 @@
         if (result.historicalReason) {
           card.append(node("p", "Motivazione della precedente valutazione pubblicata", "muted"), node("p", result.historicalReason));
         }
-        if (hasOpinion(id, review.id)) card.append(opinionButton(id, review.id));
+        if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id));
         cards.append(card);
         continue;
       }
@@ -480,7 +480,7 @@
       } else {
         appendRegisteredPassages(card, result);
       }
-      if (!withoutOpinions.has(id)) card.append(opinionButton(id, review.id, review.opinions?.[id]));
+      if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id, review.opinions?.[id]));
       const verdict = result.score ? "Perché il valutatore ha dato un punto" : "Perché il valutatore ha dato zero";
       // Some archived grading reasons still refer to providers by their original aliases.
       const reason = result.reason?.replace(/\bVertical ([B-H])\b/g, (_, letter) =>
@@ -535,6 +535,11 @@
   function hasOpinion(id, caseId) {
     // The public Vera text for case 024 predates the revision graded by Astra.
     return !withoutOpinions.has(id) && !(sole && id === "vera" && caseId === "S24-2026-024");
+  }
+
+  function canOpenOpinion(id, caseId) {
+    const vertical = id.startsWith("vertical-") || ["aptus", "rigo-ai", "rigo-pro", "valore24ai"].includes(id);
+    return !vertical && hasOpinion(id, caseId);
   }
 
   function opinionButton(id, caseId, opinion) {
@@ -669,7 +674,7 @@
       const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : "Valutazione non disponibile";
       const column = node("div", undefined, "excerpt");
       column.append(node("h3", configNames.get(id)), node("p", result, "outcome-result"));
-      if (records.length && hasOpinion(id, item.id)) column.append(opinionButton(id, item.id));
+      if (records.length && canOpenOpinion(id, item.id)) column.append(opinionButton(id, item.id));
       for (const [index, record] of records.entries()) {
         if (index > 0 && record.result === records[0].result &&
             record.evidence === records[0].evidence && record.reason === records[0].reason) continue;
