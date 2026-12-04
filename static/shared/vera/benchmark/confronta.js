@@ -15,14 +15,10 @@
   const defaultRight = sole ? "codex" : "codex-astra-62";
   const supplementalDirectories = {
     "codex-terra-61": "terra-codex",
-    "astra-62-lambda": "lambda",
     "vera-opus-55-zeta-mcp": "zeta-mcp",
-    "vera-astra-62-alfa": "alfa",
-    "specialista-beta": "beta",
-    "specialista-epsilon": "epsilon"
+    "vera-astra-62-alfa": "alfa"
   };
-  const excludedConfig = "specialista-iota";
-  const configs = data.configs.filter(({id}) => id !== excludedConfig);
+  const configs = sole ? data.configs.filter(({id}) => id !== "specialista-iota") : data.configs;
   const withoutOutcomes = new Set(configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(configs.filter(({opinion}) => opinion === false).map(({id}) => id));
   const selectorConfigs = [...configs];
@@ -322,12 +318,13 @@
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
       const directory = sole ? "sole-24-ore-punti" : "dettagli-estesi";
-      const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=29`)
+      const version = sole ? 29 : 30;
+      const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=${version}`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
         });
-      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=29`)
+      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=${version}`)
         .then((response) => response.ok ? response.json() : null)
         .catch(() => null);
       const request = Promise.all([detail, evidence])
