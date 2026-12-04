@@ -333,8 +333,7 @@
             const scores = dataCases.get(caseId).scores;
             for (const point of review.points) {
               for (const {id} of configs) {
-                const score = scores[id]?.points[point.id];
-                if (score === undefined) continue;
+                const score = scores[id].points[point.id];
                 const earlier = point.results[id];
                 const reuse = hasOpinion(id, caseId) && earlier?.score === score;
                 point.results[id] = {score, evidence: reuse ? earlier.evidence : [], historicalReason: reuse ? earlier.reason : ""};
@@ -726,8 +725,7 @@
       const names = ungraded.map((id) => configNames.get(id));
       controls.detail.append(node("p", `Valutazione non disponibile per ${names.join(" e ")} su questo quesito.`, "muted"));
     }
-    const available = [state.left, state.right].filter((id) =>
-      sole ? !ungraded.includes(id) : pointRegisters[item.id]?.includes(id));
+    const available = [state.left, state.right].filter((id) => sole || pointRegisters[item.id]?.includes(id));
     const review = node("div");
     review.id = "point-review";
     review.tabIndex = -1;
@@ -751,7 +749,7 @@
       controls.detail.append(node("p", `Dettaglio dei singoli punti non disponibile per ${missing.join(" e ")} su questo quesito.`, "muted"));
     }
     controls.detail.append(review);
-    if (available.length && (sole || isAstra62Pair(state))) show(available);
+    if (sole || isAstra62Pair(state)) show(available);
     controls.detail.append(shareCase());
   }
 
