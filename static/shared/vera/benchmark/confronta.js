@@ -23,9 +23,24 @@
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
-  const selectorConfigs = sole ? data.configs : [...data.configs].sort((a, b) =>
-    a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
-  const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
+  const providerAliases = [
+    [/\bAptus(?:\.AI)?\b/gi, "Iota"],
+    [/\bEdit\.Legal\b/gi, "Delta"],
+    [/\bJuriam\b/gi, "Beta"],
+    [/\bLegalAI\b/gi, "Theta"],
+    [/\bLextel\b/gi, "Kappa"],
+    [/\bMassimarIA\b/gi, "Alfa"],
+    [/\bNormo\b/gi, "Eta"],
+    [/\bRigo(?: AI| Pro)?\b/gi, "Zeta"],
+    [/\bSapientIA\b/gi, "Gamma"],
+    [/\btestlegal\b/gi, "Lambda"],
+    [/\bValore24AI\b/gi, "Epsilon"],
+  ];
+  const selectorConfigs = data.configs.map(({id, label}) => ({id, label: withProviderAliases(label)}));
+  if (!sole) {
+    selectorConfigs.sort((a, b) => a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
+  }
+  const configNames = new Map(selectorConfigs.map(({id, label}) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
   const validFilters = ["all", "left", "tie", "right", "different"];
@@ -41,6 +56,17 @@
     if (text !== undefined) element.textContent = text;
     if (className) element.className = className;
     return element;
+  }
+
+  function withProviderAliases(text) {
+    return providerAliases.reduce((label, [pattern, alias]) => label.replace(pattern, alias), text);
+  }
+
+  function gradingText(text) {
+    return text && withProviderAliases(text).replace(/\bVertical ([A-H])\b/g, (name, letter) => {
+      const id = letter === "A" ? "rigo-ai" : `vertical-${letter.toLowerCase()}`;
+      return configNames.get(id) || name;
+    });
   }
 
   function button(text, action, className) {
@@ -462,7 +488,7 @@
         card.append(node("h4", product), node("p", result.score ? "1 punto · Requisito soddisfatto" : "0 punti · Requisito non soddisfatto", "review-verdict"));
         if (result.evidence.length) appendRegisteredPassages(card, result);
         if (result.historicalReason) {
-          card.append(node("p", "Motivazione della precedente valutazione pubblicata", "muted"), node("p", result.historicalReason));
+          card.append(node("p", "Motivazione della precedente valutazione pubblicata", "muted"), node("p", gradingText(result.historicalReason)));
         }
         if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id));
         cards.append(card);
@@ -482,16 +508,13 @@
       }
       if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id, review.opinions?.[id]));
       const verdict = result.score ? "Perché il valutatore ha dato un punto" : "Perché il valutatore ha dato zero";
-      // Some archived grading reasons still refer to providers by their original aliases.
-      const reason = result.reason?.replace(/\bVertical ([B-H])\b/g, (_, letter) =>
-        configNames.get(`vertical-${letter.toLowerCase()}`));
-      card.append(node("h4", verdict, "review-verdict"), node("p", reason));
+      card.append(node("h4", verdict, "review-verdict"), node("p", gradingText(result.reason)));
       if (result.unresolved) card.append(node("p", "Punto da riesaminare.", "muted"));
       cards.append(card);
     }
     article.append(cards);
     if (verification) {
-      article.append(node("h4", "Cosa verificare"), node("p", verification.check));
+      article.append(node("h4", "Cosa verificare"), node("p", gradingText(verification.check)));
     }
     return article;
   }
@@ -526,7 +549,7 @@
         node("blockquote", text.replace(/\*\*/g, "").replace(/\[([^\[\]\n]+)\]\(https?:\/\/[^\s)]+\)/g, "$1")));
       card.append(disclosure);
     });
-    if (result.summary) card.append(node("p", "Sintesi nel registro", "muted"), node("p", result.summary));
+    if (result.summary) card.append(node("p", "Sintesi nel registro", "muted"), node("p", gradingText(result.summary)));
     if (!result.context && !result.summary && !result.evidence.length) {
       card.append(node("p", "Il registro non indica un brano della risposta per questo punto.", "muted"));
     }
@@ -687,7 +710,7 @@
           check.append(node("p", "Passaggio della risposta", "muted"), passage);
         }
         if (record.reason) {
-          const reason = node("p", record.reason);
+          const reason = node("p", gradingText(record.reason));
           check.append(node("p", "Perché questo esito", "muted"), reason);
         }
         column.append(check);
