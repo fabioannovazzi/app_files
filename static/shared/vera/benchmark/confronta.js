@@ -23,9 +23,11 @@
   };
   const withoutOutcomes = new Set(data.configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(data.configs.filter(({opinion}) => opinion === false).map(({id}) => id));
-  const selectorConfigs = sole ? data.configs : [...data.configs].sort((a, b) =>
-    a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
-  const configNames = new Map(data.configs.map(({ id, label }) => [id, label]));
+  const selectorConfigs = data.configs.map(({id, label}) => ({id, label: withProviderAliases(label)}));
+  if (!sole) {
+    selectorConfigs.sort((a, b) => a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
+  }
+  const configNames = new Map(selectorConfigs.map(({id, label}) => [id, label]));
   const dataCases = new Map(data.cases.map((item) => [item.id, item]));
   const mobile = matchMedia("(max-width: 760px)");
   const validFilters = ["all", "left", "tie", "right", "different"];
@@ -482,10 +484,7 @@
       }
       if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id, review.opinions?.[id]));
       const verdict = result.score ? "Perché il valutatore ha dato un punto" : "Perché il valutatore ha dato zero";
-      // Some archived grading reasons still refer to providers by their original aliases.
-      const reason = result.reason?.replace(/\bVertical ([B-H])\b/g, (_, letter) =>
-        configNames.get(`vertical-${letter.toLowerCase()}`));
-      card.append(node("h4", verdict, "review-verdict"), node("p", reason));
+      card.append(node("h4", verdict, "review-verdict"), node("p", result.reason));
       if (result.unresolved) card.append(node("p", "Punto da riesaminare.", "muted"));
       cards.append(card);
     }
