@@ -70,7 +70,7 @@
 <ol>
 <li><strong>Costruiamo la griglia.</strong> Il modello legge ogni quesito e la soluzione pubblicata ed estrae i singoli requisiti. Fissiamo la griglia dei requisiti prima di assegnare i punteggi e la applichiamo a tutte le risposte allo stesso quesito. Se la griglia cambia, il metodo prevede di ricalcolare tutte le risposte interessate.</li>
 <li><strong>Contenuti.</strong> Il modello confronta ogni risposta con la griglia. Ogni requisito soddisfatto vale un punto. Un requisito omesso, trattato solo in parte o contraddetto altrove nella risposta vale zero.</li>
-<li><strong>Concordanza.</strong> Il modello confronta la conclusione della risposta con quella della soluzione canonica sulla questione centrale.</li>
+<li><strong>Concordanza.</strong> Il modello confronta la conclusione della risposta con quella della soluzione canonica sulla questione centrale. Per il Sole 24 Ore, un quesito vale un punto di concordanza quando la risposta soddisfa tutti i requisiti segnati come centrali nella griglia.</li>
 <li><strong>Copertura.</strong> Per ciascun punto soddisfatto, il modello verifica se almeno una delle fonti già citate nella risposta lo sostiene.</li>
 <li><strong>Citazioni.</strong> Il modello controlla se il passaggio citato sostiene l’affermazione, se si applica ai fatti e se la versione della fonte è pertinente alla data del caso. Una fonte usata per due affermazioni conta due volte. Lo stesso abbinamento tra fonte e affermazione, ripetuto nel medesimo caso, conta una volta.</li>
 </ol>
@@ -133,10 +133,9 @@
 
 <h2 id="sole-24-ore">Risultati Il Sole 24 Ore</h2>
 <p><a href="confronta-sole-24-ore.html">Confronta due configurazioni sui 111 quesiti del Sole 24 Ore</a>.</p>
-<p>Le nove configurazioni hanno risposto agli stessi 111 quesiti. La valutazione delle 999 risposte assegna un punto per ogni requisito soddisfatto. La conclusione concorda con quella editoriale quando la risposta soddisfa tutti i requisiti centrali del quesito.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="sole-24-ore" tabindex="0">
 <table class="benchmark-totals">
-<caption>Grader: GPT-6.2 Astra · 111 quesiti · 481 punti nella griglia</caption>
+<caption>Grader: GPT-6.2 Astra · 9 configurazioni · 111 quesiti · 481 punti nella griglia</caption>
 <thead><tr><th scope="col">Configurazione</th><th scope="col">Punti richiesti soddisfatti</th><th scope="col">Concordanza centrale</th></tr></thead>
 <tbody>
 <tr><th scope="row">Rigo Pro (browser)</th><td>349/481 (72,6%)</td><td>82/111 (73,9%)</td></tr>
