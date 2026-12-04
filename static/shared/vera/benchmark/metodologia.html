@@ -41,7 +41,7 @@
 <h1>“It is what it is” Tax benchmark</h1>
 <h2>Perché un benchmark</h2>
 <p class="intro">L’AI migliora di continuo. Quello che era vero ieri («l’AI si inventa le citazioni») potrebbe essere molto meno vero oggi.</p>
-<p>In Italia ci sono diversi servizi AI «verticali» che rispondono a quesiti legali e fiscali. Un professionista può anche usare direttamente ChatGPT o Claude, con o senza plugin. Per un commercialista, testare tutte le alternative è impossibile.</p>
+<p>In Italia un professionista può usare diversi strumenti di AI per rispondere a quesiti legali e fiscali, tra cui ChatGPT e Claude con o senza plugin. Per un commercialista, testare tutte le alternative è impossibile.</p>
 <p>Il commercialista deve sempre verificare un parere generato da AI. Ma se nella risposta manca un’eccezione che cambia il trattamento fiscale, deve prima accorgersi che manca. Se l’omissione gli sfugge, il cliente può prendere una decisione sulla base di un parere incompleto.</p>
 <p>Per chi sviluppa una soluzione AI tax per commercialisti il problema è analogo. Come migliorare le prestazioni dello strumento se il modello cambia ogni mese? Noi abbiamo costruito il motore legale e fiscale di Vera su due premesse, deep research e validazione della risposta. Adesso che i modelli fanno più ricerca da soli e sbagliano meno, quei due passaggi aggiungono meno di prima, e forse addirittura confondono il modello. Come modificare Vera per fare in modo che torni a battere Codex?</p>
 <p>Ci vuole un benchmark.</p>
@@ -93,7 +93,7 @@
 <p><a href="confronta.html">Confronta due configurazioni sui quesiti valutati per entrambe</a>.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="risultati" tabindex="0">
 <table class="benchmark-totals benchmark-results">
-<caption>14 risultati individuali e media di 9 verticali · 55 quesiti nel benchmark · 491 punti nella griglia</caption>
+<caption>14 risultati individuali e una media di gruppo · 55 quesiti nel benchmark · 491 punti nella griglia</caption>
 <thead><tr><th scope="col">Configurazione</th><th scope="col">Contenuti</th><th scope="col">Concordanza</th><th scope="col">Copertura</th><th scope="col">Citazioni</th></tr></thead>
 <tbody>
 <tr><th scope="row">Astra 6.2 — Vera + Alfa · II</th><td>431/491 (88%)</td><td>49/55 (89%)</td><td>-</td><td>-</td></tr>
@@ -115,7 +115,7 @@
 </table>
 </div>
 <p>Le tabelle sono ordinate per percentuale arrotondata di contenuti e, a parità, per percentuale arrotondata di concordanza.</p>
-<p>Per la concordanza, i risultati su 110 sommano due giudizi per quesito e quelli su 55 un giudizio per quesito. Per la media dei nove verticali, ogni configurazione pesa allo stesso modo e la sua percentuale si riferisce ai quesiti valutati. Per copertura e citazioni la media usa le percentuali disponibili, rispettivamente di otto e sette configurazioni.</p>
+<p>Per la concordanza, i risultati su 110 sommano due giudizi per quesito e quelli su 55 un giudizio per quesito. La media dà lo stesso peso a ciascuna configurazione, usando i risultati dei quesiti valutati. Per copertura e citazioni la media usa le percentuali disponibili, rispettivamente di otto e sette configurazioni.</p>
 <p><strong>≥ indica un minimo verificato.</strong> Dove il totale delle citazioni è ancora aperto, la tabella mostra il numero di relazioni fonte–affermazione già verificate come pertinenti. Le verifiche ancora aperte limitano il confronto tra sistemi sui due indicatori delle fonti.</p>
 
 <h2>Che cosa ci dicono i risultati Eutekne</h2>
@@ -127,7 +127,7 @@
 <p><a href="confronta-sole-24-ore.html">Confronta due configurazioni sui quesiti del Sole 24 Ore valutati per entrambe</a>.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="sole-24-ore" tabindex="0">
 <table class="benchmark-totals">
-<caption>Grader: GPT-6.2 Astra · 8 risultati individuali e media di 3 verticali · 111 quesiti · 481 punti nella griglia completa</caption>
+<caption>Grader: GPT-6.2 Astra · 8 risultati individuali e una media di gruppo · 111 quesiti · 481 punti nella griglia completa</caption>
 <thead><tr><th scope="col">Configurazione</th><th scope="col">Contenuti</th><th scope="col">Concordanza</th></tr></thead>
 <tbody>
 <tr><th scope="row">Sol 6.2 — Vera</th><td>375/481 (78%)</td><td>87/111 (78%)</td></tr>
@@ -142,7 +142,7 @@
 </tbody>
 </table>
 </div>
-<p>La media dei tre verticali dà lo stesso peso a ciascuna configurazione. Due sono state valutate su tutti i 111 quesiti e una sui primi 50.</p>
+<p>La media dà lo stesso peso a ciascuna configurazione. Due sono state valutate su tutti i 111 quesiti e una sui primi 50.</p>
 
 <h2 id="lettura-risultati-sole">Che cosa ci dicono i risultati sui quesiti di «L’esperto risponde» del Sole 24 Ore</h2>
 <p><strong>Sol 6.2 con Vera è primo sui 111 quesiti.</strong> Soddisfa 375 requisiti su 481 (78%) e concorda in 87 quesiti su 111 (78%). L’esecuzione della prova ha richiesto molto tempo.</p>
