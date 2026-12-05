@@ -53,11 +53,11 @@
     },
     {
       "path": "modules/browser-automation/references/econs-review.md",
-      "sha256": "9557af440ba4597ac8756fbfe7522ed0cd7aac244f87489c2f5f6d8bcaaf51dc"
+      "sha256": "4a2d08b39303b096b3a0b1aae7d2acb486921dbc52eecba7b5af69528f55a906"
     },
     {
       "path": "modules/browser-automation/references/ordinary-use.md",
-      "sha256": "aafc8899c8ddd0473a0b053c763c0520e3dd4298ed010b3cd0cd5e082a084244"
+      "sha256": "31906c0a053155718b06aa1d1c79f6a69dd6cda987bc742eeaeef9f41cf0ed76"
     },
     {
       "path": "modules/browser-automation/references/passive-invoice-procedure.md",
@@ -84,58 +84,6 @@
       "sha256": "e24928b0a984ed45fc3acb08439d7a4451bfc8d57be043efb601215f9481d13a"
     },
     {
-      "path": "modules/browser-automation/scripts/ade_acquisition/__init__.py",
-      "sha256": "2f088d3f895341b4046bc36a2d00d40de67a048a437c64b499e0d0fecd0bd175"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/archive_runs.py",
-      "sha256": "5e7289cfa302709e5c8cb0ae40466a9ac0027f08cebe2eacecb387cadea2f5cb"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/artifacts.py",
-      "sha256": "f9f08166ee525811e599d92b8e4d24a1d9b8d4eb1975e451f94c8d621a457948"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/contracts.py",
-      "sha256": "3090bd59d7caec492c004b27a26303507c6802fd6bd6fb9e974c263f0d7fb9c3"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/disclosure.py",
-      "sha256": "955b68ac95415be8910dada0a85534b98d1571a1917bcae2e708d77e6106c9fd"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/engine.py",
-      "sha256": "dbb3801bf804a5a0131f34bfc53819fcbe60b14a238625d64ca8b8ccce31ef7b"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/portal.py",
-      "sha256": "4412a39406d8317a44b738d870f66ffa3c9b7df26ab951ff344191e0b381b234"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/reports.py",
-      "sha256": "45050ec3b742aaa77330ecc0630e5ba32974da653d7d6c23e2246d70c634d140"
-    },
-    {
-      "path": "modules/browser-automation/scripts/ade_acquisition/storage.py",
-      "sha256": "19eb39ea6ee354b9bb71088fd7cff014d87c1e829399654e15de9d5292bbf662"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_acquire.py",
-      "sha256": "598006c0632fa54a1e7c755921a9087dc4029d902e976ab57255833277d50d2a"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_demo.py",
-      "sha256": "954a7032c1fd272c45cc9bf620ab2db25050e5adaa3cb034089b94ddc03d4e6c"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_runtime.py",
-      "sha256": "a7fe4232516a21f988030f89311464876d7b30081f3eaa65c3c6119c917060cb"
-    },
-    {
-      "path": "modules/browser-automation/scripts/agenzia_ui.py",
-      "sha256": "46dcaf9e09aab642eb72c89419018eff05776ef9c354615b7adbe5bf4528cf16"
-    },
-    {
       "path": "modules/browser-automation/scripts/batch_review.py",
       "sha256": "1f1e348b1cdcbd2c0a56f67d74e27c527ada36c0b053f09c0c04fe9e42feb56e"
     },
@@ -157,7 +105,7 @@
     },
     {
       "path": "modules/browser-automation/scripts/check_installation.py",
-      "sha256": "afb3811e14eb61b533d2faa39665d37152d71d400285c06ce3de3c0074b8a20d"
+      "sha256": "e955f27526474717f6404596b9261c7814d7e927c1f681a6699ec0143e998b99"
     },
     {
       "path": "modules/browser-automation/scripts/development_request.py",
@@ -598,5 +546,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "2b520b9d76f7a32bd8516fee44b5e697369e8eef4e747622af853485c64518ec"
+  "canonical_course_sha256": "e5bffb85aac65c0d8ab12697b752b54c4233b0c15f92437767a64ad985b4b2c5"
 }

@@ -523,7 +523,6 @@ jobs:
           -r plugins/attribute-reporting/requirements.txt
           -r plugins/bandi-agevolazioni/requirements.txt
           -r plugins/bilancio-xbrl-it/requirements.txt
-          -r plugins/browser-automation/requirements-agenzia.txt
           -r plugins/business-planning/requirements.txt
           -r plugins/business-valuation/requirements.txt
           -r plugins/centrale-rischi-review/requirements.txt

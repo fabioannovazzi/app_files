@@ -371,25 +371,6 @@
         "mcp/studio-work.cjs"
       ]
     },
-    "agenziaAcquisition": {
-      "title": "Vera · Acquisizione Agenzia",
-      "description": "Acquisizione locale di fatture, corrispettivi e bolli con avanzamento, anomalie e prospetto F24 riesaminato.",
-      "icons": [
-        {
-          "src": "./assets/icon.svg",
-          "mimeType": "image/svg+xml",
-          "sizes": [
-            "24x24"
-          ]
-        }
-      ],
-      "cwd": ".",
-      "command": "node",
-      "args": [
-        "./scripts/run_component_mcp.cjs",
-        "browser-automation"
-      ]
-    },
     "researchSources": {
       "title": "Vera · Fonti di ricerca",
       "description": "Optional existing Eutekne and One FISCALE subscriptions, using the authorised host browser or connected tools inside the same research.",

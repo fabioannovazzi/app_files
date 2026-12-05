@@ -17,7 +17,6 @@
       "report-enti-locali",
       "management-control-pack",
       "variance-analysis",
-      "agenzia-acquisition",
       "archive-organization"
     ],
     "generation": "archive-start-and-terminal-writes",
@@ -54,9 +53,6 @@
       "variance-analysis": [
         "variance-analysis"
       ],
-      "browser-automation": [
-        "agenzia-acquisition"
-      ],
       "archive-organization": [
         "archive-organization"
       ]
@@ -75,10 +71,6 @@
       ],
       "diagnostic": "modules/journal-bank-reconciliation/scripts/semantic_review.py host-status",
       "requirement": "Exact qualified native capsule and launch-time canaries; inspect current host before promising execution."
-    },
-    "agenzia_acquisition": {
-      "component": "browser-automation",
-      "requirement": "Installed Chrome on the operator local graphical desktop and shared Python 3.12 with declared acquisition dependencies. Manual authentication. Optional MCP Apps panel and ordinary commands share one worker."
     },
     "browser_automation": {
       "component": "browser-automation",
@@ -543,15 +535,10 @@
     {
       "component_id": "browser-automation",
       "skills": [
-        "modules/browser-automation/skills/mparanza-agenzia-acquisition/SKILL.md",
         "modules/browser-automation/skills/mparanza-browser-automation/SKILL.md"
       ],
       "python_entrypoints": [
         "modules/browser-automation/scripts/acceptance_fixture.py",
-        "modules/browser-automation/scripts/agenzia_acquire.py",
-        "modules/browser-automation/scripts/agenzia_demo.py",
-        "modules/browser-automation/scripts/agenzia_runtime.py",
-        "modules/browser-automation/scripts/agenzia_ui.py",
         "modules/browser-automation/scripts/batch_review.py",
         "modules/browser-automation/scripts/capability_pipeline.py",
         "modules/browser-automation/scripts/check_dependencies.py",
@@ -651,7 +638,6 @@
   "vera_wrapper_skills": [
     "skills/mparanza-adeguati-assetti/SKILL.md",
     "skills/mparanza-adversarial-opinion/SKILL.md",
-    "skills/mparanza-agenzia-acquisition/SKILL.md",
     "skills/mparanza-aml-review/SKILL.md",
     "skills/mparanza-archive-organization/SKILL.md",
     "skills/mparanza-avviso-intake/SKILL.md",

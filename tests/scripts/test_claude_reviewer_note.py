@@ -123,7 +123,6 @@ def test_vera_cowork_retires_editors_and_retains_native_review_shells() -> None:
             "modules/studio-archive/assets/archive.html",
             "ui/studio-work.html",
             "ui/research-sources.html",
-            "modules/browser-automation/ui/agenzia.html",
             "vendor/modules/courseware/assets/chat.html",
         }
         assert "modules/open-item-reconciliation/scripts/review_server.py" in names

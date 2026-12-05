@@ -4,7 +4,7 @@
   "courses": {
     "apertura-pratica": {
       "path": "apertura-pratica/course.json",
-      "sha256": "c80c096a3ffb5a5e2e2131dcd06bf2ca1e4011c195aca97de159ef69c94359ae",
+      "sha256": "2598f10da86a1db298722de0b2ecba2252ca58fc5b4de1bdaf34577f1225e713",
       "languages": [
         "it",
         "en",
@@ -29,7 +29,7 @@
         "de": "Lernen Sie, aus Mandantenanfrage und Unterlagen eine prüfbare Akte zu erstellen und den Bedarf vor der Eröffnung zu erkennen.",
         "es": "Aprende a partir de la solicitud y los documentos del cliente, obtener un expediente revisable e identificar qué falta antes de abrirlo."
       },
-      "source_sha256": "040e855eb08201fe9509741855c26eda189287fa9f550ac389ad69093bbd3409"
+      "source_sha256": "1dcd289908d77eef6b1213da1341a5e5f69cd895c2adbaf3de21b4c1ce44ef2f"
     },
     "comunicazione-professionale": {
       "path": "comunicazione-professionale/course.json",
@@ -62,7 +62,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "74fba141d703f96713dd8aba4f9abc25f1bff76b8f661ab8aef90ae23789180a",
+      "sha256": "58d9f589bfcba80620e9e70c5972f04c68885c9138fa7da25c62861682b889b6",
       "languages": [
         "it",
         "en",
@@ -87,7 +87,7 @@
         "de": "Mit den Akten beginnen, Schritte und Fristen prüfen, einen Entwurf vorbereiten und denselben Vorgang bei neuen Belegen aktualisieren lernen.",
         "es": "Aprender a partir de los documentos, verificar pasos y plazos, preparar un borrador y actualizar el mismo expediente al recibir nuevas pruebas."
       },
-      "source_sha256": "109ebc983fbbf3308a9930733c95854920068bae2d0ee1dd2021e38c27df3ddb"
+      "source_sha256": "56bc813e203aa45d1d84dcf6d420a37e719d432c84f9137b3c8cd6451c474df1"
     },
     "presenza-digitale-studio": {
       "path": "presenza-digitale-studio/course.json",

@@ -179,7 +179,6 @@ VERA_CHATGPT_ROUTER_TARGETS = {
     "posizioni-negoziali": "skills/posizioni-negoziali/SKILL.md",
     "contenzioso-tributario": "skills/contenzioso-tributario/SKILL.md",
     "deep-research": "skills/deep-research/SKILL.md",
-    "agenzia-acquisition": "modules/browser-automation/skills/agenzia-acquisition/SKILL.md",
     "organizzazione-lavoro": "skills/organizzazione-lavoro/SKILL.md",
     "studio-document-format": "skills/studio-document-format/SKILL.md",
     "scissione-guidata": "modules/scissione-guidata/skills/scissione-guidata/SKILL.md",

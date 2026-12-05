@@ -289,6 +289,7 @@ def reconcile(
     prepared = archive.prepare_studio_client_workflow(
         engagement_id,
         "open-item-reconciliation",
+        client_id=client_id,
         input_ids=input_ids,
         label=request.get("title"),
         purpose=request.get("purpose"),

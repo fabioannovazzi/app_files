@@ -19,7 +19,6 @@ REPORT_PIPELINES = frozenset(
         "report-enti-locali",
         "management-control-pack",
         "variance-analysis",
-        "agenzia-acquisition",
         "archive-organization",
     }
 )

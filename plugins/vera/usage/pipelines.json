@@ -3,7 +3,6 @@
   "pipelines": {
     "adeguati-assetti": "Adeguati assetti",
     "adversarial-opinion": "Parere contrapposto",
-    "agenzia-acquisition": "Acquisizione Agenzia delle Entrate",
     "aml-review": "Antiriciclaggio",
     "archive-organization": "Organizzazione archivio",
     "avviso-intake": "Prima lettura avvisi",
@@ -78,7 +77,6 @@
       "report-enti-locali",
       "management-control-pack",
       "variance-analysis",
-      "agenzia-acquisition",
       "archive-organization"
     ],
     "generation": "archive-start-and-terminal-writes",
@@ -114,9 +112,6 @@
       ],
       "variance-analysis": [
         "variance-analysis"
-      ],
-      "browser-automation": [
-        "agenzia-acquisition"
       ],
       "archive-organization": [
         "archive-organization"

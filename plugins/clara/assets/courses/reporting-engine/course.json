@@ -144,7 +144,7 @@
     {
       "path": "scripts/archive_emit.py",
       "repository_path": "plugins/clara/scripts/archive_emit.py",
-      "sha256": "e6af4a0b8ac814638f85541cd18d9841760ca7f0410e8039256b92521c72416a"
+      "sha256": "c30f0e7f1857eda4c3dad5ff67d605d891ee8c587ecc011ae661e463fd91e627"
     },
     {
       "path": "scripts/archive_projection.py",
@@ -264,7 +264,7 @@
     {
       "path": "scripts/selective_reporting.py",
       "repository_path": "plugins/clara/scripts/selective_reporting.py",
-      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
+      "sha256": "b62977240e92125e2ce31caf4cf8e4c50cd3dd56efd89239fd9cc63709dc76ba"
     },
     {
       "path": "scripts/verified_execution.py",

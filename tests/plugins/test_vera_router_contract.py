@@ -111,7 +111,8 @@ def test_vera_routes_generic_browser_process_discovery_to_browser_automation() -
         "una automazione robusta che possa usare anche Francesco."
     )
 
-    assert "Agenzia delle Entrate, TeamSystem, Gmail" in " ".join(router.split())
+    assert "Use the ordinary named operation skill" in " ".join(router.split())
+    assert "download Agenzia invoices" not in router
     normalized_catalog = " ".join(catalog.split())
     assert (
         "keeping demonstrations, attempts and CRs linked across conversations"

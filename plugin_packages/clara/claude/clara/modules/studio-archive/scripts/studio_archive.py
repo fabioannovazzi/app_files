@@ -37,8 +37,8 @@ if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 12):
     raise SystemExit(1)
 
 from archive_core import (
+    ACTIVE_VERA_CLIENT_WORKFLOW_IDS,
     CLIENT_WORKFLOW_IDS,
-    VERA_CLIENT_WORKFLOW_IDS,
     ArchiveError,
     authorize_studio_google_drive,
     begin_studio_incarico,
@@ -261,13 +261,14 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     prepare_workflow = subparsers.add_parser("prepare-workflow")
+    prepare_workflow.add_argument("--client-id")
     prepare_workflow.add_argument("--engagement-id", required=True)
     prepare_workflow.add_argument(
         "--workflow-id",
         choices=list(
             CLIENT_WORKFLOW_IDS
             if os.environ.get("LUCIA_ASSURANCE_HOST") == "1"
-            else VERA_CLIENT_WORKFLOW_IDS
+            else ACTIVE_VERA_CLIENT_WORKFLOW_IDS
         ),
         required=True,
     )
@@ -603,6 +604,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
             result = prepare_studio_client_workflow(
                 args.engagement_id,
                 args.workflow_id,
+                client_id=args.client_id,
                 input_ids=args.input_id,
                 continue_from_run=args.continue_from_run,
                 upstream_artifacts=upstream_artifacts,

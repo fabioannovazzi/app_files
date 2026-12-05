@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/Users/fabio/Documents/Codex/2026-11-24/ca/work/vera-lipe-deploy/plugins/vera",
-  "version": "0.1.677",
-  "captured_at": "2026-12-03T08:57:40.169687+00:00",
-  "catalogue_fingerprint": "5e54f32317d1cfe809965ebe7a5644d3b9bdb41d909e04ab529d9a5b85d5f290",
-  "manifest_sha256": "cb32074bd84cc50b16a637f4e1f8c2e462853f7994e92e3c393499ed5d8a3dfe",
+  "root": "/Users/fabio/Documents/Codex/2026-12-04/we-x20/work/app_files/plugins/vera",
+  "version": "0.1.678",
+  "captured_at": "2026-12-04T23:36:37.207597+00:00",
+  "catalogue_fingerprint": "a489b130efcb9421a96c66f18fe93ecfd9760a9b14a9cf9d5d9874f2cec62321",
+  "manifest_sha256": "12aad9ea17cc59155e48eb98eb399972bf3569df5217f509ed53c96fe579a82d",
   "entries": [
     {
       "function_id": "adeguati-assetti",
@@ -15,11 +15,6 @@
       "function_id": "adversarial-opinion",
       "skill_path": "skills/adversarial-opinion/SKILL.md",
       "sha256": "4e896626006787863d6fc86659dded9a10816d4f53b667eebecc67e0dde57727"
-    },
-    {
-      "function_id": "agenzia-acquisition",
-      "skill_path": "skills/agenzia-acquisition/SKILL.md",
-      "sha256": "22dc3b2e8ad8488058534e12d97dd58762353a338c7940f3c1450c7f44d1c29b"
     },
     {
       "function_id": "aml-review",
@@ -54,7 +49,7 @@
     {
       "function_id": "browser-automation",
       "skill_path": "skills/browser-automation/SKILL.md",
-      "sha256": "3a5a726a531a7ec81a7b3c6b7f72b7b897b84278c8c8bd9bc497dc04a20d7440"
+      "sha256": "a0c49bfd2de5b8ed0b442695bffec2deb06792a5a0b0d46f631ee0e5d089654a"
     },
     {
       "function_id": "business-planning",
@@ -274,7 +269,7 @@
     {
       "function_id": "vera",
       "skill_path": "skills/vera/SKILL.md",
-      "sha256": "8e0fe86dd874301cab3278ad637f307ea9bffebca70a73cd496a5ff3fb0b2c9b"
+      "sha256": "24dbcac2bffbecfd9b1a984183b1398483563bcd6cc0cdb02a91cd6c2d35ce41"
     },
     {
       "function_id": "vouching",
