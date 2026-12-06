@@ -35,6 +35,10 @@
     .degradation-scores td { white-space: nowrap; }
     .degradation-scores td:last-child { font-weight: 600; }
     .degradation-scores th[scope="rowgroup"] { background: #f3f7f9; }
+    @media (max-width: 360px) {
+      .degradation-scores { font-size: .82rem; }
+      .degradation-scores th, .degradation-scores td { padding-inline: 5px; }
+    }
     @media (max-width: 600px) { body { margin: 24px auto 48px; padding: 0 18px; } }
   </style>
 <script defer src="benchmark-language.js?v=1"></script>
