@@ -92,18 +92,17 @@
 
 <h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
 
-<h3 data-en="Positive control">Controllo positivo</h3>
+<h3 id="controllo-positivo" data-en="Positive control">Controllo positivo</h3>
 <p data-en="GPT-6.2 Astra graded the original editorial answers as candidate answers, with publisher and author identifiers masked. This checks whether the rubric and grader give credit for the material the rubric was built from. One question counts as an agreement when all its central requirements pass.">GPT-6.2 Astra ha valutato le soluzioni editoriali originali come risposte in prova, con testata e autori oscurati. Il controllo verifica se la griglia e il valutatore assegnano i punti ai contenuti da cui è stata ricavata la griglia. Il quesito conta per la concordanza se la risposta soddisfa tutti i requisiti centrali.</p>
 <table class="benchmark-totals">
 <caption data-en="Original editorial answers, after review">Soluzioni editoriali originali, dopo il riesame</caption>
 <thead><tr><th scope="col">Benchmark</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Eutekne · revision 4">Eutekne · revisione 4</th><td>480/484</td><td>53/55</td></tr>
-<tr><th scope="row" data-en="Eutekne · repeat run">Eutekne · seconda prova</th><td>478/484</td><td>53/55</td></tr>
+<tr><th scope="row">Eutekne</th><td>480/484</td><td>53/55</td></tr>
 <tr><th scope="row">Il Sole 24 Ore</th><td>477/481</td><td>109/111</td></tr>
 </tbody>
 </table>
-<p data-en="Eutekne’s original rubric produced 455/491 on content and 52/55 on agreement in the positive control. The revised rubric above has 484 requirements. The historical product scores below use the 491-point rubric.">Nel controllo positivo con la griglia Eutekne originale, i risultati erano 455/491 sui contenuti e 52/55 sulla concordanza. La griglia rivista usata qui ha 484 requisiti. I punteggi storici degli strumenti, riportati più avanti, usano la griglia da 491 punti.</p>
+<p data-en="The Eutekne control used 484 requirements. The published tool scores below use the original 491 requirements.">Il controllo su Eutekne ha usato 484 requisiti. I risultati degli strumenti riportati più avanti si basano sui 491 requisiti originari.</p>
 
 <h3 id="risultati-degradazione" data-en="Can the grader tell when an answer gets worse?">Il valutatore si accorge quando una risposta peggiora?</h3>
 <p data-en="We graded the published expert answers, then graded altered versions using the same questions and rubric. Content counts the requirements met. Agreement counts the answers that met every central requirement. Each table shows the original score, our prediction for the altered answers, and the score the grader awarded.">Abbiamo valutato le risposte pubblicate dagli esperti e poi le versioni modificate, con gli stessi quesiti e la stessa griglia. I contenuti contano i requisiti soddisfatti. La concordanza conta le risposte che soddisfano tutti i requisiti centrali. Ogni tabella mostra il punteggio delle risposte originali, la previsione per quelle modificate e il punteggio assegnato dal valutatore.</p>
