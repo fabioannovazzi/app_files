@@ -3,56 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Confronta due configurazioni del benchmark fiscale e consulta il risultato di ciascuno dei 111 quesiti del Sole 24 Ore.">
-<title>Confronta due strumenti · Il Sole 24 Ore · “It is what it is” Tax benchmark</title>
+<meta name="description" content="Confronta due configurazioni del benchmark fiscale e consulta il risultato di ciascuno dei 111 quesiti del Sole 24 Ore." data-en-content="Compare two tax benchmark configurations and explore the results for all 111 Il Sole 24 Ore questions.">
+<title data-en="Compare two tools · Il Sole 24 Ore · “It is what it is” Tax benchmark">Confronta due strumenti · Il Sole 24 Ore · “It is what it is” Tax benchmark</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="confronta.css?v=10">
 <script defer src="sole-24-ore-dati.js?v=32"></script>
-<script defer src="confronta.js?v=32"></script>
+<script defer src="benchmark-language.js?v=1"></script>
+<script defer src="sole-24-ore-titles-en.js?v=1"></script>
+<script defer src="confronta.js?v=33"></script>
 </head>
 <body>
 <main>
-<a class="page-back" href="metodologia.html#sole-24-ore">← Risultati del benchmark</a>
+<a class="page-back" href="metodologia.html#sole-24-ore" data-en-href="metodologia.html?lang=en#sole-24-ore" data-en="← Benchmark results">← Risultati del benchmark</a> · <a data-benchmark-language href="?lang=en" lang="en" hreflang="en">English</a>
 <header>
-<h1>Confronta due strumenti</h1>
-<p>Grader: GPT-6.2 Astra · 9 configurazioni · 111 quesiti · 481 requisiti.</p>
+<h1 data-en="Compare two tools">Confronta due strumenti</h1>
+<p data-en="Grader GPT-6.2 Astra · 9 configurations · 111 questions · 481 requirements.">Grader: GPT-6.2 Astra · 9 configurazioni · 111 quesiti · 481 requisiti.</p>
 </header>
-<nav aria-label="Benchmark"><a href="confronta.html">Eutekne · 55 quesiti</a> · <strong>Il Sole 24 Ore · 111 quesiti</strong></nav>
+<nav aria-label="Benchmark"><a href="confronta.html" data-en="Eutekne · 55 questions (Italian)">Eutekne · 55 quesiti</a> · <strong data-en="Il Sole 24 Ore · 111 questions">Il Sole 24 Ore · 111 quesiti</strong></nav>
+<p class="muted" data-english-only hidden>Case evidence, grading reasons and full answers are in Italian.</p>
 <div id="comparison">
-<section class="setup" aria-label="Configurazioni a confronto">
-<label for="left">Primo strumento
+<section class="setup" aria-label="Configurazioni a confronto" data-en-aria-label="Configurations being compared">
+<label for="left"><span data-en="First tool">Primo strumento</span>
 <select id="left"><option value="vera-astra-62">Vera · Astra 6.2</option></select>
 </label>
-<button id="swap" type="button" class="swap" aria-label="Inverti gli strumenti" title="Inverti gli strumenti">⇄</button>
-<label for="right">Secondo strumento
+<button id="swap" type="button" class="swap" aria-label="Inverti gli strumenti" data-en-aria-label="Swap tools" title="Inverti gli strumenti" data-en-title="Swap tools">⇄</button>
+<label for="right"><span data-en="Second tool">Secondo strumento</span>
 <select id="right"><option value="codex-astra-62">Codex · Astra 6.2</option></select>
 </label>
 </section>
-<div id="measure" class="measure" role="group" aria-label="Indicatore da confrontare">
-<button type="button" data-measure="content" aria-pressed="true">Contenuti</button>
-<button type="button" data-measure="outcome" aria-pressed="false">Concordanza</button>
+<div id="measure" class="measure" role="group" aria-label="Indicatore da confrontare" data-en-aria-label="Metric to compare">
+<button type="button" data-measure="content" aria-pressed="true" data-en="Content">Contenuti</button>
+<button type="button" data-measure="outcome" aria-pressed="false" data-en="Agreement">Concordanza</button>
 </div>
 <div id="totals" class="totals" aria-live="polite"></div>
 <p id="cohort-note" class="muted" hidden></p>
-<p id="outcome-note" class="muted" hidden>Per ogni quesito la concordanza richiede che la risposta soddisfi tutti i requisiti centrali.</p>
-<nav id="filters" class="filters" aria-label="Filtra i quesiti per risultato"></nav>
+<p id="outcome-note" class="muted" hidden data-en="A question counts as an agreement when the answer meets every central requirement.">Per ogni quesito la concordanza richiede che la risposta soddisfi tutti i requisiti centrali.</p>
+<nav id="filters" class="filters" aria-label="Filtra i quesiti per risultato" data-en-aria-label="Filter questions by result"></nav>
 <div class="workspace" id="workspace">
 <section class="case-list" aria-labelledby="cases-heading">
-<h2 id="cases-heading">Quesiti</h2>
+<h2 id="cases-heading" data-en="Questions">Quesiti</h2>
 <div class="tools">
-<div><label for="query">Cerca per titolo o codice</label><input id="query" type="search" placeholder="Es. rimborso, S24-2026-001"></div>
-<div><label for="sort">Ordina per</label><select id="sort"><option value="gap">Scarto maggiore</option><option value="code">Codice del quesito</option></select></div>
+<div><label for="query" data-en="Search by title or case code">Cerca per titolo o codice</label><input id="query" type="search" placeholder="Es. rimborso, S24-2026-001" data-en-placeholder="e.g. refund, S24-2026-001"></div>
+<div><label for="sort" data-en="Sort by">Ordina per</label><select id="sort"><option value="gap" data-en="Largest gap">Scarto maggiore</option><option value="code" data-en="Case code">Codice del quesito</option></select></div>
 </div>
 <p id="visible-count" class="muted" aria-live="polite"></p>
 <div id="cases" class="cases"></div>
 </section>
 <section class="case-detail" id="detail" aria-labelledby="detail-title" tabindex="-1"></section>
 </div>
-<p class="footnote">I risultati descrivono le configurazioni e le sessioni provate. <a href="metodologia.html">Leggi come funziona il benchmark</a>.</p>
+<p class="footnote"><span data-en="The results describe the configurations and sessions tested. ">I risultati descrivono le configurazioni e le sessioni provate. </span><a href="metodologia.html" data-en-href="metodologia.html?lang=en" data-en="Read how the benchmark works">Leggi come funziona il benchmark</a>.</p>
 </div>
-<noscript><p>Per usare il confronto interattivo serve JavaScript. <a href="metodologia.html#sole-24-ore">Vedi la tabella dei risultati</a>.</p></noscript>
+<noscript><p>Per usare il confronto interattivo serve JavaScript. <a href="metodologia.html#sole-24-ore" data-en-href="metodologia.html?lang=en#sole-24-ore">Vedi la tabella dei risultati</a>.</p></noscript>
 </main>
 </body>
 </html>
