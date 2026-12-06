@@ -31,6 +31,10 @@
     .benchmark-scroll { overflow-x: auto; margin-bottom: 24px; }
     .benchmark-results { min-width: 600px; margin-bottom: 0; }
     .benchmark-results thead th, .benchmark-results td { white-space: nowrap; }
+    .degradation-scores th { overflow-wrap: normal; }
+    .degradation-scores td { white-space: nowrap; }
+    .degradation-scores td:last-child { font-weight: 600; }
+    .degradation-scores th[scope="rowgroup"] { background: #f3f7f9; }
     @media (max-width: 600px) { body { margin: 24px auto 48px; padding: 0 18px; } }
   </style>
 <script defer src="benchmark-language.js?v=1"></script>
@@ -98,20 +102,45 @@
 <p data-en="Eutekne’s original rubric produced 455/491 on content and 52/55 on agreement in the positive control. The revised rubric above has 484 requirements. The historical product scores below use the 491-point rubric.">Nel controllo positivo con la griglia Eutekne originale, i risultati erano 455/491 sui contenuti e 52/55 sulla concordanza. La griglia rivista usata qui ha 484 requisiti. I punteggi storici degli strumenti, riportati più avanti, usano la griglia da 491 punti.</p>
 
 <h3 id="risultati-degradazione" data-en="Can the grader tell when an answer gets worse?">Il valutatore si accorge quando una risposta peggiora?</h3>
-<p data-en="We took the published expert answers and made them worse in two ways. We kept the questions and scoring criteria the same. Before grading, we predicted how many requirements would still earn a point and how many answers would still meet all the central requirements.">Siamo partiti dalle risposte pubblicate dagli esperti e le abbiamo peggiorate in due modi. Abbiamo lasciato invariati i quesiti e i criteri di valutazione. Prima della valutazione, abbiamo stimato quanti requisiti sarebbero rimasti soddisfatti e quante risposte avrebbero soddisfatto ancora tutti i requisiti centrali.</p>
-<ol>
-<li><strong data-en="Replace answers with answers to other questions.">Sostituire le risposte con risposte ad altri quesiti.</strong><span data-en=" We replaced about 20%, then 40%, then 60% of the answers. Scores fell at every step. Il Sole 24 Ore matched both predicted scores at each step. For Eutekne, the largest gaps were four content points and one question on agreement. When we replaced every answer, both collections scored zero on both measures."> Abbiamo sostituito circa il 20%, poi il 40%, poi il 60% delle risposte. I punteggi sono scesi a ogni passaggio. Il Sole 24 Ore ha ottenuto entrambi i punteggi previsti a ogni passaggio. Per Eutekne, gli scarti maggiori sono stati di quattro punti sui contenuti e di un quesito sulla concordanza. Con tutte le risposte sostituite, entrambe le raccolte hanno ottenuto zero su entrambi gli indicatori.</span></li>
-<li><strong data-en="Cut passages from the original answers.">Tagliare passaggi dalle risposte originali.</strong><span data-en=" We removed more text at each step. Both scores fell, but less than we predicted. A cut can remove the paragraph that explains an exception while leaving the same exception explained elsewhere. To see what happened, we checked every point the grader awarded where we expected zero at the deepest cut."> Abbiamo eliminato più testo a ogni passaggio. Entrambi i punteggi sono scesi, ma meno del previsto. Un taglio può eliminare il paragrafo che spiega un’eccezione e lasciare la stessa spiegazione in un altro punto della risposta. Per capire cosa è successo, abbiamo controllato tutti i punti assegnati dal valutatore dove ci aspettavamo uno zero al livello con più tagli.</span></li>
-</ol>
-<p data-en="Most of those points were supported by text that survived the cuts. For Eutekne, we found support for 143 of 158 points, with three clear grading errors and 12 borderline judgments. For Il Sole 24 Ore, we found support for 90 of 98 points, with two clear errors and six borderline judgments.">Il testo rimasto dopo i tagli giustificava la maggior parte di quei punti. Per Eutekne, ne giustificava 143 su 158, con tre errori evidenti del valutatore e 12 giudizi al limite. Per Il Sole 24 Ore, ne giustificava 90 su 98, con due errori evidenti e sei giudizi al limite.</p>
+<p data-en="We graded the published expert answers, then graded altered versions using the same questions and rubric. Content counts the requirements met. Agreement counts the answers that met every central requirement. Each table shows the original score, our prediction for the altered answers, and the score the grader awarded.">Abbiamo valutato le risposte pubblicate dagli esperti e poi le versioni modificate, con gli stessi quesiti e la stessa griglia. I contenuti contano i requisiti soddisfatti. La concordanza conta le risposte che soddisfano tutti i requisiti centrali. Ogni tabella mostra il punteggio delle risposte originali, la previsione per quelle modificate e il punteggio assegnato dal valutatore.</p>
+
+<h4 data-en="1. Replace answers with answers to other questions">1. Sostituire le risposte con risposte ad altri quesiti</h4>
+<p data-en="We replaced about 20%, then 40%, then 60% of the answers. Scores fell at every step. Il Sole 24 Ore matched both predictions at all three steps. Eutekne was within four content points and one agreement case. Replacing every answer gave zero on both measures.">Abbiamo sostituito circa il 20%, poi il 40%, poi il 60% delle risposte. I punteggi sono scesi a ogni passaggio. Il Sole 24 Ore ha ottenuto entrambi i punteggi previsti a tutti e tre i livelli. Per Eutekne lo scarto massimo è stato di quattro punti sui contenuti e un quesito sulla concordanza. Sostituendo tutte le risposte, entrambi gli indicatori sono scesi a zero.</p>
+<table class="benchmark-totals degradation-scores" id="scambio-risposte">
+<caption data-en="After replacing about 60% of answers (33 of 55 Eutekne, 67 of 111 Il Sole 24 Ore)">Dopo aver sostituito circa il 60% delle risposte (33 su 55 per Eutekne, 67 su 111 per Il Sole 24 Ore)</caption>
+<thead><tr><th scope="col" data-en="Measure">Indicatore</th><th scope="col" data-en="Before">Prima</th><th scope="col" data-en="Expected after">Atteso dopo</th><th scope="col" data-en="Actual after">Ottenuto dopo</th></tr></thead>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">Eutekne</th></tr>
+<tr><th scope="row" data-en="Content">Contenuti</th><td>475/484</td><td>184/484</td><td>180/484</td></tr>
+<tr><th scope="row" data-en="Agreement">Concordanza</th><td>53/55</td><td>21/55</td><td>20/55</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">Il Sole 24 Ore</th></tr>
+<tr><th scope="row" data-en="Content">Contenuti</th><td>478/481</td><td>202/481</td><td>202/481</td></tr>
+<tr><th scope="row" data-en="Agreement">Concordanza</th><td>110/111</td><td>44/111</td><td>44/111</td></tr>
+</tbody>
+</table>
+
+<h4 data-en="2. Cut passages from the original answers">2. Tagliare passaggi dalle risposte originali</h4>
+<p data-en="We cut more passages at each step. Scores fell, but stayed above our predictions. We checked every point the grader awarded where we expected zero after the largest cuts.">Abbiamo eliminato più passaggi a ogni livello. I punteggi sono scesi, ma sono rimasti sopra le previsioni. Abbiamo controllato tutti i punti assegnati dal valutatore dove ci aspettavamo uno zero dopo i tagli più estesi.</p>
+<table class="benchmark-totals degradation-scores" id="taglio-passaggi">
+<caption data-en="After the largest cuts">Dopo i tagli più estesi</caption>
+<thead><tr><th scope="col" data-en="Measure">Indicatore</th><th scope="col" data-en="Before">Prima</th><th scope="col" data-en="Expected after">Atteso dopo</th><th scope="col" data-en="Actual after">Ottenuto dopo</th></tr></thead>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">Eutekne</th></tr>
+<tr><th scope="row" data-en="Content">Contenuti</th><td>477/484</td><td>194/484</td><td>346/484</td></tr>
+<tr><th scope="row" data-en="Agreement">Concordanza</th><td>53/55</td><td>17/55</td><td>37/55</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">Il Sole 24 Ore</th></tr>
+<tr><th scope="row" data-en="Content">Contenuti</th><td>478/481</td><td>205/481</td><td>302/481</td></tr>
+<tr><th scope="row" data-en="Agreement">Concordanza</th><td>110/111</td><td>29/111</td><td>60/111</td></tr>
+</tbody>
+</table>
+<p data-en="The cuts often left the same reasoning elsewhere in the answer. The remaining text supported 143 of the 158 unexpected points for Eutekne and 90 of the 98 for Il Sole 24 Ore. The other calls were borderline (12 for Eutekne, six for Il Sole 24 Ore) or clear grading errors (three and two, respectively).">Spesso, dopo il taglio, lo stesso ragionamento rimaneva in un altro punto della risposta. Il testo rimasto giustificava 143 dei 158 punti inattesi per Eutekne e 90 dei 98 per Il Sole 24 Ore. Gli altri giudizi erano al limite (12 per Eutekne e sei per Il Sole 24 Ore) o erano errori evidenti del valutatore (rispettivamente tre e due).</p>
 
 <details>
-<summary data-en="Exact scores and a note on masking">Punteggi esatti e nota sull’anonimizzazione</summary>
-<p data-en="The figures below compare the grader’s first scores on the original answers with its first scores after the largest partial replacement or the deepest cut. Content counts individual requirements met. Agreement counts questions for which all central requirements were met.">Le cifre confrontano i punteggi assegnati al primo passaggio alle risposte originali e quelli dopo la sostituzione parziale più ampia o il livello con più tagli. I contenuti contano i singoli requisiti soddisfatti. La concordanza conta i quesiti in cui sono soddisfatti tutti i requisiti centrali.</p>
-<ul>
-<li data-en="Replacing 33 of 55 Eutekne answers lowered content from 475/484 to 180/484 and agreement from 53/55 to 20/55. Replacing 67 of 111 Il Sole 24 Ore answers lowered content from 478/481 to 202/481 and agreement from 110/111 to 44/111.">Sostituendo 33 risposte su 55 per Eutekne, i contenuti sono scesi da 475/484 a 180/484 e la concordanza da 53/55 a 20/55. Sostituendo 67 risposte su 111 per Il Sole 24 Ore, i contenuti sono scesi da 478/481 a 202/481 e la concordanza da 110/111 a 44/111.</li>
-<li data-en="With the deepest cuts, Eutekne content fell from 477/484 to 346/484, compared with a prediction of 194/484. Agreement fell from 53/55 to 37/55. Il Sole 24 Ore content fell from 478/481 to 302/481, compared with a prediction of 205/481. Agreement fell from 110/111 to 60/111.">Al livello con più tagli, i contenuti di Eutekne sono scesi da 477/484 a 346/484, a fronte di una previsione di 194/484. La concordanza è scesa da 53/55 a 37/55. Per Il Sole 24 Ore, i contenuti sono scesi da 478/481 a 302/481, a fronte di una previsione di 205/481. La concordanza è scesa da 110/111 a 60/111.</li>
-</ul>
+<summary data-en="A note on masking">Nota sull’anonimizzazione</summary>
 <p data-en="An editor’s name was still visible in 13 sets of materials given to the grader, across both Il Sole 24 Ore tests. The name was absent from all materials for the deepest cuts. We could not determine whether the visible name affected the scores.">In 13 materiali consegnati al valutatore nelle due prove del Sole 24 Ore era ancora visibile un nome della redazione. Il nome era assente da tutti i materiali del livello con più tagli. Non abbiamo potuto stabilire se il nome visibile abbia influito sui punteggi.</p>
 </details>
 
