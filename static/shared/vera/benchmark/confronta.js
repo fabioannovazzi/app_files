@@ -1,6 +1,9 @@
 (() => {
   const data = window.fiscalBenchmarkComparison;
   const sole = document.documentElement.dataset.benchmark === "sole";
+  const english = sole && document.documentElement.lang === "en";
+  const t = (italian, translated) => english ? translated : italian;
+  const titleForCase = (item) => (english && window.fiscalBenchmarkEnglishTitles?.[item.id]) || item.title;
   const examples = window.fiscalBenchmarkExamples || {};
   const outcomes = window.fiscalBenchmarkOutcomes;
   const pointRegisters = window.fiscalBenchmarkPointRegisters;
@@ -30,8 +33,8 @@
   const mobile = matchMedia("(max-width: 760px)");
   const validFilters = ["all", "left", "tie", "right", "different"];
   const metrics = [
-    ["content", "Contenuti"],
-    ["outcome", "Concordanza"],
+    ["content", t("Contenuti", "Content")],
+    ["outcome", t("Concordanza", "Agreement")],
     ["coverage", "Copertura delle fonti"],
     ["citations", "Citazioni pertinenti"]
   ].slice(0, sole ? 2 : 4);
@@ -40,6 +43,12 @@
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
     if (className) element.className = className;
+    return element;
+  }
+
+  function sourceText(tag, text, className) {
+    const element = node(tag, text, className);
+    if (english) element.lang = "it";
     return element;
   }
 
@@ -81,6 +90,7 @@
     const url = comparisonUrl();
     try {
       history[push ? "pushState" : "replaceState"](null, "", url);
+      if (sole) window.dispatchEvent(new Event("benchmark-url-change"));
     } catch {
       // Some local HTML previews restrict history changes.
     }
@@ -96,6 +106,7 @@
     if (state.sort === "code") url.searchParams.set("ordine", "codice");
     if (state.filter !== "all") url.searchParams.set("esito", state.filter);
     if (state.selected) url.searchParams.set("caso", state.selected);
+    if (english) url.searchParams.set("lang", "en");
     return url;
   }
 
@@ -117,7 +128,7 @@
     return "tie";
   }
 
-  const outcomeLabels = ["Non concorda", "Esito variabile", "Concorda", "Concordanza non accertata"];
+  const outcomeLabels = [t("Non concorda", "Disagrees"), t("Esito variabile", "Mixed results"), t("Concorda", "Agrees"), t("Concordanza non accertata", "Agreement not established")];
 
   function caseScore(item, id, metric) {
     if (metric !== "outcome") return item.scores[id]?.[metric];
@@ -198,8 +209,8 @@
       if (different) counts.different++;
     }
     const labels = {
-      all: "Tutti", left: `${configNames.get(state.left)} avanti`, tie: "Pari",
-      right: `${configNames.get(state.right)} avanti`, different: "Pari, punti diversi"
+      all: t("Tutti", "All"), left: t(`${configNames.get(state.left)} avanti`, `${configNames.get(state.left)} leads`), tie: t("Pari", "Tied"),
+      right: t(`${configNames.get(state.right)} avanti`, `${configNames.get(state.right)} leads`), different: "Pari, punti diversi"
     };
     const filters = validFilters.filter((filter) => filter !== "different" || showsDifferentPoints());
     controls.filters.replaceChildren(...filters.map((filter) => {
@@ -226,13 +237,13 @@
     const visible = cases.filter(({item, gap, different}) => {
       const match = state.filter === "all" ||
         (state.filter === "different" ? different : resultType(gap) === state.filter);
-      const searchable = `${item.id} ${item.title} ${examples[item.id]?.summary || ""} ${outcomes[item.id].question}`;
+      const searchable = `${item.id} ${item.title} ${titleForCase(item)} ${examples[item.id]?.summary || ""} ${outcomes[item.id].question}`;
       return match && normalized(searchable).includes(query);
     });
     if (state.sort === "gap") visible.sort((a,b) =>
       Math.abs(b.gap) - Math.abs(a.gap) || Number(b.different) - Number(a.different));
 
-    controls.count.textContent = `${visible.length} di ${cases.length} quesiti`;
+    controls.count.textContent = t(`${visible.length} di ${cases.length} quesiti`, `${visible.length} of ${cases.length} questions`);
     controls.cases.replaceChildren(...visible.map(({item, gap, different}) => {
       const row = button(undefined, () => openCase(item.id), "case-row");
       row.dataset.case = item.id;
@@ -242,7 +253,7 @@
         const id = state[side];
         const agreement = state.measure === "outcome";
         const outcome = agreement ? outcomeLevel(item, id) : null;
-        const score = agreement ? ["No", "Varia", "Sì", "Non acc."][outcome] : formatScore(item.scores[id].content);
+        const score = agreement ? ["No", t("Varia", "Mixed"), t("Sì", "Yes"), t("Non acc.", "Unclear")][outcome] : formatScore(item.scores[id].content);
         const badge = node("span", score, `score ${side}${agreement ? " outcome-score" : ""}`);
         const label = agreement ? outcomeLabels[outcome] : score;
         badge.setAttribute("aria-label", `${configNames.get(id)} · ${label}`);
@@ -250,19 +261,19 @@
         badges.append(badge);
       }
       const details = different ? `${item.id} · punti diversi` : item.id;
-      row.append(node("span", item.title, "case-title"), node("span", details, "case-meta"), badges);
+      row.append(node("span", titleForCase(item), "case-title"), node("span", details, "case-meta"), badges);
       if (state.measure === "content") {
-        row.append(node("span", gap === 0 ? "Pari" : `Δ ${gap > 0 ? "+" : "−"}${Math.abs(gap)}`, "delta"));
+        row.append(node("span", gap === 0 ? t("Pari", "Tied") : `Δ ${gap > 0 ? "+" : "−"}${Math.abs(gap)}`, "delta"));
       }
       return row;
     }));
-    if (!visible.length) controls.cases.append(node("p", "Nessun quesito corrisponde ai filtri.", "muted"));
+    if (!visible.length) controls.cases.append(node("p", t("Nessun quesito corrisponde ai filtri.", "No questions match these filters."), "muted"));
   }
 
   function metricsTable(item, available, showReview) {
     const table = node("table", undefined, "metrics");
     const head = table.createTHead().insertRow();
-    for (const title of ["Indicatore", configNames.get(state.left), configNames.get(state.right)]) {
+    for (const title of [t("Indicatore", "Metric"), configNames.get(state.left), configNames.get(state.right)]) {
       const th = node("th", title);
       th.scope = "col";
       head.append(th);
@@ -277,7 +288,7 @@
         const cell = node("td");
         if (key === "content" && available.includes(id)) {
           const control = button(score, () => showReview(id), "point-score");
-          control.setAttribute("aria-label", `${score} · Vedi i singoli punti di ${configNames.get(id)}`);
+          control.setAttribute("aria-label", t(`${score} · Vedi i singoli punti di ${configNames.get(id)}`, `${score} · See the requirements for ${configNames.get(id)}`));
           control.setAttribute("aria-controls", "point-review");
           cell.append(control);
         } else {
@@ -358,7 +369,7 @@
       container.replaceChildren(pointsBreakdown(review, tools));
       if (afterRender) afterRender();
     };
-    const status = node("p", "Caricamento dei singoli punti…", "muted");
+    const status = node("p", t("Caricamento dei singoli punti…", "Loading rubric details…"), "muted");
     status.setAttribute("role", "status");
     container.replaceChildren(status);
     const supplemental = tools.filter((id) => supplementalDirectories[id]);
@@ -379,8 +390,8 @@
       .then(render)
       .catch(() => {
         if (!container.isConnected) return;
-        status.textContent = "Il dettaglio dei punti non è disponibile al momento.";
-        container.append(button("Riprova", () => loadPointReview(item, container, tools, afterRender), "detail-back"));
+        status.textContent = t("Il dettaglio dei punti non è disponibile al momento.", "Rubric details are currently unavailable.");
+        container.append(button(t("Riprova", "Try again"), () => loadPointReview(item, container, tools, afterRender), "detail-back"));
       });
   }
 
@@ -391,19 +402,19 @@
     const showAll = right && (sole || review.verification || (verification && review.points.every((point) =>
       verification[point.id]?.passages[left] && verification[point.id].passages[right])));
     const ideas = right ? [
-      ...(showAll ? [["all", "Tutti i punti", () => true]] : []),
-      ["both", "Entrambi", (p) => p.results[left].score && p.results[right].score],
-      ["left", `Solo ${name(left)}`, (p) => p.results[left].score && !p.results[right].score],
-      ["right", `Solo ${name(right)}`, (p) => !p.results[left].score && p.results[right].score],
-      ["neither", "Nessuno dei due", (p) => !p.results[left].score && !p.results[right].score]
+      ...(showAll ? [["all", t("Tutti i punti", "All requirements"), () => true]] : []),
+      ["both", t("Entrambi", "Both"), (p) => p.results[left].score && p.results[right].score],
+      ["left", t(`Solo ${name(left)}`, `${name(left)} only`), (p) => p.results[left].score && !p.results[right].score],
+      ["right", t(`Solo ${name(right)}`, `${name(right)} only`), (p) => !p.results[left].score && p.results[right].score],
+      ["neither", t("Nessuno dei due", "Neither"), (p) => !p.results[left].score && !p.results[right].score]
     ] : [
-      ["zero", "Punti non assegnati", (p) => !p.results[left].score],
-      ["one", "Punti assegnati", (p) => p.results[left].score],
-      ["all", "Tutti i punti", () => true]
+      ["zero", t("Punti non assegnati", "Requirements not met"), (p) => !p.results[left].score],
+      ["one", t("Punti assegnati", "Requirements met"), (p) => p.results[left].score],
+      ["all", t("Tutti i punti", "All requirements"), () => true]
     ];
     const groups = ideas.map(([group, label, test]) => [group, label, review.points.filter(test)]);
     const section = node("div", undefined, "detail-notes");
-    section.append(node("h3", right ? "Chi ha soddisfatto i punti" : `Dettaglio · ${configNames.get(left)}`));
+    section.append(node("h3", right ? t("Chi ha soddisfatto i punti", "Which tool met each requirement?") : t(`Dettaglio · ${configNames.get(left)}`, `Rubric details · ${configNames.get(left)}`)));
     const grid = node("div", undefined, "breakdown");
     const status = node("span");
     status.setAttribute("role", "status");
@@ -412,7 +423,7 @@
     list.id = "point-list";
 
     function show(group, label, points) {
-      status.textContent = `${label} · ${points.length} ${points.length === 1 ? "punto" : "punti"}`;
+      status.textContent = `${label} · ${points.length} ${points.length === 1 ? t("punto", "requirement") : t("punti", "requirements")}`;
       list.replaceChildren(...points.map((point) => renderPoint(point, review, tools)));
       for (const control of grid.children) {
         control.setAttribute("aria-pressed", String(control.dataset.group === group));
@@ -439,8 +450,8 @@
     const article = node("article", undefined, "review-point");
     const requirement = tools.length === 1 ? point.results[tools[0]].requirement || point.requirement : point.requirement;
     const caseReference = review.verification?.points[point.id];
-    article.append(node("p", point.central ? point.id + " · Requisito centrale" : point.id, "muted"),
-      node("h3", "Cosa doveva spiegare la risposta"), node("p", requirement));
+    article.append(node("p", point.central ? point.id + t(" · Requisito centrale", " · Central requirement") : point.id, "muted"),
+      node("h3", t("Cosa doveva spiegare la risposta", "What the answer needed to explain")), sourceText("p", requirement));
     const savedVerification = verificationByCase[review.id]?.[point.id];
     const verification = tools.length === 2 && tools.every((id) => savedVerification?.passages[id]) ? savedVerification : null;
     if (verification) {
@@ -460,10 +471,10 @@
         card.append(node("h4", "Requisito usato per questo strumento"), node("p", result.requirement));
       }
       if (sole) {
-        card.append(node("h4", product), node("p", result.score ? "1 punto · Requisito soddisfatto" : "0 punti · Requisito non soddisfatto", "review-verdict"));
+        card.append(node("h4", product), node("p", result.score ? t("1 punto · Requisito soddisfatto", "1 point · Requirement met") : t("0 punti · Requisito non soddisfatto", "0 points · Requirement not met"), "review-verdict"));
         if (result.evidence.length) appendRegisteredPassages(card, result);
         if (result.historicalReason) {
-          card.append(node("p", "Motivazione della precedente valutazione pubblicata", "muted"), node("p", result.historicalReason));
+          card.append(node("p", t("Motivazione della precedente valutazione pubblicata", "Reason from the previous published grading"), "muted"), sourceText("p", result.historicalReason));
         }
         if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id));
         cards.append(card);
@@ -513,20 +524,20 @@
 
   function appendRegisteredPassages(card, result) {
     if (result.context) {
-      card.append(node("blockquote", result.context));
+      card.append(sourceText("blockquote", result.context));
     }
     result.evidence.forEach(({line, paragraph, text}, i) => {
       const disclosure = node("details", undefined, "review-passage");
-      const label = i === 0 && !result.context ? "Brano della risposta" : "Altro brano della risposta";
+      const label = i === 0 && !result.context ? t("Brano della risposta", "Answer excerpt") : t("Altro brano della risposta", "Another answer excerpt");
       disclosure.open = i === 0 && !result.context;
-      const locator = line ? ` · riga ${line}` : paragraph ? ` · paragrafo ${paragraph}` : "";
+      const locator = line ? t(` · riga ${line}`, ` · line ${line}`) : paragraph ? t(` · paragrafo ${paragraph}`, ` · paragraph ${paragraph}`) : "";
       disclosure.append(node("summary", label + locator),
-        node("blockquote", text.replace(/\*\*/g, "").replace(/\[([^\[\]\n]+)\]\(https?:\/\/[^\s)]+\)/g, "$1")));
+        sourceText("blockquote", text.replace(/\*\*/g, "").replace(/\[([^\[\]\n]+)\]\(https?:\/\/[^\s)]+\)/g, "$1")));
       card.append(disclosure);
     });
-    if (result.summary) card.append(node("p", "Sintesi nel registro", "muted"), node("p", result.summary));
+    if (result.summary) card.append(node("p", t("Sintesi nel registro", "Summary in the grading record"), "muted"), sourceText("p", result.summary));
     if (!result.context && !result.summary && !result.evidence.length) {
-      card.append(node("p", "Il registro non indica un brano della risposta per questo punto.", "muted"));
+      card.append(node("p", t("Il registro non indica un brano della risposta per questo punto.", "The grading record gives no answer excerpt for this requirement."), "muted"));
     }
   }
 
@@ -541,20 +552,21 @@
 
   function opinionButton(id, caseId, opinion) {
     const name = sole && id === defaultLeft ? "Vera" : sole && id === defaultRight ? "Codex" : configNames.get(id);
-    const control = button("Apri il parere completo", () => openOpinion(id, caseId, opinion), "detail-back");
-    control.setAttribute("aria-label", `Apri il parere completo di ${name}`);
+    const control = button(t("Apri il parere completo", "Open full answer"), () => openOpinion(id, caseId, opinion), "detail-back");
+    control.setAttribute("aria-label", t(`Apri il parere completo di ${name}`, `Open the full answer from ${name}`));
     return control;
   }
 
   function openOpinion(id, caseId, opinion) {
     const dialog = node("dialog", undefined, "full-opinion");
     dialog.setAttribute("aria-labelledby", "opinion-title");
-    const heading = node("h2", `Parere completo · ${configNames.get(id)}`);
+    const heading = node("h2", t(`Parere completo · ${configNames.get(id)}`, `Full answer · ${configNames.get(id)}`));
     heading.id = "opinion-title";
     const toolbar = node("div", undefined, "opinion-toolbar");
-    toolbar.append(heading, button("Chiudi", () => dialog.close(), "detail-back"));
+    toolbar.append(heading, button(t("Chiudi", "Close"), () => dialog.close(), "detail-back"));
     const body = node("div", undefined, "opinion-body");
     body.translate = false;
+    if (english) body.lang = "it";
     if (opinion) body.innerHTML = opinion;
     dialog.append(toolbar, body);
     dialog.addEventListener("close", () => dialog.remove(), {once: true});
@@ -587,7 +599,7 @@
   }
 
   async function loadOpinion(id, caseId, body) {
-    const status = node("p", "Caricamento del parere…", "muted");
+    const status = node("p", t("Caricamento del parere…", "Loading the answer…"), "muted");
     status.setAttribute("role", "status");
     body.replaceChildren(status);
     try {
@@ -604,7 +616,7 @@
       if (answer.html) {
         body.innerHTML = answer.html;
         if (answer.redacted) {
-          body.prepend(node("p", "Riferimenti interni o identificativi omessi nella versione pubblica.", "muted"));
+          body.prepend(node("p", t("Riferimenti interni o identificativi omessi nella versione pubblica.", "Internal or identifying references are omitted from the public version."), "muted"));
         }
       } else if (sole) {
         body.replaceChildren(node("div", answer.text, "opinion-transcript"));
@@ -616,8 +628,8 @@
       }
     } catch {
       if (!body.isConnected) return;
-      status.textContent = "Il parere non è disponibile al momento.";
-      body.append(button("Riprova", () => loadOpinion(id, caseId, body), "detail-back"));
+      status.textContent = t("Il parere non è disponibile al momento.", "The answer is currently unavailable.");
+      body.append(button(t("Riprova", "Try again"), () => loadOpinion(id, caseId, body), "detail-back"));
     }
   }
 
@@ -629,19 +641,19 @@
     field.type = "url";
     field.readOnly = true;
     field.hidden = true;
-    field.setAttribute("aria-label", "Link al quesito");
-    const copy = button("Copia il link al quesito", async () => {
+    field.setAttribute("aria-label", t("Link al quesito", "Link to this question"));
+    const copy = button(t("Copia il link al quesito", "Copy question link"), async () => {
       const url = comparisonUrl().href;
       try {
         await navigator.clipboard.writeText(url);
         field.hidden = true;
-        status.textContent = "Link copiato.";
+        status.textContent = t("Link copiato.", "Link copied.");
       } catch {
         field.value = url;
         field.hidden = false;
         field.focus();
         field.select();
-        status.textContent = "Copia il link selezionato.";
+        status.textContent = t("Copia il link selezionato.", "Copy the selected link.");
       }
     });
     section.append(copy, status, field);
@@ -649,26 +661,26 @@
   }
 
   const judgmentLabels = {
-    pass: "Concorda",
-    fail: "Non concorda",
-    different: "Conclusione diversa",
-    not_established: "Concordanza non accertata"
+    pass: t("Concorda", "Agrees"),
+    fail: t("Non concorda", "Disagrees"),
+    different: t("Conclusione diversa", "Different conclusion"),
+    not_established: t("Concordanza non accertata", "Agreement not established")
   };
 
   function renderOutcome(item) {
     const outcome = outcomes[item.id];
     const section = node("section", undefined, "outcome-detail");
     const context = node("div", undefined, "outcome-reference");
-    const question = node("p", outcome.question);
-    const reference = node("p", outcome.reference);
-    context.append(node("h3", "Domanda centrale"), question,
-      node("h3", sole ? "Requisiti centrali" : "Conclusione canonica"), reference);
+    const question = sourceText("p", outcome.question);
+    const reference = sourceText("p", outcome.reference);
+    context.append(node("h3", t("Domanda centrale", "Central question")), question,
+      node("h3", sole ? t("Requisiti centrali", "Central requirements") : "Conclusione canonica"), reference);
     section.append(context);
 
     const columns = node("div", undefined, "excerpts");
     for (const id of [state.left, state.right]) {
       const records = outcome.results[id] || [];
-      const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : "Valutazione non disponibile";
+      const result = records.length ? outcomeLabels[outcomeLevel(item, id)] : t("Valutazione non disponibile", "Grade unavailable");
       const column = node("div", undefined, "excerpt");
       column.append(node("h3", configNames.get(id)), node("p", result, "outcome-result"));
       if (records.length && canOpenOpinion(id, item.id)) column.append(opinionButton(id, item.id));
@@ -676,16 +688,16 @@
         if (index > 0 && record.result === records[0].result &&
             record.evidence === records[0].evidence && record.reason === records[0].reason) continue;
         const check = node("details", undefined, "outcome-check");
-        check.open = index === 0 || result === "Esito variabile";
+        check.open = index === 0 || result === outcomeLabels[1];
         check.append(node("summary", judgmentLabels[record.result]));
         if (record.evidence) {
-          const passage = node("blockquote", record.evidence);
+          const passage = sourceText("blockquote", record.evidence);
           passage.translate = false;
-          check.append(node("p", "Passaggio della risposta", "muted"), passage);
+          check.append(node("p", t("Passaggio della risposta", "Answer excerpt"), "muted"), passage);
         }
         if (record.reason) {
-          const reason = node("p", record.reason);
-          check.append(node("p", "Perché questo esito", "muted"), reason);
+          const reason = sourceText("p", record.reason);
+          check.append(node("p", t("Perché questo esito", "Reason for this result"), "muted"), reason);
         }
         column.append(check);
       }
@@ -699,20 +711,20 @@
     const item = dataCases.get(state.selected);
     controls.workspace.classList.toggle("has-case", Boolean(item));
     if (!item) {
-      const title = node("h2", "Apri un quesito");
+      const title = node("h2", t("Apri un quesito", "Open a question"));
       title.id = "detail-title";
       const description = state.measure === "outcome"
-        ? "Scegli un quesito per confrontare la conclusione dei due strumenti con quella canonica."
-        : "Scegli un quesito dalla lista per vedere i risultati.";
+        ? t("Scegli un quesito per confrontare la conclusione dei due strumenti con quella canonica.", "Choose a question to compare each tool’s conclusion with the reference conclusion.")
+        : t("Scegli un quesito dalla lista per vedere i risultati.", "Choose a question from the list to see its results.");
       controls.detail.replaceChildren(title, node("p", description));
       if (showsDifferentPoints()) controls.detail.append(button("Vedi un pareggio con punti diversi",
         () => openCase("E26-B02-09"), "suggestion"));
       return;
     }
     const example = isAstra62Pair(state) ? examples[item.id] : undefined;
-    const title = node("h2", item.title, "case-heading");
+    const title = node("h2", titleForCase(item), "case-heading");
     title.id = "detail-title";
-    controls.detail.replaceChildren(button("← Torna ai quesiti", closeCase, "detail-back"),
+    controls.detail.replaceChildren(button(t("← Torna ai quesiti", "← Back to questions"), closeCase, "detail-back"),
       node("p", item.id, "muted"), title);
     if (state.measure === "outcome") {
       controls.detail.append(renderOutcome(item), shareCase());
@@ -723,7 +735,10 @@
     const ungraded = [state.left, state.right].filter((id) => !item.scores[id]);
     if (ungraded.length) {
       const names = ungraded.map((id) => configNames.get(id));
-      controls.detail.append(node("p", `Valutazione non disponibile per ${names.join(" e ")} su questo quesito.`, "muted"));
+      controls.detail.append(node("p", t(
+        `Valutazione non disponibile per ${names.join(" e ")} su questo quesito.`,
+        `No grade is available for ${names.join(" and ")} on this question.`
+      ), "muted"));
     }
     const available = [state.left, state.right].filter((id) => sole || pointRegisters[item.id]?.includes(id));
     const review = node("div");
@@ -743,7 +758,7 @@
     const table = metricsTable(item, available, (id) => show([id], true));
     controls.detail.append(table);
     if (available.length === 2) {
-      controls.detail.append(button("Confronta punto per punto", () => show(available, true), "detail-back"));
+      controls.detail.append(button(t("Confronta punto per punto", "Compare requirement by requirement"), () => show(available, true), "detail-back"));
     } else if (!ungraded.length) {
       const missing = [state.left, state.right].filter((id) => !available.includes(id)).map((id) => configNames.get(id));
       controls.detail.append(node("p", `Dettaglio dei singoli punti non disponibile per ${missing.join(" e ")} su questo quesito.`, "muted"));
@@ -790,7 +805,7 @@
     const cases = scoredCases();
     const cohort = byId("cohort-note");
     cohort.hidden = cases.length === data.cases.length && !missingOutcomes.length;
-    const note = [`Confronto sugli stessi ${cases.length} di ${data.cases.length} quesiti valutati.`];
+    const note = [t(`Confronto sugli stessi ${cases.length} di ${data.cases.length} quesiti valutati.`, `Both configurations were graded on these ${cases.length} of ${data.cases.length} questions.`)];
     if (missingOutcomes.length) {
       const names = missingOutcomes.map((id) => configNames.get(id));
       note.push(`Concordanza non disponibile per ${names.join(" e ")}.`);
