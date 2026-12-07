@@ -80,11 +80,12 @@
 <section id="confronto-benchmark" class="related-benchmarks" aria-labelledby="titolo-confronto-benchmark">
 <h2 id="titolo-confronto-benchmark" data-en="Other legal benchmarks">Altri benchmark legali</h2>
 <p><span data-en="The University of Mannheim tests AI systems on German legal cases. It calibrates case-specific rubrics against published reference solutions and tries deliberately flawed answers to see whether the grader catches the defects. ">L’Università di Mannheim mette alla prova i sistemi AI su casi giuridici tedeschi. Calibra le griglie sui casi confrontandole con le soluzioni di riferimento pubblicate e prova risposte volutamente difettose per vedere se il valutatore rileva gli errori. </span><a href="https://wbsg-uni-mannheim.github.io/MaLAB/#rubric-validation">MaLAB</a></p>
-<p><span data-en="On 200 U.S. legal research questions, Vals AI compared three specialist products with ChatGPT and a lawyer baseline. Among questions that received an answer, both ChatGPT and the specialist average scored 80% on substantive accuracy. The specialists averaged six percentage points higher on the authority of their sources. ">Su 200 quesiti di ricerca giuridica statunitense, Vals AI ha confrontato tre strumenti specialistici con ChatGPT e con un gruppo di avvocati. Sui quesiti che hanno ricevuto una risposta, ChatGPT e la media degli specialisti hanno ottenuto l’80% per correttezza sostanziale. Sull’autorevolezza delle fonti gli specialisti hanno avuto un vantaggio medio di sei punti percentuali. </span><a href="https://www.vals.ai/industry-reports/vlair-10-14-25">VLAIR</a></p>
+<p><span data-en="Vals AI, a company that specialises in evaluating AI systems, compared three specialist products with ChatGPT and a group of lawyers across 200 U.S. legal research questions. Among questions that received an answer, both ChatGPT and the specialist average scored 80% on substantive accuracy. The specialists averaged six percentage points higher on the authority of their sources. ">Vals AI, una società specializzata nella valutazione dei sistemi di intelligenza artificiale, ha confrontato tre strumenti specialistici con ChatGPT e con un gruppo di avvocati su 200 quesiti di ricerca giuridica statunitense. Sui quesiti che hanno ricevuto una risposta, ChatGPT e la media degli specialisti hanno ottenuto l’80% per correttezza sostanziale. Sull’autorevolezza delle fonti gli specialisti hanno avuto un vantaggio medio di sei punti percentuali. </span><a href="https://www.vals.ai/industry-reports/vlair-10-14-25">VLAIR</a></p>
 <p><span data-en="The Tax AI Consortium grades answers to tax questions against expert-written criteria, including tasks with documents or follow-up turns. ">Il Tax AI Consortium valuta risposte a quesiti fiscali con criteri scritti da esperti, anche in prove con documenti o più turni di dialogo. </span><a href="https://tax.intelligenceconsortium.org/">TaxBench</a></p>
 <h3 data-en="Comparison with other benchmarks">Confronto con altri benchmark</h3>
 <details>
 <summary id="compara-malab">Mannheim (MaLAB)</summary>
+<p class="benchmark-credit" data-en="Developed at the University of Mannheim by the Data and Web Science Group and the Department of Law.">Progetto dell’Università di Mannheim, sviluppato dal Data and Web Science Group e dal Dipartimento di Giurisprudenza.</p>
 <table class="benchmark-totals" aria-labelledby="compara-malab">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">Mannheim</th></tr></thead>
 <tbody>
@@ -110,6 +111,7 @@
 </details>
 <details>
 <summary id="compara-vlair-legal-research">VLAIR · Legal Research</summary>
+<p class="benchmark-credit" data-en="Vals AI ran the study, with six law firms contributing to the dataset. The report discloses a commercial relationship with at least one participant.">Vals AI ha condotto lo studio. Sei studi legali hanno contribuito alla raccolta dei quesiti. Nel rapporto, Vals AI dichiara un rapporto commerciale con almeno uno dei partecipanti.</p>
 <table class="benchmark-totals" aria-labelledby="compara-vlair-legal-research">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">VLAIR</th></tr></thead>
 <tbody>
@@ -127,6 +129,7 @@
 </details>
 <details>
 <summary id="compara-taxbench">TaxBench</summary>
+<p class="benchmark-credit" data-en="The Tax AI Consortium oversees the project. Accordance, whose product appears on the leaderboard, publishes the public dataset sample.">Il Tax AI Consortium dirige il progetto. Accordance, presente in classifica con il proprio prodotto, pubblica il campione dei quesiti.</p>
 <table class="benchmark-totals" aria-labelledby="compara-taxbench">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">TaxBench</th></tr></thead>
 <tbody>
@@ -143,10 +146,11 @@
 <tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td data-en="Yes">Sì</td></tr>
 </tbody>
 </table>
-<p><a href="https://tax.intelligenceconsortium.org/" data-en="Published methodology">Metodologia pubblicata</a></p>
+<p><a href="https://tax.intelligenceconsortium.org/" data-en="Published methodology">Metodologia pubblicata</a> · <a href="https://huggingface.co/datasets/accordance-ai/TaxBench-2.0" data-en="Public sample">Campione pubblico</a></p>
 </details>
 <details>
 <summary id="compara-legal-research-bench-vals-ai">Legal Research Bench · Vals AI</summary>
+<p class="benchmark-credit" data-en="Developed and evaluated by Vals AI.">Sviluppato e valutato da Vals AI.</p>
 <table class="benchmark-totals" aria-labelledby="compara-legal-research-bench-vals-ai">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">Vals LRB</th></tr></thead>
 <tbody>
@@ -168,6 +172,7 @@
 </details>
 <details>
 <summary id="compara-lexam">LEXam</summary>
+<p class="benchmark-credit" data-en="The authors come from ETH Zurich, the University of Zurich and other research institutions, the Swiss Federal Supreme Court, and legal technology companies.">Tra gli autori figurano ricercatori di ETH Zurigo, dell’Università di Zurigo e di altri istituti di ricerca, oltre a rappresentanti del Tribunale federale svizzero e di aziende di tecnologia legale.</p>
 <table class="benchmark-totals" aria-labelledby="compara-lexam">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">LEXam</th></tr></thead>
 <tbody>
@@ -185,6 +190,7 @@
 </details>
 <details>
 <summary id="compara-benger">BenGER</summary>
+<p class="benchmark-credit" data-en="Academic collaboration between TUM, LMU Munich, the University of Konstanz and Saarland University.">Collaborazione accademica tra il Politecnico di Monaco (TUM), la LMU di Monaco e le università di Costanza e del Saarland.</p>
 <table class="benchmark-totals" aria-labelledby="compara-benger">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">BenGER</th></tr></thead>
 <tbody>
@@ -202,6 +208,7 @@
 </details>
 <details>
 <summary id="compara-hallucination-free-stanford-yale">Hallucination-Free? · Stanford–Yale</summary>
+<p class="benchmark-credit" data-en="Study by researchers at Stanford, including the Regulation, Evaluation, and Governance Lab (RegLab), and Yale University.">Studio di ricercatori di Stanford, tra cui il Regulation, Evaluation, and Governance Lab (RegLab), e dell’Università di Yale.</p>
 <table class="benchmark-totals" aria-labelledby="compara-hallucination-free-stanford-yale">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">Stanford–Yale</th></tr></thead>
 <tbody>
@@ -218,6 +225,7 @@
 </details>
 <details>
 <summary id="compara-legalbench">LegalBench</summary>
+<p class="benchmark-credit" data-en="Research project launched at Stanford with contributions from legal researchers and practitioners.">Progetto di ricerca nato a Stanford con il contributo di ricercatori e professionisti del diritto.</p>
 <table class="benchmark-totals" aria-labelledby="compara-legalbench">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">LegalBench</th></tr></thead>
 <tbody>
@@ -232,6 +240,7 @@
 </details>
 <details>
 <summary id="compara-harvey-lab-vals-ai">Harvey LAB · Vals AI</summary>
+<p class="benchmark-credit" data-en="Harvey, a legal AI vendor, developed the benchmark. Vals AI runs the tests for this leaderboard.">Harvey, fornitore di strumenti di AI legale, ha sviluppato il benchmark. Vals AI esegue le prove per questa classifica.</p>
 <table class="benchmark-totals" aria-labelledby="compara-harvey-lab-vals-ai">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">Harvey LAB</th></tr></thead>
 <tbody>
@@ -248,6 +257,7 @@
 </details>
 <details>
 <summary id="compara-legal-benchmarks-applications">Legal Benchmarks · Applications</summary>
+<p class="benchmark-credit" data-en="Run by Legal Benchmarks, an evaluation organisation led by legal practitioners.">Gestito da Legal Benchmarks, un’organizzazione di valutazione guidata da professionisti del diritto.</p>
 <table class="benchmark-totals" aria-labelledby="compara-legal-benchmarks-applications">
 <thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col" data-en="This benchmark">Questo benchmark</th><th scope="col">Legal Benchmarks</th></tr></thead>
 <tbody>
