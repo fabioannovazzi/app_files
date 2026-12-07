@@ -29,6 +29,14 @@
     .benchmark-totals th { overflow-wrap: anywhere; }
     html[lang="en"] [aria-labelledby="sole-24-ore"] thead th { overflow-wrap: normal; }
     .benchmark-scroll { overflow-x: auto; margin-bottom: 24px; }
+    .related-benchmarks details { border-bottom: 1px solid #d7e1e7; }
+    .related-benchmarks summary { padding: 8px 0; cursor: pointer; font-weight: 600; }
+    .related-benchmarks td, .related-benchmarks thead th { overflow-wrap: anywhere; }
+    .related-benchmarks table { table-layout: fixed; }
+    .related-benchmarks thead th:first-child { width: 24%; }
+    @media (max-width: 420px) {
+      .related-benchmarks th, .related-benchmarks td { padding-inline: 5px; vertical-align: top; }
+    }
     .benchmark-results { min-width: 600px; margin-bottom: 0; }
     .benchmark-results thead th, .benchmark-results td { white-space: nowrap; }
     .degradation-scores th { overflow-wrap: normal; }
@@ -65,6 +73,7 @@
 <p><span data-en="The University of Mannheim tests AI systems on German legal cases. It calibrates case-specific rubrics against published reference solutions and tries deliberately flawed answers to see whether the grader catches the defects. ">L’Università di Mannheim mette alla prova i sistemi AI su casi giuridici tedeschi. Calibra le griglie sui casi confrontandole con le soluzioni di riferimento pubblicate e prova risposte volutamente difettose per vedere se il valutatore rileva gli errori. </span><a href="https://wbsg-uni-mannheim.github.io/MaLAB/#rubric-validation">MaLAB</a></p>
 <p><span data-en="On 200 U.S. legal research questions, Vals AI compared three specialist products with ChatGPT and a lawyer baseline. Among questions that received an answer, both ChatGPT and the specialist average scored 80% on substantive accuracy. The specialists averaged six percentage points higher on the authority of their sources. ">Su 200 quesiti di ricerca giuridica statunitense, Vals AI ha confrontato tre strumenti specialistici con ChatGPT e con un gruppo di avvocati. Sui quesiti che hanno ricevuto una risposta, ChatGPT e la media degli specialisti hanno ottenuto l’80% per correttezza sostanziale. Sull’autorevolezza delle fonti gli specialisti hanno avuto un vantaggio medio di sei punti percentuali. </span><a href="https://www.vals.ai/industry-reports/vlair-10-14-25">VLAIR</a></p>
 <p><span data-en="The Tax AI Consortium grades answers to tax questions against expert-written criteria, including tasks with documents or follow-up turns. We use already-published answers to real Italian tax questions and track both the requirements each product meets and whether it reaches the reference conclusion on the central issue. ">Il Tax AI Consortium valuta risposte a quesiti fiscali con criteri scritti da esperti, anche in prove con documenti o più turni di dialogo. Noi partiamo dalle soluzioni già pubblicate di quesiti fiscali italiani reali e misuriamo sia quanti requisiti soddisfa ciascuno strumento sia se raggiunge la conclusione di riferimento sulla questione centrale. </span><a href="https://tax.intelligenceconsortium.org/">TaxBench</a></p>
+<p><a href="#confronto-benchmark" data-en="Compare these and other benchmarks with Mparanza">Confronta questi e altri benchmark con Mparanza</a></p>
 <p data-en="We decided to propose a benchmark that is open, verifiable and simple.">Abbiamo deciso di proporre un benchmark aperto, verificabile e semplice.</p>
 <p data-en="The content score measures how closely a tool’s answer matches the expert-written reference answer, which we treat as correct for the benchmark.">Il punteggio sui contenuti misura una cosa sola: quanto la risposta dello strumento corrisponde alla soluzione canonica di un quesito fiscale, redatta da esperti e assunta come corretta ai fini del benchmark.</p>
 <p data-en="The agreement score measures whether the answer reaches the same conclusion as the reference answer.">L’indice di concordanza, invece, misura se la risposta arriva alla stessa conclusione della soluzione canonica.</p>
@@ -172,6 +181,141 @@
 </ul>
 <p data-en="Reading the full questions and reference answers requires a subscription or an agreement with Eutekne that grants access. Give the service only the questions and use the reference answers for grading.">Per leggere i quesiti completi e le relative soluzioni serve un abbonamento o un accordo con Eutekne che dia accesso a quei contenuti. Sottoponi al servizio solo i quesiti e usa le soluzioni nella fase di valutazione.</p>
 <p><span data-en="Once you have access, you can ">Una volta ottenuto l’accesso, puoi </span><a href="mailto:fabio@mparanza.com?subject=Benchmark%20fiscale%20-%20griglia%20di%20valutazione" data-en="contact us">contattarci</a><span data-en=" for the rubric. We derived it from Eutekne’s published answers and prefer to share it only with Eutekne’s written consent."> per la griglia di valutazione. L’abbiamo ricavata dalle soluzioni pubblicate da Eutekne e preferiamo condividerla solo con il suo consenso scritto.</span></p>
+</section>
+
+<section id="confronto-benchmark" class="related-benchmarks" aria-labelledby="titolo-confronto-benchmark">
+<h2 id="titolo-confronto-benchmark" data-en="How other benchmarks compare with Mparanza">Come si confrontano gli altri benchmark con Mparanza</h2>
+<p data-en="Open a benchmark to compare its cases, grading, what it tests and whose results it names. Scores from different studies reflect different tasks and measures.">Apri una scheda per confrontare i casi, il metodo di valutazione, gli strumenti provati e la pubblicazione dei loro nomi. I punteggi delle diverse prove si riferiscono a casi e misure differenti.</p>
+<details>
+<summary id="compara-malab">MaLAB</summary>
+<table class="benchmark-totals" aria-labelledby="compara-malab">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">MaLAB</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="90 German state-examination cases covering legal opinions and professional documents.">90 casi degli esami di Stato tedeschi, tra pareri e atti giuridici.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Case-specific rubrics derived from reference solutions, automated grading and checks with deliberately flawed answers.">Griglie per caso ricavate dalle soluzioni di riferimento, valutazione automatica e controlli su risposte difettose.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. The study includes general-purpose applications, including desktop apps, alongside model and agent test runs.">Sì, include applicazioni generaliste, anche desktop, insieme a modelli e agenti in ambienti di prova.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. Named applications include ChatGPT Work, Claude Cowork, Codex CLI and Claude Code.">Sì. Indica, tra gli altri, ChatGPT Work, Claude Cowork, Codex CLI e Claude Code.</td></tr>
+</tbody>
+</table>
+<p><a href="https://wbsg-uni-mannheim.github.io/MaLAB/" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-vlair-legal-research">VLAIR · Legal Research</summary>
+<table class="benchmark-totals" aria-labelledby="compara-vlair-legal-research">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">VLAIR · Legal Research</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="200 U.S. legal research questions.">200 quesiti statunitensi di ricerca giuridica.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Human evaluators assign weighted scores for accuracy, source authority and professional appropriateness.">Valutatori umani assegnano punteggi ponderati per correttezza, autorevolezza delle fonti e adeguatezza professionale.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It compares three specialist legal products, ChatGPT and a lawyer baseline.">Sì. Confronta tre prodotti legali specialistici, ChatGPT e un gruppo di avvocati.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It reports results for Alexi, Counsel Stack, Midpage and ChatGPT.">Sì. Pubblica i risultati di Alexi, Counsel Stack, Midpage e ChatGPT.</td></tr>
+</tbody>
+</table>
+<p><a href="https://www.vals.ai/industry-reports/vlair-10-14-25" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-taxbench">TaxBench</summary>
+<table class="benchmark-totals" aria-labelledby="compara-taxbench">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">TaxBench</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Expert-authored tax questions across jurisdictions, including document tasks and follow-up turns.">Quesiti fiscali scritti da professionisti per più giurisdizioni, anche con documenti e turni successivi.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="A model grades each criterion. The leaderboard counts a question as passed only if every criterion is met.">Un modello valuta ogni criterio. In classifica un quesito passa solo se tutti i criteri sono soddisfatti.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. The leaderboard includes Accordance’s production system alongside general-purpose models.">Sì. La classifica comprende Accordance nel suo ambiente di produzione, accanto a modelli generalisti.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It publishes named results for Accordance and the models.">Sì. Pubblica per nome il risultato di Accordance e quelli dei modelli.</td></tr>
+</tbody>
+</table>
+<p><a href="https://tax.intelligenceconsortium.org/" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-legal-research-bench-vals-ai">Legal Research Bench · Vals AI</summary>
+<table class="benchmark-totals" aria-labelledby="compara-legal-research-bench-vals-ai">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Legal Research Bench · Vals AI</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Open-ended U.S. legal research questions with lawyer-authored reference answers and rubrics.">Quesiti aperti di ricerca giuridica statunitense, con risposte di riferimento e griglie scritte da avvocati.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="The headline score requires every criterion to pass. It also reports weighted partial credit and verifies sources.">Il risultato principale richiede tutti i criteri. Pubblica anche un punteggio parziale ponderato e verifica le fonti.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="The leaderboard tests models and agent configurations with research tools. The methodology describes no head-to-head test of complete applications in their normal interfaces.">La classifica valuta modelli e configurazioni di agenti con strumenti di ricerca. La metodologia non descrive un confronto tra applicazioni complete nelle loro interfacce.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="It names the models and configurations, including Astra for Law.">Pubblica i nomi dei modelli e delle configurazioni, tra cui Astra for Law.</td></tr>
+</tbody>
+</table>
+<p><a href="https://www.vals.ai/benchmarks/legal_research" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-lexam">LEXam</summary>
+<table class="benchmark-totals" aria-labelledby="compara-lexam">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">LEXam</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Open-ended and multiple-choice questions drawn from university law exams.">Quesiti aperti e a scelta multipla ricavati da esami universitari di diritto.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="For open questions, it uses reference answers and reasoning guidance, with AI grading checked by experts.">Per i quesiti aperti, usa risposte di riferimento e indicazioni sul ragionamento, con valutazione automatica verificata da esperti.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The published evaluation compares language models.">No. La prova pubblicata confronta modelli linguistici.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The leaderboard names the models.">La classifica indica i modelli per nome.</td></tr>
+</tbody>
+</table>
+<p><a href="https://lexam-benchmark.github.io/" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-benger">BenGER</summary>
+<table class="benchmark-totals" aria-labelledby="compara-benger">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">BenGER</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Exam-style cases and short doctrinal questions on German law.">Casi da esame e quesiti brevi sul diritto tedesco.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="AI grading against rubrics, checked against human reviewers and other AI graders.">Valutazione automatica con griglie, confrontata con giudizi umani e con quelli di altri valutatori AI.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The published evaluation compares language models and includes human-written answers.">No. La prova pubblicata confronta modelli linguistici e include un confronto con risposte umane.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The paper names the models.">Lo studio indica i modelli per nome.</td></tr>
+</tbody>
+</table>
+<p><a href="https://aclanthology.org/2026.findings-emnlp.1266/" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-hallucination-free-stanford-yale">Hallucination-Free? · Stanford–Yale</summary>
+<table class="benchmark-totals" aria-labelledby="compara-hallucination-free-stanford-yale">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Hallucination-Free? · Stanford–Yale</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="U.S. legal research questions.">Quesiti di ricerca giuridica statunitense.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Human reviewers check factual accuracy and source support, with a focus on hallucinations.">Valutatori umani verificano la correttezza delle affermazioni e il sostegno delle fonti, con attenzione alle allucinazioni.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It compares three specialist products with GPT-4.">Sì. Confronta tre prodotti specialistici con GPT-4.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It reports results for Lexis+ AI, Westlaw AI-Assisted Research and Ask Practical Law AI.">Sì. Pubblica i risultati di Lexis+ AI, Westlaw AI-Assisted Research e Ask Practical Law AI.</td></tr>
+</tbody>
+</table>
+<p><a href="https://doi.org/10.1111/jels.12413" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-legalbench">LegalBench</summary>
+<table class="benchmark-totals" aria-labelledby="compara-legalbench">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">LegalBench</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="162 tasks covering different legal reasoning skills.">162 compiti che misurano diverse capacità di ragionamento giuridico.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="It uses expected outputs and metrics tailored to each type of task.">Usa risposte attese e metriche specifiche per ciascun tipo di compito.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The original study evaluates language models.">No. Lo studio originale valuta modelli linguistici.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The paper names the models.">Lo studio indica i modelli per nome.</td></tr>
+</tbody>
+</table>
+<p><a href="https://arxiv.org/abs/2308.11462" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-harvey-lab-vals-ai">Harvey LAB · Vals AI</summary>
+<table class="benchmark-totals" aria-labelledby="compara-harvey-lab-vals-ai">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Harvey LAB · Vals AI</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Legal assignments that require producing work from documents, spreadsheets and other files.">Incarichi giuridici con documenti, fogli di calcolo e altri materiali, da cui produrre un elaborato.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Task-specific rubrics, with both task and criterion pass rates.">Griglie specifiche per incarico, con tassi di superamento per compito e per criterio.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No on the Vals leaderboard. Models use the shared Harvey agent environment and tools.">No nella classifica Vals. I modelli usano lo stesso ambiente e gli stessi strumenti di Harvey.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The leaderboard names model and agent configurations.">La classifica indica i modelli e le configurazioni per nome.</td></tr>
+</tbody>
+</table>
+<p><a href="https://www.vals.ai/benchmarks/hlab" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
+<details>
+<summary id="compara-legal-benchmarks-applications">Legal Benchmarks · Applications</summary>
+<table class="benchmark-totals" aria-labelledby="compara-legal-benchmarks-applications">
+<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Legal Benchmarks · Applications</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Contract drafting or revision and data extraction from documents.">Redazione o revisione di contratti ed estrazione di dati da documenti.</td></tr>
+<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Binary legal criteria scored by AI judges, with human review of disputed judgments that could change the outcome.">Criteri giuridici binari valutati da modelli AI, con intervento umano sui disaccordi che possono cambiare l’esito.</td></tr>
+<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It tests complete applications through their normal customer interfaces.">Sì. Prova le applicazioni complete nelle interfacce che usano i clienti.</td></tr>
+<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Partly. It can name general-purpose apps. It publishes a legal AI average and names a legal app alongside its result only if the vendor opts in or accepts a public certification.">In parte. Può nominare le applicazioni generaliste. Per quelle legali pubblica una media e associa nome e risultato solo con il consenso del fornitore o con l’accettazione di una certificazione pubblica.</td></tr>
+</tbody>
+</table>
+<p><a href="https://www.legalbenchmarks.ai/methodology/applications" data-en="Published methodology">Metodologia pubblicata</a></p>
+</details>
 </section>
 
 <p id="politica-pubblicazione" data-en="For specialist tools tested on their own, both results tables show only the group average. We recognise that this gives too little visibility to the strongest individual results. Our policy is to disclose individual scores by name only if we can do so for every tool in the group.">Per gli strumenti specialistici provati da soli, entrambe le tabelle dei risultati mostrano solo la media del gruppo. Sappiamo che così i risultati individuali migliori ricevono meno visibilità di quanto meritino. La nostra regola è pubblicare i punteggi associati ai nomi dei singoli strumenti solo se possiamo farlo per tutti gli strumenti del gruppo.</p>
