@@ -735,6 +735,12 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
     except (ArchiveError, OSError, ValueError, sqlite3.Error) as exc:
         # Keep the exception alive for the source-bound collector and retain
         # its traceback locally; the JSON response remains the caller's result.
+        # argparse has already matched command to a declared subparser.
+        facts = getattr(exc, "incident_technical_facts", {})
+        exc.incident_technical_facts = {
+            **facts,
+            f"archive.command.{args.command}": True,
+        }
         logging.exception("Studio Archive operation failed")
         error = {
             "code": getattr(exc, "code", "archive_operation_failed"),

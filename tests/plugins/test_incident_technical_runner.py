@@ -293,6 +293,7 @@ def test_real_archive_handled_error_retains_cause_without_changing_json(tmp_path
     assert json.loads(completed.stdout)["error"]["code"] == "archive_not_configured"
     assert "ArchiveNotConfiguredError" in completed.stderr
     assert data["capture_complete"] is True
+    assert data["events"][0]["technical_facts"]["archive.command.refresh"] is True
     assert data["events"][0]["error_type"] == "ArchiveNotConfiguredError"
     assert data["events"][0]["message"] == (
         "Studio Archive is not configured. Start the guided folder setup first."
@@ -420,3 +421,57 @@ def test_successful_archive_command_does_not_emit_failure(tmp_path):
     assert "error" not in json.loads(completed.stdout)
     assert completed.stderr == ""
     assert data is None
+
+
+def test_archive_verify_inputs_reports_reason_with_private_receipt_and_file(tmp_path):
+    def run(*args):
+        completed, diagnostic = archive_command(tmp_path, list(args))
+        assert completed.returncode == 0, completed.stderr
+        assert diagnostic is None
+        return json.loads(completed.stdout)
+
+    folder = tmp_path / "archive"
+    folder.mkdir()
+    run("configure", "--archive-root", str(folder), "--host-folder-access-approved")
+    client = run("create-client", "--legal-name", "Private Synthetic Studio")["client"][
+        "client_id"
+    ]
+    engagement = run(
+        "create-engagement",
+        "--client-id",
+        client,
+        "--engagement-label",
+        "Private Synthetic Case",
+    )["engagement"]["engagement_id"]
+    source = tmp_path / "private-source.txt"
+    source.write_text("Private synthetic content.")
+    ids = ["--client-id", client, "--engagement-id", engagement]
+    receipt = run(
+        "import-document", *ids, "--source-path", str(source), "--role", "support"
+    )["input_receipt"]
+    arguments = ["verify-inputs", *ids, "--input-id", receipt["input_id"]]
+    assert run(*arguments)["verified"] is True
+    prior = [{"input_id": receipt["input_id"], "content_sha256": "0" * 64}]
+    completed, data = archive_command(
+        tmp_path, [*arguments, "--expected-receipts-json", json.dumps(prior)]
+    )
+    assert completed.returncode == 1
+    assert (
+        json.loads(completed.stdout)["failures"][0]["code"]
+        == "expected_receipt_mismatch"
+    )
+    assert data["capture_complete"] is True
+    assert (
+        data["events"][0]["message"]
+        == "Archive verify-inputs: current receipt differs from the supplied prior receipt."
+    )
+    for private in [
+        client,
+        engagement,
+        receipt["input_id"],
+        receipt["content_sha256"],
+        str(tmp_path),
+        source.name,
+        "Private Synthetic",
+    ]:
+        assert private not in json.dumps(data)

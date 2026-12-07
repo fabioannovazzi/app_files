@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "lucia",
-  "version": "0.1.263",
+  "version": "0.1.264",
   "services": [
     {
       "name": "luciaArchivePanel",
@@ -9,7 +9,7 @@
         "protocolVersion": "2024-11-05",
         "serverInfo": {
           "name": "lucia-studio-archive",
-          "version": "0.1.82",
+          "version": "0.1.83",
           "icons": [
             {
               "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMdWNpYSIgZGF0YS10aGVtZT0ibXBhcmFuemEtcGx1Z2luLWljb24tdjEiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMDAyMDYwIi8+CiAgPHBhdGggZD0iTTQ5IDBoMWwxNCAxNHYxSDQ5eiIgZmlsbD0iIzAwNzBDMCIvPgogIDxjaXJjbGUgY3g9IjUxIiBjeT0iNTAiIHI9IjciIGZpbGw9IiMwMDcwQzAiLz4KICA8Y2lyY2xlIGN4PSI1MSIgY3k9IjUwIiByPSIzIiBmaWxsPSIjMDAyMDYwIi8+CgogIDxwYXRoIGQ9Ik0yMiAyMGMwLTcgNC40LTExIDEwLTExczEwIDQgMTAgMTF2OGgtNWwtMS05aC04bC0xIDloLTV6IiBmaWxsPSIjMDBCMEYwIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIyMSIgcj0iNy41IiBmaWxsPSIjRkZGRkZGIi8+CiAgPHBhdGggZD0iTTE1IDUxYzEuOC0xMS41IDguMi0xNyAxNy0xN3MxNS4yIDUuNSAxNyAxN3oiIGZpbGw9IiNGRkZGRkYiLz4KICA8cGF0aCBkPSJtMjMgMzUgOSAxMCA5LTEwTTMyIDQ1djYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMjA2MCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Im0yOSAzNiAzIDQgMy00IiBmaWxsPSIjMDBCMEYwIi8+Cjwvc3ZnPgo=",
@@ -2776,7 +2776,7 @@
         "protocolVersion": "2024-11-05",
         "serverInfo": {
           "name": "lucia-studio-archive",
-          "version": "0.1.82",
+          "version": "0.1.83",
           "icons": [
             {
               "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMdWNpYSIgZGF0YS10aGVtZT0ibXBhcmFuemEtcGx1Z2luLWljb24tdjEiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMDAyMDYwIi8+CiAgPHBhdGggZD0iTTQ5IDBoMWwxNCAxNHYxSDQ5eiIgZmlsbD0iIzAwNzBDMCIvPgogIDxjaXJjbGUgY3g9IjUxIiBjeT0iNTAiIHI9IjciIGZpbGw9IiMwMDcwQzAiLz4KICA8Y2lyY2xlIGN4PSI1MSIgY3k9IjUwIiByPSIzIiBmaWxsPSIjMDAyMDYwIi8+CgogIDxwYXRoIGQ9Ik0yMiAyMGMwLTcgNC40LTExIDEwLTExczEwIDQgMTAgMTF2OGgtNWwtMS05aC04bC0xIDloLTV6IiBmaWxsPSIjMDBCMEYwIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIyMSIgcj0iNy41IiBmaWxsPSIjRkZGRkZGIi8+CiAgPHBhdGggZD0iTTE1IDUxYzEuOC0xMS41IDguMi0xNyAxNy0xN3MxNS4yIDUuNSAxNyAxN3oiIGZpbGw9IiNGRkZGRkYiLz4KICA8cGF0aCBkPSJtMjMgMzUgOSAxMCA5LTEwTTMyIDQ1djYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMjA2MCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Im0yOSAzNiAzIDQgMy00IiBmaWxsPSIjMDBCMEYwIi8+Cjwvc3ZnPgo=",
