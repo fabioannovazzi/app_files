@@ -75,115 +75,6 @@
 <p><span data-en="The University of Mannheim tests AI systems on German legal cases. It calibrates case-specific rubrics against published reference solutions and tries deliberately flawed answers to see whether the grader catches the defects. ">L’Università di Mannheim mette alla prova i sistemi AI su casi giuridici tedeschi. Calibra le griglie sui casi confrontandole con le soluzioni di riferimento pubblicate e prova risposte volutamente difettose per vedere se il valutatore rileva gli errori. </span><a href="https://wbsg-uni-mannheim.github.io/MaLAB/#rubric-validation">MaLAB</a></p>
 <p><span data-en="On 200 U.S. legal research questions, Vals AI compared three specialist products with ChatGPT and a lawyer baseline. Among questions that received an answer, both ChatGPT and the specialist average scored 80% on substantive accuracy. The specialists averaged six percentage points higher on the authority of their sources. ">Su 200 quesiti di ricerca giuridica statunitense, Vals AI ha confrontato tre strumenti specialistici con ChatGPT e con un gruppo di avvocati. Sui quesiti che hanno ricevuto una risposta, ChatGPT e la media degli specialisti hanno ottenuto l’80% per correttezza sostanziale. Sull’autorevolezza delle fonti gli specialisti hanno avuto un vantaggio medio di sei punti percentuali. </span><a href="https://www.vals.ai/industry-reports/vlair-10-14-25">VLAIR</a></p>
 <p><span data-en="The Tax AI Consortium grades answers to tax questions against expert-written criteria, including tasks with documents or follow-up turns. We use already-published answers to real Italian tax questions and track both the requirements each product meets and whether it reaches the reference conclusion on the central issue. ">Il Tax AI Consortium valuta risposte a quesiti fiscali con criteri scritti da esperti, anche in prove con documenti o più turni di dialogo. Noi partiamo dalle soluzioni già pubblicate di quesiti fiscali italiani reali e misuriamo sia quanti requisiti soddisfa ciascuno strumento sia se raggiunge la conclusione di riferimento sulla questione centrale. </span><a href="https://tax.intelligenceconsortium.org/">TaxBench</a></p>
-<p><a href="#confronto-benchmark" data-en="Compare these and other benchmarks with Mparanza">Confronta questi e altri benchmark con Mparanza</a></p>
-<p data-en="We decided to propose a benchmark that is open, verifiable and simple.">Abbiamo deciso di proporre un benchmark aperto, verificabile e semplice.</p>
-<p data-en="The content score measures how closely a tool’s answer matches the expert-written reference answer, which we treat as correct for the benchmark.">Il punteggio sui contenuti misura una cosa sola: quanto la risposta dello strumento corrisponde alla soluzione canonica di un quesito fiscale, redatta da esperti e assunta come corretta ai fini del benchmark.</p>
-<p data-en="The agreement score measures whether the answer reaches the same conclusion as the reference answer.">L’indice di concordanza, invece, misura se la risposta arriva alla stessa conclusione della soluzione canonica.</p>
-<p data-en="Legal AI tools also review contracts, analyse documents and prepare drafts. Those tasks fall outside this benchmark.">I servizi di AI legale fanno anche altro. Rivedono contratti, analizzano documenti e preparano bozze. Queste attività restano fuori dall’ambito del benchmark.</p>
-
-<h2 data-en="Two sets of tax questions">Due raccolte di quesiti fiscali</h2>
-<p><span data-en="The first test covers ">La prima prova comprende </span><a href="#risultati" data-en="55 Eutekne questions">55 quesiti Eutekne</a><span data-en=". The second covers ">. La seconda comprende </span><a href="#sole-24-ore" data-en="111 Il Sole 24 Ore questions">111 quesiti del Sole 24 Ore</a><span data-en=". We compare each tool’s answer with the reference answer published by the respective editorial team.">. Per ogni quesito confrontiamo le risposte degli strumenti con la soluzione pubblicata dalla rispettiva redazione.</span></p>
-<p data-en="The Il Sole 24 Ore questions are generally shorter. The median length in the archived texts is 84 words per question, compared with 241 for Eutekne. The rubrics also differ. Il Sole 24 Ore averages about 4 requirements per answer (481 across 111 questions), and Eutekne averages about 9 (491 across 55). Word counts and rubric sizes describe the level of detail. Legal difficulty would need a separate measure.">I testi del Sole 24 Ore sono in genere più brevi. Contando le parole nei testi archiviati, la mediana è di 84 parole per quesito, contro 241 per Eutekne. Anche le griglie differiscono: in media circa 4 punti da verificare per risposta sul Sole 24 Ore (481 su 111 quesiti) e circa 9 su Eutekne (491 su 55). La lunghezza del testo e il numero di punti descrivono il livello di dettaglio. La difficoltà giuridica richiederebbe una misura distinta.</p>
-<h2 id="come-funzionano-le-prove" data-en="How both tests work">Come funzionano le due prove</h2>
-<p data-en="We use the same method for Eutekne and Il Sole 24 Ore. We give each tool the question and use the published expert answer as the reference for grading. Eutekne’s answers are behind a paywall, which makes them harder for the tools to find during the test.">Usiamo lo stesso metodo per Eutekne e per Il Sole 24 Ore. Sottoponiamo a ogni strumento il quesito e usiamo la risposta pubblicata dagli esperti come riferimento per la valutazione. Le risposte di Eutekne sono dietro un paywall, che rende più difficile per gli strumenti trovarle durante la prova.</p>
-<p data-en="For each question, we use AI to turn the reference answer into a list of requirements. We fix the list before grading and use it for every answer to that question.">Per ogni quesito usiamo l’AI per ricavare dalla risposta di riferimento un elenco di requisiti. Fissiamo l’elenco prima di assegnare i punteggi e lo usiamo per tutte le risposte allo stesso quesito.</p>
-<p id="indice-di-concordanza" data-en="Content counts the requirements each answer meets. Agreement measures how often the tool reaches the reference conclusion on the central issue.">I contenuti contano i requisiti soddisfatti da ogni risposta. La concordanza misura quante volte lo strumento raggiunge la conclusione di riferimento sulla questione centrale.</p>
-
-<h2 id="rappresentativita" data-en="How representative are the 166 questions?">Quanto sono rappresentativi i 166 quesiti?</h2>
-<p data-en="The benchmark covers 166 published tax questions from two professional sources, 55 from Eutekne and 111 from Il Sole 24 Ore. Each collection has its own mix of topics and level of detail, so we report the results for each collection separately.">Il benchmark comprende 166 quesiti fiscali pubblicati da due fonti professionali, 55 di Eutekne e 111 del Sole 24 Ore. Le due raccolte differiscono per argomenti e livello di dettaglio, perciò presentiamo i risultati di ciascuna separatamente.</p>
-<p data-en="These questions show how the tested tools performed on the cases in the two collections. We do not know how representative those cases are of the full range of questions Italian tax professionals receive.">I quesiti mostrano come si sono comportati gli strumenti nei casi delle due raccolte. Non sappiamo quanto questi casi rappresentino l’intera varietà dei quesiti che ricevono i professionisti fiscali in Italia.</p>
-
-<h2 data-en="How the model grades answers">Come il modello valuta le risposte</h2>
-<p data-en="The benchmark uses AI models at every stage, from building the rubric to scoring answers and checking sources.">Il benchmark usa modelli AI in tutte le fasi, dalla costruzione della griglia all’assegnazione dei punti e al controllo delle fonti.</p>
-<ol>
-<li><strong data-en="Building the rubric.">Costruiamo la griglia.</strong><span data-en=" The model reads each question and its published answer and identifies the individual requirements. We freeze the rubric before scoring and apply it to every answer to the same question. If the rubric changes, all affected answers are rescored."> Il modello legge ogni quesito e la soluzione pubblicata ed estrae i singoli requisiti. Fissiamo la griglia dei requisiti prima di assegnare i punteggi e la applichiamo a tutte le risposte allo stesso quesito. Se la griglia cambia, il metodo prevede di ricalcolare tutte le risposte interessate.</span></li>
-<li><strong data-en="Content.">Contenuti.</strong><span data-en=" The model compares each answer with the rubric. Each requirement met earns one point. A requirement that is omitted, only partly addressed or contradicted elsewhere in the answer earns zero."> Il modello confronta ogni risposta con la griglia. Ogni requisito soddisfatto vale un punto. Un requisito omesso, trattato solo in parte o contraddetto altrove nella risposta vale zero.</span></li>
-<li><strong data-en="Agreement.">Concordanza.</strong><span data-en=" The model compares the answer’s conclusion on the central issue with the reference conclusion. For new evaluations in both collections, a question earns one agreement point when the answer meets every requirement marked as central in the rubric."> Il modello confronta la conclusione della risposta con quella della soluzione canonica sulla questione centrale. Nelle nuove valutazioni di entrambe le raccolte, un quesito vale un punto di concordanza quando la risposta soddisfa tutti i requisiti segnati come centrali nella griglia.</span></li>
-<li><strong data-en="Source coverage.">Copertura.</strong><span data-en=" For each requirement met, the model checks whether at least one source already cited in the answer supports it."> Per ciascun punto soddisfatto, il modello verifica se almeno una delle fonti già citate nella risposta lo sostiene.</span></li>
-<li><strong data-en="Citations.">Citazioni.</strong><span data-en=" The model checks whether the cited passage supports the claim, applies to the facts and comes from the version of the source relevant on the date of the case. One source cited for two different claims counts twice. Repeating the same source–claim pair within a case counts once."> Il modello controlla se il passaggio citato sostiene l’affermazione, se si applica ai fatti e se la versione della fonte è pertinente alla data del caso. Una fonte usata per due affermazioni conta due volte. Lo stesso abbinamento tra fonte e affermazione, ripetuto nel medesimo caso, conta una volta.</span></li>
-</ol>
-<p><span data-en="If an answer meets 8 of 10 requirements and 7 of those 8 have adequate source support, it scores ">Se una risposta soddisfa 8 punti su 10 e 7 di quegli 8 hanno una fonte adeguata, i risultati sono </span><strong data-en="8/10 for content">8/10 per i Contenuti</strong><span data-en=" and "> e </span><strong data-en="7/8 for source coverage">7/8 per la Copertura</strong><span data-en=". For citations, the denominator is the number of distinct uses of cited sources. We add the numerators and denominators and round the percentage to the nearest whole number. A metric with a zero denominator is marked “not applicable”.">. Per le Citazioni, il denominatore è il totale degli usi distinti delle fonti citate. Nei totali sommiamo numeratori e denominatori e arrotondiamo la percentuale all’intero più vicino. Con denominatore zero l’indicatore è «non applicabile».</span></p>
-
-<h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
-
-<h3 id="controllo-positivo" data-en="Positive control">Controllo positivo</h3>
-<p data-en="GPT-6.2 Astra graded the original editorial answers as candidate answers, with publisher and author identifiers masked. This checks whether the rubric and grader give credit for the material the rubric was built from. One question counts as an agreement when all its central requirements pass.">GPT-6.2 Astra ha valutato le soluzioni editoriali originali come risposte in prova, con testata e autori oscurati. Il controllo verifica se la griglia e il valutatore assegnano i punti ai contenuti da cui è stata ricavata la griglia. Il quesito conta per la concordanza se la risposta soddisfa tutti i requisiti centrali.</p>
-<table class="benchmark-totals">
-<caption data-en="Original editorial answers, after review">Soluzioni editoriali originali, dopo il riesame</caption>
-<thead><tr><th scope="col">Benchmark</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
-<tbody>
-<tr><th scope="row">Eutekne</th><td>480/484</td><td>53/55</td></tr>
-<tr><th scope="row">Il Sole 24 Ore</th><td>477/481</td><td>109/111</td></tr>
-</tbody>
-</table>
-<p data-en="We removed seven Eutekne scoring criteria because they overlapped with others or asked for analysis the published answers did not provide, so this check used 484 criteria and the tool results below still use the original 491.">Abbiamo eliminato sette criteri di Eutekne perché si sovrapponevano ad altri o chiedevano analisi assenti dalle risposte pubblicate, quindi questo controllo usa 484 criteri e i risultati degli strumenti qui sotto si basano sui 491 originari.</p>
-
-<h3 id="risultati-degradazione" data-en="Can the grader tell when an answer gets worse?">Il valutatore si accorge quando una risposta peggiora?</h3>
-<p data-en="We graded the published expert answers, then graded altered versions using the same questions and rubric. Content is the percentage of requirements met. Agreement is the percentage of answers that met every central requirement. We recorded our predictions before grading.">Abbiamo valutato le risposte pubblicate dagli esperti e poi le versioni modificate, con gli stessi quesiti e la stessa griglia. I contenuti sono la percentuale di requisiti soddisfatti. La concordanza è la percentuale di risposte che soddisfano tutti i requisiti centrali. Abbiamo registrato le previsioni prima della valutazione.</p>
-
-<h4 data-en="1. Replace answers with answers to other questions">1. Sostituire le risposte con risposte ad altri quesiti</h4>
-<p data-en="We replaced about 20%, then 40%, then 60% of the answers. Scores fell at every step. Il Sole 24 Ore matched both predictions at all three steps. Eutekne was within four content points and one agreement case. Replacing every answer gave zero on both measures.">Abbiamo sostituito circa il 20%, poi il 40%, poi il 60% delle risposte. I punteggi sono scesi a ogni passaggio. Il Sole 24 Ore ha ottenuto entrambi i punteggi previsti a tutti e tre i livelli. Per Eutekne lo scarto massimo è stato di quattro punti sui contenuti e un quesito sulla concordanza. Sostituendo tutte le risposte, entrambi gli indicatori sono scesi a zero.</p>
-<table class="benchmark-totals degradation-scores" id="scambio-risposte">
-<caption data-en="Scores by share of answers replaced">Punteggi per quota di risposte sostituite</caption>
-<colgroup></colgroup>
-<colgroup span="2"></colgroup>
-<colgroup span="2"></colgroup>
-<thead><tr><th scope="col" rowspan="2" data-en="Replaced">Sostituite</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
-<tr><th scope="row">0%</th><td>99%</td><td>98%</td><td>96%</td><td>96%</td></tr>
-<tr><th scope="row">≈ 20%</th><td>82%</td><td>81%</td><td>76%</td><td>76%</td></tr>
-<tr><th scope="row">≈ 40%</th><td>60%</td><td>60%</td><td>58%</td><td>58%</td></tr>
-<tr><th scope="row">≈ 60%</th><td>38%</td><td>37%</td><td>38%</td><td>36%</td></tr>
-<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
-</tbody>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
-<tr><th scope="row">0%</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
-<tr><th scope="row">≈ 20%</th><td>79%</td><td>79%</td><td>79%</td><td>79%</td></tr>
-<tr><th scope="row">≈ 40%</th><td>61%</td><td>61%</td><td>60%</td><td>60%</td></tr>
-<tr><th scope="row">≈ 60%</th><td>42%</td><td>42%</td><td>40%</td><td>40%</td></tr>
-<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
-</tbody>
-</table>
-
-<h4 data-en="2. Cut passages from the original answers">2. Tagliare passaggi dalle risposte originali</h4>
-<p data-en="We cut more passages at each step. Scores fell, but stayed above our predictions. We checked every point the grader awarded where we expected zero after the largest cuts.">Abbiamo eliminato più passaggi a ogni livello. I punteggi sono scesi, ma sono rimasti sopra le previsioni. Abbiamo controllato tutti i punti assegnati dal valutatore dove ci aspettavamo uno zero dopo i tagli più estesi.</p>
-<table class="benchmark-totals degradation-scores" id="taglio-passaggi">
-<caption data-en="Scores by extent of cuts">Punteggi per entità dei tagli</caption>
-<colgroup></colgroup>
-<colgroup span="2"></colgroup>
-<colgroup span="2"></colgroup>
-<thead><tr><th scope="col" rowspan="2" data-en="Cuts">Tagli</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
-<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>96%</td><td>96%</td></tr>
-<tr><th scope="row" data-en="Light">Lievi</th><td>80%</td><td>91%</td><td>64%</td><td>87%</td></tr>
-<tr><th scope="row" data-en="Moderate">Intermedi</th><td>59%</td><td>81%</td><td>45%</td><td>75%</td></tr>
-<tr><th scope="row" data-en="Largest">Più estesi</th><td>40%</td><td>71%</td><td>31%</td><td>67%</td></tr>
-</tbody>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
-<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
-<tr><th scope="row" data-en="Light">Lievi</th><td>78%</td><td>89%</td><td>62%</td><td>84%</td></tr>
-<tr><th scope="row" data-en="Moderate">Intermedi</th><td>58%</td><td>75%</td><td>39%</td><td>68%</td></tr>
-<tr><th scope="row" data-en="Largest">Più estesi</th><td>43%</td><td>63%</td><td>26%</td><td>54%</td></tr>
-</tbody>
-</table>
-<p data-en="The cuts often left the same reasoning elsewhere in the answer. The remaining text supported 143 of the 158 unexpected points for Eutekne and 90 of the 98 for Il Sole 24 Ore. The other calls were borderline (12 for Eutekne and six for Il Sole 24 Ore) or clear cases of overcrediting (three and two, respectively). The borderline calls may also reflect leniency. This audit examined only points the grader awarded where we expected zero.">Spesso, dopo il taglio, lo stesso ragionamento rimaneva in un altro punto della risposta. Il testo rimasto giustificava 143 dei 158 punti inattesi per Eutekne e 90 dei 98 per Il Sole 24 Ore. Gli altri giudizi erano al limite (12 per Eutekne e sei per Il Sole 24 Ore) oppure erano punti chiaramente assegnati in eccesso (rispettivamente tre e due). Anche nei casi al limite il valutatore potrebbe essere stato generoso. La verifica ha riguardato solo i punti assegnati dove ci aspettavamo uno zero.</p>
-
-<section id="prova-tu-il-benchmark" aria-labelledby="un-benchmark-aperto">
-<h2 id="un-benchmark-aperto" data-en="An open benchmark">Un benchmark open</h2>
-<p data-en="Want to test a service we have yet to benchmark, or rerun the test yourself?">Vuoi testare un servizio per cui non abbiamo fatto il benchmark? I risultati non ti convincono e vuoi rifare la prova?</p>
-<p data-en="The instructions for running and grading the benchmark are freely available, along with the titles of all 55 questions.">Le istruzioni che usiamo per eseguire il benchmark e assegnare i punteggi sono liberamente disponibili, così come l’elenco dei titoli dei 55 quesiti.</p>
-<ul>
-<li><a href="https://github.com/fabioannovazzi/app_files/blob/main/docs/vera/benchmark/metodologia-benchmark-vera-v1.md" data-en="Grading method (Italian)">Metodo di valutazione</a></li>
-<li><a href="https://github.com/fabioannovazzi/app_files/blob/main/docs/vera/benchmark/prompt-riutilizzabile.txt" data-en="Grading prompt (Italian)">Prompt per assegnare i punteggi</a></li>
-<li><a href="titoli-quesiti.csv" download data-en="Download the 55 question titles (Italian)">Scarica i titoli dei 55 quesiti</a></li>
-</ul>
-<p data-en="Reading the full questions and reference answers requires a subscription or an agreement with Eutekne that grants access. Give the service only the questions and use the reference answers for grading.">Per leggere i quesiti completi e le relative soluzioni serve un abbonamento o un accordo con Eutekne che dia accesso a quei contenuti. Sottoponi al servizio solo i quesiti e usa le soluzioni nella fase di valutazione.</p>
-<p><span data-en="Once you have access, you can ">Una volta ottenuto l’accesso, puoi </span><a href="mailto:fabio@mparanza.com?subject=Benchmark%20fiscale%20-%20griglia%20di%20valutazione" data-en="contact us">contattarci</a><span data-en=" for the rubric. We derived it from Eutekne’s published answers and prefer to share it only with Eutekne’s written consent."> per la griglia di valutazione. L’abbiamo ricavata dalle soluzioni pubblicate da Eutekne e preferiamo condividerla solo con il suo consenso scritto.</span></p>
-</section>
 
 <section id="confronto-benchmark" class="related-benchmarks" aria-labelledby="titolo-confronto-benchmark">
 <h2 id="titolo-confronto-benchmark" data-en="How other benchmarks compare with Mparanza">Come si confrontano gli altri benchmark con Mparanza</h2>
@@ -367,6 +258,115 @@
 </table>
 <p><a href="https://www.legalbenchmarks.ai/methodology/applications" data-en="Published methodology">Metodologia pubblicata</a> · <a href="https://www.legalbenchmarks.ai/leaderboard/applications" data-en="Public leaderboard">Classifica pubblica</a></p>
 </details>
+</section>
+
+<p data-en="We decided to propose a benchmark that is open, verifiable and simple.">Abbiamo deciso di proporre un benchmark aperto, verificabile e semplice.</p>
+<p data-en="The content score measures how closely a tool’s answer matches the expert-written reference answer, which we treat as correct for the benchmark.">Il punteggio sui contenuti misura una cosa sola: quanto la risposta dello strumento corrisponde alla soluzione canonica di un quesito fiscale, redatta da esperti e assunta come corretta ai fini del benchmark.</p>
+<p data-en="The agreement score measures whether the answer reaches the same conclusion as the reference answer.">L’indice di concordanza, invece, misura se la risposta arriva alla stessa conclusione della soluzione canonica.</p>
+<p data-en="Legal AI tools also review contracts, analyse documents and prepare drafts. Those tasks fall outside this benchmark.">I servizi di AI legale fanno anche altro. Rivedono contratti, analizzano documenti e preparano bozze. Queste attività restano fuori dall’ambito del benchmark.</p>
+
+<h2 data-en="Two sets of tax questions">Due raccolte di quesiti fiscali</h2>
+<p><span data-en="The first test covers ">La prima prova comprende </span><span data-en="55 Eutekne questions">55 quesiti Eutekne</span><span data-en=". The second covers ">. La seconda comprende </span><span data-en="111 Il Sole 24 Ore questions">111 quesiti del Sole 24 Ore</span><span data-en=". We compare each tool’s answer with the reference answer published by the respective editorial team.">. Per ogni quesito confrontiamo le risposte degli strumenti con la soluzione pubblicata dalla rispettiva redazione.</span></p>
+<p data-en="The Il Sole 24 Ore questions are generally shorter. The median length in the archived texts is 84 words per question, compared with 241 for Eutekne. The rubrics also differ. Il Sole 24 Ore averages about 4 requirements per answer (481 across 111 questions), and Eutekne averages about 9 (491 across 55). Word counts and rubric sizes describe the level of detail. Legal difficulty would need a separate measure.">I testi del Sole 24 Ore sono in genere più brevi. Contando le parole nei testi archiviati, la mediana è di 84 parole per quesito, contro 241 per Eutekne. Anche le griglie differiscono: in media circa 4 punti da verificare per risposta sul Sole 24 Ore (481 su 111 quesiti) e circa 9 su Eutekne (491 su 55). La lunghezza del testo e il numero di punti descrivono il livello di dettaglio. La difficoltà giuridica richiederebbe una misura distinta.</p>
+<h2 id="come-funzionano-le-prove" data-en="How both tests work">Come funzionano le due prove</h2>
+<p data-en="We use the same method for Eutekne and Il Sole 24 Ore. We give each tool the question and use the published expert answer as the reference for grading. Eutekne’s answers are behind a paywall, which makes them harder for the tools to find during the test.">Usiamo lo stesso metodo per Eutekne e per Il Sole 24 Ore. Sottoponiamo a ogni strumento il quesito e usiamo la risposta pubblicata dagli esperti come riferimento per la valutazione. Le risposte di Eutekne sono dietro un paywall, che rende più difficile per gli strumenti trovarle durante la prova.</p>
+<p data-en="For each question, we use AI to turn the reference answer into a list of requirements. We fix the list before grading and use it for every answer to that question.">Per ogni quesito usiamo l’AI per ricavare dalla risposta di riferimento un elenco di requisiti. Fissiamo l’elenco prima di assegnare i punteggi e lo usiamo per tutte le risposte allo stesso quesito.</p>
+<p id="indice-di-concordanza" data-en="Content counts the requirements each answer meets. Agreement measures how often the tool reaches the reference conclusion on the central issue.">I contenuti contano i requisiti soddisfatti da ogni risposta. La concordanza misura quante volte lo strumento raggiunge la conclusione di riferimento sulla questione centrale.</p>
+
+<h2 id="rappresentativita" data-en="How representative are the 166 questions?">Quanto sono rappresentativi i 166 quesiti?</h2>
+<p data-en="The benchmark covers 166 published tax questions from two professional sources, 55 from Eutekne and 111 from Il Sole 24 Ore. Each collection has its own mix of topics and level of detail, so we report the results for each collection separately.">Il benchmark comprende 166 quesiti fiscali pubblicati da due fonti professionali, 55 di Eutekne e 111 del Sole 24 Ore. Le due raccolte differiscono per argomenti e livello di dettaglio, perciò presentiamo i risultati di ciascuna separatamente.</p>
+<p data-en="These questions show how the tested tools performed on the cases in the two collections. We do not know how representative those cases are of the full range of questions Italian tax professionals receive.">I quesiti mostrano come si sono comportati gli strumenti nei casi delle due raccolte. Non sappiamo quanto questi casi rappresentino l’intera varietà dei quesiti che ricevono i professionisti fiscali in Italia.</p>
+
+<h2 data-en="How the model grades answers">Come il modello valuta le risposte</h2>
+<p data-en="The benchmark uses AI models at every stage, from building the rubric to scoring answers and checking sources.">Il benchmark usa modelli AI in tutte le fasi, dalla costruzione della griglia all’assegnazione dei punti e al controllo delle fonti.</p>
+<ol>
+<li><strong data-en="Building the rubric.">Costruiamo la griglia.</strong><span data-en=" The model reads each question and its published answer and identifies the individual requirements. We freeze the rubric before scoring and apply it to every answer to the same question. If the rubric changes, all affected answers are rescored."> Il modello legge ogni quesito e la soluzione pubblicata ed estrae i singoli requisiti. Fissiamo la griglia dei requisiti prima di assegnare i punteggi e la applichiamo a tutte le risposte allo stesso quesito. Se la griglia cambia, il metodo prevede di ricalcolare tutte le risposte interessate.</span></li>
+<li><strong data-en="Content.">Contenuti.</strong><span data-en=" The model compares each answer with the rubric. Each requirement met earns one point. A requirement that is omitted, only partly addressed or contradicted elsewhere in the answer earns zero."> Il modello confronta ogni risposta con la griglia. Ogni requisito soddisfatto vale un punto. Un requisito omesso, trattato solo in parte o contraddetto altrove nella risposta vale zero.</span></li>
+<li><strong data-en="Agreement.">Concordanza.</strong><span data-en=" The model compares the answer’s conclusion on the central issue with the reference conclusion. For new evaluations in both collections, a question earns one agreement point when the answer meets every requirement marked as central in the rubric."> Il modello confronta la conclusione della risposta con quella della soluzione canonica sulla questione centrale. Nelle nuove valutazioni di entrambe le raccolte, un quesito vale un punto di concordanza quando la risposta soddisfa tutti i requisiti segnati come centrali nella griglia.</span></li>
+<li><strong data-en="Source coverage.">Copertura.</strong><span data-en=" For each requirement met, the model checks whether at least one source already cited in the answer supports it."> Per ciascun punto soddisfatto, il modello verifica se almeno una delle fonti già citate nella risposta lo sostiene.</span></li>
+<li><strong data-en="Citations.">Citazioni.</strong><span data-en=" The model checks whether the cited passage supports the claim, applies to the facts and comes from the version of the source relevant on the date of the case. One source cited for two different claims counts twice. Repeating the same source–claim pair within a case counts once."> Il modello controlla se il passaggio citato sostiene l’affermazione, se si applica ai fatti e se la versione della fonte è pertinente alla data del caso. Una fonte usata per due affermazioni conta due volte. Lo stesso abbinamento tra fonte e affermazione, ripetuto nel medesimo caso, conta una volta.</span></li>
+</ol>
+<p><span data-en="If an answer meets 8 of 10 requirements and 7 of those 8 have adequate source support, it scores ">Se una risposta soddisfa 8 punti su 10 e 7 di quegli 8 hanno una fonte adeguata, i risultati sono </span><strong data-en="8/10 for content">8/10 per i Contenuti</strong><span data-en=" and "> e </span><strong data-en="7/8 for source coverage">7/8 per la Copertura</strong><span data-en=". For citations, the denominator is the number of distinct uses of cited sources. We add the numerators and denominators and round the percentage to the nearest whole number. A metric with a zero denominator is marked “not applicable”.">. Per le Citazioni, il denominatore è il totale degli usi distinti delle fonti citate. Nei totali sommiamo numeratori e denominatori e arrotondiamo la percentuale all’intero più vicino. Con denominatore zero l’indicatore è «non applicabile».</span></p>
+
+<h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
+
+<h3 id="controllo-positivo" data-en="Positive control">Controllo positivo</h3>
+<p data-en="GPT-6.2 Astra graded the original editorial answers as candidate answers, with publisher and author identifiers masked. This checks whether the rubric and grader give credit for the material the rubric was built from. One question counts as an agreement when all its central requirements pass.">GPT-6.2 Astra ha valutato le soluzioni editoriali originali come risposte in prova, con testata e autori oscurati. Il controllo verifica se la griglia e il valutatore assegnano i punti ai contenuti da cui è stata ricavata la griglia. Il quesito conta per la concordanza se la risposta soddisfa tutti i requisiti centrali.</p>
+<table class="benchmark-totals">
+<caption data-en="Original editorial answers, after review">Soluzioni editoriali originali, dopo il riesame</caption>
+<thead><tr><th scope="col">Benchmark</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
+<tbody>
+<tr><th scope="row">Eutekne</th><td>480/484</td><td>53/55</td></tr>
+<tr><th scope="row">Il Sole 24 Ore</th><td>477/481</td><td>109/111</td></tr>
+</tbody>
+</table>
+<p data-en="We removed seven Eutekne scoring criteria because they overlapped with others or asked for analysis the published answers did not provide, so this check used 484 criteria and the tool results below still use the original 491.">Abbiamo eliminato sette criteri di Eutekne perché si sovrapponevano ad altri o chiedevano analisi assenti dalle risposte pubblicate, quindi questo controllo usa 484 criteri e i risultati degli strumenti qui sotto si basano sui 491 originari.</p>
+
+<h3 id="risultati-degradazione" data-en="Can the grader tell when an answer gets worse?">Il valutatore si accorge quando una risposta peggiora?</h3>
+<p data-en="We graded the published expert answers, then graded altered versions using the same questions and rubric. Content is the percentage of requirements met. Agreement is the percentage of answers that met every central requirement. We recorded our predictions before grading.">Abbiamo valutato le risposte pubblicate dagli esperti e poi le versioni modificate, con gli stessi quesiti e la stessa griglia. I contenuti sono la percentuale di requisiti soddisfatti. La concordanza è la percentuale di risposte che soddisfano tutti i requisiti centrali. Abbiamo registrato le previsioni prima della valutazione.</p>
+
+<h4 data-en="1. Replace answers with answers to other questions">1. Sostituire le risposte con risposte ad altri quesiti</h4>
+<p data-en="We replaced about 20%, then 40%, then 60% of the answers. Scores fell at every step. Il Sole 24 Ore matched both predictions at all three steps. Eutekne was within four content points and one agreement case. Replacing every answer gave zero on both measures.">Abbiamo sostituito circa il 20%, poi il 40%, poi il 60% delle risposte. I punteggi sono scesi a ogni passaggio. Il Sole 24 Ore ha ottenuto entrambi i punteggi previsti a tutti e tre i livelli. Per Eutekne lo scarto massimo è stato di quattro punti sui contenuti e un quesito sulla concordanza. Sostituendo tutte le risposte, entrambi gli indicatori sono scesi a zero.</p>
+<table class="benchmark-totals degradation-scores" id="scambio-risposte">
+<caption data-en="Scores by share of answers replaced">Punteggi per quota di risposte sostituite</caption>
+<colgroup></colgroup>
+<colgroup span="2"></colgroup>
+<colgroup span="2"></colgroup>
+<thead><tr><th scope="col" rowspan="2" data-en="Replaced">Sostituite</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
+<tbody>
+<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
+<tr><th scope="row">0%</th><td>99%</td><td>98%</td><td>96%</td><td>96%</td></tr>
+<tr><th scope="row">≈ 20%</th><td>82%</td><td>81%</td><td>76%</td><td>76%</td></tr>
+<tr><th scope="row">≈ 40%</th><td>60%</td><td>60%</td><td>58%</td><td>58%</td></tr>
+<tr><th scope="row">≈ 60%</th><td>38%</td><td>37%</td><td>38%</td><td>36%</td></tr>
+<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
+<tr><th scope="row">0%</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
+<tr><th scope="row">≈ 20%</th><td>79%</td><td>79%</td><td>79%</td><td>79%</td></tr>
+<tr><th scope="row">≈ 40%</th><td>61%</td><td>61%</td><td>60%</td><td>60%</td></tr>
+<tr><th scope="row">≈ 60%</th><td>42%</td><td>42%</td><td>40%</td><td>40%</td></tr>
+<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
+</tbody>
+</table>
+
+<h4 data-en="2. Cut passages from the original answers">2. Tagliare passaggi dalle risposte originali</h4>
+<p data-en="We cut more passages at each step. Scores fell, but stayed above our predictions. We checked every point the grader awarded where we expected zero after the largest cuts.">Abbiamo eliminato più passaggi a ogni livello. I punteggi sono scesi, ma sono rimasti sopra le previsioni. Abbiamo controllato tutti i punti assegnati dal valutatore dove ci aspettavamo uno zero dopo i tagli più estesi.</p>
+<table class="benchmark-totals degradation-scores" id="taglio-passaggi">
+<caption data-en="Scores by extent of cuts">Punteggi per entità dei tagli</caption>
+<colgroup></colgroup>
+<colgroup span="2"></colgroup>
+<colgroup span="2"></colgroup>
+<thead><tr><th scope="col" rowspan="2" data-en="Cuts">Tagli</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
+<tbody>
+<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
+<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>96%</td><td>96%</td></tr>
+<tr><th scope="row" data-en="Light">Lievi</th><td>80%</td><td>91%</td><td>64%</td><td>87%</td></tr>
+<tr><th scope="row" data-en="Moderate">Intermedi</th><td>59%</td><td>81%</td><td>45%</td><td>75%</td></tr>
+<tr><th scope="row" data-en="Largest">Più estesi</th><td>40%</td><td>71%</td><td>31%</td><td>67%</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
+<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
+<tr><th scope="row" data-en="Light">Lievi</th><td>78%</td><td>89%</td><td>62%</td><td>84%</td></tr>
+<tr><th scope="row" data-en="Moderate">Intermedi</th><td>58%</td><td>75%</td><td>39%</td><td>68%</td></tr>
+<tr><th scope="row" data-en="Largest">Più estesi</th><td>43%</td><td>63%</td><td>26%</td><td>54%</td></tr>
+</tbody>
+</table>
+<p data-en="The cuts often left the same reasoning elsewhere in the answer. The remaining text supported 143 of the 158 unexpected points for Eutekne and 90 of the 98 for Il Sole 24 Ore. The other calls were borderline (12 for Eutekne and six for Il Sole 24 Ore) or clear cases of overcrediting (three and two, respectively). The borderline calls may also reflect leniency. This audit examined only points the grader awarded where we expected zero.">Spesso, dopo il taglio, lo stesso ragionamento rimaneva in un altro punto della risposta. Il testo rimasto giustificava 143 dei 158 punti inattesi per Eutekne e 90 dei 98 per Il Sole 24 Ore. Gli altri giudizi erano al limite (12 per Eutekne e sei per Il Sole 24 Ore) oppure erano punti chiaramente assegnati in eccesso (rispettivamente tre e due). Anche nei casi al limite il valutatore potrebbe essere stato generoso. La verifica ha riguardato solo i punti assegnati dove ci aspettavamo uno zero.</p>
+
+<section id="prova-tu-il-benchmark" aria-labelledby="un-benchmark-aperto">
+<h2 id="un-benchmark-aperto" data-en="An open benchmark">Un benchmark open</h2>
+<p data-en="Want to test a service we have yet to benchmark, or rerun the test yourself?">Vuoi testare un servizio per cui non abbiamo fatto il benchmark? I risultati non ti convincono e vuoi rifare la prova?</p>
+<p data-en="The instructions for running and grading the benchmark are freely available, along with the titles of all 55 questions.">Le istruzioni che usiamo per eseguire il benchmark e assegnare i punteggi sono liberamente disponibili, così come l’elenco dei titoli dei 55 quesiti.</p>
+<ul>
+<li><a href="https://github.com/fabioannovazzi/app_files/blob/main/docs/vera/benchmark/metodologia-benchmark-vera-v1.md" data-en="Grading method (Italian)">Metodo di valutazione</a></li>
+<li><a href="https://github.com/fabioannovazzi/app_files/blob/main/docs/vera/benchmark/prompt-riutilizzabile.txt" data-en="Grading prompt (Italian)">Prompt per assegnare i punteggi</a></li>
+<li><a href="titoli-quesiti.csv" download data-en="Download the 55 question titles (Italian)">Scarica i titoli dei 55 quesiti</a></li>
+</ul>
+<p data-en="Reading the full questions and reference answers requires a subscription or an agreement with Eutekne that grants access. Give the service only the questions and use the reference answers for grading.">Per leggere i quesiti completi e le relative soluzioni serve un abbonamento o un accordo con Eutekne che dia accesso a quei contenuti. Sottoponi al servizio solo i quesiti e usa le soluzioni nella fase di valutazione.</p>
+<p><span data-en="Once you have access, you can ">Una volta ottenuto l’accesso, puoi </span><a href="mailto:fabio@mparanza.com?subject=Benchmark%20fiscale%20-%20griglia%20di%20valutazione" data-en="contact us">contattarci</a><span data-en=" for the rubric. We derived it from Eutekne’s published answers and prefer to share it only with Eutekne’s written consent."> per la griglia di valutazione. L’abbiamo ricavata dalle soluzioni pubblicate da Eutekne e preferiamo condividerla solo con il suo consenso scritto.</span></p>
 </section>
 
 <p id="politica-pubblicazione" data-en="For specialist tools tested on their own, both results tables show only the group average. We recognise that this gives too little visibility to the strongest individual results. Our policy is to disclose individual scores by name only if we can do so for every tool in the group.">Per gli strumenti specialistici provati da soli, entrambe le tabelle dei risultati mostrano solo la media del gruppo. Sappiamo che così i risultati individuali migliori ricevono meno visibilità di quanto meritino. La nostra regola è pubblicare i punteggi associati ai nomi dei singoli strumenti solo se possiamo farlo per tutti gli strumenti del gruppo.</p>
