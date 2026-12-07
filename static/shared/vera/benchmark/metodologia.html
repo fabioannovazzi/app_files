@@ -33,9 +33,11 @@
     .related-benchmarks summary { padding: 8px 0; cursor: pointer; font-weight: 600; }
     .related-benchmarks td, .related-benchmarks thead th { overflow-wrap: anywhere; }
     .related-benchmarks table { table-layout: fixed; }
-    .related-benchmarks thead th:first-child { width: 24%; }
+    .related-benchmarks thead th:first-child { width: 43%; }
+    .related-benchmarks td, .related-benchmarks thead th:not(:first-child) { text-align: center; }
     @media (max-width: 420px) {
-      .related-benchmarks th, .related-benchmarks td { padding-inline: 5px; vertical-align: top; }
+      .related-benchmarks th, .related-benchmarks td { padding-inline: 4px; vertical-align: top; }
+      .related-benchmarks thead th { font-size: .84rem; }
     }
     .benchmark-results { min-width: 600px; margin-bottom: 0; }
     .benchmark-results thead th, .benchmark-results td { white-space: nowrap; }
@@ -185,16 +187,27 @@
 
 <section id="confronto-benchmark" class="related-benchmarks" aria-labelledby="titolo-confronto-benchmark">
 <h2 id="titolo-confronto-benchmark" data-en="How other benchmarks compare with Mparanza">Come si confrontano gli altri benchmark con Mparanza</h2>
-<p data-en="Open a benchmark to compare its cases, grading, what it tests and whose results it names. Scores from different studies reflect different tasks and measures.">Apri una scheda per confrontare i casi, il metodo di valutazione, gli strumenti provati e la pubblicazione dei loro nomi. I punteggi delle diverse prove si riferiscono a casi e misure differenti.</p>
 <details>
-<summary id="compara-malab">MaLAB</summary>
+<summary id="compara-malab">Mannheim (MaLAB)</summary>
 <table class="benchmark-totals" aria-labelledby="compara-malab">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">MaLAB</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">Mannheim</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="90 German state-examination cases covering legal opinions and professional documents.">90 casi degli esami di Stato tedeschi, tra pareri e atti giuridici.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Case-specific rubrics derived from reference solutions, automated grading and checks with deliberately flawed answers.">Griglie per caso ricavate dalle soluzioni di riferimento, valutazione automatica e controlli su risposte difettose.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. The study includes general-purpose applications, including desktop apps, alongside model and agent test runs.">Sì, include applicazioni generaliste, anche desktop, insieme a modelli e agenti in ambienti di prova.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. Named applications include ChatGPT Work, Claude Cowork, Codex CLI and Claude Code.">Sì. Indica, tra gli altri, ChatGPT Work, Claude Cowork, Codex CLI e Claude Code.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Pre-existing expert solutions">Soluzioni di esperti già esistenti</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>90</td></tr>
+<tr><th scope="row" data-en="Scoring criteria">Criteri di valutazione</th><td>972</td><td data-en="4,123">4.123</td></tr>
+<tr><th scope="row" data-en="AI-generated rubrics">Griglie generate con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="One reference solution per case">Una soluzione di riferimento per caso</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Different AI environments compared">Confronto tra diversi ambienti AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Positive controls run">Controlli positivi eseguiti</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Deliberately flawed answers tested">Prove con risposte volutamente difettose</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Human validation of sampled AI grades">Verifica umana di un campione di giudizi AI</th><td>No</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://wbsg-uni-mannheim.github.io/MaLAB/" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -202,12 +215,16 @@
 <details>
 <summary id="compara-vlair-legal-research">VLAIR · Legal Research</summary>
 <table class="benchmark-totals" aria-labelledby="compara-vlair-legal-research">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">VLAIR · Legal Research</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">VLAIR</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="200 U.S. legal research questions.">200 quesiti statunitensi di ricerca giuridica.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Human evaluators assign weighted scores for accuracy, source authority and professional appropriateness.">Valutatori umani assegnano punteggi ponderati per correttezza, autorevolezza delle fonti e adeguatezza professionale.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It compares three specialist legal products, ChatGPT and a lawyer baseline.">Sì. Confronta tre prodotti legali specialistici, ChatGPT e un gruppo di avvocati.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It reports results for Alexi, Counsel Stack, Midpage and ChatGPT.">Sì. Pubblica i risultati di Alexi, Counsel Stack, Midpage e ChatGPT.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>200</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td data-en="Yes">Sì</td></tr>
 </tbody>
 </table>
 <p><a href="https://www.vals.ai/industry-reports/vlair-10-14-25" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -215,12 +232,19 @@
 <details>
 <summary id="compara-taxbench">TaxBench</summary>
 <table class="benchmark-totals" aria-labelledby="compara-taxbench">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">TaxBench</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">TaxBench</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Expert-authored tax questions across jurisdictions, including document tasks and follow-up turns.">Quesiti fiscali scritti da professionisti per più giurisdizioni, anche con documenti e turni successivi.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="A model grades each criterion. The leaderboard counts a question as passed only if every criterion is met.">Un modello valuta ogni criterio. In classifica un quesito passa solo se tutti i criteri sono soddisfatti.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. The leaderboard includes Accordance’s production system alongside general-purpose models.">Sì. La classifica comprende Accordance nel suo ambiente di produzione, accanto a modelli generalisti.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It publishes named results for Accordance and the models.">Sì. Pubblica per nome il risultato di Accordance e quelli dei modelli.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Pre-existing expert solutions">Soluzioni di esperti già esistenti</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>817</td></tr>
+<tr><th scope="row" data-en="Scoring criteria">Criteri di valutazione</th><td>972</td><td data-en="6,699">6.699</td></tr>
+<tr><th scope="row" data-en="AI-generated rubrics">Griglie generate con AI</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td data-en="Yes">Sì</td></tr>
 </tbody>
 </table>
 <p><a href="https://tax.intelligenceconsortium.org/" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -228,12 +252,20 @@
 <details>
 <summary id="compara-legal-research-bench-vals-ai">Legal Research Bench · Vals AI</summary>
 <table class="benchmark-totals" aria-labelledby="compara-legal-research-bench-vals-ai">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Legal Research Bench · Vals AI</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">Vals LRB</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Open-ended U.S. legal research questions with lawyer-authored reference answers and rubrics.">Quesiti aperti di ricerca giuridica statunitense, con risposte di riferimento e griglie scritte da avvocati.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="The headline score requires every criterion to pass. It also reports weighted partial credit and verifies sources.">Il risultato principale richiede tutti i criteri. Pubblica anche un punteggio parziale ponderato e verifica le fonti.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="The leaderboard tests models and agent configurations with research tools. The methodology describes no head-to-head test of complete applications in their normal interfaces.">La classifica valuta modelli e configurazioni di agenti con strumenti di ricerca. La metodologia non descrive un confronto tra applicazioni complete nelle loro interfacce.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="It names the models and configurations, including Astra for Law.">Pubblica i nomi dei modelli e delle configurazioni, tra cui Astra for Law.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Pre-existing expert solutions">Soluzioni di esperti già esistenti</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>208</td></tr>
+<tr><th scope="row" data-en="AI-generated rubrics">Griglie generate con AI</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="One reference solution per case">Una soluzione di riferimento per caso</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Human validation of sampled AI grades">Verifica umana di un campione di giudizi AI</th><td>No</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://www.vals.ai/benchmarks/legal_research" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -241,12 +273,16 @@
 <details>
 <summary id="compara-lexam">LEXam</summary>
 <table class="benchmark-totals" aria-labelledby="compara-lexam">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">LEXam</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">LEXam</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Open-ended and multiple-choice questions drawn from university law exams.">Quesiti aperti e a scelta multipla ricavati da esami universitari di diritto.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="For open questions, it uses reference answers and reasoning guidance, with AI grading checked by experts.">Per i quesiti aperti, usa risposte di riferimento e indicazioni sul ragionamento, con valutazione automatica verificata da esperti.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The published evaluation compares language models.">No. La prova pubblicata confronta modelli linguistici.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The leaderboard names the models.">La classifica indica i modelli per nome.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td data-en="7,537">7.537</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Human validation of sampled AI grades">Verifica umana di un campione di giudizi AI</th><td>No</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://lexam-benchmark.github.io/" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -254,12 +290,16 @@
 <details>
 <summary id="compara-benger">BenGER</summary>
 <table class="benchmark-totals" aria-labelledby="compara-benger">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">BenGER</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">BenGER</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Exam-style cases and short doctrinal questions on German law.">Casi da esame e quesiti brevi sul diritto tedesco.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="AI grading against rubrics, checked against human reviewers and other AI graders.">Valutazione automatica con griglie, confrontata con giudizi umani e con quelli di altri valutatori AI.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The published evaluation compares language models and includes human-written answers.">No. La prova pubblicata confronta modelli linguistici e include un confronto con risposte umane.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The paper names the models.">Lo studio indica i modelli per nome.</td></tr>
+<tr><th scope="row" data-en="Complex legal or tax cases">Casi giuridici o fiscali complessi</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td data-en="1,127">1.127</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Human validation of sampled AI grades">Verifica umana di un campione di giudizi AI</th><td>No</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://aclanthology.org/2026.findings-emnlp.1266/" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -267,12 +307,15 @@
 <details>
 <summary id="compara-hallucination-free-stanford-yale">Hallucination-Free? · Stanford–Yale</summary>
 <table class="benchmark-totals" aria-labelledby="compara-hallucination-free-stanford-yale">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Hallucination-Free? · Stanford–Yale</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">Stanford–Yale</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="U.S. legal research questions.">Quesiti di ricerca giuridica statunitense.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Human reviewers check factual accuracy and source support, with a focus on hallucinations.">Valutatori umani verificano la correttezza delle affermazioni e il sostegno delle fonti, con attenzione alle allucinazioni.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It compares three specialist products with GPT-4.">Sì. Confronta tre prodotti specialistici con GPT-4.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Yes. It reports results for Lexis+ AI, Westlaw AI-Assisted Research and Ask Practical Law AI.">Sì. Pubblica i risultati di Lexis+ AI, Westlaw AI-Assisted Research e Ask Practical Law AI.</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>202</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td data-en="Yes">Sì</td></tr>
 </tbody>
 </table>
 <p><a href="https://doi.org/10.1111/jels.12413" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -280,12 +323,13 @@
 <details>
 <summary id="compara-legalbench">LegalBench</summary>
 <table class="benchmark-totals" aria-labelledby="compara-legalbench">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">LegalBench</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">LegalBench</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="162 tasks covering different legal reasoning skills.">162 compiti che misurano diverse capacità di ragionamento giuridico.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="It uses expected outputs and metrics tailored to each type of task.">Usa risposte attese e metriche specifiche per ciascun tipo di compito.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No. The original study evaluates language models.">No. Lo studio originale valuta modelli linguistici.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The paper names the models.">Lo studio indica i modelli per nome.</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>162</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://arxiv.org/abs/2308.11462" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -293,12 +337,15 @@
 <details>
 <summary id="compara-harvey-lab-vals-ai">Harvey LAB · Vals AI</summary>
 <table class="benchmark-totals" aria-labelledby="compara-harvey-lab-vals-ai">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Harvey LAB · Vals AI</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">Harvey LAB</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Legal assignments that require producing work from documents, spreadsheets and other files.">Incarichi giuridici con documenti, fogli di calcolo e altri materiali, da cui produrre un elaborato.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Task-specific rubrics, with both task and criterion pass rates.">Griglie specifiche per incarico, con tassi di superamento per compito e per criterio.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="No on the Vals leaderboard. Models use the shared Harvey agent environment and tools.">No nella classifica Vals. I modelli usano lo stesso ambiente e gli stessi strumenti di Harvey.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="The leaderboard names model and agent configurations.">La classifica indica i modelli e le configurazioni per nome.</td></tr>
+<tr><th scope="row" data-en="Questions or tasks">Quesiti o compiti</th><td>166</td><td>120</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 <p><a href="https://www.vals.ai/benchmarks/hlab" data-en="Published methodology">Metodologia pubblicata</a></p>
@@ -306,15 +353,19 @@
 <details>
 <summary id="compara-legal-benchmarks-applications">Legal Benchmarks · Applications</summary>
 <table class="benchmark-totals" aria-labelledby="compara-legal-benchmarks-applications">
-<thead><tr><th scope="col" data-en="Aspect">Aspetto</th><th scope="col">Mparanza</th><th scope="col">Legal Benchmarks · Applications</th></tr></thead>
+<thead><tr><th scope="col" data-en="Methodological feature">Caratteristica metodologica</th><th scope="col">Mparanza</th><th scope="col">Legal Benchmarks</th></tr></thead>
 <tbody>
-<tr><th scope="row" data-en="Cases">Casi</th><td data-en="166 Italian tax questions published by Eutekne and Il Sole 24 Ore.">166 quesiti fiscali italiani pubblicati da Eutekne e Il Sole 24 Ore.</td><td data-en="Contract drafting or revision and data extraction from documents.">Redazione o revisione di contratti ed estrazione di dati da documenti.</td></tr>
-<tr><th scope="row" data-en="Grading">Valutazione</th><td data-en="Rubrics derived from published answers, with separate scores for content and agreement.">Griglie ricavate dalle risposte pubblicate, con punteggi distinti per contenuti e concordanza.</td><td data-en="Binary legal criteria scored by AI judges, with human review of disputed judgments that could change the outcome.">Criteri giuridici binari valutati da modelli AI, con intervento umano sui disaccordi che possono cambiare l’esito.</td></tr>
-<tr><th scope="row" data-en="Product tests">Prove sui prodotti</th><td data-en="Yes. We compare general-purpose and specialist products in the configurations tested.">Sì. Confrontiamo strumenti generalisti e specialistici nelle configurazioni usate per la prova.</td><td data-en="Yes. It tests complete applications through their normal customer interfaces.">Sì. Prova le applicazioni complete nelle interfacce che usano i clienti.</td></tr>
-<tr><th scope="row" data-en="Named results">Nomi pubblici</th><td data-en="Partly. Vera, Codex and Cowork have named results. The tables show the group average for standalone specialist tools.">In parte. Le tabelle riportano Vera, Codex e Cowork per nome, e la media per gli specialisti provati da soli.</td><td data-en="Partly. It can name general-purpose apps. It publishes a legal AI average and names a legal app alongside its result only if the vendor opts in or accepts a public certification.">In parte. Può nominare le applicazioni generaliste. Per quelle legali pubblica una media e associa nome e risultato solo con il consenso del fornitore o con l’accettazione di una certificazione pubblica.</td></tr>
+<tr><th scope="row" data-en="AI-generated rubrics">Griglie generate con AI</th><td data-en="Yes">Sì</td><td>No</td></tr>
+<tr><th scope="row" data-en="Automated AI grading">Valutazione automatica con AI</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete written answers assessed">Valutazione delle risposte complete</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Human validation of sampled AI grades">Verifica umana di un campione di giudizi AI</th><td>No</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Complete products tested">Prodotti completi provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Specialist products tested">Prodotti specialistici provati</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by product name">Punteggi pubblici per nome del prodotto</th><td data-en="Yes">Sì</td><td data-en="Yes">Sì</td></tr>
+<tr><th scope="row" data-en="Public scores by standalone specialist name">Punteggi pubblici per nome dello specialista</th><td>No</td><td>No</td></tr>
 </tbody>
 </table>
-<p><a href="https://www.legalbenchmarks.ai/methodology/applications" data-en="Published methodology">Metodologia pubblicata</a></p>
+<p><a href="https://www.legalbenchmarks.ai/methodology/applications" data-en="Published methodology">Metodologia pubblicata</a> · <a href="https://www.legalbenchmarks.ai/leaderboard/applications" data-en="Public leaderboard">Classifica pubblica</a></p>
 </details>
 </section>
 
