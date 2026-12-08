@@ -102,10 +102,33 @@
     <p data-copy="scope">Usa Codex nell’app desktop. Questi ZIP sono per Codex: non caricarli come allegati in ChatGPT web o nei plugin di Claude Cowork.</p>
     <p class="note"><a href="../cowork-downloads/index.html?lang=it#update" id="cowork-guide" data-copy="coworkGuide">Usi Claude Cowork? Vai alla guida per aggiornare da ZIP →</a></p>
     <nav class="guide-links" aria-label="Installazione e aggiornamento" data-guide-nav>
-      <a href="#update-title" data-copy="updateLink">Ho già installato da ZIP: aggiorna</a>
       <a href="#install-title" data-copy="installLink">È la prima installazione</a>
+      <a href="#update-title" data-copy="updateLink">Ho già installato da ZIP: aggiorna</a>
     </nav>
-    <section aria-labelledby="update-title">
+    <section aria-labelledby="install-title">
+      <h2 id="install-title" data-copy="installTitle">Prima installazione da ZIP</h2>
+      <ol class="steps">
+        <li><h3 data-copy="step1Title">Estrai tutto lo ZIP.</h3><p data-copy="step1">Su Mac, fai doppio clic; su Windows, scegli “Estrai tutto”. Sposta la cartella estratta in una posizione stabile, per esempio Documenti/Mparanza. Conserva l’intera cartella, comprese le cartelle nascoste.</p></li>
+        <li><h3 data-copy="step2Title">Apri la cartella in Codex.</h3><p data-copy="step2">Avvia una chat locale nella cartella vera-codex-plugin, clara-codex-plugin o lucia-codex-plugin appena estratta. È la cartella che contiene “plugins” e il file LEGGIMI_INSTALLAZIONE.txt.</p></li>
+        <li>
+          <h3 data-copy="step3Title">Chiedi a Codex di installare il plugin.</h3>
+          <p data-copy="step3">Scegli il prodotto, copia la richiesta e incollala nella chat. Codex può chiederti il permesso di registrare e installare il plugin locale.</p>
+          <div class="prompt-panel">
+            <div class="product-picker" role="group" aria-label="Plugin">
+              <button type="button" data-product="vera" aria-pressed="true">Vera</button>
+              <button type="button" data-product="clara" aria-pressed="false">Clara</button>
+              <button type="button" data-product="lucia" aria-pressed="false">Lucia</button>
+            </div>
+            <label for="install-prompt" data-copy="promptLabel">Richiesta da copiare in Codex</label>
+            <textarea id="install-prompt" readonly spellcheck="false">Installa Vera da questa cartella come plugin locale nella versione contenuta nello ZIP. Registra il catalogo locale già incluso e installa vera@mp-vera con i comandi supportati da Codex. Verifica la versione realmente installata e abilitata. Se esiste già una copia di Vera, aggiorna la registrazione locale se necessario e lascia abilitata solo questa versione dopo aver verificato che l’installazione è riuscita. Conserva i miei file di lavoro e chiedi a me eventuali approvazioni per gli hook. Dimmi quando riavviare l’app e aprire una nuova chat.</textarea>
+            <div class="copy-row"><button type="button" class="button" id="copy-prompt" data-copy-prompt="install-prompt" data-copy-status="copy-status" data-copy="copy">Copia richiesta</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+          </div>
+        </li>
+        <li><h3 data-copy="step4Title">Riavvia e verifica in una nuova chat.</h3><p data-copy="step4">Dopo l’installazione, chiudi e riapri l’app. Apri una nuova chat nella tua cartella di lavoro e chiedi a Codex di controllare che il plugin sia attivo nella versione contenuta nello ZIP e disponibile nella nuova chat. Poi descrivi il lavoro da svolgere. Una chat già aperta può conservare le vecchie istruzioni.</p></li>
+      </ol>
+      <noscript><p>Per Clara e Lucia, sostituisci nome e identificativo nella richiesta: Clara / clara@mp-clara; Lucia / lucia@mp-lucia.</p></noscript>
+    </section>
+    <section class="section" aria-labelledby="update-title">
       <h2 id="update-title" data-copy="updateTitle">Come aggiornare una versione installata da ZIP</h2>
       <p data-copy="update">Se avevi già scaricato e installato il plugin da uno ZIP, segui questi passaggi a ogni nuova versione. Scaricare o estrarre il nuovo ZIP non aggiorna da solo la copia installata in Codex.</p>
       <ol class="steps">
@@ -129,29 +152,6 @@
       </ol>
       <p class="note" data-copy="keepFolders">Conserva la nuova cartella nella posizione scelta: è la sorgente del plugin locale. Fai verificare a Codex che la vecchia cartella non sia più usata e non contenga file di lavoro prima di eliminarla. I documenti dei clienti restano nella tua normale cartella di lavoro.</p>
       <p class="note" data-copy="marketplace">Se invece avevi installato dal Marketplace, quella è un’installazione distinta. Per passare allo ZIP usa la procedura di prima installazione qui sotto e fai lasciare attiva una sola copia del prodotto.</p>
-    </section>
-    <section class="section" aria-labelledby="install-title">
-      <h2 id="install-title" data-copy="installTitle">Prima installazione da ZIP</h2>
-      <ol class="steps">
-        <li><h3 data-copy="step1Title">Estrai tutto lo ZIP.</h3><p data-copy="step1">Su Mac, fai doppio clic; su Windows, scegli “Estrai tutto”. Sposta la cartella estratta in una posizione stabile, per esempio Documenti/Mparanza. Conserva l’intera cartella, comprese le cartelle nascoste.</p></li>
-        <li><h3 data-copy="step2Title">Apri la cartella in Codex.</h3><p data-copy="step2">Avvia una chat locale nella cartella vera-codex-plugin, clara-codex-plugin o lucia-codex-plugin appena estratta. È la cartella che contiene “plugins” e il file LEGGIMI_INSTALLAZIONE.txt.</p></li>
-        <li>
-          <h3 data-copy="step3Title">Chiedi a Codex di installare il plugin.</h3>
-          <p data-copy="step3">Scegli il prodotto, copia la richiesta e incollala nella chat. Codex può chiederti il permesso di registrare e installare il plugin locale.</p>
-          <div class="prompt-panel">
-            <div class="product-picker" role="group" aria-label="Plugin">
-              <button type="button" data-product="vera" aria-pressed="true">Vera</button>
-              <button type="button" data-product="clara" aria-pressed="false">Clara</button>
-              <button type="button" data-product="lucia" aria-pressed="false">Lucia</button>
-            </div>
-            <label for="install-prompt" data-copy="promptLabel">Richiesta da copiare in Codex</label>
-            <textarea id="install-prompt" readonly spellcheck="false">Installa Vera da questa cartella come plugin locale nella versione contenuta nello ZIP. Registra il catalogo locale già incluso e installa vera@mp-vera con i comandi supportati da Codex. Verifica la versione realmente installata e abilitata. Se esiste già una copia di Vera, aggiorna la registrazione locale se necessario e lascia abilitata solo questa versione dopo aver verificato che l’installazione è riuscita. Conserva i miei file di lavoro e chiedi a me eventuali approvazioni per gli hook. Dimmi quando riavviare l’app e aprire una nuova chat.</textarea>
-            <div class="copy-row"><button type="button" class="button" id="copy-prompt" data-copy-prompt="install-prompt" data-copy-status="copy-status" data-copy="copy">Copia richiesta</button><span id="copy-status" role="status" aria-live="polite"></span></div>
-          </div>
-        </li>
-        <li><h3 data-copy="step4Title">Riavvia e verifica in una nuova chat.</h3><p data-copy="step4">Dopo l’installazione, chiudi e riapri l’app. Apri una nuova chat nella tua cartella di lavoro e chiedi a Codex di controllare che il plugin sia attivo nella versione contenuta nello ZIP e disponibile nella nuova chat. Poi descrivi il lavoro da svolgere. Una chat già aperta può conservare le vecchie istruzioni.</p></li>
-      </ol>
-      <noscript><p>Per Clara e Lucia, sostituisci nome e identificativo nella richiesta: Clara / clara@mp-clara; Lucia / lucia@mp-lucia.</p></noscript>
     </section>
     <section class="section" aria-labelledby="help-title">
       <h2 id="help-title" data-copy="helpTitle">Se l’installazione si ferma</h2>
