@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 from zipfile import ZipFile
 
 import pytest
@@ -33,7 +34,11 @@ def test_public_codex_download_link_resolves_to_staged_release(
     )
     assert link is not None
     expected = tmp_path / f"plugin_packages/{product}/{product}-plugin.zip"
-    public = tmp_path / "static/shared/plugin-downloads" / link.group(1)
+    page_url = "https://mparanza.com/static/shared/plugin-downloads/index.html"
+    target = urlsplit(urljoin(page_url, link.group(1)))
+    assert (target.scheme, target.netloc) == ("https", "mparanza.com")
+    assert target.path == f"/static/shared/{product}/downloads/{product}-plugin.zip"
+    public = tmp_path / target.path.lstrip("/")
 
     subprocess.run(
         ["make", "-f", str(repo / "Makefile"), "stage-product-downloads"],
