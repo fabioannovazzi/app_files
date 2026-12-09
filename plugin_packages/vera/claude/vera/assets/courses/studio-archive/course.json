@@ -101,7 +101,7 @@
     },
     {
       "path": "modules/studio-archive/scripts/input_verification.py",
-      "sha256": "00d4ac63e8ee22553b51c709f38c2917a088e0435961465a244503af5255ce8f"
+      "sha256": "c7fa97b5986083e02988a7fbef790f7c96c6e52d7fde41750e383f4f6cbd27f4"
     },
     {
       "path": "modules/studio-archive/scripts/open_items_source_preflight.py",
@@ -125,7 +125,7 @@
     },
     {
       "path": "modules/studio-archive/scripts/studio_archive.py",
-      "sha256": "15121f2955bfca80d2ac37db32cba7561dd996fed29f15e6a9c018d3e89e93d2"
+      "sha256": "2756684ea212b4ff4faf5fae3b9b67f0f94b5d46420bb7fb852d7e357f219b5a"
     },
     {
       "path": "modules/studio-archive/scripts/work_folder.py",
@@ -754,5 +754,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "569cb2445fa8b10379bf1ccdd6d1e6a9ae57a7beeb253ac82f8c093248652763"
+  "canonical_course_sha256": "534aea8c3bbe4c7e928f82f219a4fd4bc90607bb24fc3ff435fd7f254cd8e4d1"
 }

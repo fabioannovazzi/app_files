@@ -6,6 +6,7 @@ meaning, version lineage and professional approval are deliberately not inferred
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
@@ -98,6 +99,9 @@ def verify_inputs(
             if after != receipt:
                 raise ledger.LedgerError("Input receipt changed during verification.")
         except (ledger.LedgerError, OSError) as exc:
+            logging.exception(
+                "Archive verify-inputs could not verify a selected input."
+            )
             failure = {
                 "input_id": input_id,
                 "code": "input_verification_failed",
@@ -122,6 +126,9 @@ def verify_inputs(
             "receipt": receipt,
         }
         if baseline_matches is False:
+            logging.error(
+                "Archive verify-inputs: current receipt differs from the supplied prior receipt."
+            )
             failure = {
                 "input_id": input_id,
                 "code": "expected_receipt_mismatch",
@@ -150,6 +157,9 @@ def verify_inputs(
             ):
                 raise ledger.LedgerError("Selected inputs changed during verification.")
             if not input_set_matches:
+                logging.error(
+                    "Archive verify-inputs: engagement inputs differ from the exact selected set."
+                )
                 failures.append(
                     {
                         "code": "input_set_mismatch",
@@ -163,11 +173,15 @@ def verify_inputs(
                     }
                 )
         except (ledger.LedgerError, OSError) as exc:
+            logging.exception(
+                "Archive verify-inputs could not verify the engagement input inventory."
+            )
             input_set_matches = False
             failures.append(
                 {"code": "input_inventory_verification_failed", "message": str(exc)}
             )
     if ledger.load_engagement_manifest(client_root, engagement_id) != engagement:
+        logging.error("Archive verify-inputs: engagement changed during verification.")
         failures.append(
             {
                 "code": "engagement_changed",
