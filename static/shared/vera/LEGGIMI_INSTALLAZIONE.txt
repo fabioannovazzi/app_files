@@ -12,18 +12,45 @@ soltanto per trovarla e installarla. I workflow si fermano su ChatGPT web o
 mobile e richiedono Codex Desktop. Lo studio può comunque usare il proprio piano
 ChatGPT esistente come account per Codex.
 
-Installazione
+Installare o aggiornare Vera da ZIP
 
-Usa una sola installazione di Vera. Prima di abilitare Vera dalla directory
-pubblica, rimuovi o disabilita l'eventuale vecchia installazione locale
-`vera@mp-vera`. Se lo stesso skill compare due volte, sono attive entrambe le
-distribuzioni.
+Questo è il pacchetto di distribuzione locale di Vera per Codex Desktop.
+Scarica il pacchetto dalla pagina di distribuzione Mparanza:
+https://mparanza.com/static/shared/plugin-downloads/index.html
 
-1. Estrai lo ZIP.
-2. In Codex, aggiungi la cartella estratta come marketplace locale. Seleziona la
-   cartella che contiene `.agents/plugins/marketplace.json`.
-3. In Plugin, abilita `Vera`.
-4. Apri una nuova chat Codex nello stesso workspace.
+1. Estrai lo ZIP in una posizione stabile e conserva la cartella
+   vera-codex-plugin. Codex registra il percorso di questa cartella.
+2. Apri un terminale con il comando codex disponibile. Per vedere i cataloghi
+   registrati, esegui:
+
+   codex plugin marketplace list --json
+
+   Se mp-vera punta già alla nuova cartella, passa al punto 4.
+   Se mp-vera punta a una cartella precedente, annotane il percorso e rimuovi
+   la registrazione prima di aggiungere quella nuova:
+
+   codex plugin marketplace remove mp-vera
+
+3. Registra il nuovo catalogo. Sostituisci il percorso di esempio con il
+   percorso assoluto della cartella estratta:
+
+   codex plugin marketplace add "/percorso/vera-codex-plugin"
+
+4. Installa Vera e controlla la versione:
+
+   codex plugin add vera@mp-vera
+   codex plugin list --marketplace mp-vera --json
+
+   Verifica che Vera risulti installata e abilitata e che la versione
+   corrisponda a quella in plugins/vera/.codex-plugin/plugin.json.
+   Se hai anche un'altra distribuzione di Vera, disabilitala in Codex
+   dopo avere verificato che questa installazione sia riuscita.
+5. Riavvia Codex Desktop e apri una nuova chat nella cartella di lavoro.
+
+Questi passaggi si eseguono nel terminale. Se Codex Desktop presenta una
+richiesta di approvazione per un hook, valuta la richiesta direttamente
+nell'app. Per un account gestito, chiedi all'amministratore se una policy
+blocca l'installazione locale.
 
 Moduli inclusi
 
@@ -125,20 +152,21 @@ credenziali, non contatta l'assistenza, non firma, non paga e non invia pratiche
 
 English quick start
 
-Use only one Vera installation. Before enabling curated Vera, remove or disable
-any legacy local `vera@mp-vera` installation. If the same skill appears twice,
-both distributions are active.
+Install or update Vera from ZIP
 
-Vera works in ChatGPT with material supplied in the conversation and with
-available connected apps. After useful work, she recommends Codex Desktop for
-direct folder access, persistent project files, local tools and checks, and
-durable deliverables. Installation is optional and the conversation can
-continue in ChatGPT.
+Download the local package from the Mparanza distribution page above.
+Extract it to a stable location and keep the vera-codex-plugin folder.
+Run the commands shown in the Italian section from a terminal. First list
+the registered catalogs. If mp-vera points to an older folder, record its
+path and remove that registration before adding the new one. If it already
+points to the new folder, proceed directly to installation. Replace the
+example path with the absolute path to the extracted vera-codex-plugin folder.
 
-1. Unzip the package.
-2. Add the extracted folder containing `.agents/plugins/marketplace.json` as a
-   local marketplace in Codex.
-3. Enable `Vera`, then start a new Codex chat in the same workspace.
+After installing, confirm that vera@mp-vera is installed and enabled and
+that its version matches plugins/vera/.codex-plugin/plugin.json. If another
+Vera distribution is enabled, disable it after confirming this installation.
+Restart Codex Desktop and open a fresh chat in your workspace.
+Review any hook approval yourself in Codex Desktop.
 
 Studio Archive uses separate routes. Gmail uses OpenAI's separately connected
 Gmail connector in ChatGPT or Codex. For WhatsApp, the professional
