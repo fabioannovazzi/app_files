@@ -181,7 +181,7 @@
     "reviewed_at": "2026-11-06",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_shared_service_source",
-    "source_fingerprint": "ce0f3628dbd59022da9b10e7b4a55d49b1cc2ea8697012d6d379bdcb7364e56c"
+    "source_fingerprint": "3a0d64819a84a749f5886dff5156c1fe603ea73ab7f20e889a88c4c6069e52bf"
   },
   "governed_repository_paths": [
     "plugins/_shared/vendor/modules/vera_assurance/recovery.py"

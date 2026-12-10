@@ -149,7 +149,7 @@
     },
     "bilancio-oic": {
       "path": "bilancio-oic/course.json",
-      "sha256": "9487b14d25c838c5384a82b5419a62fc2b8ea4b7e7ccf72c1839c9017535210f",
+      "sha256": "a6b0f7d8192a08ffc8f50953d8f7087abb33d3aa4f99ab8944d4bc3ad29515ed",
       "languages": [
         "it",
         "en"
@@ -165,7 +165,7 @@
         "it": "Imparare a fornire i documenti, rivedere le proposte di Vera e leggere una bozza di bilancio con prospetti, informazioni di supporto e controlli.",
         "en": "Learn to supply the documents, review Vera’s proposals and read draft annual accounts with statements, supporting information and checks."
       },
-      "source_sha256": "568904ffda7bd3499c422fe56efb0d1c140261da871daf2616f6c1efaaddbb8c"
+      "source_sha256": "7893ec2fb34bede0a09ae8a7e1cac2cc65ae0a8592bc88c1cc2db89e45578d24"
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
@@ -252,7 +252,7 @@
     },
     "composizione-negoziata": {
       "path": "composizione-negoziata/course.json",
-      "sha256": "d46fcc9acb915739071be0ca97cf6fff5db6db11cd1d81a2796db5bab93fec93",
+      "sha256": "1554f0ab611aabeec8c780442de704aa5248848d252c925ce875b0c9ec9b8cf2",
       "languages": [
         "it",
         "en",
@@ -277,7 +277,7 @@
         "de": "Einen fiktiven Fall ausführen, Unternehmensberater und unabhängigen Experten trennen und einen Entwurf bei gescheiterten Verhandlungen mit verbleibenden Aufgaben liefern.",
         "es": "Ejecutar un caso ficticio, distinguir asesor de la empresa y experto independiente, y entregar un borrador con negociación fallida y responsabilidades pendientes."
       },
-      "source_sha256": "b0c892a3b8b7d38f018cd24441df1c9f84bb082b2bc16c9ccdfec585b2261889"
+      "source_sha256": "15a69cf05651fb80533f59faa2d39b1b86f558306bf329eb373fcaa1777372ed"
     },
     "comunicazione-professionale": {
       "path": "comunicazione-professionale/course.json",
@@ -339,7 +339,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "8845c8e245d1ab15e6e0c3ddec274a2c7bf1f511786fe91f5909ecbd921e42e2",
+      "sha256": "68d527465f0a5ec1d1e7154a4c25a7dad01a1da1d06be9c38379931f4ca04b44",
       "languages": [
         "it",
         "en",
@@ -364,7 +364,7 @@
         "de": "Mit den Akten beginnen, Schritte und Fristen prüfen, einen Entwurf vorbereiten und denselben Vorgang bei neuen Belegen aktualisieren lernen.",
         "es": "Aprender a partir de los documentos, verificar pasos y plazos, preparar un borrador y actualizar el mismo expediente al recibir nuevas pruebas."
       },
-      "source_sha256": "cf6cfe7106331e77021b4d75c486562424afc343ee54fa9fd09aaf5304f96fb2"
+      "source_sha256": "993647fb0343aba0e1b607b89b0c058902465d923360a178c29f1cdd54aa4e08"
     },
     "dati-fiscali-strutturati": {
       "path": "dati-fiscali-strutturati/course.json",
@@ -753,7 +753,7 @@
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
-      "sha256": "04cf8be0e7070d7698d79039da93a7334c11f7890d57c5109feedee13dd4ecde",
+      "sha256": "f989c9c1275429db23d440783552556cf8cb70d4a870bb3d8d4ba2d1a1c8d8c4",
       "languages": [
         "it",
         "en",
@@ -778,7 +778,7 @@
         "de": "Eine Verpflichtung speichern, ändern, in einem neuen Chat wiederfinden und Besprechungsnotizen in Folgeaufgaben überführen.",
         "es": "Aprender a guardar un compromiso, modificarlo, recuperarlo en otra conversación y convertir notas de reunión en tareas posteriores."
       },
-      "source_sha256": "1ee4d13b58becefa26c15d8872b947c522926918fa7f5fcfe2674a617a1dfb7b"
+      "source_sha256": "75165affbbeca13fcc01ece0670bd931338f68bf0016f886c809fbba19857de2"
     },
     "patent-box-review": {
       "path": "patent-box-review/course.json",
@@ -1043,7 +1043,7 @@
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "74bc65e487765349706ae21f4afc2203be3295772ffb64368dab3a8812895405",
+      "sha256": "cdbd762530ec631e34155ad745479abcc8b7a3e2321a610a68aa5cd370d5b1d3",
       "languages": [
         "it",
         "en",
@@ -1068,11 +1068,11 @@
         "de": "Aus ausgewählten Beispielen einen geprüften, wiederverwendbaren Word-Standard erstellen.",
         "es": "Convertir ejemplos seleccionados en un estándar Word revisado y reutilizable."
       },
-      "source_sha256": "d11a0a0e0d742fd45e46595c3fe4cb14f667c707c3fb4dd70251e36c4daa9472"
+      "source_sha256": "5c7d43b2ed15d8980c97cb89649c7ca8703c5feed721fe8548841368eb982c50"
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
-      "sha256": "635137637ce9f7445db4321f85afbbdf60c0bb3f00ba33c4e956157d095e9a76",
+      "sha256": "f4e1a377a5758670628939035769998eb88427f1b68994cd87a49f247f843f3e",
       "languages": [
         "it",
         "en",
@@ -1097,7 +1097,7 @@
         "de": "Ein synthetisches Dossier erstellen und prüfen, Belege verfolgen und Entscheidungen nach geänderten Verbindlichkeiten neu prüfen.",
         "es": "Preparar y revisar un expediente sintético, seguir sus evidencias y reabrir decisiones cuando cambia un pasivo."
       },
-      "source_sha256": "9d025fc34f335289f735aaa87e80c88529e79aa68b52d2495585e9a070012266"
+      "source_sha256": "6b1193c8e052627de05bfdbc12daa8e00430814ebe040244c4425f2520ea7ac7"
     },
     "treasury-forecast": {
       "path": "treasury-forecast/course.json",
@@ -1118,7 +1118,7 @@
     },
     "variance-analysis": {
       "path": "variance-analysis/course.json",
-      "sha256": "a25576da0c2577d4261f20dbbcea3728a0012a9c8daf6ddb1720dec3ae37b71a",
+      "sha256": "22de3ec866f7c739007fc0aa34c68dcfb116dd8c55fae0c05c7316b28f70026b",
       "languages": [
         "it",
         "en",
@@ -1143,7 +1143,7 @@
         "de": "Lernen, welche Daten benötigt werden, wie der Vergleich startet und wie ein Bericht Höhe und Zusammensetzung der Budgetabweichungen zeigt.",
         "es": "Aprender qué datos aportar, cómo iniciar la comparación y cómo leer un informe que muestra el importe y la composición de las desviaciones."
       },
-      "source_sha256": "a2b94cc983402da5918a873575715aa45d9d473e24fafb9601da9d5505c4549d"
+      "source_sha256": "68675dcbf38fa867c03bdb8a1a2a2a6cb74090e91778b296babc8f7d5633e569"
     },
     "vouching": {
       "path": "vouching/course.json",

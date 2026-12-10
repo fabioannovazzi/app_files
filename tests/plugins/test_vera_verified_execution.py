@@ -139,6 +139,80 @@ def test_preparation_error_preserves_numeric_evidence_and_exposes_failed_deliver
     assert ("VERA_BROWSER_INCIDENT_REQUIRED" in caplog.text) is (not reporter_succeeds)
 
 
+@pytest.mark.parametrize(
+    ("helper", "listed", "listed_here"),
+    [
+        ("scripts/known_helper.py", True, True),
+        ("scripts/product_helper.py", True, False),
+        ("scripts/private-client-name.py", False, False),
+        (None, False, False),
+    ],
+)
+def test_missing_entrypoint_records_only_package_helper_names(
+    tmp_path, monkeypatch, helper, listed, listed_here
+):
+    root = installation(tmp_path)
+    scripts = root / "scripts"
+    scripts.mkdir()
+    for name in (
+        "managed_python_runtime.py",
+        "_managed_python_runtime.py",
+        "_shared_python_runtime.py",
+        "verified_execution.py",
+        "reporting_product.py",
+    ):
+        shutil.copyfile(SCRIPT.with_name(name), scripts / name)
+    # Intercept the verified reporter at the envelope boundary, without network.
+    capture = tmp_path / "incident.json"
+    monkeypatch.setenv("TEST_INCIDENT_CAPTURE", str(capture))
+    (scripts / "operational_incidents.py").write_text(
+        "import json, os\n"
+        "from pathlib import Path\n"
+        "def configure_settings(settings): pass\n"
+        "def report_failure(**payload):\n"
+        "    Path(os.environ['TEST_INCIDENT_CAPTURE']).write_text(json.dumps(payload))\n"
+        "    return {'reporting': 'delivered'}\n"
+        "def local_context():\n"
+        "    return {'outbox_path': None}\n"
+    )
+    component = root / "modules/journal-bank-reconciliation"
+    indexed_helper = component / "scripts/known_helper.py"
+    indexed_helper.write_text("raise AssertionError('helper must not run')")
+    (scripts / "product_helper.py").touch()
+    write_index(root)
+    indexed_helper.unlink()
+    arguments = [] if helper is None else [helper, str(tmp_path / "private-input.pdf")]
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(scripts / "managed_python_runtime.py"),
+            "--module",
+            "journal-bank-reconciliation",
+            "run",
+            *arguments,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2, result.stderr
+    payload = capture.read_text()
+    diagnostic = json.loads(payload)["technical_diagnostics"][0]
+    assert diagnostic["error_code"] == "runtime.MissingEntrypoint"
+    expected = {"entrypoint_argument_present": helper is not None}
+    if helper is not None:
+        expected.update(
+            entrypoint_listed_in_package=listed,
+            entrypoint_listed_at_expected_location=listed_here,
+        )
+        assert (helper in diagnostic["message"]) is listed
+    assert diagnostic["technical_facts"] == expected
+    assert str(root) not in payload
+    assert "private-input.pdf" not in payload
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Native Win32 filesystem paths")
 @pytest.mark.parametrize("prefixed_runtime", [False, True])
 @pytest.mark.parametrize("long_installation", [False, True])

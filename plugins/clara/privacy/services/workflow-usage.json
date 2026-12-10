@@ -202,7 +202,7 @@
     "basis": "external_boundary_review_of_shared_service_source",
     "reviewed_at": "2026-12-09",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "360ebbcdaa53e8a47aecb43e05f676006e4a2bd57e3b4fba8777d417bd061c94"
+    "source_fingerprint": "64a8cc701286483a2d5a038f2ac48cb849a89bcf8db30a6be542b47916567996"
   },
   "service_details": {
     "trigger": "Automatic technical reporting and per-primary-task events; one optional user rating after delivery. Local-only tutorials and nested infrastructure are not separate rated tasks.",
