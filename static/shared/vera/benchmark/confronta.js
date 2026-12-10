@@ -329,7 +329,7 @@
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
       const directory = sole ? "sole-24-ore-punti" : "dettagli-estesi";
-      const version = sole ? 34 : 30;
+      const version = sole ? 37 : 30;
       const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=${version}`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
