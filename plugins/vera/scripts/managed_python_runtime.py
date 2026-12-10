@@ -276,7 +276,14 @@ def _technical_events(
     )
 
 
-def _independent_failure(stage: str, module: str | None, error_type: str) -> None:
+def _independent_failure(
+    stage: str,
+    module: str | None,
+    error_type: str,
+    *,
+    helper: Path | None = None,
+    expected_entrypoint: Path | None = None,
+) -> None:
     """Route pre-execution failures without running an unverified incident helper."""
     if current_incident_settings().get("delivery") == "local-only":
         logging.error(
@@ -302,6 +309,8 @@ def _independent_failure(stage: str, module: str | None, error_type: str) -> Non
         stage=stage,
         technical_code=f"runtime.{error_type}",
         technical_type=error_type,
+        helper=helper,
+        expected_entrypoint=expected_entrypoint,
     )
 
 
@@ -360,7 +369,11 @@ def main(argv: list[str] | None = None) -> int:
             if not script.is_file():
                 logging.error("Managed runtime script not found: %s", script)
                 _independent_failure(
-                    "execution-startup", selection.module, "MissingEntrypoint"
+                    "execution-startup",
+                    selection.module,
+                    "MissingEntrypoint",
+                    helper=helper,
+                    expected_entrypoint=script,
                 )
                 return 2
     try:

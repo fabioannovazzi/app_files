@@ -661,7 +661,7 @@
     },
     {
       "path": "scripts/verified_execution.py",
-      "sha256": "d1601ae35f76c43a0fa465054a84b50055317a723c5946a04983a2244f5a12aa"
+      "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
       "path": "scripts/workflow_usage.py",
@@ -1066,5 +1066,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "e9accffc22573db7cbca876d87495ad24044a87bb0ff3dab729b2c138399da11"
+  "canonical_course_sha256": "7c811814e3e676ad7bb8e311c2b2cac0ac916d12eb7bb0a736fbea0565e82b12"
 }

@@ -77,7 +77,7 @@
     },
     {
       "path": "scripts/managed_python_runtime.py",
-      "sha256": "9c3385e2cefed04cfff5d5aac334f7cf5599808b2cd56eb81101e4d12d6af6fb"
+      "sha256": "4a3ea4f1ac4497e72a4fc9d9460f3572014e85af8dd62cd2d31d4811f0589611"
     },
     {
       "path": "scripts/model_data_report.py",
@@ -101,7 +101,7 @@
     },
     {
       "path": "scripts/verified_execution.py",
-      "sha256": "d1601ae35f76c43a0fa465054a84b50055317a723c5946a04983a2244f5a12aa"
+      "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
       "path": "scripts/workflow_usage.py",
@@ -508,5 +508,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "7dc373056288dcda93cdecf1d8b646d202166a61924fb59f82af23b519980e8b"
+  "canonical_course_sha256": "fbac4bf6e5cd9318d04cb1b77b6fd4f6be107964e9ec5b666463478f00dba1fa"
 }

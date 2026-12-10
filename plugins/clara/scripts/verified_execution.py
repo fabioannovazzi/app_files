@@ -1149,6 +1149,8 @@ def report_preparation_failure(
     stage: str = "installation-preparation",
     technical_code: str | None = None,
     technical_type: str | None = None,
+    helper: Path | None = None,
+    expected_entrypoint: Path | None = None,
     settings: dict | None = None,
     elapsed_ms: int | None = None,
 ) -> None:
@@ -1217,6 +1219,34 @@ def report_preparation_failure(
             complete = True
         if technical_code is not None:
             detail = f"Product could not start the published helper: {technical_type or type(error).__name__}."
+        if technical_type == "MissingEntrypoint":
+            facts["entrypoint_argument_present"] = helper is not None
+            if helper is not None:
+                relative = helper.as_posix()
+                # An arbitrary CLI argument can contain a client filename.
+                # Only identify Python helpers listed in the package index.
+                published = (
+                    not helper.is_absolute()
+                    and helper.parts[:1] == ("scripts",)
+                    and helper.suffix == ".py"
+                    and any(
+                        name == relative or name.endswith("/" + relative)
+                        for name in expected
+                    )
+                )
+                facts["entrypoint_listed_in_package"] = published
+                if published:
+                    detail += f" Requested entrypoint: {relative}."
+                if (
+                    expected_entrypoint is not None
+                    and expected_entrypoint.is_relative_to(root.resolve())
+                ):
+                    candidate = expected_entrypoint.relative_to(
+                        root.resolve()
+                    ).as_posix()
+                    facts["entrypoint_listed_at_expected_location"] = (
+                        candidate in expected
+                    )
         if isinstance(error, InstallationContentMismatch):
             technical_code = "installation.content-mismatch"
             complete = True
