@@ -656,9 +656,9 @@ def test_root_anthropic_manifest_and_local_mcp_are_discoverable(
         "capabilities/agenzia-invoice-zip/capability.json",
     ):
         assert f"modules/browser-automation/{retired}" not in vera_entries
-    assert "modules/browser-automation/scripts/agenzia_acquire.py" not in vera_entries
-    assert "modules/browser-automation/mcp/server.cjs" not in vera_entries
-    assert "skills/mparanza-agenzia-acquisition/SKILL.md" not in vera_entries
+    assert "modules/browser-automation/scripts/agenzia_acquire.py" in vera_entries
+    assert "modules/browser-automation/mcp/server.cjs" in vera_entries
+    assert "skills/mparanza-agenzia-acquisition/SKILL.md" in vera_entries
     for capability_id in (
         "gmail-search-export",
         "teamsystem-process",

@@ -9,6 +9,7 @@ const path = require("node:path");
 const companionSurfaces = {
   veraNativeWorkspace: "ui://vera/workspace-v1.html",
   courseChats: "ui://vera/course-chats-v1.html",
+  agenziaAcquisition: "ui://vera/agenzia-acquisition-v1.html",
   researchSources: "ui://vera/research-sources.html",
   studioWork: "ui://vera/studio-work-v1.html",
 };

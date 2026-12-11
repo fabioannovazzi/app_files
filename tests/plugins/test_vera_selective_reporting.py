@@ -79,7 +79,7 @@ def test_fixed_scope_matches_published_catalogue_and_excludes_shared_intake():
     catalogue = json.loads(
         (ROOT / "plugins/vera/usage/pipelines.json").read_text(encoding="utf-8")
     )
-    assert len(REPORT_PIPELINES) == 12
+    assert len(REPORT_PIPELINES) == 13
     assert set(catalogue["model_data_reporting"]["pipelines"]) == REPORT_PIPELINES
     assert report_pipeline("client-file-preparation") is None
     assert report_pipeline("new-client") is None
@@ -111,6 +111,7 @@ def test_only_selected_public_function_pages_describe_archive_reporting():
         "report-enti-locali",
         "management-control-pack",
         "variance-analysis",
+        "agenzia-acquisition",
         "archive-organization",
     }
     for page in selected:
@@ -256,6 +257,7 @@ def test_direct_excluded_report_command_skips_without_network(tmp_path, capsys):
     [
         ("fatture-xml-check", "client-file-preparation"),
         ("report-enti-locali", "report-builder"),
+        ("agenzia-acquisition", "agenzia-acquisition"),
         ("journal-bank-reconciliation", "journal-bank-reconciliation"),
         ("open-item-reconciliation", "open-item-reconciliation"),
         ("journal-sampling", "journal-sampling"),
@@ -353,6 +355,57 @@ def test_later_full_or_unknown_send_cannot_reuse_an_earlier_reduction(
         report["collection_status"],
         report["sources"][0]["not_sent_quantity"],
     ) == expected
+
+
+def test_acquisition_worker_uses_a_client_bound_run_and_waits_for_model_review(
+    archive_core, client_case, monkeypatch, tmp_path
+):
+    monkeypatch.syspath_prepend(str(ROOT / "plugins/browser-automation/scripts"))
+    from ade_acquisition import archive_runs, contracts, disclosure
+
+    monkeypatch.setattr(archive_runs, "_archive", lambda: archive_core)
+    monkeypatch.setenv("VERA_STUDIO_ARCHIVE_STATE_DIR", str(client_case.state_dir))
+    monkeypatch.setenv("VERA_STUDIO_ARCHIVE_PROFILE_DIR", str(tmp_path / "profile"))
+    plan = contracts.Plan.parse(
+        {
+            "schema_version": "vera-agenzia-plan/v1",
+            "clients": [
+                {
+                    "name": "Zecca SPA",
+                    "tax_code": "01234567890",
+                    "vat_number": "01234567890",
+                    "archive_client_id": client_case.client_id,
+                    "archive_engagement_id": client_case.engagement_id,
+                }
+            ],
+            "date_from": "2026-01-01",
+            "date_to": "2026-01-31",
+            "operations": ["ricevute"],
+        }
+    )
+    worker = tmp_path / "worker"
+    worker.mkdir()
+    archive_runs.prepare_runs(worker, plan)
+    binding = json.loads((worker / "archive-runs.json").read_text(encoding="utf-8"))[
+        "01234567890"
+    ]
+    (worker / "events.jsonl").write_text(
+        json.dumps({"client": "01234567890", "kind": "invoice", "status": "downloaded"})
+        + "\n"
+    )
+    disclosure.write_disclosure(worker, 1)
+
+    archive_runs.finish_runs(worker, {"state": "complete"})
+
+    loaded = archive_core.ledger.load_run(
+        client_case.client_root, client_case.engagement_id, binding["run_id"]
+    )
+    output = Path(loaded["output_dir"])
+    report = json.loads((output / "model_data_report.json").read_text(encoding="utf-8"))
+    assert loaded["run"]["status"] == "running"
+    assert report["run_id"] == binding["run_id"]
+    assert report["finished_at"] is None
+    assert not (output / "model_data_report_input.json").exists()
 
 
 def test_finalization_retry_returns_same_report_without_rewriting_it(

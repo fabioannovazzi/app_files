@@ -59,6 +59,7 @@ def theme_package_resources(entries: dict[str, bytes], prefix: str) -> None:
     css_resources = {
         "modules/studio-archive/assets/archive.css",
         "ui/research-sources.css",
+        "modules/browser-automation/ui/agenzia.css",
         "modules/bilancio-xbrl-it/ui/workspace.css",
         "modules/treasury-forecast/assets/review.css",
     }
@@ -91,7 +92,12 @@ def theme_package_resources(entries: dict[str, bytes], prefix: str) -> None:
             ).encode()
             continue
         # Saved specialist cases verify their producer's files byte for byte.
-        if vera and relative.startswith("modules/"):
+        # Only Agenzia serves a component UI directly in the Vera MCP catalog.
+        if (
+            vera
+            and relative.startswith("modules/")
+            and relative != "modules/browser-automation/ui/agenzia.css"
+        ):
             continue
         is_widget = (
             relative.startswith("modules/")

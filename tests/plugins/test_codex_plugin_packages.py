@@ -1622,6 +1622,10 @@ def test_vera_bundle_contains_browser_discovery_capabilities() -> None:
         "references/process-lifecycle.md",
         "references/ordinary-use.md",
         "capabilities/gmail-search-export/capability.json",
+        "scripts/agenzia_acquire.py",
+        "scripts/ade_acquisition/engine.py",
+        "ui/agenzia.html",
+        "skills/agenzia-acquisition/SKILL.md",
         "capabilities/teamsystem-process/capability.json",
     ):
         assert f"{prefix}{relative_path}" in entries
@@ -1629,13 +1633,9 @@ def test_vera_bundle_contains_browser_discovery_capabilities() -> None:
             entries[f"{prefix}{relative_path}"]
             == (ROOT / "plugins" / "browser-automation" / relative_path).read_bytes()
         )
+    assert f"{prefix}mcp/server.cjs" in entries
     assert f"{prefix}scripts/capability_contract.py" not in entries
     for retired_path in (
-        "scripts/agenzia_acquire.py",
-        "scripts/ade_acquisition/engine.py",
-        "ui/agenzia.html",
-        "skills/agenzia-acquisition/SKILL.md",
-        "mcp/server.cjs",
         "scripts/agenzia_download.mjs",
         "scripts/agenzia_acquisition.mjs",
         "scripts/agenzia_artifacts.mjs",
@@ -3216,7 +3216,9 @@ def test_plugin_skills_preserve_output_policy_and_specialist_routing() -> None:
                     assert "skills/deep-research/SKILL.md" in skill_text
                     continue
                 assert "Read that module's" in normalized_skill_text
-                if skill_file.parent.name == "composizione-negoziata":
+                if skill_file.parent.name == "agenzia-acquisition":
+                    assert "root as the working directory" in normalized_skill_text
+                elif skill_file.parent.name == "composizione-negoziata":
                     assert "Use the module root for commands" in normalized_skill_text
                 else:
                     assert "plugin working directory" in normalized_skill_text
@@ -3247,6 +3249,23 @@ def test_plugin_skills_preserve_output_policy_and_specialist_routing() -> None:
             }:
                 assert "Read that component's" in normalized_skill_text
                 assert "working directory" in normalized_skill_text
+                continue
+            if (
+                plugin_root.name == "browser-automation"
+                and skill_file.parent.name == "agenzia-acquisition"
+            ):
+                # Dedicated acquisition uses its worker and report contract;
+                # it does not author or qualify a generic browser capability.
+                assert "agenzia_acquire.py" in normalized_skill_text
+                assert "outside source repositories" in normalized_skill_text
+                assert "selective-reporting contract" in normalized_skill_text
+                assert "model_data_worker_input.json" in normalized_skill_text
+                assert (
+                    "Archive creates any eligible comparison report"
+                    in normalized_skill_text
+                )
+                assert "riepilogo.xlsx" in normalized_skill_text
+                assert "ordinary report files remain available" in normalized_skill_text
                 continue
             if plugin_root.name == "fusione-guidata":
                 # P1 exports case history and workpapers through its own review contract.
@@ -4327,6 +4346,7 @@ def test_vera_page_scopes_market_specific_functions_without_a_separate_bucket() 
         "../previdenza-inps/index.html",
         "../registro-imprese-sari/index.html",
         "../lipe/index.html",
+        "../agenzia-acquisition/index.html",
     ):
         module = re.search(
             rf'<a class="module-row"[^>]+href="{re.escape(module_link)}"[^>]*>',

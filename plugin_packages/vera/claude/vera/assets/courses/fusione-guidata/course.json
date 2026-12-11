@@ -121,7 +121,7 @@
     },
     {
       "path": "modules/fusione-guidata/vendor/modules/selective_reporting.py",
-      "sha256": "b62977240e92125e2ce31caf4cf8e4c50cd3dd56efd89239fd9cc63709dc76ba"
+      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
     },
     {
       "path": "skills/mparanza-fusione-guidata/SKILL.md",
@@ -530,5 +530,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "051dc2329b159fc7719561fe21677cd7ac8a1e7c29b428bd41b1850ed955f3d7"
+  "canonical_course_sha256": "86803de07608440a845dbebe1a48343932941e43af3533d89612de90e9b5c97b"
 }

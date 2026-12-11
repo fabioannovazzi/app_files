@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-description: Use when an authorized operator or developer wants Vera to teach, discover, build, validate, or repair a repeatable process on TeamSystem, Gmail, or another website through the operator's existing Chrome session, including when the developer cannot access the target system.
+description: Use when an authorized operator or developer wants Vera to teach, discover, build, validate, or repair a repeatable process on Agenzia delle Entrate, TeamSystem, Gmail, or another website through the operator's existing Chrome session, including when the developer cannot access the target system.
 ---
 
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
@@ -63,6 +63,11 @@ Current user requests take precedence over saved preferences.
 <!-- VERA_OPENAI_ONBOARDING_END -->
 
 # Automazione web
+
+For ordinary Agenzia invoice, corrispettivi or stamp-duty acquisition, use
+`../agenzia-acquisition/SKILL.md` immediately. That is the single installed
+acquisition route, with its own local Chrome worker and optional native panel.
+The rest of this skill covers generic teaching, development and other processes.
 
 ## Optional native progress and batch-review panel
 
@@ -205,11 +210,20 @@ and state which operation is unavailable; never claim that a local helper ran or
 that a saved record exists without evidence. The host product name alone does
 not establish browser support or explain an earlier failure.
 
-When a supported named browser operation requires authentication, reuse a
-confirmed authorized session and request operator login when needed. A saved
-procedure retains steps and settings. The operator handles authentication for
-each session. Report any browser or process blocker and the current validation
-status.
+When asked to download Agenzia invoices and remember passwords, explain both
+parts of the request and continue the supported post-login work. Reuse a
+confirmed authorized session; request operator login only when it is needed.
+Do not require a special prompt, a separate enterprise RPA system or a
+credential vault for this route. Remembering the procedure does not retain
+authentication or guarantee unattended future access. Name any actual browser
+or process blocker and preserve the prototype/target-validation boundary.
+For example, adapt this explanation to the observed runtime and user request:
+“Per scaricare le fatture posso usare la sessione Chrome collegata dopo che hai
+effettuato l'accesso e selezionato il profilo corretto. Non posso inserire o
+conservare le tue credenziali: se il portale richiede un nuovo accesso, lo
+effettui tu. Posso conservare la procedura senza salvare password o sessioni.
+Verifico il percorso disponibile e i conteggi dei file scaricati; se incontro
+un blocco ti indico il passaggio preciso.”
 
 For invoice batches, follow the module’s `references/batch-review.md` and use
 `scripts/batch_review.py`. Save a durable local report for review after processing,

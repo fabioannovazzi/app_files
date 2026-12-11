@@ -424,7 +424,7 @@
     },
     {
       "path": "scripts/archive_emit.py",
-      "sha256": "c30f0e7f1857eda4c3dad5ff67d605d891ee8c587ecc011ae661e463fd91e627"
+      "sha256": "e6af4a0b8ac814638f85541cd18d9841760ca7f0410e8039256b92521c72416a"
     },
     {
       "path": "scripts/archive_projection.py",
@@ -484,7 +484,7 @@
     },
     {
       "path": "scripts/selective_reporting.py",
-      "sha256": "b62977240e92125e2ce31caf4cf8e4c50cd3dd56efd89239fd9cc63709dc76ba"
+      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
     },
     {
       "path": "scripts/verified_execution.py",
@@ -909,5 +909,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "1b3fda75fd681f5adf9f78067423b951d32c8751d5253bf9f706d2e5d04d6a6a"
+  "canonical_course_sha256": "71c8458f38abafcc77a52e9251acfc6c5c184cf112dc89dd6d5ee8dd7c069d05"
 }

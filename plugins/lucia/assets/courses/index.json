@@ -4,7 +4,7 @@
   "courses": {
     "apertura-pratica": {
       "path": "apertura-pratica/course.json",
-      "sha256": "0bf6944cca44f9b3acc4c79f5d6b983faaf18927b38d31c7187cc173e93c297c",
+      "sha256": "c18e954b4e683e96a36502376412108c7af460a8fab8540a04eeea25b117edce",
       "languages": [
         "it",
         "en",
@@ -60,7 +60,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "dee4f2339bd3ba2b6a6eb1bdf252c0a436e82273f8cc53bf08acbeeb0d587480",
+      "sha256": "bf42d54f99466c344a09308fe79a00560d12fd81f7e9220e0126f3ebb18c0c8e",
       "languages": [
         "it",
         "en",

@@ -269,9 +269,8 @@ const result = {{first, next}};
     ] == [row["input_id"] for row in expected]
     maintained = navigation_module().archive_module(ROOT / "plugins/studio-archive")
     assert result["first"]["workflow_choices"] == list(
-        maintained.ACTIVE_VERA_CLIENT_WORKFLOW_IDS
+        maintained.VERA_CLIENT_WORKFLOW_IDS
     )
-    assert "agenzia-acquisition" not in result["first"]["workflow_choices"]
     assert "apertura-pratica" not in result["first"]["workflow_choices"]
     assert "trasformazione" not in result["first"]["workflow_choices"]
     assert "sha256" not in json.dumps(result)
@@ -426,7 +425,7 @@ def test_native_new_lifecycle_tools_are_app_only_and_writes_require_signed_scope
 MAINTAINED_WORKFLOWS = (
     navigation_module()
     .archive_module(ROOT / "plugins/studio-archive")
-    .ACTIVE_VERA_CLIENT_WORKFLOW_IDS
+    .VERA_CLIENT_WORKFLOW_IDS
 )
 
 

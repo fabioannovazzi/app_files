@@ -1,0 +1,450 @@
+{
+  "schema": "mparanza.teaching_kit.v2",
+  "product": "vera",
+  "workflow": "agenzia-acquisition",
+  "revision": "2026-10-08.1",
+  "seconds": [
+    45,
+    60,
+    105,
+    75,
+    45,
+    60
+  ],
+  "supported_languages": [
+    "it"
+  ],
+  "language_basis": "workflow_output_contract",
+  "group": "workflow",
+  "parent_workflow": null,
+  "execution": {
+    "mode": "current_native_workflow",
+    "local_tutorial": true,
+    "route": "run_agenzia_synthetic_fixture_then_review_and_resume"
+  },
+  "sources": [
+    {
+      "path": "modules/browser-automation/assets/icon.svg",
+      "sha256": "de9b1ea1fb9dbd8e6dbaf4137c90cfe2299c6a4f8c7be4c6104d38a2573cc722"
+    },
+    {
+      "path": "modules/browser-automation/references/batch-review.md",
+      "sha256": "f4eea599d4535c24b3d029cf0c49e5e8726f3d2ae5f9b9fb76ea1f1f5a9b60b5"
+    },
+    {
+      "path": "modules/browser-automation/references/browser-session.md",
+      "sha256": "4eab21285e97a02bbec52ec09743fb1a34fe7df3abb1a773cb3eadcccd03a7f4"
+    },
+    {
+      "path": "modules/browser-automation/references/capability-contract.md",
+      "sha256": "e154f07e345161c3b633fb3a2602b09a6176448788c2b6c8805b469ac76873a4"
+    },
+    {
+      "path": "modules/browser-automation/references/development-request.md",
+      "sha256": "f706ff4543f8422f2a7ffce036d90cf4f08e4d0f65397e464149a6ef20cfbd1c"
+    },
+    {
+      "path": "modules/browser-automation/references/discovery-playbook.md",
+      "sha256": "55669e6494580890b652302914db9feb183afe37500e213ac78a289ff47e7abc"
+    },
+    {
+      "path": "modules/browser-automation/references/econs-review.md",
+      "sha256": "9557af440ba4597ac8756fbfe7522ed0cd7aac244f87489c2f5f6d8bcaaf51dc"
+    },
+    {
+      "path": "modules/browser-automation/references/ordinary-use.md",
+      "sha256": "aafc8899c8ddd0473a0b053c763c0520e3dd4298ed010b3cd0cd5e082a084244"
+    },
+    {
+      "path": "modules/browser-automation/references/passive-invoice-procedure.md",
+      "sha256": "e71fd7dbac1114790b92cbda60cea6e02189892399f75ba5209e978cc3dfb929"
+    },
+    {
+      "path": "modules/browser-automation/references/process-lifecycle.md",
+      "sha256": "09fbf8ae7c7c924f4b0af0586e240f805bde1b863ab130da880dbca319f5b5be"
+    },
+    {
+      "path": "modules/browser-automation/references/production-skills.md",
+      "sha256": "6b723c2fae1e36cc9f1bcd6671537b2ac1c3a4264f32accd865b4078cf1f8e60"
+    },
+    {
+      "path": "modules/browser-automation/references/teaching-checkpoint.md",
+      "sha256": "d8227739dcd5dce2fa1b074c3bf2f8cd0f06ef3593b94f140477ea3e73f10612"
+    },
+    {
+      "path": "modules/browser-automation/requirements.txt",
+      "sha256": "d36b6c93da07433088beef4ef02f6d34dc9eba2ee88baa91f88720f1ccaf9366"
+    },
+    {
+      "path": "modules/browser-automation/scripts/acceptance_fixture.py",
+      "sha256": "e24928b0a984ed45fc3acb08439d7a4451bfc8d57be043efb601215f9481d13a"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/__init__.py",
+      "sha256": "2f088d3f895341b4046bc36a2d00d40de67a048a437c64b499e0d0fecd0bd175"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/archive_runs.py",
+      "sha256": "5e7289cfa302709e5c8cb0ae40466a9ac0027f08cebe2eacecb387cadea2f5cb"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/artifacts.py",
+      "sha256": "f9f08166ee525811e599d92b8e4d24a1d9b8d4eb1975e451f94c8d621a457948"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/contracts.py",
+      "sha256": "3090bd59d7caec492c004b27a26303507c6802fd6bd6fb9e974c263f0d7fb9c3"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/disclosure.py",
+      "sha256": "955b68ac95415be8910dada0a85534b98d1571a1917bcae2e708d77e6106c9fd"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/engine.py",
+      "sha256": "dbb3801bf804a5a0131f34bfc53819fcbe60b14a238625d64ca8b8ccce31ef7b"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/portal.py",
+      "sha256": "4412a39406d8317a44b738d870f66ffa3c9b7df26ab951ff344191e0b381b234"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/reports.py",
+      "sha256": "45050ec3b742aaa77330ecc0630e5ba32974da653d7d6c23e2246d70c634d140"
+    },
+    {
+      "path": "modules/browser-automation/scripts/ade_acquisition/storage.py",
+      "sha256": "19eb39ea6ee354b9bb71088fd7cff014d87c1e829399654e15de9d5292bbf662"
+    },
+    {
+      "path": "modules/browser-automation/scripts/agenzia_acquire.py",
+      "sha256": "598006c0632fa54a1e7c755921a9087dc4029d902e976ab57255833277d50d2a"
+    },
+    {
+      "path": "modules/browser-automation/scripts/agenzia_demo.py",
+      "sha256": "954a7032c1fd272c45cc9bf620ab2db25050e5adaa3cb034089b94ddc03d4e6c"
+    },
+    {
+      "path": "modules/browser-automation/scripts/agenzia_runtime.py",
+      "sha256": "a7fe4232516a21f988030f89311464876d7b30081f3eaa65c3c6119c917060cb"
+    },
+    {
+      "path": "modules/browser-automation/scripts/agenzia_ui.py",
+      "sha256": "46dcaf9e09aab642eb72c89419018eff05776ef9c354615b7adbe5bf4528cf16"
+    },
+    {
+      "path": "modules/browser-automation/scripts/batch_review.py",
+      "sha256": "1f1e348b1cdcbd2c0a56f67d74e27c527ada36c0b053f09c0c04fe9e42feb56e"
+    },
+    {
+      "path": "modules/browser-automation/scripts/browser_session.mjs",
+      "sha256": "a919c4b3dc43236352fb4dc0783eba39ea26f6f877828acf3ca8130994fdc5fd"
+    },
+    {
+      "path": "modules/browser-automation/scripts/capability_pipeline.py",
+      "sha256": "13906be8a42923dacb0e501434bc86e0d9fe81a902fb0b2c974fe110656f855a"
+    },
+    {
+      "path": "modules/browser-automation/scripts/capability_runtime.mjs",
+      "sha256": "fe3052420fd1795f6f834a0928f7c7c6bf51478fb87acbe5896b4ecf67314a11"
+    },
+    {
+      "path": "modules/browser-automation/scripts/check_dependencies.py",
+      "sha256": "6d61daf36ee61458017a312ce5748a9a22f9f3ff2fcc6569873eddc457523e6e"
+    },
+    {
+      "path": "modules/browser-automation/scripts/check_installation.py",
+      "sha256": "afb3811e14eb61b533d2faa39665d37152d71d400285c06ce3de3c0074b8a20d"
+    },
+    {
+      "path": "modules/browser-automation/scripts/development_request.py",
+      "sha256": "c7dbbe2e707b9b0892e3ad6fcb2c514461c296776268e79e83d5095b1f6dc418"
+    },
+    {
+      "path": "modules/browser-automation/scripts/discovery_pack.py",
+      "sha256": "14060a623ec3b8a211379747d397084fb6a7fe938c9b40a30469f78acadc3544"
+    },
+    {
+      "path": "modules/browser-automation/scripts/discovery_runtime.mjs",
+      "sha256": "d0b57d2c373943f583e8e2c18ed3b77e8a9c784b3831efa3aca73e26c7c40c09"
+    },
+    {
+      "path": "modules/browser-automation/scripts/download_directory.mjs",
+      "sha256": "e515c5c8985f861ed063c14de40aa8868cb0c1e6073338415ec16b305cd37f47"
+    },
+    {
+      "path": "modules/browser-automation/scripts/econs_processing.mjs",
+      "sha256": "31be0484088ed09a706c7aa202cf3d32847fc2b750aaa91275ce9040fd2a66dc"
+    },
+    {
+      "path": "modules/browser-automation/scripts/econs_review.mjs",
+      "sha256": "e52f40404a353a9140b89d88bce0067cf0eb7a558e062e3ba7bfb52a234eb451"
+    },
+    {
+      "path": "modules/browser-automation/scripts/econs_setup.mjs",
+      "sha256": "05b2aad66eecd71a620814bb907a5326fb068de014ef8acf6f53efca1179104a"
+    },
+    {
+      "path": "modules/browser-automation/scripts/process_lifecycle.py",
+      "sha256": "49483cbeaf4a00bf78c132e3de2131e7be82fd208f870240bbf421dc833e08c3"
+    },
+    {
+      "path": "modules/browser-automation/scripts/process_runtime.mjs",
+      "sha256": "eb3185effa0f068676f2c15bf13cd86a9ec18192dbebe6c88724c70258b57553"
+    },
+    {
+      "path": "modules/browser-automation/scripts/process_skills.py",
+      "sha256": "b7465fd97cef25824b186e16a4930c1da3feb919739a1c405be7ce34bfa604cd"
+    },
+    {
+      "path": "modules/browser-automation/scripts/teaching_checkpoint.py",
+      "sha256": "25d266b4e1162b6df2e0e9e0e6f91fe63355d5f205d872f7002b018246ecf0da"
+    },
+    {
+      "path": "modules/browser-automation/skills/mparanza-agenzia-acquisition/SKILL.md",
+      "sha256": "a9d3353f092eedef35f405fd836bf680ff3f9640794c8c315093f7a66dc89a49"
+    },
+    {
+      "path": "skills/mparanza-agenzia-acquisition/SKILL.md",
+      "sha256": "01afe318d91ffeacdffb3e0fcc22665a3988f470a80d820c81db996702338b4e"
+    },
+    {
+      "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
+      "sha256": "7a746746eeb60e6fc14ede77fc28de991627f84cc541d986ba9ebed576381621"
+    },
+    {
+      "path": "vendor/modules/__init__.py",
+      "sha256": "b9c828953825fd2b27182d6fe360dfd49ebc9b5e846d4b0d969af3e2829465ae"
+    },
+    {
+      "path": "vendor/modules/deal_redux/references/evidence-and-rounds.md",
+      "sha256": "6ed97181243763f3f88a6d4d585067e6f1d874ea9d440cf5e16d99ca4b1115e9"
+    },
+    {
+      "path": "vendor/modules/deal_redux/references/upstream/LICENSE",
+      "sha256": "6e7c22106722c151ffc66d0faf2035155eca1ad91931f5679c6773891c08deef"
+    },
+    {
+      "path": "vendor/modules/deal_redux/references/upstream/PROVENANCE.json",
+      "sha256": "1bb874b6862a115a43760881590a2e410d5d05d3318d3c78f3179c455a158ca3"
+    },
+    {
+      "path": "vendor/modules/deal_redux/references/upstream/deal-redux.md",
+      "sha256": "48cecba868448e30ee0f94143fc00bb0358f3f72ae724e98bdda2213cec82a83"
+    },
+    {
+      "path": "vendor/modules/deal_redux/workflow.md",
+      "sha256": "9dee4dd1def980f5f6aaf4a723b45303fbed219a0f822402461b4673c1e252da"
+    },
+    {
+      "path": "vendor/modules/italian_tax_litigation/references/evidence-and-progress.md",
+      "sha256": "0b941aef92587896ad19b28e6ab879da75d426f7c69493978e90aae9bbc465ba"
+    },
+    {
+      "path": "vendor/modules/italian_tax_litigation/references/fonti.md",
+      "sha256": "cbcef6ab5d3ef0d2e17d07268328b34aad8e7dd23c79ca5d5b0bb94ebb3777b2"
+    },
+    {
+      "path": "vendor/modules/italian_tax_litigation/references/procedura-italiana.md",
+      "sha256": "8942876ee32bce255abde67f69ae554dfc0f87150144455b186269d88097a9b3"
+    },
+    {
+      "path": "vendor/modules/italian_tax_litigation/references/termini-e-ripresa.md",
+      "sha256": "d516f27688c5c882c660869db669ffbd1419dc762c1804fd49d8b29a937598e3"
+    },
+    {
+      "path": "vendor/modules/italian_tax_litigation/workflow.md",
+      "sha256": "9e32947e8840f2186e2011b4aae957e0eeb13b81a42004f279b16ccd6b4e3de1"
+    },
+    {
+      "path": "vendor/modules/reporting_table.py",
+      "sha256": "99b687b83f4ce62fb2a33c875cf5740edb0854e9a7b094f1c314b1b6198adc1e"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_documents.py",
+      "sha256": "3c2b4d6592521987f8561f9ae39a1b0aa1c96df140059c21a71e36b866036bab"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_documents_labels.json",
+      "sha256": "29c9732318b0c8de6b6bce48c644b260b920fdbfd2cfaf33f4272a39508c363e"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_documents_review.schema.json",
+      "sha256": "4dca15c02f9ca12d010e4ddbc0bfc9b7e786ddee51987b86a39f9b1bb635e268"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_docx.py",
+      "sha256": "f64755119c0d07e1630dc7718f179b6e0bb78aaa4155c1f18752bd6692f50fbf"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_matter.py",
+      "sha256": "fcc4adf915968c442766899a5c8814cfe7a89f66445e12e9f1423ce8e01ed6ac"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_matter.schema.json",
+      "sha256": "da7a79b9aae748d725c3d04d69efb299d0ed10bff2e9ea429288a8d18854906d"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_matter_labels.json",
+      "sha256": "d9e3582c83ef6088388303b566d76a512b25b67fd553b0e35ff9109de006fd13"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_negotiation.py",
+      "sha256": "3caf6f3780c5bd70ac4c8e823b63c7ec3f7fd41908f350b3dd653cedeba3a382"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_negotiation.schema.json",
+      "sha256": "88798afc9f34aa384874ca7dc3d541aa52141c635f2899dbdaa2b860c797451c"
+    },
+    {
+      "path": "vendor/modules/scripts/legal_negotiation_labels.json",
+      "sha256": "326273e606a171ae7593cef069467b13f273c60e3ecf1349775bf332611748cb"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/__init__.py",
+      "sha256": "e7c525a93ec80ec01a6134527f33a17d07f61cccafd90b33d26bdb96d8e1281f"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/archive_paths.py",
+      "sha256": "3d3ddaa178b4f3d9ad161b0d7e40ec9b63046587fcccf700e457d0d3763f8d9d"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/contracts.py",
+      "sha256": "9cda8061660295024cb43fc2072ad085fa06e749186fc100e0037184b9686a78"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/decisions.py",
+      "sha256": "28b62f4932997aa50d4d5b099383823096c203a035f1fdbb94ec97b0ce7fe63b"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/envelope.py",
+      "sha256": "80f9b005b190a2607ab3a12ad9c508174c8de100d7b9752f87644c62db070358"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/jurisdiction.py",
+      "sha256": "b7a04292ca9abe78c3871c03ea889bf543005fe0bec67a9c08005fe4204eb640"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/money.py",
+      "sha256": "a2064acd368ae921fc37156e88711ed9afef4c7b8de7a374be552fa644a52431"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/recovery.py",
+      "sha256": "14546e7b1dd7ed2edb9e3d59ec878bc38fc110fcfae94be073692dc9fa6c4d50"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/relationships.py",
+      "sha256": "bfadd997d33e764f414e55d967933a7745ba0a9032df21addf8fed076400a085"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/review_output_transaction.cjs",
+      "sha256": "68910cc0c3e4134bae53a8d7882a46abc99942b3e8c5891ec304712ffb477cff"
+    },
+    {
+      "path": "vendor/modules/vera_assurance/serialization.py",
+      "sha256": "ac29b40b0f044acf00e234f6b3dd20cbda8f69bce3a63b15bb80e4db092652c3"
+    },
+    {
+      "path": "vendor/modules/vera_financial_analysis/__init__.py",
+      "sha256": "930c35bf9761173daabfd1c7ac4ae1eec45f396017afc4b9a4be69fc846453db"
+    },
+    {
+      "path": "vendor/modules/vera_financial_analysis/contracts.py",
+      "sha256": "b65320b6021f2a5a3412123d8cd30d6d6665b4faf83bcf65f80b9e75d6e2e727"
+    },
+    {
+      "path": "vendor/modules/vera_financial_analysis/fdd.py",
+      "sha256": "897b9c0753b5dad27ef8f1585045ce9d80de8789d48dcd2b82e62dfda5cd41c9"
+    },
+    {
+      "path": "vendor/modules/vera_financial_analysis/registry.py",
+      "sha256": "fc8a49d6bb38e2b41bcade743ffb38377718c55f26d0966b3e7a29a931d94a90"
+    },
+    {
+      "path": "vendor/modules/vera_journal_pdf/__init__.py",
+      "sha256": "a87cbdc034f60aac5b4c3d0d4fac9023b4f5d85d0bc061112346bf0825c01b0c"
+    },
+    {
+      "path": "vendor/modules/vera_journal_pdf/adapter.py",
+      "sha256": "05cb587d2d4bca8478ac602dd63d7da296bc3e67be9e6dfceee3fc2ad0fb8c25"
+    },
+    {
+      "path": "vendor/modules/vera_journal_pdf/bank.py",
+      "sha256": "9fa5860973928674678369ad3e4a4ab32377e727d83dbf546d2c24ba4318a43d"
+    },
+    {
+      "path": "vendor/modules/vera_journal_pdf/recovery.py",
+      "sha256": "9abdaad96cc5a2fb76bf4d0810128bb2f9c460738301a5ebe2d8b0f2e27d7d58"
+    },
+    {
+      "path": "vendor/modules/vera_journal_pdf/rules.py",
+      "sha256": "71ca43916c174963ff5eb35c235fbfee9851b5caed4518a31fc6dbf88f82c84e"
+    },
+    {
+      "path": "vendor/modules/vera_ocr/__init__.py",
+      "sha256": "205ebcafba5262fb349e63f45781f932a24e3d12971382139c22ba8b1b102742"
+    }
+  ],
+  "files": [
+    {
+      "path": "files/input/task-it.md",
+      "sha256": "01447abed7a0d844f6b7fd904296d49e2949741b5a93ec60887e2984c7caa042",
+      "languages": [
+        "it"
+      ],
+      "role": "source"
+    },
+    {
+      "path": "files/input/demo.json",
+      "sha256": "388ae72d5e96a8f24b962b42760241d7d9d448c516c69c095ca92c402ecbc2a8",
+      "languages": [
+        "it"
+      ],
+      "role": "source"
+    },
+    {
+      "path": "files/practice/practice-it.md",
+      "sha256": "cd6aa433cea3964a3f6bf5f54c6f5c743bafaa0b361a4b8c53674167c67bdcf0",
+      "languages": [
+        "it"
+      ],
+      "role": "practice"
+    },
+    {
+      "path": "files/practice/practice.json",
+      "sha256": "09e5a0ddaf2e2cd0723c32214bb3b01b3cb44bc798ddb63eb9117f262c970351",
+      "languages": [
+        "it"
+      ],
+      "role": "practice"
+    }
+  ],
+  "locales": {
+    "it": {
+      "title": "Acquisire fatture, corrispettivi e bolli con Vera",
+      "goal": "Preparare un’acquisizione per clienti e periodo, leggere originali ed eccezioni, riprendere un lavoro e distinguere i bolli rilevati dai residui da versare.",
+      "scenario": "Per il cliente fittizio Ditta Esempio devi raccogliere due fatture ricevute, gli invii dei corrispettivi e i bolli del primo trimestre. Nella prima prova un originale non è disponibile. Nella seconda lo recuperi e riconosci i file già verificati.",
+      "scope": "Il corso esegue il vero motore locale con una sorgente didattica dichiarata, senza collegarsi all’Agenzia, aprire un conto o usare credenziali. Non dimostra il funzionamento su un’utenza AdE reale. Il pannello nativo del lavoro reale è facoltativo; la lezione usa i medesimi file di risultato.",
+      "inputs": "Apri task-it.md e demo.json. Contengono soltanto un cliente e dati fittizi. Vera esegue la dimostrazione nella cartella locale della lezione. Per l’esercizio successivo sono forniti practice-it.md e practice.json.",
+      "request": "Vera, insegnami ad acquisire le fatture, i corrispettivi e i bolli con questo esempio locale. Mostrami gli originali, le parti incomplete e come riprendere senza duplicare i file già verificati.",
+      "steps": [
+        "Leggi insieme a Vera cliente, periodo e operazioni di demo.json. Chiedile di eseguire la dimostrazione fornita nella cartella della lezione. Nel lavoro reale completi personalmente l’accesso in Chrome; questa prova non effettua alcun accesso al portale.",
+        "Apri il riepilogo Excel e il report HTML prodotti. Il risultato è parziale: una fattura è stata acquisita e una non è disponibile. Controlla il registro CSV e l’originale XML. Nei corrispettivi trova la riga priva di importo: resta segnalata e non viene sostituita con zero.",
+        "Leggi il foglio dei bolli: 24 euro è l’importo del portale fittizio e 12 euro sono già stati versati nello scenario. Non accettare 24 euro come residuo. Per un prospetto F24 occorre la tua revisione esplicita di residuo e scadenza; il corso non dispone pagamenti. Leggi il rapporto sui dati al modello e distingui elaborazione locale e letture effettive in chat."
+      ],
+      "deliverables": [
+        "Originale XML, registro fatture CSV e report HTML effettivamente generati dal motore.",
+        "Excel con ambiti, fatture, invii, totali e bolli; segnalazioni e rapporto dati, senza pagamenti o invii."
+      ],
+      "review": "Il primo risultato deve restare parziale: un download fallito non è un originale. Nei corrispettivi un importo assente non vale zero. Il totale dei bolli non stabilisce il debito residuo. Chiedi a Vera di indicare esattamente i file che ha letto nel corso.",
+      "checkpoints": [
+        "Indica il documento mancante e mostra il file originale effettivamente presente.",
+        "Spiega perché il bollo di 24 euro non autorizza un F24 da 24 euro e quali valori devi riesaminare."
+      ],
+      "practice": "Leggi practice-it.md. Esegui prima demo.json e poi practice.json nella stessa cartella acquisizione, conservando la prima esecuzione. Nella pratica la seconda fattura diventa disponibile e il corrispettivo viene completato. Apri i nuovi risultati: devono mostrare un originale nuovo e uno già presente e verificato, con due esecuzioni distinte.",
+      "success": "Sai leggere una parte incompleta senza dichiararla conclusa, riprendere il periodo con verifica dei file e riconoscere i dati che richiedono riesame professionale.",
+      "repeat": "Per il lavoro reale indica a Vera elenco clienti, periodo, operazioni, modalità di delega e destinazione. Completa l’accesso nel Chrome locale quando richiesto. Nel pannello nativo, se disponibile, controlla piano, avanzamento, eccezioni e file; altrimenti chiedi gli stessi risultati in chat. Dopo un’interruzione chiedi la ripresa dello stesso periodo."
+    }
+  },
+  "host": "cowork-written-single-conversation",
+  "canonical_course_sha256": "80c5223b989c4bc0a13419f0f24ab4ca33e440e494bbb0e21f8d1492318ffd8d"
+}

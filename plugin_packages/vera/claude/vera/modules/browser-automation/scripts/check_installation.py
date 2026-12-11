@@ -18,6 +18,14 @@ SUPPORTED_PLUGIN_NAMES = {"browser-automation", "vera"}
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 REQUIRED_COMPONENT_PATHS = (
     "requirements.txt",
+    "requirements-agenzia.txt",
+    "scripts/agenzia_acquire.py",
+    "scripts/agenzia_runtime.py",
+    "scripts/agenzia_ui.py",
+    "scripts/ade_acquisition/engine.py",
+    "mcp/server.cjs",
+    "ui/agenzia.html",
+    "skills/mparanza-agenzia-acquisition/SKILL.md",
     "scripts/acceptance_fixture.py",
     "scripts/check_dependencies.py",
     "scripts/capability_pipeline.py",

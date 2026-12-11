@@ -145,7 +145,7 @@
     {
       "path": "modules/fusione-guidata/vendor/modules/selective_reporting.py",
       "repository_path": "plugins/vera/scripts/selective_reporting.py",
-      "sha256": "b62977240e92125e2ce31caf4cf8e4c50cd3dd56efd89239fd9cc63709dc76ba"
+      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
     },
     {
       "path": "skills/fusione-guidata/SKILL.md",

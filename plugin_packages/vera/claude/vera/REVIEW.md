@@ -12,6 +12,7 @@ Client documents, professional output and unreviewed logs are not reporting inpu
 Privacy policy: https://mparanza.com/privacy.
 
 - `vera`: Advertise all individual Vera tools and panel resources from the packaged catalogue. Start only the local specialist needed for a call; retain used specialists for the chat connection. The service owners below keep their existing data boundaries.
+- `agenziaAcquisition`: Review and run user-authorized browser acquisition tasks.
 - `archiveOrganizationWidgets`: Review client-folder organization plans and decisions.
 - `bilancioXbrlIt`: Prepare and review OIC accounts and XBRL workpapers.
 - `checkEntriesWidgets`: Review sampled journal entries against supporting documents.
@@ -59,6 +60,7 @@ The Python installer (`scripts/_python_bootstrap.py`) gives `uv` only an allowli
 - `mcp/workspace.cjs`: Base64-embeds Instrument Sans Regular in widget CSS @font-face.
 - `mcp/studio-work-panel.cjs`: Base64-embeds Instrument Sans Regular in panel CSS @font-face.
 - `modules/bilancio-xbrl-it/mcp/native-workspace.cjs`: Base64-embeds Instrument Sans Regular in widget CSS @font-face.
+- `modules/browser-automation/mcp/server.cjs`: Base64-embeds Instrument Sans Regular/SemiBold in browser-review CSS @font-face.
 - `scripts/research-sources.cjs`: Base64-embeds Instrument Sans Regular in research-choice CSS @font-face.
 - `scripts/native_studio_work.py`: Hashes the Regular TTF as part of panel scope/version identity.
 - `execution-files.json`: Records font SHA-256 hashes for package integrity, not execution.
@@ -70,7 +72,7 @@ The Python installer (`scripts/_python_bootstrap.py`) gives `uv` only an allowli
 Fonts are typography data; none of these references executes a font as code.
 
 ## Package size
-The package contains 53 top-level workflow/router skills and their
+The package contains 54 top-level workflow/router skills and their
 supporting methods, helpers and document/widget assets. This accounts for its
 size; a scanner timeout does not establish that validation completed.
 

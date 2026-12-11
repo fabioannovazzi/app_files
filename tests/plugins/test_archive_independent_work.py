@@ -18,9 +18,7 @@ SHARED_MODULES = ROOT / "plugins/_shared/vendor/modules"
 if str(SHARED_MODULES) not in sys.path:
     sys.path.insert(0, str(SHARED_MODULES))
 
-from tests.plugins.test_vera_client_workflow_filesystem import (  # noqa: E402
-    ACTIVE_CLIENT_WORKFLOW_IDS,
-)
+from vera_assurance import VERA_CLIENT_WORKFLOW_IDS  # noqa: E402
 
 
 @pytest.mark.parametrize("command_index", [0, 1, 2])
@@ -86,7 +84,7 @@ def prepare(work, tmp_path, workflow="financial-analysis", **options):
     )
 
 
-@pytest.mark.parametrize("workflow", ACTIVE_CLIENT_WORKFLOW_IDS)
+@pytest.mark.parametrize("workflow", VERA_CLIENT_WORKFLOW_IDS)
 def test_work_starts_without_archive_and_passes_ordinary_engine_contract(
     work, tmp_path, workflow
 ):
@@ -282,7 +280,7 @@ def test_unavailable_identity_metadata_does_not_invent_identity_or_block_deliver
     assert result["run"]["run_id"] == prepared["run"]["run_id"]
 
 
-@pytest.mark.parametrize("workflow", ACTIVE_CLIENT_WORKFLOW_IDS)
+@pytest.mark.parametrize("workflow", VERA_CLIENT_WORKFLOW_IDS)
 @pytest.mark.parametrize("failure_at", ["finalize", "complete", "status_record"])
 def test_saved_result_is_delivered_when_optional_closure_fails(
     work, tmp_path, monkeypatch, failure_at, workflow
@@ -603,7 +601,7 @@ def test_retry_preserves_interrupted_copy_and_completes_without_rerunning(
     assert len(list(target.rglob("run.json"))) == 1
 
 
-@pytest.mark.parametrize("workflow", ACTIVE_CLIENT_WORKFLOW_IDS)
+@pytest.mark.parametrize("workflow", VERA_CLIENT_WORKFLOW_IDS)
 @pytest.mark.parametrize("failure", [BlockingIOError, PermissionError])
 def test_saved_result_delivery_does_not_require_a_writable_bookkeeping_lock(
     work, tmp_path, monkeypatch, workflow, failure

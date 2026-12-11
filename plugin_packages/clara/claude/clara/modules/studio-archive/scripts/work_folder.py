@@ -34,8 +34,8 @@ def _imports() -> None:
 _imports()
 
 import client_ledger as ledger  # noqa: E402
-from archive_core import ACTIVE_VERA_CLIENT_WORKFLOW_IDS
 from vera_assurance import (  # noqa: E402
+    VERA_CLIENT_WORKFLOW_IDS,
     load_client_engagement_context_file,
 )
 from vera_assurance.serialization import (  # noqa: E402
@@ -163,7 +163,7 @@ def prepare_work(
     A changed request needs a different working folder; exact retries resume.
     """
     root = _root(destination)
-    if workflow_id not in ACTIVE_VERA_CLIENT_WORKFLOW_IDS or not sources:
+    if workflow_id not in VERA_CLIENT_WORKFLOW_IDS or not sources:
         raise ValueError("Select a supported workflow and its actual input files")
     if not label.strip() or not purpose.strip():
         raise ValueError("Describe the requested work")

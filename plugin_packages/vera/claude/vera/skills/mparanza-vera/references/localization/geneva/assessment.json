@@ -246,7 +246,7 @@
     "scope": "Canonical version only; all skill entrypoint hashes and existing jurisdiction judgments unchanged. No new jurisdiction acceptance.",
     "version": "0.1.520"
   },
-  "catalogue_fingerprint": "94be9f67a4f946c6d2d50771814dc1733c7d26ec7078662fcaa082aba048de1d",
+  "catalogue_fingerprint": "8e6cb826a2ab6d5cb7b4f7b27535c585c56825c6828698e65020e77409c6c980",
   "catalogue_update": {
     "date": "2026-09-30",
     "scope": "Integrated upstream main f09267a16fc906f813de80675b2b8328f33c979d including the synthetic-only transformation prototype and assetti construction source. Existing Geneva dispositions and evidence limits are retained; business-valuation and transformation remain Unresolved. This is catalogue coverage, not new Swiss professional qualification.",
@@ -1170,6 +1170,27 @@
         "registry"
       ],
       "verification": "Repository source inspected; synthetic/regression evidence recorded in the release validation. No real Geneva client acceptance."
+    },
+    {
+      "acceptance_example": "A Geneva domestic request is not routed into Italian AdE merely because the explanation is in French.",
+      "adaptation_layers": [
+        "source system",
+        "tax identifiers",
+        "quarterly stamp-duty evidence"
+      ],
+      "common_work": "Retrieve original invoices and portal summaries for review and later accounting import.",
+      "disposition": "Unresolved",
+      "function_id": "agenzia-acquisition",
+      "geneva_application": "No domestic Swiss source is implemented by this AdE-specific operation; cross-border use requires an evidenced Italian mandate.",
+      "implementation_status": "italian_source_only",
+      "name": "Agenzia delle Entrate acquisition",
+      "required_change": "Assess an applicable Swiss source before proposing any adapter. The current worker uses fixed Italian Agenzia endpoints, Italian CF/P.IVA and bolli evidence.",
+      "role": "function",
+      "sources": [
+        "plugins/browser-automation/scripts/ade_acquisition/portal.py",
+        "plugins/browser-automation/skills/agenzia-acquisition/SKILL.md"
+      ],
+      "verification": "Italian acquisition source and synthetic tests inspected. No Swiss source, real Geneva case or live AdE acceptance established."
     },
     {
       "acceptance_example": "A reviewed in-scope case and an out-of-scope mandate produce different applicability conclusions with sources; ownership inconsistencies remain review items, not automatic suspicions.",

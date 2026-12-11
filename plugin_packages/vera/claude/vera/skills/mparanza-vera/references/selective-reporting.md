@@ -28,6 +28,7 @@ The fixed scope is the `model_data_reporting.pipelines` list in
 - `report-enti-locali`
 - `management-control-pack`
 - `variance-analysis`
+- `agenzia-acquisition`
 - `archive-organization`
 
 There is one report boundary per Studio Archive run, never per chat or inferred
@@ -115,6 +116,11 @@ and New Client runs are excluded. Use `report-enti-locali` for that report prese
 its engine remains `report-builder`. The existing component identities
 `check-entries`, `passive-invoice-audit`, and `report-builder` map respectively to
 Vouching, Purchase Invoice Review and Financial Report Builder.
+
+For Agenzia acquisition, bind each selected client's acquisition to its Archive
+engagement before the worker starts. The acquisition plan is its initial input;
+downloaded documents are outputs. Preserve each client/run identity when importing
+those documents. A batch spanning clients has one bound run per client.
 
 Reports already saved can still be shown and validated, including historical
 reports outside the new scope. Do not rewrite their bytes or signatures. On a
