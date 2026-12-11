@@ -103,7 +103,13 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                 "title": "Vera reports on selected Studio Archive workflows.",
                 "paragraphs": [
                     (
-                        "Only 13 selected Vera pipelines produce this comparison report; their function pages identify them. Studio Archive records the start and finish of each run and generates the report at finalization from recorded execution evidence for each model-visible phase. The report compares the countable source population, local processing and model-visible data, and saves JSON and Markdown files in that run. Missing measurements make the report unavailable. If all data reaches the model or no measurable local remainder exists, there is no comparison report. A chat or another pipeline does not trigger one."
+                        "Only 13 selected Vera pipelines produce this comparison report; their function "
+                        "pages identify them. Studio Archive records the start and finish of each run "
+                        "and generates the report at finalization from recorded execution evidence for "
+                        "each model-visible phase. The report compares the countable source population, "
+                        "local processing and model-visible data, and saves JSON and Markdown files in "
+                        "that run. The report includes full model exposure and identifies missing "
+                        "measurements as unknown."
                     ),
                     (
                         "A possible narrower code path appears only when evidence from "
@@ -115,32 +121,25 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                         " not prove provider-side delivery."
                     ),
                     (
-                        "The receipt-enabled Vera report command automatically sends "
-                        "Mparanza four fields: schema version, random receipt ID, Vera "
-                        "version and SHA-256 digest of the local report. Mparanza adds "
-                        "its server time and Ed25519 signature and retains those proof "
-                        "fields without the report, client data, filenames, source "
-                        "content, or source-document hashes. The resulting HTML can be "
-                        "sent to a customer, printed as PDF, and checked on the public "
-                        "verification page. This proves existence, server time, and "
-                        "report integrity only; it does not independently prove who "
-                        "submitted the digest. If the receipt service is unavailable, the"
-                        " work and local report remain complete and the request stays "
-                        "pending for retry."
+                        "For selected Archive workflows Vera automatically submits the schema version "
+                        "(3), product, receipt ID, plugin version, SHA-256 of the report, installation "
+                        "ID, Archive run ID and report revision. Installation credentials authenticate "
+                        "the request. Mparanza signs the proof without the report, client data, "
+                        "filenames, prompts or model output. The proof links the digest to that "
+                        "installation, run and revision. If the service is unavailable the request "
+                        "remains pending for retry."
                     ),
                     (
-                        "Reading an existing report, the generic local Studio Archive "
-                        "report helper and the explicitly local onboarding path do not "
-                        "request a server receipt. The receipt service operates in "
-                        "Finland, EU, and retains signed proof without automatic expiry. "
-                        "IP addresses are not stored in the receipt database: the "
-                        "endpoint uses them for rate limiting, and access logs record "
-                        "them separately. Nginx keeps 14 daily archives plus the current "
-                        "file; no fixed maximum retention has been identified for the "
-                        "Uvicorn application log, which the operational script overwrites"
-                        " on restart. To be implemented: a 14-day retention limit with "
-                        "automatic deletion of technical logs. Signed receipts are "
-                        "excluded from this deletion."
+                        "Reading an existing report, the generic local Studio Archive report helper and "
+                        "the explicitly local onboarding path do not request a server receipt. The "
+                        "receipt service operates in Finland, EU, and retains signed proof without "
+                        "automatic expiry. IP addresses are not stored in the receipt database: the "
+                        "endpoint uses them for rate limiting, and access logs record them separately. "
+                        "Nginx keeps 14 daily archives plus the current file. Uvicorn writes to the "
+                        "system journal. Restarting the application does not clear that journal. A "
+                        "14-day application-log limit has not been verified. To be implemented: a "
+                        "14-day retention limit with automatic deletion of technical logs. Signed "
+                        "receipts are excluded from this deletion."
                     ),
                     (
                         "The SHA-256 hash is a 64-character fingerprint calculated "
@@ -173,15 +172,16 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Anonymous usage and satisfaction monitoring",
+                "title": "Workflow usage and optional feedback",
                 "paragraphs": [
                     (
-                        "Vera automatically records which processes are used and their "
-                        "observed outcome: started, completed, failed or cancelled. A run "
-                        "with no observed outcome remains unknown. A random installation "
-                        "identifier, without a named account, also allows repeat usage to be "
-                        "measured. Records include the process, host application, Vera "
-                        "version and event timestamps."
+                        "Vera saves workflow events locally. Sending usage statistics to Mparanza "
+                        "requires an explicit opt-in for this product on this installation. No answer "
+                        "or a refusal keeps delivery off. You can ask Vera to change the choice. "
+                        "Enabling it can send previously queued events. Events include the workflow, "
+                        "outcome, timestamps, app and version, and technical identifiers linking "
+                        "activity to an installation and device. This choice concerns usage statistics; "
+                        "fault recovery and signed receipts have separate delivery paths."
                     ),
                     (
                         "Users can rate the result from 1 to 5 stars and add an optional "
@@ -339,7 +339,14 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                 "title": "Vera produce il report per processi selezionati in Studio Archive.",
                 "paragraphs": [
                     (
-                        "Solo 13 processi selezionati di Vera producono questo report di confronto; le rispettive pagine lo indicano. Studio Archive registra inizio e fine di ogni esecuzione e genera il report alla finalizzazione dalle evidenze registrate per le fasi visibili al modello. Il confronto riguarda la popolazione di origine misurabile, i dati elaborati localmente e quelli visibili al modello; conserva un report JSON e una versione Markdown nella stessa esecuzione. Se le misure mancano, il report non è disponibile. Se tutti i dati arrivano al modello o non resta una quota locale misurabile, non viene generato il confronto. Una chat o un altro processo non lo attivano."
+                        "Solo 13 processi selezionati di Vera producono questo report di confronto; le "
+                        "rispettive pagine lo indicano. Studio Archive registra inizio e fine di ogni "
+                        "esecuzione e genera il report alla finalizzazione dalle evidenze registrate "
+                        "per le fasi visibili al modello. Il confronto riguarda la popolazione di "
+                        "origine misurabile, i dati elaborati localmente e quelli visibili al modello; "
+                        "conserva un report JSON e una versione Markdown nella stessa esecuzione. Il "
+                        "report documenta anche l’esposizione integrale al modello e indica le misure "
+                        "mancanti come sconosciute."
                     ),
                     (
                         "Un possibile percorso di codice più ristretto compare soltanto "
@@ -351,34 +358,27 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                         "ricevuta ai byte ma non prova la consegna lato provider."
                     ),
                     (
-                        "Il comando di Vera che genera il report con ricevuta invia "
-                        "automaticamente a Mparanza quattro campi: versione dello schema,"
-                        " identificativo casuale della ricevuta, versione di Vera e "
-                        "impronta SHA-256 del report locale. Mparanza aggiunge data "
-                        "server e firma Ed25519 e conserva quei soli campi di prova, "
-                        "senza report, dati del cliente, nomi dei file, contenuti o hash "
-                        "dei documenti fonte. L'HTML risultante può essere inviato al "
-                        "cliente, salvato come PDF e verificato nella pagina pubblica. "
-                        "Prova soltanto esistenza, data server e integrità del report; "
-                        "non prova autonomamente chi ha presentato il digest. Se il "
-                        "servizio non è disponibile, il lavoro e il report locale restano"
-                        " completati e la richiesta rimane in attesa per un nuovo "
-                        "tentativo."
+                        "Per i processi Archive selezionati Vera invia automaticamente versione dello "
+                        "schema (3), prodotto, ID della ricevuta, versione del plugin, hash SHA-256 del "
+                        "report, ID dell’installazione, ID della lavorazione Archive e revisione del "
+                        "report. La richiesta è autenticata con le credenziali dell’installazione. "
+                        "Mparanza firma la prova che collega l’impronta a installazione, lavorazione e "
+                        "revisione. Report, documenti dei clienti, nomi di file, prompt e output del "
+                        "modello restano esclusi dalla richiesta. Se il servizio è indisponibile, la "
+                        "richiesta resta in attesa di un nuovo tentativo."
                     ),
                     (
-                        "La lettura di un report esistente, il generatore locale generico"
-                        " di Studio Archive e il percorso di onboarding esplicitamente "
-                        "locale non richiedono la ricevuta server. Il servizio delle "
-                        "ricevute opera in Finlandia, nell’UE, e conserva la prova "
-                        "firmata senza scadenza automatica. L’IP non è salvato nel "
-                        "database delle ricevute: serve all’endpoint per limitare "
-                        "richieste eccessive ed è registrato separatamente nei log degli "
-                        "accessi. Nginx conserva 14 archivi giornalieri più il file "
-                        "corrente; per il log applicativo Uvicorn non è stata individuata"
-                        " una durata massima prefissata e lo script operativo lo "
-                        "sovrascrive al riavvio. Da attuare: limite di conservazione di "
-                        "14 giorni, con cancellazione automatica dei log tecnici. Le "
-                        "ricevute firmate restano escluse da questa cancellazione."
+                        "La lettura di un report esistente, il generatore locale generico di Studio "
+                        "Archive e il percorso di onboarding esplicitamente locale non richiedono la "
+                        "ricevuta server. Il servizio delle ricevute opera in Finlandia, nell’UE, e "
+                        "conserva la prova firmata senza scadenza automatica. L’IP non è salvato nel "
+                        "database delle ricevute: serve all’endpoint per limitare richieste eccessive "
+                        "ed è registrato separatamente nei log degli accessi. Nginx conserva 14 archivi "
+                        "giornalieri più il file corrente. Uvicorn scrive nel journal di sistema, che "
+                        "conserva le voci anche al riavvio dell’applicazione. Non è stato verificato un "
+                        "limite di 14 giorni per questi log. Da attuare: limite di conservazione di 14 "
+                        "giorni, con cancellazione automatica dei log tecnici. Le ricevute firmate "
+                        "restano escluse da questa cancellazione."
                     ),
                     (
                         "L’hash SHA-256 è un’impronta di 64 caratteri calcolata "
@@ -395,16 +395,17 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Monitoraggio anonimo dell’uso e della soddisfazione",
+                "title": "Statistiche d’uso e valutazioni facoltative",
                 "paragraphs": [
                     (
-                        "Vera registra automaticamente quali processi vengono utilizzati e il "
-                        "loro esito: avviati, completati, falliti o annullati. Se manca un "
-                        "esito osservato, la lavorazione resta senza esito noto. Un "
-                        "identificativo casuale dell’installazione, senza account nominativo, "
-                        "permette di misurare anche l’utilizzo ripetuto. I record includono "
-                        "il processo, l’applicazione utilizzata, la versione di Vera e le "
-                        "date degli eventi."
+                        "Vera registra localmente gli eventi delle lavorazioni. Le statistiche vengono "
+                        "inviate a Mparanza dopo il consenso esplicito per il prodotto su questa "
+                        "installazione. In assenza di risposta o in caso di rifiuto l’invio resta "
+                        "disattivato. Puoi chiedere a Vera di cambiare la scelta. L’attivazione può "
+                        "includere eventi già in coda. Gli eventi comprendono funzione, esito, orari, "
+                        "applicazione, versione e identificativi tecnici che collegano attività, "
+                        "installazione e dispositivo. La scelta riguarda le statistiche. Diagnosi dei "
+                        "guasti e ricevute firmate seguono percorsi distinti."
                     ),
                     (
                         "L’utente può valutare il risultato da 1 a 5 stelle e aggiungere un "
@@ -569,7 +570,14 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                 "title": "Vera produit le rapport pour des processus sélectionnés dans Studio Archive.",
                 "paragraphs": [
                     (
-                        "Seuls 13 processus sélectionnés de Vera produisent ce rapport comparatif ; leurs pages respectives le précisent. Studio Archive enregistre le début et la fin de chaque exécution et génère le rapport à la finalisation à partir des preuves enregistrées pour les phases visibles par le modèle. Il compare la population source mesurable, les données traitées localement et celles visibles par le modèle, puis conserve les fichiers JSON et Markdown dans cette exécution. Si les mesures manquent, le rapport est indisponible. Si toutes les données parviennent au modèle ou si aucune part locale mesurable ne subsiste, aucun rapport comparatif n’est généré. Une conversation ou un autre processus ne le déclenchent pas."
+                        "Seuls 13 processus sélectionnés de Vera produisent ce rapport comparatif ; "
+                        "leurs pages respectives le précisent. Studio Archive enregistre le début et la "
+                        "fin de chaque exécution et génère le rapport à la finalisation à partir des "
+                        "preuves enregistrées pour les phases visibles par le modèle. Il compare la "
+                        "population source mesurable, les données traitées localement et celles "
+                        "visibles par le modèle, puis conserve les fichiers JSON et Markdown dans cette "
+                        "exécution. Le rapport couvre aussi les cas où toutes les données parviennent "
+                        "au modèle et signale les mesures manquantes comme inconnues."
                     ),
                     (
                         "Une voie de code potentiellement plus étroite n'apparaît que si "
@@ -582,34 +590,27 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                         "mais ne prouve pas la transmission côté fournisseur."
                     ),
                     (
-                        "La commande Vera qui produit le rapport avec reçu envoie "
-                        "automatiquement à Mparanza quatre champs : version du schéma, "
-                        "identifiant aléatoire du reçu, version de Vera et empreinte "
-                        "SHA-256 du rapport local. Mparanza ajoute l'heure serveur et une"
-                        " signature Ed25519 et ne conserve que ces champs de preuve, sans"
-                        " rapport, données client, noms de fichiers, contenus ni hash des"
-                        " documents sources. Le reçu HTML peut être envoyé au client, "
-                        "enregistré en PDF et vérifié sur la page publique. Il prouve "
-                        "uniquement l'existence, l'heure serveur et l'intégrité du "
-                        "rapport, sans prouver de manière indépendante l'auteur de "
-                        "l'envoi du hash. Si le service est indisponible, le travail et "
-                        "le rapport local restent terminés et la demande demeure en "
-                        "attente d'une nouvelle tentative."
+                        "Pour les processus Archive sélectionnés, Vera transmet automatiquement la "
+                        "version du schéma (3), le produit, l’identifiant du reçu, la version du "
+                        "plugin, le SHA-256 du rapport, les identifiants de l’installation et du "
+                        "traitement Archive ainsi que la révision du rapport. L’installation "
+                        "authentifie la demande. La preuve signée relie l’empreinte à cette "
+                        "installation, à ce traitement et à cette révision. Le rapport, les documents, "
+                        "les noms de fichiers, les invites et les résultats sont exclus. En cas "
+                        "d’indisponibilité, la demande reste en attente."
                     ),
                     (
-                        "La lecture d’un rapport existant, le générateur local générique "
-                        "de Studio Archive et le parcours d’accueil explicitement local "
-                        "ne demandent pas de reçu serveur. Le service de reçus fonctionne"
-                        " en Finlande, dans l’UE, et conserve la preuve signée sans "
-                        "expiration automatique. Les adresses IP ne sont pas stockées "
-                        "dans la base des reçus : elles servent à limiter les requêtes "
-                        "excessives et figurent séparément dans les journaux d’accès. "
-                        "Nginx conserve 14 archives quotidiennes et le fichier courant ; "
-                        "aucune durée maximale fixe n’a été identifiée pour le journal "
-                        "Uvicorn, écrasé au redémarrage par le script opérationnel. "
-                        "À mettre en œuvre : une durée de conservation de 14 jours avec "
-                        "suppression automatique des journaux techniques. Les reçus "
-                        "signés sont exclus de cette suppression."
+                        "La lecture d’un rapport existant, le générateur local générique de Studio "
+                        "Archive et le parcours d’accueil explicitement local ne demandent pas de reçu "
+                        "serveur. Le service de reçus fonctionne en Finlande, dans l’UE, et conserve la "
+                        "preuve signée sans expiration automatique. Les adresses IP ne sont pas "
+                        "stockées dans la base des reçus : elles servent à limiter les requêtes "
+                        "excessives et figurent séparément dans les journaux d’accès. Nginx conserve 14 "
+                        "archives quotidiennes et le fichier courant. Uvicorn écrit dans le journal "
+                        "système, qui subsiste après un redémarrage du service. Aucune limite de 14 "
+                        "jours n’a été vérifiée pour ces entrées. À mettre en œuvre : une durée de "
+                        "conservation de 14 jours avec suppression automatique des journaux techniques. "
+                        "Les reçus signés sont exclus de cette suppression."
                     ),
                     (
                         "Le hash SHA-256 est une empreinte de 64 caractères calculée "
@@ -643,16 +644,17 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Suivi anonyme de l’utilisation et de la satisfaction",
+                "title": "Statistiques d’utilisation et avis facultatifs",
                 "paragraphs": [
                     (
-                        "Vera enregistre automatiquement les processus utilisés et leur "
-                        "résultat observé : démarrés, terminés, échoués ou annulés. Sans "
-                        "résultat observé, l’issue reste inconnue. Un identifiant aléatoire "
-                        "de l’installation, sans compte nominatif, permet aussi de mesurer "
-                        "les utilisations répétées. Les enregistrements comprennent le "
-                        "processus, l’application utilisée, la version de Vera et les dates "
-                        "des événements."
+                        "Vera enregistre localement les événements. Leur transmission à Mparanza exige "
+                        "un accord explicite pour ce produit sur cette installation. Sans réponse ou en "
+                        "cas de refus, l’envoi reste désactivé. Vous pouvez demander à Vera de modifier "
+                        "ce choix. L’activation peut inclure des événements déjà en attente. Le "
+                        "processus, le résultat, les horaires, l’application, la version et des "
+                        "identifiants techniques relient les événements à une installation et un "
+                        "appareil. Le diagnostic des erreurs et les reçus signés suivent des circuits "
+                        "distincts."
                     ),
                     (
                         "L’utilisateur peut noter le résultat de 1 à 5 étoiles et ajouter un "
@@ -816,7 +818,14 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                 "title": "Vera erstellt den Bericht für ausgewählte Prozesse in Studio Archive.",
                 "paragraphs": [
                     (
-                        "Nur 13 ausgewählte Vera-Prozesse erstellen diesen Vergleichsbericht; die jeweiligen Funktionsseiten weisen darauf hin. Studio Archive erfasst Beginn und Ende jeder Ausführung und erstellt den Bericht bei der Finalisierung aus den aufgezeichneten Nachweisen der für das Modell sichtbaren Phasen. Der Bericht vergleicht die messbare Quellpopulation, lokal verarbeitete und für das Modell sichtbare Daten und speichert JSON und Markdown in derselben Ausführung. Fehlen Messwerte, ist der Bericht nicht verfügbar. Erhält das Modell sämtliche Daten oder verbleibt kein messbarer lokaler Anteil, wird kein Vergleichsbericht erstellt. Ein Chat oder ein anderer Prozess löst ihn nicht aus."
+                        "Nur 13 ausgewählte Vera-Prozesse erstellen diesen Vergleichsbericht; die "
+                        "jeweiligen Funktionsseiten weisen darauf hin. Studio Archive erfasst Beginn "
+                        "und Ende jeder Ausführung und erstellt den Bericht bei der Finalisierung aus "
+                        "den aufgezeichneten Nachweisen der für das Modell sichtbaren Phasen. Der "
+                        "Bericht vergleicht die messbare Quellpopulation, lokal verarbeitete und für "
+                        "das Modell sichtbare Daten und speichert JSON und Markdown in derselben "
+                        "Ausführung. Der Bericht erfasst auch die vollständige Übergabe an das Modell "
+                        "und weist fehlende Messwerte als unbekannt aus."
                     ),
                     (
                         "Ein möglicher engerer Codepfad erscheint nur, wenn die Nachweise"
@@ -829,33 +838,26 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                         "Bytes, beweist aber keine Übermittlung auf Providerseite."
                     ),
                     (
-                        "Der Vera-Befehl zur Erstellung eines Berichts mit Beleg sendet "
-                        "automatisch vier Felder an Mparanza: Schemaversion, zufällige "
-                        "Beleg-ID, Vera-Version und SHA-256-Hash des lokalen Berichts. "
-                        "Mparanza ergänzt Serverzeit und Ed25519-Signatur und speichert "
-                        "nur diese Nachweisfelder, nicht den Bericht, Mandantendaten, "
-                        "Dateinamen, Inhalte oder Hashes der Quelldokumente. Der HTML-"
-                        "Beleg kann an den Mandanten gesendet, als PDF gespeichert und "
-                        "öffentlich geprüft werden. Er belegt nur Existenz, Serverzeit "
-                        "und Berichtsintegrität und weist den Absender des Hashes nicht "
-                        "unabhängig nach. Ist der Dienst nicht verfügbar, bleiben die "
-                        "Arbeit und der lokale Bericht abgeschlossen und die Anfrage für "
-                        "einen erneuten Versuch ausstehend."
+                        "Für ausgewählte Archive-Abläufe übermittelt Vera automatisch die Schemaversion "
+                        "(3), das Produkt, die Beleg-ID, die Plugin-Version, den SHA-256-Wert des "
+                        "Berichts, die Installations-ID, die Archive-Lauf-ID und die Berichtsrevision. "
+                        "Die Installation authentifiziert die Anfrage. Der signierte Nachweis verbindet "
+                        "den Hash mit Installation, Lauf und Revision. Bericht, Kundendokumente, "
+                        "Dateinamen, Prompts und Modellausgaben sind ausgeschlossen. Bei einem Ausfall "
+                        "bleibt die Zustellung für einen weiteren Versuch ausstehend."
                     ),
                     (
-                        "Das Lesen eines bestehenden Berichts, der allgemeine lokale "
-                        "Berichtsgenerator von Studio Archive und die ausdrücklich lokale"
-                        " Einführung fordern keinen Serverbeleg an. Der Belegdienst läuft"
-                        " in Finnland, EU, und speichert den signierten Nachweis ohne "
-                        "automatischen Ablauf. IP-Adressen werden nicht in der "
-                        "Belegdatenbank gespeichert: Sie dienen zur Begrenzung "
-                        "übermäßiger Anfragen und werden separat in Zugriffsprotokollen "
-                        "erfasst. Nginx bewahrt 14 tägliche Archive und die aktuelle "
-                        "Datei auf; für das Uvicorn-Protokoll wurde keine feste "
-                        "Höchstdauer ermittelt. Das Betriebsskript überschreibt es beim "
-                        "Neustart. Noch umzusetzen: eine Aufbewahrungsfrist von 14 Tagen "
-                        "mit automatischer Löschung der technischen Protokolle. "
-                        "Signierte Belege sind von dieser Löschung ausgenommen."
+                        "Das Lesen eines bestehenden Berichts, der allgemeine lokale Berichtsgenerator "
+                        "von Studio Archive und die ausdrücklich lokale Einführung fordern keinen "
+                        "Serverbeleg an. Der Belegdienst läuft in Finnland, EU, und speichert den "
+                        "signierten Nachweis ohne automatischen Ablauf. IP-Adressen werden nicht in der "
+                        "Belegdatenbank gespeichert: Sie dienen zur Begrenzung übermäßiger Anfragen und "
+                        "werden separat in Zugriffsprotokollen erfasst. Nginx bewahrt 14 tägliche "
+                        "Archive und die aktuelle Datei auf. Uvicorn schreibt in das Systemjournal. Ein "
+                        "Neustart der Anwendung löscht diese Einträge nicht. Eine Frist von 14 Tagen "
+                        "für diese Einträge wurde nicht bestätigt. Noch umzusetzen: eine "
+                        "Aufbewahrungsfrist von 14 Tagen mit automatischer Löschung der technischen "
+                        "Protokolle. Signierte Belege sind von dieser Löschung ausgenommen."
                     ),
                     (
                         "Der SHA-256-Hash ist ein lokal aus dem Bericht berechneter "
@@ -889,16 +891,17 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Anonyme Erfassung von Nutzung und Zufriedenheit",
+                "title": "Nutzungsstatistik und freiwillige Bewertungen",
                 "paragraphs": [
                     (
-                        "Vera erfasst automatisch, welche Prozesse genutzt werden und welchen "
-                        "beobachteten Status sie haben: gestartet, abgeschlossen, "
-                        "fehlgeschlagen oder abgebrochen. Ohne beobachtetes Ergebnis bleibt "
-                        "der Ausgang unbekannt. Eine zufällige Installationskennung ohne "
-                        "namentliches Konto ermöglicht auch die Messung wiederholter Nutzung. "
-                        "Die Einträge enthalten den Prozess, die verwendete Anwendung, die "
-                        "Vera-Version und die Zeitpunkte der Ereignisse."
+                        "Vera speichert Vorgänge lokal. Nutzungsdaten werden erst nach ausdrücklicher "
+                        "Zustimmung für das Produkt auf dieser Installation an Mparanza übertragen. "
+                        "Ohne Antwort oder bei Ablehnung bleibt der Versand deaktiviert. Sie können "
+                        "Vera bitten, Ihre Wahl zu ändern. Nach Zustimmung können auch bereits "
+                        "vorgemerkte Ereignisse übertragen werden. Die Daten umfassen Vorgang, "
+                        "Ergebnis, Zeitpunkte, Anwendung, Version und technische Kennungen, die "
+                        "Ereignisse mit Installation und Gerät verbinden. Fehlerdiagnose und signierte "
+                        "Belege haben eigene Übertragungswege."
                     ),
                     (
                         "Nutzer können das Ergebnis mit 1 bis 5 Sternen bewerten und einen "
@@ -1059,7 +1062,14 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                 "title": "Vera genera el informe para procesos seleccionados en Studio Archive.",
                 "paragraphs": [
                     (
-                        "Solo 13 procesos seleccionados de Vera generan este informe comparativo; sus páginas lo indican. Studio Archive registra el inicio y el final de cada ejecución y genera el informe al finalizar, a partir de las evidencias registradas de las fases visibles para el modelo. Compara la población de origen medible, los datos procesados localmente y los visibles para el modelo, y guarda JSON y Markdown en esa ejecución. Si faltan mediciones, el informe no está disponible. Si todos los datos llegan al modelo o no queda una parte local medible, no se genera la comparación. Un chat u otro proceso no lo activan."
+                        "Solo 13 procesos seleccionados de Vera generan este informe comparativo; sus "
+                        "páginas lo indican. Studio Archive registra el inicio y el final de cada "
+                        "ejecución y genera el informe al finalizar, a partir de las evidencias "
+                        "registradas de las fases visibles para el modelo. Compara la población de "
+                        "origen medible, los datos procesados localmente y los visibles para el modelo, "
+                        "y guarda JSON y Markdown en esa ejecución. El informe también registra la "
+                        "exposición completa al modelo e identifica como desconocidas las mediciones "
+                        "que faltan."
                     ),
                     (
                         "Una posible ruta de código más estrecha solo aparece cuando las "
@@ -1072,34 +1082,27 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
                         "entrega del lado del proveedor."
                     ),
                     (
-                        "El comando de Vera que genera el informe con recibo envía "
-                        "automáticamente a Mparanza cuatro campos: versión del esquema, "
-                        "identificador aleatorio del recibo, versión de Vera y huella "
-                        "SHA-256 del informe local. Mparanza añade la hora del servidor y"
-                        " una firma Ed25519 y conserva únicamente esos campos de prueba, "
-                        "sin informe, datos del cliente, nombres de archivo, contenidos "
-                        "ni hashes de documentos fuente. El HTML puede enviarse al "
-                        "cliente, guardarse como PDF y verificarse públicamente. Solo "
-                        "prueba existencia, hora del servidor e integridad del informe; "
-                        "no prueba de forma independiente quién presentó el hash. Si el "
-                        "servicio no está disponible, el trabajo y el informe local "
-                        "permanecen completados y la solicitud queda pendiente para "
-                        "volver a intentarlo."
+                        "Para los procesos de Archive seleccionados, Vera envía automáticamente la "
+                        "versión del esquema (3), el producto, el ID del recibo, la versión del plugin, "
+                        "el SHA-256 del informe, el ID de instalación, el ID de ejecución de Archive y "
+                        "la revisión del informe. La instalación autentica la solicitud. La prueba "
+                        "firmada vincula la huella con la instalación, la ejecución y la revisión. Se "
+                        "excluyen el informe, los documentos, los nombres de archivo, las instrucciones "
+                        "y los resultados del modelo. Si falla el servicio, la solicitud queda "
+                        "pendiente."
                     ),
                     (
-                        "La lectura de un informe existente, el generador local genérico "
-                        "de Studio Archive y el recorrido de inicio expresamente local no"
-                        " solicitan un recibo al servidor. El servicio de recibos opera "
-                        "en Finlandia, UE, y conserva la prueba firmada sin caducidad "
-                        "automática. Las direcciones IP no se guardan en la base de "
-                        "recibos: se usan para limitar solicitudes excesivas y se "
-                        "registran por separado en los registros de acceso. Nginx "
-                        "conserva 14 archivos diarios y el archivo actual; no se ha "
-                        "identificado un plazo máximo fijo para el registro de Uvicorn, "
-                        "que el script operativo sobrescribe al reiniciar. Pendiente "
-                        "de aplicación: conservación durante 14 días con eliminación "
-                        "automática de los registros técnicos. Los recibos firmados "
-                        "quedan excluidos de esta eliminación."
+                        "La lectura de un informe existente, el generador local genérico de Studio "
+                        "Archive y el recorrido de inicio expresamente local no solicitan un recibo al "
+                        "servidor. El servicio de recibos opera en Finlandia, UE, y conserva la prueba "
+                        "firmada sin caducidad automática. Las direcciones IP no se guardan en la base "
+                        "de recibos: se usan para limitar solicitudes excesivas y se registran por "
+                        "separado en los registros de acceso. Nginx conserva 14 archivos diarios y el "
+                        "archivo actual. Uvicorn escribe en el diario del sistema. Reiniciar la "
+                        "aplicación conserva esas entradas. No se ha verificado un límite de 14 días "
+                        "para este diario. Pendiente de aplicación: conservación durante 14 días con "
+                        "eliminación automática de los registros técnicos. Los recibos firmados quedan "
+                        "excluidos de esta eliminación."
                     ),
                     (
                         "El hash SHA-256 es una huella de 64 caracteres calculada "
@@ -1132,16 +1135,17 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Seguimiento anónimo del uso y de la satisfacción",
+                "title": "Estadísticas de uso y valoraciones opcionales",
                 "paragraphs": [
                     (
-                        "Vera registra automáticamente qué procesos se utilizan y su "
-                        "resultado observado: iniciados, completados, fallidos o cancelados. "
-                        "Si no se observa un resultado, este queda como desconocido. Un "
-                        "identificador aleatorio de la instalación, sin cuenta nominativa, "
-                        "permite medir también el uso repetido. Los registros incluyen el "
-                        "proceso, la aplicación utilizada, la versión de Vera y las fechas de "
-                        "los eventos."
+                        "Vera guarda los eventos localmente. Su envío a Mparanza exige la aceptación "
+                        "expresa para este producto en esta instalación. Sin respuesta o en caso de "
+                        "rechazo, el envío sigue desactivado. Puedes pedir a Vera que cambie la "
+                        "elección. Al activar el envío se pueden transmitir eventos que ya estaban en "
+                        "cola. Los eventos incluyen proceso, resultado, horarios, aplicación, versión e "
+                        "identificadores técnicos que vinculan actividad, instalación y dispositivo. El "
+                        "diagnóstico de fallos y los recibos firmados tienen vías de envío "
+                        "independientes."
                     ),
                     (
                         "El usuario puede valorar el resultado de 1 a 5 estrellas y añadir un "

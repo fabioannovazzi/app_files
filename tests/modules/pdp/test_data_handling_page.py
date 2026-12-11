@@ -184,10 +184,10 @@ def test_italian_data_handling_copy_states_the_shared_boundaries_directly() -> N
     assert "non prova la consegna lato provider" in (
         sections["run-evidence"]["paragraphs"][1]
     )
-    assert "identificativo casuale della ricevuta" in (
+    assert "ID della lavorazione Archive e revisione del report" in (
         sections["run-evidence"]["paragraphs"][2]
     )
-    assert "senza report, dati del cliente" in (
+    assert "Report, documenti dei clienti, nomi di file" in (
         sections["run-evidence"]["paragraphs"][2]
     )
     assert sections["hosted-features"]["paragraphs"][0] == (
@@ -523,7 +523,11 @@ def test_data_handling_page_explains_only_stable_global_boundaries() -> None:
     assert "does not prove provider-side delivery" in (
         sections["run-evidence"]["paragraphs"][1]
     )
-    assert "random receipt ID" in sections["run-evidence"]["paragraphs"][2]
+    assert "installation ID, Archive run ID and report revision" in (
+        sections["run-evidence"]["paragraphs"][2]
+    )
+    assert "explicit opt-in" in sections["workflow-usage"]["paragraphs"][0]
+    assert "previously queued events" in sections["workflow-usage"]["paragraphs"][0]
     assert "without the report, client data" in (
         sections["run-evidence"]["paragraphs"][2]
     )

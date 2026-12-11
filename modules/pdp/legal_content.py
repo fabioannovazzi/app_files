@@ -169,15 +169,16 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Anonymous usage and satisfaction monitoring",
+                "title": "Workflow usage and optional feedback",
                 "paragraphs": [
                     (
-                        "Vera, Clara and Lucia automatically record which processes are used and their "
-                        "observed outcome: started, completed, failed or cancelled. A run "
-                        "with no observed outcome remains unknown. A random installation "
-                        "identifier, without a named account, also allows repeat usage to be "
-                        "measured. Records include the process, host application, product "
-                        "version and event timestamps."
+                        "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
+                        "to Mparanza requires an explicit opt-in for this product on this installation. "
+                        "No answer or a refusal keeps delivery off. You can ask Vera to change the "
+                        "choice. Enabling it can send previously queued events. Events include the "
+                        "workflow, outcome, timestamps, app and version, and technical identifiers "
+                        "linking activity to an installation and device. This choice concerns usage "
+                        "statistics; fault recovery and signed receipts have separate delivery paths."
                     ),
                     (
                         "Users can rate the result from 1 to 5 stars and add an optional "
@@ -208,7 +209,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                     },
                     {
                         "label": "Technical description and transmitted fields",
-                        "href": "https://github.com/fabioannovazzi/app_files/blob/1e8a87934/plugins/vera/privacy/services/workflow-usage.json",
+                        "href": "https://github.com/fabioannovazzi/app_files/blob/af52ef999/plugins/vera/privacy/services/workflow-usage.json",
                     },
                 ],
             },
@@ -217,13 +218,15 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                 "title": "Product Technical Receipts",
                 "paragraphs": [
                     (
-                        "The receipt-enabled report command automatically sends four "
-                        "fields to Mparanza LLC: schema version, random receipt ID, product "
-                        "version and the SHA-256 digest of the local report. Clara and Lucia also include the product name in the signed schema-2 proof. The command does not "
-                        "send the report, client documents, filenames, prompts or model "
-                        "outputs. Reading a report, the generic local Studio Archive "
-                        "report helper and the explicitly local onboarding path do not "
-                        "request server stamping."
+                        "For selected Archive workflows Vera automatically submits the schema version "
+                        "(3), product, receipt ID, plugin version, SHA-256 of the report, installation "
+                        "ID, Archive run ID and report revision. Installation credentials authenticate "
+                        "the request. Mparanza signs the proof without the report, client data, "
+                        "filenames, prompts or model output. The proof links the digest to that "
+                        "installation, run and revision. If the service is unavailable the request "
+                        "remains pending for retry. Older schema-1 proofs contain four fields; schema 2 "
+                        "also includes the product name. Reading an existing report or using the "
+                        "local-only path does not request a new receipt."
                     ),
                     (
                         "The service operates on servers in Finland, in the European "
@@ -241,33 +244,28 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                         " logs are separate from this proof."
                     ),
                     (
-                        "An IP address is not needed to create or verify a receipt and is"
-                        " not stored in the receipt database. The endpoint uses it to "
-                        "limit excessive requests; access logs also record it. Nginx "
-                        "retains 14 daily archives plus the current file. No fixed "
-                        "maximum retention has been identified for the Uvicorn "
-                        "application log; the operational script overwrites it on "
-                        "application restart. These log rules do not set an expiry for "
-                        "receipts. The technical check on 7 October 2026 observed the "
-                        "IP address, requested URL and HTTP status in the application "
-                        "log. A verification URL may include the receipt ID and the "
-                        "hash submitted for comparison; it contains neither the report "
-                        "nor the client’s documents."
+                        "An IP address is not needed to create or verify a receipt and is not stored in "
+                        "the receipt database. The endpoint uses it to limit excessive requests; access "
+                        "logs also record it. Nginx retains 14 daily archives plus the current file. "
+                        "Uvicorn writes to the system journal. Restarting the application does not "
+                        "clear that journal. A 14-day application-log limit has not been verified. "
+                        "These log rules do not set an expiry for receipts. The technical check on 7 "
+                        "October 2026 observed the IP address, requested URL and HTTP status in the "
+                        "application log. A verification URL may include the receipt ID and the hash "
+                        "submitted for comparison; it contains neither the report nor the client’s "
+                        "documents."
                     ),
                     (
-                        "The SHA-256 hash is a 64-character fingerprint calculated on the"
-                        " user’s computer from the local report. It is not an encrypted "
-                        "copy: there is no decryption operation that returns the report’s"
-                        " contents. For example, the studio keeps its report and Mparanza"
-                        " keeps the signed proof of its fingerprint. To check the "
-                        "correspondence later, the studio recalculates the hash locally "
-                        "and compares it with the signed proof. The report need not be "
-                        "sent to Mparanza for this comparison. The random ID identifies "
-                        "the receipt, not a client. Document confidentiality is protected"
-                        " by excluding the contents from the request; automatic "
-                        "submission creates the technical proof. We do not provide a "
-                        "switch to disable receipt submission: it would add no protection "
-                        "for the report’s contents, which are not transmitted."
+                        "The SHA-256 hash is a 64-character fingerprint calculated on the user’s "
+                        "computer from the local report. It is not an encrypted copy: there is no "
+                        "decryption operation that returns the report’s contents. For example, the "
+                        "studio keeps its report and Mparanza keeps the signed proof of its "
+                        "fingerprint. To check the correspondence later, the studio recalculates the "
+                        "hash locally and compares it with the signed proof. The report need not be "
+                        "sent to Mparanza for this comparison. The random ID identifies the receipt, "
+                        "not a client. Document confidentiality is protected by excluding the contents "
+                        "from the request; automatic submission creates the technical proof. An "
+                        "explicitly local-only Archive run does not request a signed receipt."
                     ),
                     (
                         "Mparanza LLC acts as an independent controller for its own "
@@ -278,10 +276,8 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                         "Annovazzi, Anières, Switzerland."
                     ),
                     (
-                        "To be implemented: a 14-day retention limit with automatic "
-                        "deletion of technical logs. The current configuration described "
-                        "above has not yet been changed. Signed receipts are excluded "
-                        "from this deletion."
+                        "To be implemented: a 14-day retention limit with automatic deletion of "
+                        "technical logs. Signed receipts are excluded from this deletion."
                     ),
                 ],
             },
@@ -814,15 +810,16 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Anonymous usage and satisfaction monitoring",
+                "title": "Workflow usage and optional feedback",
                 "paragraphs": [
                     (
-                        "Vera, Clara and Lucia use anonymous monitoring to measure process usage, observed "
-                        "outcomes and user satisfaction and to improve its functions. "
-                        "Technical events are sent automatically using a random installation "
-                        "identifier, without a named account. They include the process, host "
-                        "application, product version and event timestamps, with no client "
-                        "documents, task text, filenames, prompts or professional outputs."
+                        "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
+                        "to Mparanza requires an explicit opt-in for this product on this installation. "
+                        "No answer or a refusal keeps delivery off. You can ask Vera to change the "
+                        "choice. Enabling it can send previously queued events. Events include the "
+                        "workflow, outcome, timestamps, app and version, and technical identifiers "
+                        "linking activity to an installation and device. This choice concerns usage "
+                        "statistics; fault recovery and signed receipts have separate delivery paths."
                     ),
                     (
                         "After a result is delivered, you can rate it from 1 to 5 stars and "
@@ -1233,9 +1230,10 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                 "paragraphs": [
                     (
                         "Vera, Clara and Lucia automatically report technical faults and track their "
-                        "recovery. Each also records anonymous process usage and observed "
-                        "outcomes. These technical events exclude client documents, prompts "
-                        "and professional outputs."
+                        "recovery. Workflow events are recorded locally. Usage statistics are sent "
+                        "after explicit product-specific opt-in and can link activity to an "
+                        "installation and device. These technical events exclude client documents, "
+                        "prompts and professional outputs."
                     ),
                     (
                         "After a result is delivered, you can rate it from 1 to 5 stars and "
