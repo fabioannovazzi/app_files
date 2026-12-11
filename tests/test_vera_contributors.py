@@ -95,3 +95,21 @@ def test_francesco_perini_card_uses_provided_photo_and_approved_details() -> Non
     assert perini_card.select_one(".contributor-mark img").get("src") == (
         "/static/shared/vera/images/contributors/francesco-perini.jpeg"
     )
+
+
+def test_nicola_sciarra_card_and_photo_are_removed() -> None:
+    html = CONTRIBUTORS_PAGE.read_text(encoding="utf-8")
+    soup = BeautifulSoup(html, "html.parser")
+    names = [
+        name.get_text(" ", strip=True)
+        for name in soup.select("#contributors .contributor-name")
+    ]
+    linkedin_links = [
+        link.get("href") for link in soup.select("#contributors a.contributor-row")
+    ]
+    photo = ROOT / "static/shared/vera/images/contributors/nicola-sciarra.jpg"
+
+    assert "Nicola Sciarra" not in names
+    assert "https://www.linkedin.com/in/nicola-sciarra/" not in linkedin_links
+    assert "contributors.sciarraRole" not in html
+    assert not photo.exists()
