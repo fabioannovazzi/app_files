@@ -28,18 +28,13 @@ from vera_assurance import (  # noqa: E402
     load_client_workflow_context_for_output,
 )
 
-ACTIVE_CLIENT_WORKFLOW_IDS = tuple(
-    workflow
-    for workflow in VERA_CLIENT_WORKFLOW_IDS
-    if workflow != "agenzia-acquisition"
-)
-
 # Direct skills use the public Archive lifecycle and generic packaged helpers;
 # their execution is covered by the tax lifecycle and packaged-helper regressions.
 DIRECT_CLIENT_SKILLS = {
     "fatture-xml-check": ROOT / "plugins/vera/skills/fatture-xml-check/SKILL.md",
     "report-enti-locali": ROOT
     / "plugins/vera/skills/financial-report-builder/SKILL.md",
+    "agenzia-acquisition": ROOT / "plugins/vera/skills/agenzia-acquisition/SKILL.md",
     "posizioni-negoziali": ROOT / "plugins/vera/skills/posizioni-negoziali/SKILL.md",
     "contenzioso-tributario": ROOT
     / "plugins/vera/skills/contenzioso-tributario/SKILL.md",
@@ -471,7 +466,7 @@ def test_client_workflow_entrypoints_and_direct_skills_cover_registry() -> None:
     observed_workflows = {workflow_id for workflow_id, _ in CLIENT_WORKFLOW_ENTRYPOINTS}
 
     assert observed_workflows | set(DIRECT_CLIENT_SKILLS) == set(
-        ACTIVE_CLIENT_WORKFLOW_IDS
+        VERA_CLIENT_WORKFLOW_IDS
     )
     assert all(path.is_file() for path in DIRECT_CLIENT_SKILLS.values())
 
@@ -481,7 +476,7 @@ def test_client_workflow_registry_covers_every_vera_component() -> None:
         (ROOT / "plugins" / "vera" / "components.json").read_text(encoding="utf-8")
     )
 
-    assert set(ACTIVE_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) == set(
+    assert set(VERA_CLIENT_WORKFLOW_IDS) - set(DIRECT_CLIENT_SKILLS) == set(
         components["plugins"]
     ) - {
         # The merger foundation explicitly has no live multi-company Archive adapter.

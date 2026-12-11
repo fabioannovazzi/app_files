@@ -4,6 +4,7 @@ Use this route when the operator asks Vera to prepare the TeamSystem Studio
 ECONS passive-invoice review automatically. It acquires existing data and
 mappings through Playwright and saves a populated private review. It does not
 post, modify accounts or VAT, approve invoices, or mark invoices controlled.
+It is distinct from the Agenzia invoice-download capability.
 
 Read `passive-invoice-procedure.md` for the shared professional procedure.
 The following bindings and execution contracts remain ECONS/browser-specific.

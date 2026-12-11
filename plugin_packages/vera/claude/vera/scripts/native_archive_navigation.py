@@ -180,7 +180,7 @@ def preparation_catalogue(root: Path, args: dict[str, Any]) -> dict[str, Any]:
         + len(imports["collection_issues"]),
         "import_inventory_complete": imports["complete"],
         "blocked_inputs": input_inventory["blocked_inputs"],
-        "workflow_choices": list(core.ACTIVE_VERA_CLIENT_WORKFLOW_IDS),
+        "workflow_choices": list(core.VERA_CLIENT_WORKFLOW_IDS),
     }
 
 
@@ -540,7 +540,7 @@ def lifecycle_action(root: Path, tool: str, args: dict[str, Any]) -> dict[str, A
         current = preparation_catalogue(root, args)
         if current["scope_revision"] != args["scope_revision"]:
             raise ValueError("Engagement or inputs changed; reopen the preparation")
-        if args["workflow_id"] not in core.ACTIVE_VERA_CLIENT_WORKFLOW_IDS:
+        if args["workflow_id"] not in core.VERA_CLIENT_WORKFLOW_IDS:
             raise ValueError("Workflow is not in the maintained Vera engagement gate")
         inputs = args.get("input_ids", [])
         upstream = args.get("upstream_artifacts", [])

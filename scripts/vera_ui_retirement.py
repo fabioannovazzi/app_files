@@ -16,6 +16,7 @@ APP_HTML = frozenset(
         "modules/studio-archive/assets/archive.html",
         "ui/studio-work.html",
         "ui/research-sources.html",
+        "modules/browser-automation/ui/agenzia.html",
         "vendor/modules/courseware/assets/chat.html",
     }
 )

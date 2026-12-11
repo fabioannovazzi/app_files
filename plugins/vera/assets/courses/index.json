@@ -30,6 +30,22 @@
         "es": "Pasar de evaluación a procedimientos: recoger respuestas, diseñar un control proporcionado, revisar el manual y comprobar adopción y funcionamiento por separado."
       }
     },
+    "agenzia-acquisition": {
+      "path": "agenzia-acquisition/course.json",
+      "sha256": "79260583fda4f41d3f742cb07455969eaa70774045c7effc8337ad9ef045aa9a",
+      "languages": [
+        "it"
+      ],
+      "duration_seconds": 390,
+      "group": "workflow",
+      "parent_workflow": null,
+      "titles": {
+        "it": "Acquisire fatture, corrispettivi e bolli con Vera"
+      },
+      "goals": {
+        "it": "Preparare un’acquisizione per clienti e periodo, leggere originali ed eccezioni, riprendere un lavoro e distinguere i bolli rilevati dai residui da versare."
+      }
+    },
     "aml-review": {
       "path": "aml-review/course.json",
       "sha256": "79e1cf5a3d2a147a1e572dfe028df6f12518b4a57ba4edf2b3951342a97ee56e",
@@ -144,7 +160,7 @@
     },
     "bilancio-oic": {
       "path": "bilancio-oic/course.json",
-      "sha256": "7893ec2fb34bede0a09ae8a7e1cac2cc65ae0a8592bc88c1cc2db89e45578d24",
+      "sha256": "26322368cb212d5528980b909ecfa1d2bd93e07255f9ca3006213a986cf75a5f",
       "languages": [
         "it",
         "en"
@@ -163,7 +179,7 @@
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
-      "sha256": "1247c184257cf4945ec7c0fb077a6bf44b3077cb7d52b50353aeb54288de6280",
+      "sha256": "1580cda161ac77a11daddc0c2c15381d626bbfc8b0c69a7bfac86f78b742ad02",
       "languages": [
         "it",
         "en",
@@ -242,7 +258,7 @@
     },
     "composizione-negoziata": {
       "path": "composizione-negoziata/course.json",
-      "sha256": "15a69cf05651fb80533f59faa2d39b1b86f558306bf329eb373fcaa1777372ed",
+      "sha256": "742b5700a23b3c934f6f09b1ff6e7142a0cab3c29f0f11117fbcbfdcb2b8870d",
       "languages": [
         "it",
         "en",
@@ -326,7 +342,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "993647fb0343aba0e1b607b89b0c058902465d923360a178c29f1cdd54aa4e08",
+      "sha256": "c5c975f66827590644e4cdfb39a4a353264e43524b4278dc96295d4bca3dbb8d",
       "languages": [
         "it",
         "en",
@@ -522,7 +538,7 @@
     },
     "fusione-guidata": {
       "path": "fusione-guidata/course.json",
-      "sha256": "7e380a7b6d10807711a78972024fe11c867c9879c30d513c4d04b7ca26377837",
+      "sha256": "dfe19c44c634fb44cdabcd861af5c66da5817677d05626e481b84864f20cc4b5",
       "languages": [
         "it",
         "en",
@@ -697,7 +713,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "981142325d460d03b98568dc73e13b65be6f900122295c0afc081b247768446c",
+      "sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e",
       "languages": [
         "it",
         "en",
@@ -725,7 +741,7 @@
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
-      "sha256": "75165affbbeca13fcc01ece0670bd931338f68bf0016f886c809fbba19857de2",
+      "sha256": "19a15966b625f423e4cdeaf43e6970042f7439877abe94c61ae5f66fc2bdbc88",
       "languages": [
         "it",
         "en",
@@ -977,7 +993,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "ff5cd002e94e3ebe0d335e897f3308c918ef9b2115dcf7de727e63a381fb36d5",
+      "sha256": "a8bc3b9fc0acf4839e66d9dc5e39d06bdfecb58fb448aa779521092cac85b03c",
       "languages": [
         "it",
         "en",
@@ -1005,7 +1021,7 @@
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "5c7d43b2ed15d8980c97cb89649c7ca8703c5feed721fe8548841368eb982c50",
+      "sha256": "1984092ce2f6e426c6bab08661c564f63e50f7819a1c17102a2b0e6cc8529910",
       "languages": [
         "it",
         "en",
@@ -1033,7 +1049,7 @@
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
-      "sha256": "6b1193c8e052627de05bfdbc12daa8e00430814ebe040244c4425f2520ea7ac7",
+      "sha256": "0d792ef2c3ea285f15576a0f44ba83c94497a7250d9d78485b578f03a4faa28a",
       "languages": [
         "it",
         "en",
@@ -1077,7 +1093,7 @@
     },
     "variance-analysis": {
       "path": "variance-analysis/course.json",
-      "sha256": "68675dcbf38fa867c03bdb8a1a2a2a6cb74090e91778b296babc8f7d5633e569",
+      "sha256": "c326217c1fedf0873630e77c2597ac2411702628bc49cd6d7a9bbed9173d12ab",
       "languages": [
         "it",
         "en",

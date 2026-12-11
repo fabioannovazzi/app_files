@@ -31,6 +31,23 @@
       },
       "source_sha256": "25172e354b358add064c9db440326d9a6a57c6b63d74d319717604e82029e002"
     },
+    "agenzia-acquisition": {
+      "path": "agenzia-acquisition/course.json",
+      "sha256": "eb9d6ba8594ef4542581df9a10d738dff6e6fe5fed2036a4bb20eebc72c9d75d",
+      "languages": [
+        "it"
+      ],
+      "duration_seconds": 390,
+      "group": "workflow",
+      "parent_workflow": null,
+      "titles": {
+        "it": "Acquisire fatture, corrispettivi e bolli con Vera"
+      },
+      "goals": {
+        "it": "Preparare un’acquisizione per clienti e periodo, leggere originali ed eccezioni, riprendere un lavoro e distinguere i bolli rilevati dai residui da versare."
+      },
+      "source_sha256": "79260583fda4f41d3f742cb07455969eaa70774045c7effc8337ad9ef045aa9a"
+    },
     "aml-review": {
       "path": "aml-review/course.json",
       "sha256": "fb3638d22a8b97cca771faaa39942fd566ca1d9a086fe5a97b021d0bf93bb04a",
@@ -149,7 +166,7 @@
     },
     "bilancio-oic": {
       "path": "bilancio-oic/course.json",
-      "sha256": "a6b0f7d8192a08ffc8f50953d8f7087abb33d3aa4f99ab8944d4bc3ad29515ed",
+      "sha256": "931110d114c4b2faa9300f69674fc86ec353773119d93e3fd76e9da4fb5b263c",
       "languages": [
         "it",
         "en"
@@ -165,11 +182,11 @@
         "it": "Imparare a fornire i documenti, rivedere le proposte di Vera e leggere una bozza di bilancio con prospetti, informazioni di supporto e controlli.",
         "en": "Learn to supply the documents, review Vera’s proposals and read draft annual accounts with statements, supporting information and checks."
       },
-      "source_sha256": "7893ec2fb34bede0a09ae8a7e1cac2cc65ae0a8592bc88c1cc2db89e45578d24"
+      "source_sha256": "26322368cb212d5528980b909ecfa1d2bd93e07255f9ca3006213a986cf75a5f"
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
-      "sha256": "ebda37ca89f008878172693ff3a28dad547a1b770b46a77f3150c55140e88856",
+      "sha256": "3b4a1381dfa6ca3415f26a9cc7de53c871192dc1df716a6a43445e8c28a67cdc",
       "languages": [
         "it",
         "en",
@@ -194,7 +211,7 @@
         "de": "Lernen, Vera eine wiederkehrende Browseraufgabe zu zeigen, den gespeicherten Ablauf zu prüfen und den Weg zur getesteten Automatisierung zu verstehen.",
         "es": "Aprender a mostrar a Vera una tarea repetitiva, revisar el procedimiento guardado y comprender cómo se convierte en una automatización comprobada."
       },
-      "source_sha256": "1247c184257cf4945ec7c0fb077a6bf44b3077cb7d52b50353aeb54288de6280"
+      "source_sha256": "1580cda161ac77a11daddc0c2c15381d626bbfc8b0c69a7bfac86f78b742ad02"
     },
     "business-planning": {
       "path": "business-planning/course.json",
@@ -252,7 +269,7 @@
     },
     "composizione-negoziata": {
       "path": "composizione-negoziata/course.json",
-      "sha256": "1554f0ab611aabeec8c780442de704aa5248848d252c925ce875b0c9ec9b8cf2",
+      "sha256": "81bff86305c7d1e5191250081dabf341f5d56cb694a243067491e7beec97e3dc",
       "languages": [
         "it",
         "en",
@@ -277,7 +294,7 @@
         "de": "Einen fiktiven Fall ausführen, Unternehmensberater und unabhängigen Experten trennen und einen Entwurf bei gescheiterten Verhandlungen mit verbleibenden Aufgaben liefern.",
         "es": "Ejecutar un caso ficticio, distinguir asesor de la empresa y experto independiente, y entregar un borrador con negociación fallida y responsabilidades pendientes."
       },
-      "source_sha256": "15a69cf05651fb80533f59faa2d39b1b86f558306bf329eb373fcaa1777372ed"
+      "source_sha256": "742b5700a23b3c934f6f09b1ff6e7142a0cab3c29f0f11117fbcbfdcb2b8870d"
     },
     "comunicazione-professionale": {
       "path": "comunicazione-professionale/course.json",
@@ -339,7 +356,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "68d527465f0a5ec1d1e7154a4c25a7dad01a1da1d06be9c38379931f4ca04b44",
+      "sha256": "dc490d584bf18711f691576435c3cfd14163d884440d97550674a6eeb295b451",
       "languages": [
         "it",
         "en",
@@ -364,7 +381,7 @@
         "de": "Mit den Akten beginnen, Schritte und Fristen prüfen, einen Entwurf vorbereiten und denselben Vorgang bei neuen Belegen aktualisieren lernen.",
         "es": "Aprender a partir de los documentos, verificar pasos y plazos, preparar un borrador y actualizar el mismo expediente al recibir nuevas pruebas."
       },
-      "source_sha256": "993647fb0343aba0e1b607b89b0c058902465d923360a178c29f1cdd54aa4e08"
+      "source_sha256": "c5c975f66827590644e4cdfb39a4a353264e43524b4278dc96295d4bca3dbb8d"
     },
     "dati-fiscali-strutturati": {
       "path": "dati-fiscali-strutturati/course.json",
@@ -542,7 +559,7 @@
     },
     "fusione-guidata": {
       "path": "fusione-guidata/course.json",
-      "sha256": "7ad3219710e87f3ddbbdb51d329e42d966b355126f90b1255dfafd885a329695",
+      "sha256": "418ec6af0f944d8e7a0e7d4afb54c61c8bd1a8c4ce2027e385ec3ccc4b593ef6",
       "languages": [
         "it",
         "en",
@@ -567,7 +584,7 @@
         "de": "Zwei OIC-Gesellschaften von den Belegen bis zum Prüfungsdossier begleiten und abhängige Arbeiten nach einer Saldenänderung erneut prüfen.",
         "es": "Seguir dos sociedades OIC desde los documentos hasta el expediente de revisión y reabrir trabajos dependientes al cambiar un saldo."
       },
-      "source_sha256": "7e380a7b6d10807711a78972024fe11c867c9879c30d513c4d04b7ca26377837"
+      "source_sha256": "dfe19c44c634fb44cdabcd861af5c66da5817677d05626e481b84864f20cc4b5"
     },
     "invoice-xml": {
       "path": "invoice-xml/course.json",
@@ -724,7 +741,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "40d008f7487d1d5533b57879925c693f859405b69ff45860e09f88c0bcdaa6c2",
+      "sha256": "d8d4f498cca8e2dde62d18ac1d3045410d0e71ea12c6f301998a24dcd258549d",
       "languages": [
         "it",
         "en",
@@ -749,11 +766,11 @@
         "de": "Lernen, eine Liste gemeldeter offener Posten zu prüfen und Rechnungen mit Zahlungsnachweis von noch zu klärenden Rechnungen zum Stichtag zu unterscheiden.",
         "es": "Aprender a comprobar una lista de impagados y distinguir las facturas con prueba de pago de las que siguen pendientes de aclaración en una fecha concreta."
       },
-      "source_sha256": "981142325d460d03b98568dc73e13b65be6f900122295c0afc081b247768446c"
+      "source_sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e"
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
-      "sha256": "f989c9c1275429db23d440783552556cf8cb70d4a870bb3d8d4ba2d1a1c8d8c4",
+      "sha256": "0a494a9ac4632ed2fa4bd804e03d2ba16d472c295fcf9f533ec5816f320c5772",
       "languages": [
         "it",
         "en",
@@ -778,7 +795,7 @@
         "de": "Eine Verpflichtung speichern, ändern, in einem neuen Chat wiederfinden und Besprechungsnotizen in Folgeaufgaben überführen.",
         "es": "Aprender a guardar un compromiso, modificarlo, recuperarlo en otra conversación y convertir notas de reunión en tareas posteriores."
       },
-      "source_sha256": "75165affbbeca13fcc01ece0670bd931338f68bf0016f886c809fbba19857de2"
+      "source_sha256": "19a15966b625f423e4cdeaf43e6970042f7439877abe94c61ae5f66fc2bdbc88"
     },
     "patent-box-review": {
       "path": "patent-box-review/course.json",
@@ -1014,7 +1031,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "d1f9e95ef77ec5c0a9ede4b7e1c204f6b5bc21d23e4a78053ead1fce5bb39f7e",
+      "sha256": "d28fa77b5ee1c835f00aaae2c5d39e742e2d135f9784f598d47c7f9f3581855b",
       "languages": [
         "it",
         "en",
@@ -1039,11 +1056,11 @@
         "de": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
         "es": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos."
       },
-      "source_sha256": "ff5cd002e94e3ebe0d335e897f3308c918ef9b2115dcf7de727e63a381fb36d5"
+      "source_sha256": "a8bc3b9fc0acf4839e66d9dc5e39d06bdfecb58fb448aa779521092cac85b03c"
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "cdbd762530ec631e34155ad745479abcc8b7a3e2321a610a68aa5cd370d5b1d3",
+      "sha256": "d22e007204438848101c650848a464f5d5d4736c06803f933a2705be09b8c08c",
       "languages": [
         "it",
         "en",
@@ -1068,11 +1085,11 @@
         "de": "Aus ausgewählten Beispielen einen geprüften, wiederverwendbaren Word-Standard erstellen.",
         "es": "Convertir ejemplos seleccionados en un estándar Word revisado y reutilizable."
       },
-      "source_sha256": "5c7d43b2ed15d8980c97cb89649c7ca8703c5feed721fe8548841368eb982c50"
+      "source_sha256": "1984092ce2f6e426c6bab08661c564f63e50f7819a1c17102a2b0e6cc8529910"
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
-      "sha256": "f4e1a377a5758670628939035769998eb88427f1b68994cd87a49f247f843f3e",
+      "sha256": "6e68afae2249f9b6827029cc1af525ecdc001fe6f3bd620c9f407e1a7f76a593",
       "languages": [
         "it",
         "en",
@@ -1097,7 +1114,7 @@
         "de": "Ein synthetisches Dossier erstellen und prüfen, Belege verfolgen und Entscheidungen nach geänderten Verbindlichkeiten neu prüfen.",
         "es": "Preparar y revisar un expediente sintético, seguir sus evidencias y reabrir decisiones cuando cambia un pasivo."
       },
-      "source_sha256": "6b1193c8e052627de05bfdbc12daa8e00430814ebe040244c4425f2520ea7ac7"
+      "source_sha256": "0d792ef2c3ea285f15576a0f44ba83c94497a7250d9d78485b578f03a4faa28a"
     },
     "treasury-forecast": {
       "path": "treasury-forecast/course.json",
@@ -1118,7 +1135,7 @@
     },
     "variance-analysis": {
       "path": "variance-analysis/course.json",
-      "sha256": "22de3ec866f7c739007fc0aa34c68dcfb116dd8c55fae0c05c7316b28f70026b",
+      "sha256": "d0f5c82dea3160c8ebe297c129746e0d13cc29f05ebda7f12e030070b0b30b03",
       "languages": [
         "it",
         "en",
@@ -1143,7 +1160,7 @@
         "de": "Lernen, welche Daten benötigt werden, wie der Vergleich startet und wie ein Bericht Höhe und Zusammensetzung der Budgetabweichungen zeigt.",
         "es": "Aprender qué datos aportar, cómo iniciar la comparación y cómo leer un informe que muestra el importe y la composición de las desviaciones."
       },
-      "source_sha256": "68675dcbf38fa867c03bdb8a1a2a2a6cb74090e91778b296babc8f7d5633e569"
+      "source_sha256": "c326217c1fedf0873630e77c2597ac2411702628bc49cd6d7a9bbed9173d12ab"
     },
     "vouching": {
       "path": "vouching/course.json",

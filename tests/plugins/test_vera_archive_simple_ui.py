@@ -10,15 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from tests.plugins.test_vera_client_workflow_filesystem import (
-    ACTIVE_CLIENT_WORKFLOW_IDS,
-)
+from tests.plugins.test_vera_client_workflow_filesystem import VERA_CLIENT_WORKFLOW_IDS
 
 __all__: list[str] = []
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINES = tuple(
     sorted(
-        set(ACTIVE_CLIENT_WORKFLOW_IDS)
+        set(VERA_CLIENT_WORKFLOW_IDS)
         | set(
             json.loads((ROOT / "plugins/vera/usage/pipelines.json").read_text())[
                 "pipelines"

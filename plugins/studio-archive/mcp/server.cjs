@@ -79,6 +79,7 @@ const TOOL_NAMES = {
   matchEmail: "match_studio_archive_email",
 };
 const VERA_CLIENT_WORKFLOW_IDS = Object.freeze([
+  "agenzia-acquisition",
   "fatture-xml-check",
   "report-enti-locali",
   "posizioni-negoziali",

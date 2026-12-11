@@ -152,6 +152,7 @@ def test_each_selected_component_records_its_actual_outgoing_source(
     source = Path(loaded["context"]["input_bindings"][0]["path"])
     component = {
         "fatture-xml-check": "client-file-preparation",
+        "agenzia-acquisition": "browser-automation",
         "report-enti-locali": "report-builder",
     }.get(pipeline, loaded["run"]["workflow_id"])
 

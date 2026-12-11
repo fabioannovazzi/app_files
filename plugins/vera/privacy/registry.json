@@ -1047,6 +1047,30 @@
         }
       ]
     },
+    "agenzia-acquisition": {
+      "source": "browser-automation",
+      "role": "workflow",
+      "skills": [
+        "agenzia-acquisition"
+      ],
+      "components": [],
+      "workflow_ids": [
+        "agenzia-acquisition"
+      ],
+      "public_pages": [
+        {
+          "page_id": "agenzia-acquisition",
+          "path": "static/shared/agenzia-acquisition/index.html",
+          "languages": [
+            "it",
+            "en",
+            "fr",
+            "de",
+            "es"
+          ]
+        }
+      ]
+    },
     "avviso-intake": {
       "source": "client-file-preparation",
       "role": "workflow",

@@ -16,6 +16,7 @@ __all__ = ["selected_run", "bound_run", "bind_output", "record_output", "main"]
 # These are product routing identities, not classifications of user intent.
 _COMPONENT_PIPELINES = {
     "client-file-preparation": {"fatture-xml-check"},
+    "browser-automation": {"agenzia-acquisition"},
     "report-builder": {"financial-report-builder", "report-enti-locali"},
 }
 

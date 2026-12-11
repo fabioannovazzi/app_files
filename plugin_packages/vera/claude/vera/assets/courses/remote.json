@@ -257,6 +257,22 @@
       "sha256": "0512a27a30f2345062088f8b66a5990fad709f2687b80e35849b07f634f97f9f",
       "url_path": "_files/0512a27a30f2345062088f8b66a5990fad709f2687b80e35849b07f634f97f9f/update-it.md"
     },
+    "agenzia-acquisition/files/input/demo.json": {
+      "sha256": "388ae72d5e96a8f24b962b42760241d7d9d448c516c69c095ca92c402ecbc2a8",
+      "url_path": "_files/388ae72d5e96a8f24b962b42760241d7d9d448c516c69c095ca92c402ecbc2a8/demo.json"
+    },
+    "agenzia-acquisition/files/input/task-it.md": {
+      "sha256": "01447abed7a0d844f6b7fd904296d49e2949741b5a93ec60887e2984c7caa042",
+      "url_path": "_files/01447abed7a0d844f6b7fd904296d49e2949741b5a93ec60887e2984c7caa042/task-it.md"
+    },
+    "agenzia-acquisition/files/practice/practice-it.md": {
+      "sha256": "cd6aa433cea3964a3f6bf5f54c6f5c743bafaa0b361a4b8c53674167c67bdcf0",
+      "url_path": "_files/cd6aa433cea3964a3f6bf5f54c6f5c743bafaa0b361a4b8c53674167c67bdcf0/practice-it.md"
+    },
+    "agenzia-acquisition/files/practice/practice.json": {
+      "sha256": "09e5a0ddaf2e2cd0723c32214bb3b01b3cb44bc798ddb63eb9117f262c970351",
+      "url_path": "_files/09e5a0ddaf2e2cd0723c32214bb3b01b3cb44bc798ddb63eb9117f262c970351/practice.json"
+    },
     "aml-review/files/input/client-de.md": {
       "sha256": "fe8c27e26da78ee8ebc6c2aee37bd10b60d2985e08e319763706ab411a847d4d",
       "url_path": "_files/fe8c27e26da78ee8ebc6c2aee37bd10b60d2985e08e319763706ab411a847d4d/client-de.md"

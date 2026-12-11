@@ -190,6 +190,7 @@ def test_cli_rejects_unsupported_python_with_version_and_path() -> None:
 
 
 EXPECTED_CLIENT_WORKFLOW_IDS = (
+    "agenzia-acquisition",
     "fatture-xml-check",
     "report-enti-locali",
     "posizioni-negoziali",
@@ -682,12 +683,7 @@ def test_prepare_workflow_supports_every_user_facing_vera_pipeline(
 def test_registered_client_workflows_match_the_public_vera_inventory(
     archive_core: ModuleType,
 ) -> None:
-    assert archive_core.ACTIVE_VERA_CLIENT_WORKFLOW_IDS == EXPECTED_CLIENT_WORKFLOW_IDS
-    assert "agenzia-acquisition" in archive_core.VERA_CLIENT_WORKFLOW_IDS
-    with pytest.raises(archive_core.ArchiveError, match="Workflow is not supported"):
-        archive_core.prepare_studio_client_workflow(
-            "saved-engagement", "agenzia-acquisition"
-        )
+    assert archive_core.VERA_CLIENT_WORKFLOW_IDS == EXPECTED_CLIENT_WORKFLOW_IDS
 
 
 def test_support_import_rejects_another_clients_engagement(

@@ -67,13 +67,7 @@ from vera_assurance import (  # noqa: E402
     build_studio_client_folder_binding,
 )
 
-# Keep retired IDs in the persisted-run schema so existing work remains readable.
-ACTIVE_VERA_CLIENT_WORKFLOW_IDS = tuple(
-    workflow
-    for workflow in VERA_CLIENT_WORKFLOW_IDS
-    if workflow != "agenzia-acquisition"
-)
-CLIENT_WORKFLOW_IDS = (*ACTIVE_VERA_CLIENT_WORKFLOW_IDS, "apertura-pratica")
+CLIENT_WORKFLOW_IDS = (*VERA_CLIENT_WORKFLOW_IDS, "apertura-pratica")
 
 __all__ = [
     "map_studio_legacy_incarichi",

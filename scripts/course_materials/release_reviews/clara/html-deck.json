@@ -197,7 +197,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "cbba45b8f597e30414d3c702cbfaf406e9915a6de85b5f5db3dba8f9073cf71a",
+  "course_sha256": "7e06100b022a4ac4e9c6f27ca4ab905bd7ad7bfa7c3663d5a031c4b23e208d72",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "fcad0b2f4123dd82b2c9db415c7e44a69753ebac7be5c6d9caf4c9a0e818416e",

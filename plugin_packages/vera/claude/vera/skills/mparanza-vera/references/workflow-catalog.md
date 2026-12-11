@@ -149,6 +149,7 @@ Ordinary work requires no paid database or connection setup.
 - `mparanza-bilancio-oic`: understand accounting evidence and prepare, update,
   reconcile, review, validate, or export an individual Italian OIC civil-law
   annual financial statement; XBRL is an output, not the workflow identity.
+- `mparanza-agenzia-acquisition`: acquire Agenzia invoices, corrispettivi and quarterly stamp-duty evidence for selected delegated clients; review exceptions, resume verified originals and prepare an explicitly reviewed F24 working paper. Uses one local visible-Chrome worker with optional native panel; no payment or fiscal submission.
 `bank-csv-download` downloads original bank movement CSVs through the current
   host's computer use and existing 1Password extension. The operator chooses
   their model, bank/portal, client/account and period in their own conversation.
