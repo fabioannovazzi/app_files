@@ -173,7 +173,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                 "paragraphs": [
                     (
                         "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
-                        "to Mparanza requires an explicit opt-in for this product on this installation. "
+                        "to Mparanza LLC requires an explicit opt-in for this product on this installation. "
                         "No answer or a refusal keeps delivery off. You can ask Vera to change the "
                         "choice. Enabling it can send previously queued events. Events include the "
                         "workflow, outcome, timestamps, app and version, and technical identifiers "
@@ -221,7 +221,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                         "For selected Archive workflows Vera automatically submits the schema version "
                         "(3), product, receipt ID, plugin version, SHA-256 of the report, installation "
                         "ID, Archive run ID and report revision. Installation credentials authenticate "
-                        "the request. Mparanza signs the proof without the report, client data, "
+                        "the request. Mparanza LLC signs the proof without the report, client data, "
                         "filenames, prompts or model output. The proof links the digest to that "
                         "installation, run and revision. If the service is unavailable the request "
                         "remains pending for retry. Older schema-1 proofs contain four fields; schema 2 "
@@ -814,7 +814,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                 "paragraphs": [
                     (
                         "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
-                        "to Mparanza requires an explicit opt-in for this product on this installation. "
+                        "to Mparanza LLC requires an explicit opt-in for this product on this installation. "
                         "No answer or a refusal keeps delivery off. You can ask Vera to change the "
                         "choice. Enabling it can send previously queued events. Events include the "
                         "workflow, outcome, timestamps, app and version, and technical identifiers "
