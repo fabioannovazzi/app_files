@@ -28,15 +28,12 @@ instructions and scripts can also be used in environments with local models;
 available functions depend on the host's tools and the model's capabilities.
 The host's account, contract and data controls are outside the plugin's checks.
 
-The [optional integration guide](optional-integrations.md) describes five
-anonymization engines. The user chooses whether and which engine to use.
-Mparanza does not currently recommend one or validate the authors' effectiveness
-claims. A connector's presence does not establish that its output is anonymous.
+Users who wish to anonymize documents can prepare a copy independently before sharing it with Vera.
 
 The [report contract](model-data-report-contract.md) separates the local report
 from the technical receipt. Vera's receipt-enabled report command automatically
-sends four fields: schema version, random receipt ID, Vera version and SHA-256
-digest of the report. It sends neither the report nor client documents. Reading
+sends the report digest and technical metadata. Schema 3 binds the proof to the
+authenticated installation, Archive run and report revision. It sends neither the report nor client documents. Reading
 an existing report, the generic Studio Archive local report helper, and the
 explicitly local onboarding path do not request server stamping. The receipt
 establishes existence, server time and integrity, not provider delivery or
@@ -46,7 +43,5 @@ legal compliance. Hosting and retention are described in the
 Vera is free software under AGPL-3.0-only. Its use does not include a support
 commitment or service level unless separately agreed in writing. The
 [terms](https://mparanza.com/terms#vera-functions-and-limits) and the
-[public conditions of use](https://mparanza.com/static/shared/vera-compliance/index.html#condizioni-uso)
-describe these boundaries. The function-by-function AI Act analysis is still
-pending under G1.12 in the public comparison; this alignment of descriptions
-does not constitute that assessment or establish approval for a high-risk use.
+[description of Vera](https://mparanza.com/static/shared/vera-compliance/index.html)
+describe these boundaries.

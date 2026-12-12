@@ -775,16 +775,11 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                     (
                         "Outputs are working materials for professional review and "
                         "approval, not automatically validated professional opinions or "
-                        "certification of the studio’s compliance. Optional anonymization "
-                        "is chosen by the user. Mparanza LLC currently recommends none of "
-                        "the five listed engines and has not validated their authors’ "
-                        "effectiveness claims for professional use."
+                        "certification of the studio’s compliance."
                     ),
                     (
-                        "The public comparison separates implemented functions, planned "
-                        "work and external conditions. The function-by-function AI Act "
-                        "analysis under G1.12 remains pending; this description does not "
-                        "establish approval for a high-risk use. Vera is free software "
+                        "Users who wish to anonymize documents can do so independently before using Vera. "
+                        "Vera is free software "
                         "under AGPL-3.0-only. Use of the software carries no support or "
                         "service-level commitment unless separately agreed in writing."
                     ),
@@ -795,7 +790,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                         "href": "/static/shared/vera/index.html?lang=it",
                     },
                     {
-                        "label": "Conditions and comparison",
+                        "label": "How Vera works",
                         "href": "/static/shared/vera-compliance/index.html#condizioni-uso",
                     },
                     {

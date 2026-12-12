@@ -70,12 +70,9 @@ Without a repository, continue ordinary work. Studio skills remain independently
 invoked by the user; Vera does not dispatch them.
 <!-- VERA_CONNECTED_KNOWLEDGE_END -->
 
-## Optional connector setup
+## External studio repository
 
-For requests to install or use an anonymization connector, or to configure an
-external studio repository, read `references/optional-integrations.md`.
-The connectors have a separate download for Codex, Cowork and Antigravity.
-Vera does not install or activate them automatically. The user chooses the engine.
+For an existing external studio repository, read `references/optional-integrations.md`.
 
 ## Jurisdiction localization
 

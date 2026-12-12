@@ -168,7 +168,7 @@ jobs:
         run: python .agents/skills/localize-vera/scripts/catalogue.py check --root plugins/vera --inventory plugins/vera/skills/vera/references/localization/geneva/catalogue.json --assessment plugins/vera/skills/vera/references/localization/geneva/assessment.json
       - name: Verify optional studio knowledge instruction packaging
         run: python -m pytest -q -o addopts='' --confcutdir=tests/plugins tests/plugins/test_vera_connected_knowledge.py
-      - name: Verify optional connector download and host setup guides
+      - name: Verify connector withdrawal and remaining integration guides
         run: python -m pytest -q -o addopts='' --confcutdir=tests/plugins tests/plugins/test_optional_connector_downloads.py
       - name: Verify renamed skill identities in every host package
         run: python -m pytest -q -o addopts='' --confcutdir=tests/plugins tests/plugins/test_skill_name_alignment.py tests/plugins/test_claude_skill_names.py tests/plugins/test_cowork_skill_namespace.py --cov=scripts.cowork_skill_names --cov-fail-under=80
