@@ -1405,39 +1405,6 @@
           ]
         },
         {
-          "page_id": "rizzo",
-          "path": "static/shared/vera-integrazioni/rizzo/index.html",
-          "languages": [
-            "it",
-            "en",
-            "fr",
-            "de",
-            "es"
-          ]
-        },
-        {
-          "page_id": "lethe",
-          "path": "static/shared/vera-integrazioni/lethe/index.html",
-          "languages": [
-            "it",
-            "en",
-            "fr",
-            "de",
-            "es"
-          ]
-        },
-        {
-          "page_id": "pii-shield",
-          "path": "static/shared/vera-integrazioni/pii-shield/index.html",
-          "languages": [
-            "it",
-            "en",
-            "fr",
-            "de",
-            "es"
-          ]
-        },
-        {
           "page_id": "vera-onepassword",
           "path": "static/shared/vera-integrazioni/onepassword/index.html",
           "languages": [
