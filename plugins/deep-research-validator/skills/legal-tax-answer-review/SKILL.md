@@ -179,7 +179,7 @@ inspection of the retained original. Do not create a note without inspecting it.
 An extraction discrepancy is not automatically a false quotation. Hash or
 capture failures prevent a ready review regardless of quotation disposition.
 
-7. Write `claims_review_draft.json` using schema version `2.2`. Each material
+7. Write `<client-run-output>/claims_review_draft.json` using schema version `2.2`. Each material
    claim must keep source identity, semantic support, reasoning, professional
    judgment, issue treatment, disposition, and reviewer action separate:
 

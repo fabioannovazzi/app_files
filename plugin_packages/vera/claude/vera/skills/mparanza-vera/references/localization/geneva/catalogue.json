@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/Users/fabio/Documents/Codex/2026-12-11/pl/work/ritiro/plugins/vera",
-  "version": "0.1.681",
-  "captured_at": "2026-12-12T07:41:49.589055+00:00",
-  "catalogue_fingerprint": "c1ef3a3e0e9a97136d44273af5ea35699f2b22c642400ea766441b1ccca829df",
-  "manifest_sha256": "ce60d227e5b29b5cd03290ab5f86a4c2689f94dc60f3af3394dafda30276ac49",
+  "root": "/Users/fabio/Documents/Codex/2026-12-13/ple/work/repo/plugins/vera",
+  "version": "0.1.682",
+  "captured_at": "2026-12-13T08:01:20.743212+00:00",
+  "catalogue_fingerprint": "7debf6442ecc8f0f8eb51958a072d6412b99ccb5e12139b395a8f65481988adc",
+  "manifest_sha256": "c3f8fdb356508d6ea47abd2c976da084cb899d51d3953c1fb5905bd5a3f1f8da",
   "entries": [
     {
       "function_id": "adeguati-assetti",
@@ -249,7 +249,7 @@
     {
       "function_id": "studio-archive",
       "skill_path": "skills/studio-archive/SKILL.md",
-      "sha256": "1baeed4c8cd026b3d785d54e7da25559687ea83cb4e7053e91e46135644fba50"
+      "sha256": "3c24d92bd473dbb10578150db192a3abf599050cbece818e8519b9b4386f0cc9"
     },
     {
       "function_id": "studio-document-format",

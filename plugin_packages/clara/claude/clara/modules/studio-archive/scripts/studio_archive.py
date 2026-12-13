@@ -189,8 +189,8 @@ def _parser() -> argparse.ArgumentParser:
     engagements.add_argument("--client-id", required=True)
 
     verification = subparsers.add_parser("verify-inputs")
-    verification.add_argument("--client-id", required=True)
-    verification.add_argument("--engagement-id", required=True)
+    verification.add_argument("--client-id", help="Omit both IDs with --context.")
+    verification.add_argument("--engagement-id", help="Omit both IDs with --context.")
     verification.add_argument("--input-id", action="append", required=True)
     verification.add_argument("--expected-receipts-json")
     verification.add_argument("--require-exact-input-set", action="store_true")

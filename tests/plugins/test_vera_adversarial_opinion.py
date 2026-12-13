@@ -670,3 +670,26 @@ def test_lucia_and_vera_package_the_identical_opinion_component(
     assert (
         f"skills/{prefix}legal-tax-answer-review/references/research-choice.md" in lucia
     )
+
+
+def test_prepare_exposes_actual_brief_digest_and_review_conflict(
+    tmp_path, opinion, examples
+):
+    _phase(tmp_path / "position", examples)
+    opinion.prepare_adversarial(tmp_path)
+    progress = json.loads((tmp_path / "opinion_progress.json").read_bytes())
+    assert (
+        progress["brief_sha256"]
+        == hashlib.sha256(
+            (tmp_path / "adversarial_brief.json").read_bytes()
+        ).hexdigest()
+    )
+    path = tmp_path / "position/claims_review.json"
+    review = json.loads(path.read_bytes())
+    review["overall_assessment"]["outcome"] = "corrected"
+    review["document_revision"]["status"] = "not_required"
+    _write(path, review)
+    with pytest.raises(
+        ValueError, match="revision_status_conflicts_with_overall_outcome"
+    ):
+        opinion.prepare_adversarial(tmp_path)

@@ -116,7 +116,7 @@
     },
     "quesito-legale-fiscale": {
       "path": "quesito-legale-fiscale/course.json",
-      "sha256": "3197b331f9f8aea044662084428defe25e2168d79bf53b233bd10eacf2100901",
+      "sha256": "3bca5e952cffb51854b2cc836049ff04bd93162a6ae13fb632529a8736ac93f2",
       "languages": [
         "it",
         "en",

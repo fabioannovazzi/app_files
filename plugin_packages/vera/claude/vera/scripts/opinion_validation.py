@@ -278,15 +278,21 @@ def verify_opinion(directory: Path) -> None:
                 and _statement(claim)
                 and _statement(claim) in text
             ]
-            if (
-                not claims
-                or text not in comparison
-                or _citation_errors(
-                    {"claims": claims, "validated_document": text}, sources
+            if not claims:
+                raise ValueError(
+                    f"comparison: cite the reviewed {key} beside its statement. "
+                    "Include the exact retained material claim from this phase."
                 )
+            if text not in comparison:
+                raise ValueError(
+                    f"comparison: regenerate opinion_comparison.md from the reviewed {key}"
+                )
+            if _citation_errors(
+                {"claims": claims, "validated_document": text}, sources
             ):
                 raise ValueError(
-                    f"comparison: cite the reviewed {key} beside its statement"
+                    f"comparison: cite the reviewed {key} beside its statement "
+                    "using the matching source from this phase"
                 )
 
 

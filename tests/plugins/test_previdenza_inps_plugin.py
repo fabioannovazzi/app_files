@@ -2761,3 +2761,44 @@ def test_arithmetic_confirmation_cannot_be_reused_for_changed_recipe(change):
         "confirmation" in e or "actual user" in e
         for e in result["results"][0]["errors"]
     )
+
+
+def test_reconcile_stops_after_failed_revalidation(tmp_path, monkeypatch, caplog):
+    _, output = _inventory_case(tmp_path)
+    records = _write_case_records(output / "case_records_draft.json")
+    validator = _load_script("validate_case_records")
+    validator.validate_case_records(records, output / "file_inventory.json", output)
+    validated = output / "case_records_validated.json"
+    assert validated.exists()
+    audit = output / "case_records_audit.json"
+    audit.write_text(
+        json.dumps({**json.loads(audit.read_bytes()), "status": "schema_error"})
+    )
+    helper = _load_script("reconcile_contributions")
+    monkeypatch.setattr(
+        helper,
+        "load_client_engagement_context_file",
+        lambda *a, **kw: {"run_root": str(tmp_path)},
+    )
+    assert (
+        helper.main(
+            [
+                "recipes.json",
+                str(validated),
+                "claims.json",
+                "--output-dir",
+                str(output),
+                "--client-engagement",
+                "context.json",
+            ]
+        )
+        == 1
+    )
+    assert "case_records_audit_not_passed" in caplog.text
+    assert not (output / "calculation_results.json").exists()
+
+
+def test_reconcile_never_silently_skips_invalid_recipe():
+    helper = _load_script("reconcile_contributions")
+    with pytest.raises(ValueError, match="Every calculation recipe"):
+        helper.evaluate_recipes({"recipes": [{}, None]}, {}, {})

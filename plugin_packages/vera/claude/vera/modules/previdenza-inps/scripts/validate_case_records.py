@@ -957,7 +957,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if audit["error_count"]:
         LOGGER.error(
-            "Case record validation failed with %s error(s).", audit["error_count"]
+            "Case record validation failed with %s error(s). Resolve case_records_audit.json issues before calculating or packaging.",
+            audit["error_count"],
         )
         return 1
     LOGGER.info("Case records validated with %s warning(s).", audit["warning_count"])

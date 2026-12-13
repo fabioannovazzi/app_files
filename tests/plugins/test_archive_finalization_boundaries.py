@@ -766,6 +766,8 @@ def test_finalize_previews_actual_nested_outputs_before_sealing(
     preview = reply["structuredContent"]
     assert preview["status"] == "declaration_preview"
     assert preview["output_paths"] == ["result.txt", "schedules/matches.csv"]
+    assert set(preview["suggested_artifact_ids"]) == set(preview["output_paths"])
+    assert len(set(preview["suggested_artifact_ids"].values())) == 2
     root = Path(loaded["run_root"])
     assert not (root / "artifact_manifest.json").exists()
     sends = [
@@ -797,3 +799,31 @@ def test_finalize_previews_actual_nested_outputs_before_sealing(
     assert {"result.txt", "schedules/matches.csv"} <= {
         item["path"] for item in sealed["artifact_manifest"]["artifacts"]
     }
+
+
+def test_verify_inputs_from_saved_context_rejects_conflicting_scope(
+    archive_core, client_case
+):
+    loaded = start(archive_core, client_case)
+    selection = {
+        "context_path": loaded["context_path"],
+        "input_ids": [client_case.imported["input_id"]],
+    }
+
+    def verify(args):
+        return _mcp_tool(
+            "verify_studio_client_inputs", args, state_dir=client_case.state_dir
+        )
+
+    reply = verify(selection)
+    assert not reply["isError"], reply
+    assert reply["structuredContent"]["verified"]
+    assert verify({"input_ids": selection["input_ids"]})["isError"]
+    assert verify({**selection, "client_id": client_case.client_id})["isError"]
+    assert verify(
+        {
+            **selection,
+            "client_id": client_case.client_id,
+            "engagement_id": "eng_" + "0" * 24,
+        }
+    )["isError"]

@@ -30,7 +30,7 @@ from docx.shared import Inches, Pt, RGBColor
 from memo_labels import MEMO_TEXT
 from privacy_guard import safe_identifier, safe_source_reference, session_url_issue
 
-__all__ = ["package_case", "main"]
+__all__ = ["audit_case_validation", "package_case", "main"]
 
 LOGGER = logging.getLogger(__name__)
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
@@ -223,7 +223,7 @@ def _clear_prior_package_artifacts(
             raise ValueError(f"package artifact path must be a file: {artifact}")
 
 
-def _audit_case_validation(
+def audit_case_validation(
     case_records_path: Path,
     case_records: dict[str, Any],
     run_root: Path,
@@ -1523,7 +1523,7 @@ def package_case(
         for fact in _fact_rows(case_records)
         if fact.get("fact_id")
     }
-    issues = _audit_case_validation(case_records_path, case_records, portable_root)
+    issues = audit_case_validation(case_records_path, case_records, portable_root)
     issues.extend(_audit_fact_review_security(case_records))
     claims, claim_issues = _audit_claims(claims_payload, fact_ids)
     issues.extend(claim_issues)
@@ -1852,7 +1852,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if result["audit"]["status"] != "passed":
         LOGGER.error(
-            "Package written with %s validation issue(s).",
+            "Package written with %s validation issue(s). Review validation_audit.json before delivery.",
             result["audit"]["issue_count"],
         )
         return 1

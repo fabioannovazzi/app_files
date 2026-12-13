@@ -77,7 +77,7 @@
     },
     {
       "path": "modules/previdenza-inps/scripts/package_case.py",
-      "sha256": "6b36bda0a2cf423b5d65d3b3e4c0b1fa1b9652b16955eb5a6aafe57542776273"
+      "sha256": "1bddbc7bc6e8d110313223a792bb787a07ef81f3402d9270706b25fe54407490"
     },
     {
       "path": "modules/previdenza-inps/scripts/privacy_guard.py",
@@ -85,7 +85,7 @@
     },
     {
       "path": "modules/previdenza-inps/scripts/reconcile_contributions.py",
-      "sha256": "650c7bbd15266f65ab23a3bd88f645502b8ecfa8a7b5b671a21e1f7590749e2d"
+      "sha256": "2a9ed6bf7b404d7fd07f7757d1a50cf33c70578ab87a9a4f53bd381825f00710"
     },
     {
       "path": "modules/previdenza-inps/scripts/register_portal_export.py",
@@ -93,11 +93,11 @@
     },
     {
       "path": "modules/previdenza-inps/scripts/validate_case_records.py",
-      "sha256": "896b2e2bed625589c60bc2ee8f705211d4052aadf49d2f371d4a9edce466856b"
+      "sha256": "eef587be147ff5f5be620cd9000cf3fdca170a96975cf145447a03d6f43438da"
     },
     {
       "path": "modules/previdenza-inps/skills/mparanza-previdenza-inps/SKILL.md",
-      "sha256": "f1bb9264a54fea069d577b7f57777b63210ff12b2e4316d3df35e11bf6bca92f"
+      "sha256": "6ad51bf66ff62d6eb3064ea3b2bcc1e928f4358f4b25e17ab835dc4e9cd00589"
     },
     {
       "path": "modules/previdenza-inps/skills/mparanza-previdenza-inps/agents/openai.yaml",
@@ -786,5 +786,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "c0ba4b07f323b4da8f0e99d6695cf23f6ef50576387ba09f23937799d125053e"
+  "canonical_course_sha256": "00aeb89b0b8f9002fc4f3215e072d47e196207c0a3c9214be55652ba307f0ea3"
 }
