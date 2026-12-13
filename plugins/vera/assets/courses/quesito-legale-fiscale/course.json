@@ -55,7 +55,7 @@
     {
       "path": "modules/deep-research-validator/scripts/adversarial_opinion.py",
       "repository_path": "plugins/deep-research-validator/scripts/adversarial_opinion.py",
-      "sha256": "46e221dc04957f658a4369f1f52a2b02a3203b90fa767579401aa5ab8c5e931a"
+      "sha256": "271b69c47f103d928d8f39137d7d08aa7be1df9cf0ba9c8297e0a77f65de851e"
     },
     {
       "path": "modules/deep-research-validator/scripts/apply_review_edits.py",
@@ -100,7 +100,7 @@
     {
       "path": "modules/deep-research-validator/scripts/research_record.py",
       "repository_path": "plugins/deep-research-validator/scripts/research_record.py",
-      "sha256": "1121f7cb2fad2c24c0bce7e96435fbb2bc7dc2d62448caca1c4d5f01ede8161a"
+      "sha256": "83c2209fb1092062c2c5493f8b18bf95fc3d75f8bfb4791852395c57a0f04f9b"
     },
     {
       "path": "modules/deep-research-validator/scripts/review_session.py",
@@ -130,7 +130,7 @@
     {
       "path": "modules/deep-research-validator/skills/legal-tax-answer-review/SKILL.md",
       "repository_path": "plugins/deep-research-validator/skills/legal-tax-answer-review/SKILL.md",
-      "sha256": "ecef355accaafab78114a2fe781fcbd5255f76f2dec74102383bd8aaa6b4ceb5"
+      "sha256": "91b8ca76736ecb6106bd4b9476ea55a6701f1198a85338c1975b5b2ea02a7b27"
     },
     {
       "path": "modules/deep-research-validator/skills/legal-tax-answer-review/references/adversarial-scope.md",
@@ -225,7 +225,7 @@
     {
       "path": "scripts/opinion_validation.py",
       "repository_path": "plugins/vera/scripts/opinion_validation.py",
-      "sha256": "e7e9f15050ec6a8be0ae7edc07f65975a7746fae008b0fd742de6720185af845"
+      "sha256": "6a36b3d809afee373881891138df9ad6ef9f0b4d0042ca3f5b8c9885f878b894"
     },
     {
       "path": "skills/quesito-legale-fiscale/SKILL.md",

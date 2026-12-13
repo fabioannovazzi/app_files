@@ -4,6 +4,18 @@ description: Use when Vera must create or resume a durable client engagement, im
 ---
 
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
+
+When verifying inputs for a saved run, use its returned absolute `context_path`
+and selected `input_ids` together, omitting both client and engagement IDs.
+For CLI use `--context <context.json> verify-inputs --input-id <id>`.
+Preserve prior expected receipts and any exact-set requirement. A conflict
+requires reopening the intended run. Never mix values across jobs.
+Start a prepared run before invoking helpers. After the last write, preview
+finalization without declarations. Use every returned `output_paths` entry,
+its `suggested_artifact_ids` value when available, and the reviewed purpose,
+audience and media type. Preview again after changes. Complete only from
+`ready_for_review` after the required review.
+
 ## Work continuity
 
 Before substantive work, read `../vera/references/work-continuity.md` (from the

@@ -713,7 +713,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e",
+      "sha256": "0b6416f5c3abe24755d39d0400a70a16bd9036de16cfe449a3ed3b45285afc17",
       "languages": [
         "it",
         "en",
@@ -825,7 +825,7 @@
     },
     "previdenza-inps": {
       "path": "previdenza-inps/course.json",
-      "sha256": "9e89cab7123446ab15c35e50c11a0fb289378e4287a413712736fa48bc0e335c",
+      "sha256": "0060f5f2761a90f198fd77f1030a36e134de3ebcb51d23824d1d30722cbeee76",
       "languages": [
         "it",
         "en",
@@ -881,7 +881,7 @@
     },
     "quesito-legale-fiscale": {
       "path": "quesito-legale-fiscale/course.json",
-      "sha256": "b791c36774fa365ba674292dc718f9333350fb470f18c541296d4043abd64841",
+      "sha256": "b3f929c8704d9e930eb490e786a16ca20b9f85e14cd42999ef09022cc8593228",
       "languages": [
         "it",
         "en",
@@ -993,7 +993,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "a8bc3b9fc0acf4839e66d9dc5e39d06bdfecb58fb448aa779521092cac85b03c",
+      "sha256": "65e92a49dd9de47b382b0348eabf1e916268353c7884c121c7960b32862d0949",
       "languages": [
         "it",
         "en",
@@ -1021,7 +1021,7 @@
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "1984092ce2f6e426c6bab08661c564f63e50f7819a1c17102a2b0e6cc8529910",
+      "sha256": "88a2840a92327f6769243a500b80aecfbe6b94f93e8700aa912f5e51143379a8",
       "languages": [
         "it",
         "en",

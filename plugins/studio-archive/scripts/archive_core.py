@@ -4456,8 +4456,8 @@ def import_studio_client_document(
 
 
 def verify_studio_client_inputs(
-    client_id: str,
-    engagement_id: str,
+    client_id: str | None,
+    engagement_id: str | None,
     input_ids: Sequence[str],
     *,
     expected_receipts: Sequence[Mapping[str, Any]] | None = None,
@@ -4465,6 +4465,14 @@ def verify_studio_client_inputs(
     state_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Verify exact selected imports through the maintained portable readers."""
+
+    if client_id is None or engagement_id is None:
+        saved = _EXPLICIT_RUN.get()
+        if saved is None or client_id is not None or engagement_id is not None:
+            raise ArchiveError(
+                "Provide both client and engagement IDs or a verified saved context alone."
+            )
+        client_id, engagement_id = saved["client_id"], saved["engagement_id"]
 
     private_state = _state_location(state_dir)
     root = _selected_ledger_root(client_id, engagement_id, state_dir=private_state)
@@ -4860,7 +4868,7 @@ def _retained_scope_root(
             engagement_id is not None and engagement_id != explicit["engagement_id"]
         ):
             raise ArchiveError(
-                "Saved context belongs to a different selected engagement."
+                "Saved context belongs to a different selected engagement. Reopen the intended run and verify its inputs with that context alone. Never reuse IDs from another run."
             )
         ledger._load_run_identity(
             explicit["root"], explicit["engagement_id"], explicit["run_id"]
@@ -5174,6 +5182,10 @@ def finalize_studio_client_workflow(
                 result["output_paths"] = [
                     path for path in paths if path not in automatic
                 ]
+                result["suggested_artifact_ids"] = {
+                    path: "artifact_" + hashlib.sha256(path.encode("utf-8")).hexdigest()
+                    for path in result["output_paths"]
+                }
                 if runtime.selective_reporting_enabled() and runtime.report_pipeline(
                     loaded["run"]["workflow_id"]
                 ):

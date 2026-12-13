@@ -321,6 +321,11 @@ python scripts/validate_case_records.py \
 
 Repair schema or provenance failures. Do not waive missing anchors by inference. The output includes `case_records_validated.json`, `case_records_audit.json`, `timeline.csv`, and `evidence_matrix.csv`.
 
+Read the current `case_records_audit.json`. If validation failed, correct
+the identified record issues and revalidate before calculation or packaging.
+A validated file left by an earlier attempt is insufficient. If evidence is
+missing, keep the case blocked and identify the missing evidence.
+
 ### 3. Research and validate claims
 
 Use model-led reasoning to frame the actual issue and curate current official sources for the confirmed period. When available, route broad or disputed research through the sibling `prompt-optimizer` module, then validate the completed output with `deep-research-validator`.
@@ -343,6 +348,10 @@ python scripts/reconcile_contributions.py \
 If a formula, rate, operand, provenance, or rounding choice is missing, leave status `calculation_not_run`. Never guess.
 
 The reconciler binds results to the exact recipe, validated case records, and claims file with hashes in `calculation_audit.json`. Packaging must reject missing, stale, edited, or handwritten calculation results.
+
+Check `calculation_audit.json` after reconciliation. Resolve each failed
+recipe against the actual review and confirmation. Keep any required but
+unperformed calculation visible as blocked and do not package it as complete.
 
 ### 5. Package the review draft
 

@@ -471,7 +471,7 @@ function toolDefinitions() {
       name: TOOL_NAMES.verifyInputs,
       title: "Verify selected Studio Archive inputs",
       description:
-        "Verify receipt seals and complete controlled-file bytes for 1–100 exact inputs using maintained Archive readers. Supply prior input_id/content_sha256 pairs from import or verification receipts to prove preservation against that baseline. Set require_exact_input_set only to also verify all engagement inputs and reject additions or omissions. Returns verified paths and per-input failures without reading document text into the response, importing, repairing or approving anything. Use this before claiming a saved note or preserved continuation; never parse raw internal receipt JSON to guess paths.",
+        "For a saved run supply context_path and omit both IDs. Otherwise supply both client_id and engagement_id. Verify receipt seals and complete controlled-file bytes for 1–100 exact inputs using maintained Archive readers. Supply prior input_id/content_sha256 pairs from import or verification receipts to prove preservation against that baseline. Set require_exact_input_set only to also verify all engagement inputs and reject additions or omissions. Returns verified paths and per-input failures without reading document text into the response, importing, repairing or approving anything. Use this before claiming a saved note or preserved continuation; never parse raw internal receipt JSON to guess paths.",
       inputSchema: objectSchema(
         {
           client_id: { type: "string", pattern: "^client_[0-9a-f]{24}$" },
@@ -490,7 +490,7 @@ function toolDefinitions() {
           },
           require_exact_input_set: { type: "boolean", default: false },
         },
-        ["client_id", "engagement_id", "input_ids"],
+        ["input_ids"],
       ),
       annotations: annotations(true),
     },
@@ -1124,7 +1124,7 @@ function runIdentityCommand(args, commandName, extraKeys = []) {
   ];
 }
 
-function commandForTool(name, rawArgs) {
+function commandForTool(name, rawArgs, hasContext = false) {
   const args = requirePlainObject(rawArgs);
   if (name === TOOL_NAMES.renameProject) {
     assertOnlyKeys(args, new Set(["client_id", "name"]));
@@ -1135,7 +1135,7 @@ function commandForTool(name, rawArgs) {
   if (CONTEXT_TOOLS.has(name) && args.context_path !== undefined) {
     const {context_path, ...remaining} = args;
     if (typeof context_path !== "string" || !path.isAbsolute(context_path)) throw new Error("context_path must be an absolute saved context path");
-    return ["--context", context_path, ...commandForTool(name, remaining)];
+    return ["--context", context_path, ...commandForTool(name, remaining, true)];
   }
   if (name === TOOL_NAMES.checkImportSources) {
     assertOnlyKeys(args, new Set(["source_paths", "expected_sha256"]));
@@ -1416,17 +1416,20 @@ function commandForTool(name, rawArgs) {
       "client_id", "engagement_id", "input_ids",
       "expected_receipts", "require_exact_input_set",
     ]));
-    const clientId = requireString(args.client_id, "client_id");
-    const engagementId = requireString(args.engagement_id, "engagement_id");
-    if (!/^client_[0-9a-f]{24}$/.test(clientId) || !/^eng_[0-9a-f]{24}$/.test(engagementId)) {
-      throw new Error("Select exact client and engagement IDs.");
+    const command = ["verify-inputs"];
+    if (!hasContext || args.client_id !== undefined || args.engagement_id !== undefined) {
+      const clientId = requireString(args.client_id, "client_id");
+      const engagementId = requireString(args.engagement_id, "engagement_id");
+      if (!/^client_[0-9a-f]{24}$/.test(clientId) || !/^eng_[0-9a-f]{24}$/.test(engagementId)) {
+        throw new Error("Select exact client and engagement IDs.");
+      }
+      command.push("--client-id", clientId, "--engagement-id", engagementId);
     }
     const inputs = optionalStringArray(args.input_ids, "input_ids", 100, 30);
     if (!inputs.length || new Set(inputs).size !== inputs.length ||
         inputs.some((id) => !/^input_[0-9a-f]{24}$/.test(id))) {
       throw new Error("Select 1 to 100 distinct exact input IDs.");
     }
-    const command = ["verify-inputs", "--client-id", clientId, "--engagement-id", engagementId];
     for (const id of inputs) command.push("--input-id", id);
     if (args.expected_receipts !== undefined) {
       if (!Array.isArray(args.expected_receipts) || args.expected_receipts.length !== inputs.length) {

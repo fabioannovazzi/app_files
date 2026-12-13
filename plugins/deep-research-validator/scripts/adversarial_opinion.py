@@ -227,8 +227,10 @@ def _audit(root: Path, phase: str) -> dict[str, Any]:
         source_base_dir=paths["source_inventory.json"].parent,
     )
     if audit["record_integrity_status"] != "record_complete":
+        reasons = sorted({item["error"] for item in audit["consistency_errors"]})
+        detail = f" ({', '.join(reasons)})" if reasons else ""
         raise ValueError(
-            f"{phase}: incomplete validation record: {audit['failed_checks']}"
+            f"{phase}: incomplete validation record: {audit['failed_checks']}{detail}"
         )
     # Exact source membership is a provenance check, not a support judgment.
     for claim in review["claims"]:
@@ -289,7 +291,11 @@ def prepare_adversarial(root: Path) -> dict[str, Any]:
     _file(root, "adversarial").mkdir(exist_ok=True)
     _write(_file(root, "adversarial_brief.json"), brief)
     _write(_file(root, "adversarial/answer_contract.json"), brief["counter_contract"])
-    _write(_file(root, "opinion_progress.json"), {"status": "adversarial_pending"})
+    digest = _digest(_file(root, "adversarial_brief.json"))
+    _write(
+        _file(root, "opinion_progress.json"),
+        {"status": "adversarial_pending", "brief_sha256": digest},
+    )
     return brief
 
 
@@ -310,7 +316,7 @@ def _assessment(root: Path) -> dict[str, Any]:
         raise ValueError("Invalid adversarial assessment schema or outcome")
     if assessment.get("brief_sha256") != _digest(_file(root, "adversarial_brief.json")):
         raise ValueError(
-            "Adversarial assessment targets a different or stale position brief"
+            "Adversarial assessment targets a different or stale position brief. Reassess the current brief before recording its brief_sha256."
         )
     if not _text(assessment.get("rationale")):
         raise ValueError("Adversarial outcome requires model-written reasons")
@@ -522,7 +528,10 @@ def main() -> int:
             ),
         )
         if args.action == "prepare":
-            result = prepare_adversarial(root)
+            result = {
+                **prepare_adversarial(root),
+                "brief_sha256": _digest(_file(root, "adversarial_brief.json")),
+            }
         elif args.action == "package":
             result = package_opinion(root, docx=args.docx)
         else:

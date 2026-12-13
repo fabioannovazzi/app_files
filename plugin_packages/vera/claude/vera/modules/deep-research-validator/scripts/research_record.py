@@ -264,7 +264,9 @@ def _reviewed_effects(
         for reference in issue["effects"]:
             if reference["sha256"] != _digest(_file(root, targets[reference["kind"]])):
                 raise ValueError(
-                    "Treatment effect does not identify the current reviewed revision"
+                    "Treatment effect does not identify the current reviewed revision. "
+                    f"Recheck the {reference['kind']} effect against its final file "
+                    "before binding the record."
                 )
     review_dir = _file(root, review).parent
     inventories = [
@@ -290,7 +292,9 @@ def _reviewed_effects(
         or audit["coverage_scope"] != "all_material_claims"
     )
     if limited and record["completion"]["status"] != "evidence_limited":
-        raise ValueError("Final review limits must remain visible in research closure")
+        raise ValueError(
+            "Final review limits must remain visible in research closure. Set completion.status to evidence_limited and describe the unresolved limits."
+        )
     if audit["delivery_readiness"] == "professional_review_required" and not any(
         issue["status"] == "professional_review" for issue in record["issues"]
     ):

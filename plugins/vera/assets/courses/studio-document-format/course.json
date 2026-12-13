@@ -525,7 +525,7 @@
     {
       "path": "modules/studio-archive/scripts/archive_core.py",
       "repository_path": "plugins/studio-archive/scripts/archive_core.py",
-      "sha256": "5504b720f9aa3b581d11eb59035cca3d920468a0dcb568961d30b207883bfef4"
+      "sha256": "1b106fb5fbf23a6feefeab592c1fd332cd20fad8cb2e8535f82bdb8f404a9562"
     },
     {
       "path": "modules/studio-archive/scripts/archive_error_reporting.py",
@@ -615,7 +615,7 @@
     {
       "path": "modules/studio-archive/scripts/studio_archive.py",
       "repository_path": "plugins/studio-archive/scripts/studio_archive.py",
-      "sha256": "1cd79f34492cc61caf1fddcdc9f10b216df0d45746970e1d2fd775d7909cb075"
+      "sha256": "623870fe1a1ce9ee713b9b5276138b154341b1f024d6bbbe4a85535ab7e1c071"
     },
     {
       "path": "modules/studio-archive/scripts/whatsapp_desktop_guard.mjs",

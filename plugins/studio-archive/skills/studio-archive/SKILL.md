@@ -3,6 +3,18 @@ name: studio-archive
 description: Use when Vera must identify or resume a client engagement, preserve its follow-up notes, import source, journal, or support files, bind and snapshot one Google Drive client folder, search one client's connected Gmail, inspect one verified local WhatsApp Desktop chat, or search a shared local studio archive without mixing clients.
 ---
 
+
+When verifying inputs for a saved run, use its returned absolute `context_path`
+and selected `input_ids` together, omitting both client and engagement IDs.
+For CLI use `--context <context.json> verify-inputs --input-id <id>`.
+Preserve prior expected receipts and any exact-set requirement. A conflict
+requires reopening the intended run. Never mix values across jobs.
+Start a prepared run before invoking helpers. After the last write, preview
+finalization without declarations. Use every returned `output_paths` entry,
+its `suggested_artifact_ids` value when available, and the reviewed purpose,
+audience and media type. Preview again after changes. Complete only from
+`ready_for_review` after the required review.
+
 ## Surface routing
 
 Connected Gmail may run in ChatGPT or Codex whenever its read tools are

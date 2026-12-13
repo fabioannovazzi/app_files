@@ -68,6 +68,15 @@ useful check. These shorter results still retain the search and review records.
 
 ## Compare and deliver
 
+Read `brief_sha256` from the current preparation result or
+`opinion_progress.json`. Bind the assessment to that exact reviewed brief.
+If the position changed, repeat preparation and examine the revised position
+before creating a new assessment. Never replace just the digest.
+
+In each comparison conclusion quote the corresponding retained material
+claim exactly, with its source citation beside the statement. Regenerate the
+comparison after editing the assessment.
+
 Write a concise comparison containing the original conclusion, opposing
 conclusion, decisive differences, evidence that could change the assessment,
 and choices requiring professional judgment. Review that comparison against

@@ -359,12 +359,12 @@ def evaluate_recipes(
     recipes = recipes_payload.get("recipes")
     if not isinstance(recipes, list):
         raise ValueError("recipes must be a list")
+    if any(not isinstance(recipe, dict) for recipe in recipes):
+        raise ValueError("Every calculation recipe must be an object")
     facts = _fact_map(records_payload)
     claims = _claim_map(claims_payload)
     results = [
-        _evaluate_recipe(recipe, facts=facts, claims=claims)
-        for recipe in recipes
-        if isinstance(recipe, dict)
+        _evaluate_recipe(recipe, facts=facts, claims=claims) for recipe in recipes
     ]
     not_run = sum(result["status"] != "calculated" for result in results)
     return {
@@ -427,9 +427,19 @@ def main(argv: list[str] | None = None) -> int:
         )
         output_dir = ensure_safe_output_dir(args.output_dir, plugin_root=PLUGIN_ROOT)
         run_root = Path(context["run_root"])
+        from package_case import audit_case_validation
+
+        records = _load_object(args.case_records)
+        issues = audit_case_validation(args.case_records, records, run_root)
+        if issues:
+            codes = sorted({issue["code"] for issue in issues})
+            raise ValueError(
+                "Revalidate case records before calculating. Check case_records_audit.json "
+                + ", ".join(codes)
+            )
         result = evaluate_recipes(
             _load_object(args.recipes),
-            _load_object(args.case_records),
+            records,
             _load_object(args.claims_review),
         )
         result["input_provenance"] = {
@@ -481,7 +491,9 @@ def main(argv: list[str] | None = None) -> int:
         LOGGER.error("%s", exc)
         return 1
     if result["status"] != "passed":
-        LOGGER.error("One or more calculations were not run.")
+        LOGGER.error(
+            "One or more calculations were not run. Check calculation_audit.json issues before packaging."
+        )
         return 1
     LOGGER.info("Calculated %s approved recipe(s).", result["calculated_count"])
     return 0

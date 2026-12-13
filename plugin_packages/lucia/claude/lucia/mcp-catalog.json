@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "lucia",
-  "version": "0.1.265",
+  "version": "0.1.266",
   "services": [
     {
       "name": "luciaArchivePanel",
@@ -4236,7 +4236,7 @@
         {
           "name": "verify_studio_client_inputs",
           "title": "Verify selected Studio Archive inputs",
-          "description": "Verify receipt seals and complete controlled-file bytes for 1–100 exact inputs using maintained Archive readers. Supply prior input_id/content_sha256 pairs from import or verification receipts to prove preservation against that baseline. Set require_exact_input_set only to also verify all engagement inputs and reject additions or omissions. Returns verified paths and per-input failures without reading document text into the response, importing, repairing or approving anything. Use this before claiming a saved note or preserved continuation; never parse raw internal receipt JSON to guess paths.",
+          "description": "For a saved run supply context_path and omit both IDs. Otherwise supply both client_id and engagement_id. Verify receipt seals and complete controlled-file bytes for 1–100 exact inputs using maintained Archive readers. Supply prior input_id/content_sha256 pairs from import or verification receipts to prove preservation against that baseline. Set require_exact_input_set only to also verify all engagement inputs and reject additions or omissions. Returns verified paths and per-input failures without reading document text into the response, importing, repairing or approving anything. Use this before claiming a saved note or preserved continuation; never parse raw internal receipt JSON to guess paths.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -4297,8 +4297,6 @@
               }
             },
             "required": [
-              "client_id",
-              "engagement_id",
               "input_ids"
             ],
             "additionalProperties": false

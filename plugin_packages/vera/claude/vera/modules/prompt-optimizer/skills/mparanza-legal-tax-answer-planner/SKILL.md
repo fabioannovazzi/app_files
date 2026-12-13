@@ -446,7 +446,9 @@ python scripts/check_dependencies.py
 
 If requirements are missing, install from `requirements.txt` only when the environment allows it or explain what dependency capability is missing.
 
-4. Run deterministic inspection:
+4. Start the prepared run first. Use the exact question path returned in
+   its input bindings and the output directory returned for that same run.
+   Run deterministic inspection:
 
 ```bash
 python scripts/inspect_question.py <managed-question-file> --client-engagement <client_engagement_path> --output-dir <client-run-output> --language <auto|it|en|fr|de|es>
@@ -494,7 +496,7 @@ python scripts/inspect_question.py <managed-question-file> --client-engagement <
    matter needs a phased workflow, include chronology, confidence,
    legal-realism, specialist scope-control, and anti-fabricated-authority
    instructions.
-11. Save the draft instructions in the work folder as `draft_prompt.md`.
+11. Save the draft instructions as `<client-run-output>/draft_prompt.md`.
 12. Semantically review `draft_prompt.md` against the source question and
     `draft_answer_contract.json`. Write `draft_prompt_contract_review.json`
     with `schema_version: 1.0`,
@@ -505,10 +507,13 @@ python scripts/inspect_question.py <managed-question-file> --client-engagement <
     `evidence_display`, `research_lens`, `validation_policy`, and
     `source_strategy`. Every dimension must be `conforms` before delivery.
 13. Curate qualified source websites from the confirmed framework and actual
-    issue, then save them in the work folder as
+    issue, then save them in the current run output directory as
     `draft_source_domains.txt`. Do not copy domains from
     `prompt_recipe.json["source_domains"]`; that field is intentionally empty.
-14. Run deterministic validation:
+14. Check that the prompt, answer contract, semantic review and curated
+    domains have all been written under the same run output directory.
+    Restore any missing draft from the actual current work before validating.
+    Use the original bound question path. Run deterministic validation:
 
 ```bash
 python scripts/validate_prompt.py <managed-question-file> <client-run-output>/draft_prompt.md --client-engagement <client_engagement_path> --output-dir <client-run-output> --language <auto|it|en|fr|de|es> --source-domains-file <client-run-output>/draft_source_domains.txt --answer-contract-file <client-run-output>/draft_answer_contract.json --prompt-contract-review-file <client-run-output>/draft_prompt_contract_review.json
