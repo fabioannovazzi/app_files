@@ -353,7 +353,7 @@
               }
             }
           }
-          if (!sole) for (const configId of ["codex-astra-63", "vera-astra-63"]) {
+          if (!sole) for (const configId of Object.keys(dataCases.get(caseId).scores).filter(id => id.startsWith("studio-") || ["codex-astra-63", "vera-astra-63"].includes(id))) {
             const votes = dataCases.get(caseId).scores[configId]?.points;
             if (votes) for (const point of review.points) {
               if (![0, 1].includes(votes[point.id])) throw new Error("Requisito non disponibile");
