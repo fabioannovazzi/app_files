@@ -353,11 +353,11 @@
               }
             }
           }
-          if (!sole) {
-            const votes = dataCases.get(caseId).scores["codex-astra-63"]?.points;
+          if (!sole) for (const configId of ["codex-astra-63", "vera-astra-63"]) {
+            const votes = dataCases.get(caseId).scores[configId]?.points;
             if (votes) for (const point of review.points) {
               if (![0, 1].includes(votes[point.id])) throw new Error("Requisito non disponibile");
-              point.results["codex-astra-63"] = {score: votes[point.id], evidence: [], scoresOnly: true};
+              point.results[configId] = {score: votes[point.id], evidence: [], scoresOnly: true};
             }
           }
           if (verification?.id === caseId) review.verification = verification;
