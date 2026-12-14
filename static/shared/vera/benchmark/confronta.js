@@ -200,6 +200,8 @@
       return card;
     });
     controls.totals.replaceChildren(...cards);
+    const note = byId("astra63-method");
+    if (note) note.hidden = ![state.left, state.right].includes("codex-astra-63");
   }
 
   function renderFilters(cases) {
@@ -351,6 +353,13 @@
               }
             }
           }
+          if (!sole) {
+            const votes = dataCases.get(caseId).scores["codex-astra-63"]?.points;
+            if (votes) for (const point of review.points) {
+              if (![0, 1].includes(votes[point.id])) throw new Error("Requisito non disponibile");
+              point.results["codex-astra-63"] = {score: votes[point.id], evidence: [], scoresOnly: true};
+            }
+          }
           if (verification?.id === caseId) review.verification = verification;
           return review;
         })
@@ -470,7 +479,7 @@
       if (result.requirement && tools.length === 2) {
         card.append(node("h4", "Requisito usato per questo strumento"), node("p", result.requirement));
       }
-      if (sole) {
+      if (sole || result.scoresOnly) {
         card.append(node("h4", product), node("p", result.score ? t("1 punto · Requisito soddisfatto", "1 point · Requirement met") : t("0 punti · Requisito non soddisfatto", "0 points · Requirement not met"), "review-verdict"));
         if (result.evidence.length) appendRegisteredPassages(card, result);
         if (result.historicalReason) {
@@ -740,7 +749,7 @@
         `No grade is available for ${names.join(" and ")} on this question.`
       ), "muted"));
     }
-    const available = [state.left, state.right].filter((id) => sole || pointRegisters[item.id]?.includes(id));
+    const available = [state.left, state.right].filter((id) => sole || item.scores[id]?.points || pointRegisters[item.id]?.includes(id));
     const review = node("div");
     review.id = "point-review";
     review.tabIndex = -1;
