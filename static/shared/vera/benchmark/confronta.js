@@ -37,7 +37,7 @@
     ["outcome", t("Concordanza", "Agreement")],
     ["coverage", "Copertura delle fonti"],
     ["citations", "Citazioni pertinenti"]
-  ].slice(0, sole ? 2 : 4);
+  ].slice(0, 2);
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -342,25 +342,20 @@
         .catch(() => null);
       const request = Promise.all([detail, evidence])
         .then(([review, verification]) => {
-          if (sole) {
-            const scores = dataCases.get(caseId).scores;
-            for (const point of review.points) {
-              for (const {id} of configs) {
-                const score = scores[id].points[point.id];
-                const earlier = point.results[id];
-                const reuse = hasOpinion(id, caseId) && earlier?.score === score;
-                point.results[id] = {score, evidence: reuse ? earlier.evidence : [], historicalReason: reuse ? earlier.reason : ""};
-              }
+          const scores = dataCases.get(caseId).scores;
+          const active = new Set(Object.keys(scores["vera-astra-63"].points));
+          review.points = review.points.filter(point => active.has(point.id));
+          if (new Set(review.points.map(point => point.id)).size !== active.size) throw new Error("Griglia incompleta");
+          for (const point of review.points) {
+            for (const [id, entry] of Object.entries(scores)) {
+              const score = entry.points[point.id];
+              if (![0, 1].includes(score)) throw new Error("Requisito non disponibile");
+              const earlier = point.results[id];
+              const reuse = hasOpinion(id, caseId) && earlier?.score === score;
+              point.results[id] = {score, evidence: reuse ? earlier.evidence || [] : [], scoresOnly: true,
+                historicalReason: reuse ? earlier.reason || "" : ""};
             }
           }
-          if (!sole) for (const configId of Object.keys(dataCases.get(caseId).scores).filter(id => id.startsWith("studio-") || ["codex-astra-63", "vera-astra-63"].includes(id))) {
-            const votes = dataCases.get(caseId).scores[configId]?.points;
-            if (votes) for (const point of review.points) {
-              if (![0, 1].includes(votes[point.id])) throw new Error("Requisito non disponibile");
-              point.results[configId] = {score: votes[point.id], evidence: [], scoresOnly: true};
-            }
-          }
-          if (verification?.id === caseId) review.verification = verification;
           return review;
         })
         .catch((error) => {
@@ -381,7 +376,7 @@
     const status = node("p", t("Caricamento dei singoli punti…", "Loading rubric details…"), "muted");
     status.setAttribute("role", "status");
     container.replaceChildren(status);
-    const supplemental = tools.filter((id) => supplementalDirectories[id]);
+    const supplemental = [];
     Promise.all([getPointReview(item.id), ...supplemental.map((id) => getSupplementalReview(id, item.id))])
       .then(([review, ...extras]) => {
         if (!extras.length) return review;
@@ -408,8 +403,7 @@
     const name = (id) => sole && id === defaultLeft ? "Vera" : sole && id === defaultRight ? "Codex" : configNames.get(id);
     const [left, right] = tools;
     const verification = verificationByCase[review.id];
-    const showAll = right && (sole || review.verification || (verification && review.points.every((point) =>
-      verification[point.id]?.passages[left] && verification[point.id].passages[right])));
+    const showAll = Boolean(right);
     const ideas = right ? [
       ...(showAll ? [["all", t("Tutti i punti", "All requirements"), () => true]] : []),
       ["both", t("Entrambi", "Both"), (p) => p.results[left].score && p.results[right].score],
@@ -726,8 +720,9 @@
         ? t("Scegli un quesito per confrontare la conclusione dei due strumenti con quella canonica.", "Choose a question to compare each tool’s conclusion with the reference conclusion.")
         : t("Scegli un quesito dalla lista per vedere i risultati.", "Choose a question from the list to see its results.");
       controls.detail.replaceChildren(title, node("p", description));
-      if (showsDifferentPoints()) controls.detail.append(button("Vedi un pareggio con punti diversi",
-        () => openCase("E26-B02-09"), "suggestion"));
+      const tie = showsDifferentPoints() && scoredCases().find(row => row.different);
+      if (tie) controls.detail.append(button("Vedi un pareggio con punti diversi",
+        () => openCase(tie.item.id), "suggestion"));
       return;
     }
     const example = isAstra62Pair(state) ? examples[item.id] : undefined;
