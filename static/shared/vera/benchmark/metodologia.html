@@ -321,6 +321,7 @@
 <h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
 
 <h3 id="controllo-positivo" data-en="Positive control">Controllo positivo</h3>
+<p data-en="The control experiments below retain their original scores and grader.">Le prove di controllo qui descritte conservano i risultati e il valutatore originali.</p>
 <p data-en="GPT-6.2 Astra graded the original editorial answers as candidate answers, with publisher and author identifiers masked. This checks whether the rubric and grader give credit for the material the rubric was built from. One question counts as an agreement when all its central requirements pass.">GPT-6.2 Astra ha valutato le soluzioni editoriali originali come risposte in prova, con testata e autori oscurati. Il controllo verifica se la griglia e il valutatore assegnano i punti ai contenuti da cui è stata ricavata la griglia. Il quesito conta per la concordanza se la risposta soddisfa tutti i requisiti centrali.</p>
 <table class="benchmark-totals">
 <caption data-en="Original editorial answers, after review">Soluzioni editoriali originali, dopo il riesame</caption>
@@ -400,45 +401,45 @@
 </section>
 
 <h2 id="risultati" data-en="Eutekne results">Risultati Eutekne</h2>
-<p data-en="The Eutekne results are provisional. We will regrade the answers using the corrected rubric when we have enough tokens. For now, we estimate that the scores could rise or fall by about 5 percentage points.">I risultati Eutekne sono provvisori. Rivaluteremo le risposte con la griglia corretta quando avremo un budget di token sufficiente. Per ora stimiamo che i punteggi possano salire o scendere di circa 5 punti percentuali.</p>
+<p data-en="GPT-6.3 Astra with High reasoning graded the archived answers in both collections. Each answer was assessed separately, with the configuration name and previous scores withheld.">GPT-6.3 Astra con ragionamento High ha valutato le risposte archiviate di entrambe le raccolte. Ogni risposta è stata esaminata separatamente, senza mostrare al valutatore il nome della configurazione o i voti precedenti.</p>
 <p><a href="confronta.html" data-en="Compare two configurations on questions graded for both (Italian)">Confronta due configurazioni sui quesiti valutati per entrambe</a>. · <a href="punti-condivisi.html" data-en="Explore agreement across seven Eutekne configurations (Italian)">Esplora punti condivisi e divergenze tra sette configurazioni</a></p>
-<p data-en="Astra 6.3 High graded the Astra 6.3 Codex and Vera runs with one agreement vote per question. Codex on Eutekne used Low reasoning and allowed professional commentary. Codex on Il Sole 24 Ore used Medium reasoning and public primary sources. Grading methods differ from earlier runs.">Astra 6.3 High ha valutato le prove di Astra 6.3 Codex e Vera con un voto di concordanza per quesito. Per Codex su Eutekne il livello di ragionamento era Low ed erano ammessi anche i commenti professionali. Per Codex su Il Sole 24 Ore il livello era Medium con fonti pubbliche primarie. I metodi di valutazione differiscono da quelli delle prove precedenti.</p>
+<p data-en="Each requirement met earns one content point. Each question earns one agreement vote only if all its central requirements are met. Answer generation conditions remain specific to each trial.">Ogni requisito soddisfatto vale un punto per i contenuti. Per la concordanza ogni quesito vale un voto, positivo solo se la risposta soddisfa tutti i requisiti centrali. Le condizioni in cui sono state prodotte le risposte restano quelle delle singole prove.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="risultati" tabindex="0">
 <table class="benchmark-totals benchmark-results" data-localize-counts>
 <caption data-en="17 individual results and the average of 9 specialist tools · 55 benchmark questions · 491 rubric requirements">17 risultati individuali e la media di 9 verticali · 55 quesiti nel benchmark · 491 punti nella griglia</caption>
-<thead><tr><th scope="col" data-en="Configuration">Configurazione</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th><th scope="col" data-en="Source coverage">Copertura</th><th scope="col" data-en="Citations">Citazioni</th></tr></thead>
+<thead><tr><th scope="col" data-en="Configuration">Configurazione</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
 <tbody>
-<tr><th scope="row">Astra 6.2 — Vera + <a href="https://massimaria.it/">MassimarIA</a> · II</th><td>431/491 (88%)</td><td>49/55 (89%)</td><td>-</td><td>-</td></tr>
-<tr><th scope="row">Sol 6.2 — Codex</th><td>433/491 (88%)</td><td>91/110 (83%)</td><td>428/433 (99%)</td><td>258<span data-en=" with verified support"> con sostegno verificato</span></td></tr>
-<tr><th scope="row">Astra 6.2 — Codex</th><td>425/491 (87%)</td><td>93/110 (85%)</td><td>≥ 385/425 (91%)</td><td>1.135/1.152 (99%)</td></tr>
-<tr><th scope="row">Opus 5.5 — Cowork</th><td>410/491 (84%)</td><td>49/55 (89%)</td><td>≥ 145/410 (35%)</td><td>713<span data-en=" with verified support"> con sostegno verificato</span></td></tr>
-<tr><th scope="row">Astra 6.2 — Vera</th><td>412/491 (84%)</td><td>96/110 (87%)</td><td>≥ 394/412 (96%)</td><td>884/889 (99%)</td></tr>
-<tr><th scope="row">Opus 5.5 — Vera</th><td>411/491 (84%)</td><td>85/110 (77%)</td><td>≥ 391/411 (95%)</td><td>2.084<span data-en=" with verified support"> con sostegno verificato</span></td></tr>
-<tr><th scope="row">Sol 6.2 — Vera</th><td>409/491 (83%)</td><td>88/110 (80%)</td><td>404/409 (99%)</td><td>1.829/1.857 (98%)</td></tr>
-<tr><th scope="row">Astra 6 — Vera</th><td>391/491 (80%)</td><td>87/110 (79%)</td><td>389/391 (99%)</td><td>2.015/2.057 (98%)</td></tr>
-<tr><th scope="row">Astra 6 — Codex</th><td>393/491 (80%)</td><td>83/110 (75%)</td><td>≥ 388/393 (99%)</td><td>≥ 2.390/2.479 (96%)</td></tr>
-<tr data-release="b38e2bfed1b3"><th scope="row">Astra 6.3 — Codex · Medium</th><td>390/491 (79%)</td><td>41/55 (75%)</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera + <a href="https://rigo.tax/">Rigo</a> MCP</th><td>378/491 (77%)</td><td>43/55 (78%)</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Astra 6.3 — Codex</th><td>373/491 (76%)</td><td>41/55 (75%)</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Astra 6.3 — Vera</th><td>315/491 (64%)</td><td>35/55 (64%)</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Terra 6.1 — Codex</th><td>365/491 (74%)</td><td>43/55 (78%)</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Sonnet 5.5 — Vera</th><td>363/491 (74%)</td><td>78/110 (71%)</td><td>345/363 (95%)</td><td>≥ 1.255/1.407 (89%)</td></tr>
-<tr><th scope="row">Sonnet 5.5 — Cowork</th><td>297/491 (60%)</td><td>76/110 (69%)</td><td>≥ 238/297 (80%)</td><td>≥ 3.456/4.301 (80%)</td></tr>
-<tr><th scope="row">Luna 6 — Codex</th><td>287/491 (58%)</td><td>33/55 (60%)</td><td>222/287 (77%)</td><td>504/516 (98%)</td></tr>
-<tr><th scope="row" data-en="Specialist tools (9)">Verticali (9)</th><td>57%</td><td>58%</td><td>≥ 64%</td><td>≥ 72%</td></tr>
+<tr data-release="b38e2bfed1b3"><th scope="row">Astra 6.3 — Codex · Medium</th><td>390/491 (79%)</td><td>41/55 (75%)</td></tr>
+<tr><th scope="row">Astra 6.3 — Codex</th><td>373/491 (76%)</td><td>41/55 (75%)</td></tr>
+<tr><th scope="row">Sol 6.2 — Codex</th><td>357/491 (73%)</td><td>37/55 (67%)</td></tr>
+<tr><th scope="row">Astra 6.2 — Codex</th><td>352/491 (72%)</td><td>38/55 (69%)</td></tr>
+<tr><th scope="row">Astra 6 — Codex</th><td>349/491 (71%)</td><td>38/55 (69%)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera + <a href="https://massimaria.it/">MassimarIA</a> · II</th><td>350/491 (71%)</td><td>37/55 (67%)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera + <a href="https://rigo.tax/">Rigo</a> MCP</th><td>344/491 (70%)</td><td>39/55 (71%)</td></tr>
+<tr><th scope="row">Sol 6.2 — Vera</th><td>335/491 (68%)</td><td>36/55 (65%)</td></tr>
+<tr><th scope="row">Astra 6 — Vera</th><td>329/491 (67%)</td><td>35/55 (64%)</td></tr>
+<tr><th scope="row">Opus 5.5 — Cowork</th><td>329/491 (67%)</td><td>33/55 (60%)</td></tr>
+<tr><th scope="row">Astra 6.3 — Vera</th><td>315/491 (64%)</td><td>35/55 (64%)</td></tr>
+<tr><th scope="row">Opus 5.5 — Vera</th><td>314/491 (64%)</td><td>31/55 (56%)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera</th><td>309/491 (63%)</td><td>32/55 (58%)</td></tr>
+<tr><th scope="row">Sonnet 5.5 — Cowork</th><td>288/491 (59%)</td><td>29/55 (53%)</td></tr>
+<tr><th scope="row">Terra 6.1 — Codex</th><td>279/491 (57%)</td><td>27/55 (49%)</td></tr>
+<tr><th scope="row">Sonnet 5.5 — Vera</th><td>262/491 (53%)</td><td>28/55 (51%)</td></tr>
+<tr><th scope="row">Luna 6 — Codex</th><td>208/491 (42%)</td><td>22/55 (40%)</td></tr>
+<tr><th scope="row" data-en="Specialist tools (9)">Verticali (9)</th><td>38%</td><td>33%</td></tr>
 </tbody>
 </table>
 </div>
-<p data-en="Astra 6.3 — Codex · Medium was graded by Astra 6.3 High with one agreement vote per question.">Astra 6.3 — Codex · Medium è stato valutato da Astra 6.3 High con un voto di concordanza per quesito.</p>
+
 <p data-en="The tables are sorted by rounded content percentage, with rounded agreement percentage breaking ties.">Le tabelle sono ordinate per percentuale arrotondata di contenuti e, a parità, per percentuale arrotondata di concordanza.</p>
-<p data-en="For agreement, results out of 110 combine two judgments per question, while results out of 55 use one. The average gives each configuration equal weight based on the questions graded. The source coverage and citation averages use the available percentages from eight and seven configurations, respectively.">Per la concordanza, i risultati su 110 sommano due giudizi per quesito e quelli su 55 un giudizio per quesito. La media dà lo stesso peso a ciascuna configurazione, usando i risultati dei quesiti valutati. Per copertura e citazioni la media usa le percentuali disponibili, rispettivamente di otto e sette configurazioni.</p>
-<p><strong data-en="≥ marks a verified minimum.">≥ indica un minimo verificato.</strong><span data-en=" Where the citation total is still open, the table shows how many source–claim pairs have been verified as relevant. The outstanding checks limit comparisons on the two source metrics."> Dove il totale delle citazioni è ancora aperto, la tabella mostra il numero di relazioni fonte–affermazione già verificate come pertinenti. Le verifiche ancora aperte limitano il confronto tra sistemi sui due indicatori delle fonti.</span></p>
+<p data-en="The nine specialist tools have equal weight. Seven cover 55 questions, one covers 48 and one covers 15.">La media dei nove verticali dà lo stesso peso a ciascuno. Sette strumenti coprono 55 quesiti, uno 48 e uno 15.</p>
+<p data-en="This grading covers content and agreement. Source coverage and citation relevance require separate checks.">Questa valutazione riguarda contenuti e concordanza. La copertura delle fonti e la pertinenza delle citazioni richiedono controlli separati.</p>
 
 <h2 data-en="What the Eutekne results show">Che cosa ci dicono i risultati Eutekne</h2>
-<p><strong data-en="Vera with Astra 6.2 and MassimarIA · II and Codex with Sol 6.2 both score 88% on content.">Vera con Astra 6.2 e MassimarIA · II e Sol 6.2 in Codex arrivano entrambi all’88% sui contenuti.</strong><span data-en=" They meet 431 and 433 of the 491 requirements, respectively. Astra 6.2 in Codex meets 425. For agreement, MassimarIA · II and Opus 5.5 in Cowork both score 49/55 with one judgment per question. Among configurations with two judgments per question, Vera with Astra 6.2 leads on 87%."> Soddisfano rispettivamente 431 e 433 punti su 491. Astra 6.2 in Codex ne soddisfa 425. Sulla concordanza, MassimarIA · II e Opus 5.5 in Cowork ottengono entrambi 49/55 con un giudizio per quesito. Tra le configurazioni con due giudizi per quesito, Vera con Astra 6.2 è prima all’87%.</span></p>
-<p><strong data-en="The newer models, Sol and Astra 6.2, improved substantially.">Nuovi modelli (Sol e Astra 6.2) molto migliorati.</strong><span data-en=" On content, Codex rises from 80% to 87%, and Vera from 80% to 84%. On agreement, Codex rises from 75% to 85%, and Vera from 79% to 87%."> Sui contenuti Codex sale dall’80% all’87% e Vera dall’80% all’84%. Sulla concordanza Codex passa dal 75% all’85% e Vera dal 79% all’87%.</span></p>
-<p><strong data-en="Vera shows no overall advantage over Codex.">Vera non mostra vantaggio su Codex.</strong><span data-en=" With Astra 6.2, Vera reaches the reference conclusion more often (87% versus 85%), while Codex meets more rubric requirements (87% versus 84%). With Sol 6.2, Codex leads on both measures."> Con Astra 6.2, Vera arriva più spesso alla conclusione canonica (87% contro 85%), mentre Codex copre più punti della griglia (87% contro 84%). Con Sol 6.2, Codex è avanti su entrambi gli indicatori.</span></p>
-<p data-en="The available scores for general-purpose tools are often high on source coverage and citations. In Codex, Sol 6.2 scores 99% on source coverage and Astra 6.2 scores 99% on citations. Checking whether each source supports the associated claim takes many tokens, so the checks are still incomplete for several configurations.">I punteggi disponibili per i generalisti sono spesso alti su copertura e citazioni. In Codex, Sol 6.2 raggiunge il 99% sulla copertura e Astra 6.2 il 99% sulle citazioni. Verificare se ogni fonte sostiene l’affermazione a cui è associata richiede molti token, perciò per diverse configurazioni le verifiche sono ancora incomplete.</p>
+<p data-en="Astra 6.3 in Codex meets 390 of 491 requirements at Medium reasoning and 373 at Low. Both trials meet all central requirements on 41 of 55 questions.">Astra 6.3 in Codex con ragionamento Medium soddisfa 390 requisiti su 491. Con Low ne soddisfa 373. Entrambe le prove raggiungono la concordanza in 41 quesiti su 55.</p>
+<p data-en="Sol 6.2 in Codex meets more requirements than Astra 6.2 with Vera and MassimarIA in trial II (357 versus 350). Both agree with the editorial answer in 37 cases.">Sol 6.2 in Codex soddisfa più requisiti di Astra 6.2 con Vera e MassimarIA nella prova II (357 contro 350). Le due configurazioni concordano con la soluzione editoriale in 37 casi ciascuna.</p>
+
+
 
 <h2 id="sole-24-ore" data-en="Il Sole 24 Ore results">Risultati Il Sole 24 Ore</h2>
 <p><a href="confronta-sole-24-ore.html" data-en-href="confronta-sole-24-ore.html?lang=en" data-en="Compare two configurations on Il Sole 24 Ore questions graded for both">Confronta due configurazioni sui quesiti del Sole 24 Ore valutati per entrambe</a>.</p>
@@ -447,23 +448,23 @@
 <caption data-en="16 individual results and one group average · 111 questions · 481 requirements in the full rubric">16 risultati individuali e una media di gruppo · 111 quesiti · 481 punti nella griglia completa</caption>
 <thead><tr><th scope="col" data-en="Configuration">Configurazione</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
 <tbody>
-<tr><th scope="row">Sol 6.2 — Vera I</th><td>78% (375/481)</td><td>78% (87/111)</td></tr>
-<tr><th scope="row">Taxami</th><td>76% (366/481)</td><td>76% (84/111)</td></tr>
-<tr><th scope="row">Sol 6.2 — Vera III</th><td>74% (356/481)</td><td>79% (88/111)</td></tr>
-<tr><th scope="row">Sol 6.2 — Vera II</th><td>74% (354/481)</td><td>78% (87/111)</td></tr>
-<tr><th scope="row">Rigo</th><td>73% (349/481)</td><td>74% (82/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera II</th><td>71% (340/481)</td><td>77% (85/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera III</th><td>70% (335/481)</td><td>75% (83/111)</td></tr>
-<tr><th scope="row">Sol 6.2 — Codex</th><td>68% (329/481)</td><td>74% (82/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera I</th><td>67% (324/481)</td><td>72% (80/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera + <a href="https://rigo.tax/">Rigo</a> MCP</th><td>66% (317/481)</td><td>73% (81/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Codex</th><td>65% (315/481)</td><td>70% (78/111)</td></tr>
-<tr><th scope="row">Astra 6.2 — Vera + <a href="https://massimaria.it/">MassimarIA</a></th><td>65% (313/481)</td><td>70% (78/111)</td></tr>
-<tr><th scope="row">Terra 6.1 — Codex</th><td>65% (311/481)</td><td>70% (78/111)</td></tr>
-<tr><th scope="row" data-en="Other specialist tools (2)">Altri Verticali (2)</th><td>65%</td><td>65%</td></tr>
+<tr><th scope="row">Taxami</th><td>69% (333/481)</td><td>69% (77/111)</td></tr>
+<tr><th scope="row">Sol 6.2 — Vera III</th><td>67% (320/481)</td><td>71% (79/111)</td></tr>
+<tr><th scope="row">Sol 6.2 — Vera I</th><td>67% (323/481)</td><td>69% (77/111)</td></tr>
+<tr><th scope="row">Sol 6.2 — Vera II</th><td>64% (309/481)</td><td>69% (77/111)</td></tr>
+<tr><th scope="row">Rigo</th><td>64% (309/481)</td><td>68% (75/111)</td></tr>
 <tr><th scope="row">Astra 6.3 — Codex</th><td>62% (296/481)</td><td>63% (70/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera II</th><td>61% (292/481)</td><td>66% (73/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera III</th><td>61% (292/481)</td><td>66% (73/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera I</th><td>61% (293/481)</td><td>66% (73/111)</td></tr>
 <tr><th scope="row">Astra 6.3 — Vera</th><td>60% (290/481)</td><td>59% (66/111)</td></tr>
-<tr><th scope="row">Luna 6 — Codex</th><td>44% (214/481)</td><td>49% (54/111)</td></tr>
+<tr><th scope="row">Sol 6.2 — Codex</th><td>59% (283/481)</td><td>66% (73/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Codex</th><td>58% (277/481)</td><td>64% (71/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera + <a href="https://massimaria.it/">MassimarIA</a></th><td>58% (277/481)</td><td>63% (70/111)</td></tr>
+<tr><th scope="row">Astra 6.2 — Vera + <a href="https://rigo.tax/">Rigo</a> MCP</th><td>57% (273/481)</td><td>60% (67/111)</td></tr>
+<tr><th scope="row" data-en="Other specialist tools (2)">Altri Verticali (2)</th><td>55%</td><td>51%</td></tr>
+<tr><th scope="row">Terra 6.1 — Codex</th><td>52% (251/481)</td><td>51% (57/111)</td></tr>
+<tr><th scope="row">Luna 6 — Codex</th><td>36% (175/481)</td><td>38% (42/111)</td></tr>
 </tbody>
 </table>
 </div>
@@ -471,17 +472,18 @@
 <p data-en="We tested Sol 6.2 and Astra 6.2 with Vera more than once to see how consistent the results were.">Abbiamo testato più volte Sol 6.2 e Astra 6.2 con Vera per verificare se i risultati si confermavano.</p>
 
 <h2 id="lettura-risultati-sole" data-en="What the results show for Il Sole 24 Ore’s “L’esperto risponde”">Che cosa ci dicono i risultati sui quesiti di «L’esperto risponde» del Sole 24 Ore</h2>
-<p><strong data-en="Test I of Vera with Sol 6.2 has the highest content score.">La prova I di Sol 6.2 con Vera ha il punteggio più alto sui contenuti.</strong><span data-en=" It meets 375 of 481 requirements (78%) and agrees on 87 of 111 questions (78%). This run took a long time."> Soddisfa 375 requisiti su 481 (78%) e concorda in 87 quesiti su 111 (78%). L’esecuzione della prova ha richiesto molto tempo.</span></p>
-<p><strong data-en="Among the four Astra 6.2 configurations in the initial comparison, Vera meets the most requirements.">Nel confronto iniziale tra le quattro configurazioni Astra 6.2, Vera copre più requisiti.</strong><span data-en=" It meets 324, followed by Vera with Rigo MCP (317), Codex (315) and Vera with MassimarIA (313). On agreement, Vera with Rigo MCP leads Vera by one question (81 versus 80). At case level, Vera with Rigo MCP is the only one of the pair to agree on six questions, and Vera alone agrees on five others."> Ne soddisfa 324, seguita da Vera con Rigo MCP (317), Codex (315) e Vera con MassimarIA (313). Sulla concordanza, Vera con Rigo MCP precede Vera di un quesito (81 contro 80). Nei singoli casi il confronto mostra che solo Vera con Rigo MCP concorda in sei quesiti e solo Vera in altri cinque.</span></p>
-<p data-en="Terra meets 311 of 481 requirements (65%) and reaches the editorial conclusion on 78 of 111 questions. Luna finishes last, meeting 214 requirements and agreeing on 54 central outcomes.">Terra soddisfa 311 requisiti su 481 (65%) e raggiunge la conclusione editoriale in 78 quesiti su 111. Luna chiude la classifica con 214 requisiti soddisfatti e 54 concordanze centrali.</p>
-<h3 data-en="How much lower are the Il Sole 24 Ore scores?">Quanto sono più bassi i punteggi sul Sole 24 Ore?</h3>
-<p><span data-en="Across the seven individual configurations that can be compared directly, the average ">Tra le sette configurazioni individuali direttamente confrontabili, il punteggio medio sui </span><strong data-en="content score is about 14 percentage points lower">contenuti è inferiore di circa 14 punti percentuali</strong><span data-en=" on Il Sole 24 Ore (65%) than on Eutekne (79%). The "> sul Sole 24 Ore (65%) rispetto a Eutekne (79%). Per la </span><strong data-en="agreement gap is about 9 percentage points">concordanza centrale il divario è di circa 9 punti percentuali</strong><span data-en=", with 69% on Il Sole 24 Ore and 79% on Eutekne. We calculate the gaps before rounding the averages.">, con il 69% sul Sole e il 79% su Eutekne. Calcoliamo i divari prima di arrotondare le medie.</span></p>
-<p data-en="Each directly comparable configuration has equal weight in the averages. For Sol and Astra with Vera, this comparison uses test I. Agreement percentages follow the method for each test. In Il Sole 24 Ore, each question counts once. The historical Eutekne results include one or two judgments per question.">Ogni configurazione direttamente confrontata pesa allo stesso modo nelle medie. Per Sol e Astra con Vera, il confronto usa la prova I. Per la concordanza, ciascuna percentuale segue il metodo della rispettiva prova. Sul Sole ogni quesito conta una volta. I risultati storici Eutekne comprendono uno o due giudizi per quesito.</p>
-<p data-en="All seven directly comparable configurations meet a smaller share of requirements on Il Sole 24 Ore. This applies to Sol, Astra, Terra and Luna in Codex, Sol and Astra with Vera, and Astra with Vera and Rigo MCP. For example, Sol in Codex goes from 88% on Eutekne (433/491) to 68% on Il Sole 24 Ore (329/481). Astra with Vera goes from 84% (412/491) to 67% (324/481).">Tutte e sette le configurazioni direttamente confrontate soddisfano una percentuale minore dei requisiti sul Sole 24 Ore. È così per Sol, Astra, Terra e Luna in Codex, per Sol e Astra con Vera e per Astra con Vera e Rigo MCP. Per esempio, Sol in Codex passa dall’88% su Eutekne (433/491) al 68% sul Sole (329/481). Astra con Vera passa dall’84% (412/491) al 67% (324/481).</p>
-<p data-en="The wording of the questions is one possible explanation for the lower scores on Il Sole 24 Ore. Its questions have a median length of 84 words, compared with 241 for Eutekne. When a question leaves an important circumstance implicit, a model may reach the expected conclusion while omitting a condition or step that the editorial answer spells out. This could explain part of the gap.">Per le configurazioni con punteggi inferiori sul Sole, una possibile spiegazione è il modo in cui sono formulati i quesiti. La lunghezza mediana è di 84 parole sul Sole e di 241 su Eutekne. Quando un quesito lascia implicita una circostanza importante, il modello può arrivare alla conclusione attesa e tuttavia omettere una condizione o un passaggio che la soluzione editoriale esplicita. Questo potrebbe spiegare parte del divario.</p>
-<p data-en="We can measure length directly. To isolate the effect of factual detail, we would need to give the same configurations two versions of the same case and grade them with the same rubric. Here the topics and the editorial answers used to build the rubric also differ.">La lunghezza si può misurare direttamente. Per stabilire quanto conti il dettaglio dei fatti servirebbe sottoporre alle stesse configurazioni due versioni dello stesso caso, valutate con la stessa griglia. Qui cambiano anche gli argomenti e le soluzioni editoriali da cui sono ricavati i punti.</p>
+<p data-en="Taxami’s second trial has the highest content score, with 333 of 481 requirements met. Sol 6.2 with Vera in trial III agrees on 79 of 111 questions, two more than Taxami.">Taxami nella seconda prova soddisfa 333 requisiti su 481, il risultato più alto sui contenuti. Sol 6.2 con Vera nella prova III raggiunge la concordanza in 79 quesiti su 111, due in più di Taxami.</p>
+<p data-en="Astra 6.2 with Vera scores between 292 and 293 content points across three trials. Each trial reaches agreement on 73 of 111 questions.">Nelle tre prove di Astra 6.2 con Vera i contenuti variano di un solo punto, da 292 a 293. In ciascuna prova la concordanza è di 73 quesiti su 111.</p>
+
+
+<p data-en="For the seven shared configurations, average content falls from 63.5% on Eutekne to 55.7% on Il Sole 24 Ore. Agreement changes less, from 60.0% to 59.2%.">Per le sette configurazioni comuni, la media dei contenuti passa dal 63,5% su Eutekne al 55,7% sul Sole 24 Ore. La concordanza varia meno, dal 60,0% al 59,2%.</p>
+<p data-en="We compare Sol, Astra 6.2, Terra and Luna in Codex, Sol and Astra 6.2 with Vera, and Astra 6.2 with Vera and Rigo MCP. Each configuration has equal weight. For Sol and Astra 6.2 with Vera we use trial I.">Il confronto comprende Sol, Astra 6.2, Terra e Luna in Codex, Sol e Astra 6.2 con Vera e Astra 6.2 con Vera e Rigo MCP. Ogni configurazione pesa allo stesso modo. Per Sol e Astra 6.2 con Vera usiamo la prova I.</p>
+<p data-en="For example, Sol 6.2 in Codex meets 357 of 491 requirements on Eutekne and 283 of 481 on Il Sole. Agreement is 37 of 55 and 73 of 111 respectively. The two samples use different questions and editorial answers.">Per esempio, Sol 6.2 in Codex soddisfa 357 requisiti su 491 su Eutekne e 283 su 481 sul Sole. La concordanza è rispettivamente di 37 quesiti su 55 e 73 su 111. I due campioni hanno quesiti e soluzioni editoriali diversi.</p>
+
+
 
 <h2 data-en="Three examples of how scoring works">Tre esempi per capire come funziona il punteggio</h2>
+<p data-en="These examples, like the control and degradation tests, document the original assessments. The tables and interactive comparisons show the new scores.">Gli esempi che seguono documentano le valutazioni originarie, come le prove di controllo e di degradazione. Le tabelle e i confronti interattivi riportano i nuovi voti.</p>
 <h3 data-en="1. The hotel is sold later. Does the wait make a difference?">1. L’albergo viene venduto più avanti. Aspettare cambia qualcosa?</h3>
 <p data-en="A company wants to stop running its hotel. It leases the business and rents the property to the same operator. It then plans to convert into an Italian simple partnership (società semplice) to qualify for a tax relief on the property. It may later sell both the business and the property to that operator. The question asks whether the company can claim the relief and whether the tax authority could challenge the sale as an abuse of law.">Una società vuole smettere di gestire il proprio albergo. Affitta l’attività e dà in locazione l’immobile allo stesso operatore. Poi vuole trasformarsi in società semplice per usufruire di un’agevolazione fiscale sull’immobile. Più avanti potrebbe vendere allo stesso operatore sia l’attività sia l’immobile. Il quesito chiede se la società possa accedere all’agevolazione e se il fisco possa contestare la vendita come abuso del diritto.</p>
 <p><strong data-en="Vera’s answer (translated)">Che cosa ha risposto Vera</strong></p>
