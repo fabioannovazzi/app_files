@@ -100,7 +100,7 @@
     {
       "path": "modules/studio-archive/scripts/deliverables.py",
       "repository_path": "plugins/studio-archive/scripts/deliverables.py",
-      "sha256": "d419ec257f7322da55253f862b0498f707c9f8755628358123d1c1a4478e4675"
+      "sha256": "0414715983be44b45c176ab48837d5f911e47a0401f9a13c9011d8dd97f365c1"
     },
     {
       "path": "modules/studio-archive/scripts/folder_intake.py",
@@ -150,7 +150,7 @@
     {
       "path": "modules/studio-archive/scripts/studio_archive.py",
       "repository_path": "plugins/studio-archive/scripts/studio_archive.py",
-      "sha256": "623870fe1a1ce9ee713b9b5276138b154341b1f024d6bbbe4a85535ab7e1c071"
+      "sha256": "13aaca6c0e2abe1ad141fe42be315f4db3ed7bb558f07c6998c14911efac00d3"
     },
     {
       "path": "modules/studio-archive/scripts/whatsapp_desktop_guard.mjs",
@@ -170,7 +170,7 @@
     {
       "path": "modules/studio-archive/skills/studio-archive/SKILL.md",
       "repository_path": "plugins/studio-archive/skills/studio-archive/SKILL.md",
-      "sha256": "170714e1f381920e36b6abd4b2fc7b1378ddecc1c2cc040d1cb3abc1d1ebb678"
+      "sha256": "8710613ad37a03945f9e1b522e47d8b0941fd59a2e0f4a875b76639078dc9893"
     },
     {
       "path": "modules/studio-archive/skills/studio-archive/agents/openai.yaml",

@@ -253,9 +253,47 @@ def verify_opinion(directory: Path) -> None:
         if audit["record_integrity_status"] != "record_complete" or audit[
             "delivery_readiness"
         ] in {"blocked", "not_reliable", "revision_required"}:
-            raise ValueError(
-                f"{phase.name}: {audit['delivery_readiness']} {audit['failed_checks']}"
+            error = ValueError(
+                f"Opinion validation failed: {phase.name}: "
+                f"{audit['delivery_readiness']} {audit['failed_checks']}"
             )
+            # Fixed audit categories expose the failed contract, never document
+            # text, paths, claim IDs or arbitrary producer strings.
+            known_checks = (
+                "document_text_present",
+                "claims_review_present",
+                "answer_contract",
+                "review_schema_version",
+                "validation_objective_present",
+                "coverage_review_complete",
+                "coverage_matches_answer_contract",
+                "contract_review_complete",
+                "claim_assessments_complete",
+                "source_identity_assessments_complete",
+                "issue_treatments_complete",
+                "claim_dispositions_complete",
+                "reviewer_actions_valid",
+                "overall_assessment_complete",
+                "document_revision_complete",
+                "review_state_consistent",
+                "opinion_material_claim_coverage",
+            )
+            failures = audit["failed_checks"]
+            facts = {
+                "record_complete": audit["record_integrity_status"]
+                == "record_complete",
+                "delivery_blocked": audit["delivery_readiness"] == "blocked",
+                "delivery_not_reliable": audit["delivery_readiness"] == "not_reliable",
+                "revision_required": audit["delivery_readiness"] == "revision_required",
+                **{f"failed.{name}": name in failures for name in known_checks},
+                "failed.material_conclusion_evidence": any(
+                    isinstance(item, str)
+                    and item.startswith("material_conclusion_evidence:")
+                    for item in failures
+                ),
+            }
+            setattr(error, "incident_technical_facts", facts)
+            raise error
 
         positions.append((review, sources))
 

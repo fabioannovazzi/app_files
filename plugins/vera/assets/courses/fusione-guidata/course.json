@@ -120,7 +120,7 @@
     {
       "path": "modules/fusione-guidata/vendor/modules/deliverables.py",
       "repository_path": "plugins/studio-archive/scripts/deliverables.py",
-      "sha256": "d419ec257f7322da55253f862b0498f707c9f8755628358123d1c1a4478e4675"
+      "sha256": "0414715983be44b45c176ab48837d5f911e47a0401f9a13c9011d8dd97f365c1"
     },
     {
       "path": "modules/fusione-guidata/vendor/modules/incarico.py",

@@ -133,8 +133,11 @@ tool response is not evidence that the operation failed.
 An incarico can exist without a specialist execution. Bind it with
 `begin-incarico` before model generation. Publish each named deliverable with
 `publish-incarico-result`: stable entry key, complete grouped formats, verified
-digests, expected current revision and retry key. This shared contract applies
-to every pipeline. Corrections advance the same entry; dated previous revisions
+digests, expected current revision and retry key. The entry key must match
+`[a-z][a-z0-9-]{0,79}` (for example `final-report`); put the human-readable
+document title in `label`, not in the key. Reuse the same key for corrections.
+List clients with `clients` (`list-clients` is an equivalent alias).
+This shared contract applies to every pipeline. Corrections advance the same entry; dated previous revisions
 remain in Storico. Drafts stay in the working area. Never save generated outputs
 through document import, which is for sources. Do not invent an execution just
 to retain a deliverable. Native Vera exposes the same operations as

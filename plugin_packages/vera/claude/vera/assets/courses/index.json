@@ -559,7 +559,7 @@
     },
     "fusione-guidata": {
       "path": "fusione-guidata/course.json",
-      "sha256": "418ec6af0f944d8e7a0e7d4afb54c61c8bd1a8c4ce2027e385ec3ccc4b593ef6",
+      "sha256": "5cf692d638de1a7138a7bdb09273f2caa89906848c0aa3761a1a8f6244f632be",
       "languages": [
         "it",
         "en",
@@ -584,7 +584,7 @@
         "de": "Zwei OIC-Gesellschaften von den Belegen bis zum Prüfungsdossier begleiten und abhängige Arbeiten nach einer Saldenänderung erneut prüfen.",
         "es": "Seguir dos sociedades OIC desde los documentos hasta el expediente de revisión y reabrir trabajos dependientes al cambiar un saldo."
       },
-      "source_sha256": "dfe19c44c634fb44cdabcd861af5c66da5817677d05626e481b84864f20cc4b5"
+      "source_sha256": "90b7d3fe717df5656df729a22d78e1290e0121ccc5f17a18cddba1a3185d1517"
     },
     "invoice-xml": {
       "path": "invoice-xml/course.json",
@@ -741,7 +741,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "2cd733a14e3738ae2ebcc96f6c727d95f345015af85d871febd0bfc301881f8a",
+      "sha256": "9dc813d1d6bbdb4a1303149b5d50489310b5be20bece221b91241fd9074a21b8",
       "languages": [
         "it",
         "en",
@@ -766,7 +766,7 @@
         "de": "Lernen, eine Liste gemeldeter offener Posten zu prüfen und Rechnungen mit Zahlungsnachweis von noch zu klärenden Rechnungen zum Stichtag zu unterscheiden.",
         "es": "Aprender a comprobar una lista de impagados y distinguir las facturas con prueba de pago de las que siguen pendientes de aclaración en una fecha concreta."
       },
-      "source_sha256": "0b6416f5c3abe24755d39d0400a70a16bd9036de16cfe449a3ed3b45285afc17"
+      "source_sha256": "715a112bf49dc547b4f13ad27a89871ffc66c2bbcd4028ed4a46fbc04a27f205"
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
@@ -915,7 +915,7 @@
     },
     "quesito-legale-fiscale": {
       "path": "quesito-legale-fiscale/course.json",
-      "sha256": "afbe11248b0a181980046fcfa6e18b1202e4d4ab112bd623e9d209ebd14eac47",
+      "sha256": "d959ddb5c3a8946432835a2f80b30123ad136cb2603e87f50b87cf5b3f7db1bd",
       "languages": [
         "it",
         "en",
@@ -940,7 +940,7 @@
         "de": "Lernen, eine fachliche Frage zu stellen, Recherche und Prüfungen zu verfolgen und die Antwort mit Quellen und offenen Punkten zu verwenden.",
         "es": "Aprender a plantear una cuestión profesional, seguir la investigación y las comprobaciones y usar la respuesta con sus fuentes y puntos abiertos."
       },
-      "source_sha256": "b3f929c8704d9e930eb490e786a16ca20b9f85e14cd42999ef09022cc8593228"
+      "source_sha256": "f9bbd5da5cab9d6cbbf2896a6b14630d4c1086eee981bcf32bad864478b83fd0"
     },
     "registro-imprese-sari": {
       "path": "registro-imprese-sari/course.json",
@@ -1031,7 +1031,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "00b4afba788cfcabd22c021e86278920d5561d49f4f0352c6ac22605953ca26d",
+      "sha256": "d4b47bc6d69048013aa26496b044bcebed7ae3d0f332744cc3e29cd772772f35",
       "languages": [
         "it",
         "en",
@@ -1056,11 +1056,11 @@
         "de": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
         "es": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos."
       },
-      "source_sha256": "65e92a49dd9de47b382b0348eabf1e916268353c7884c121c7960b32862d0949"
+      "source_sha256": "4e5f70a9a7d32a168f8dfc4359705f060479bed0fa4e7ca399645724ecae73ce"
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "6121919956dc00e0d10a9ffa016f35e2d72b6d998d833e8bf16ad07e054abe50",
+      "sha256": "a736f665852b4d292025b129762fcc5d4e5ae09481cdf0b869f2cf13734af2b1",
       "languages": [
         "it",
         "en",
@@ -1085,7 +1085,7 @@
         "de": "Aus ausgewählten Beispielen einen geprüften, wiederverwendbaren Word-Standard erstellen.",
         "es": "Convertir ejemplos seleccionados en un estándar Word revisado y reutilizable."
       },
-      "source_sha256": "88a2840a92327f6769243a500b80aecfbe6b94f93e8700aa912f5e51143379a8"
+      "source_sha256": "582a6bf402a53c2b04fd9832acdbb087628118d92ea6c377c3bc299f58f38d7c"
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
