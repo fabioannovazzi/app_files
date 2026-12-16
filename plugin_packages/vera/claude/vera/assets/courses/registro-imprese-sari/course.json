@@ -93,7 +93,7 @@
     },
     {
       "path": "modules/registro-imprese-sari/skills/mparanza-registro-imprese-sari/SKILL.md",
-      "sha256": "2b5dfeac7145b670b84ac5a965ef9afb2a0e188f1a8d81e5aaaa293ebe4f45ee"
+      "sha256": "ad26bb2ba1499bcd52327ce17da75f1b95218544a4604b0cd11575f5ba466fe8"
     },
     {
       "path": "modules/registro-imprese-sari/skills/mparanza-registro-imprese-sari/agents/openai.yaml",
@@ -153,7 +153,7 @@
     },
     {
       "path": "skills/mparanza-registro-imprese-sari/SKILL.md",
-      "sha256": "c36f9460d92f27b84a1f4d525dd8aefb619b6b7b818fa95393f7c25847ca1ad4"
+      "sha256": "75f81647a6834000753d3bfc280dbb876e5fc747c6d005819b1d0ab27ae4b001"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -686,5 +686,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "9ec8ca883b630dec6f21cf6b9983ba83a8069ba8c9f241a65a64707c97c91d09"
+  "canonical_course_sha256": "9fd454e2d9342ba3a17f7ec90c1659fa91bacba142ddd75a16abfc6ceea40b4d"
 }

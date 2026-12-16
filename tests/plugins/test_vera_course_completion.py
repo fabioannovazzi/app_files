@@ -69,18 +69,8 @@ def test_written_lesson_reports_only_reviewed_course_and_retries_without_data(
         course_completion.finish_written(root, guide, practice, True)
     assert not queue
     first = course_completion.finish_written(root, demo, practice, True)
-    assert (
-        first["phase"] == "complete" and first["public_status"]["status"] == "pending"
-    )
-    assert course_completion.report([])["status"] == "delivered"
-    assert queue[0] == queue[1]
-    assert set(queue[0]) == {"event_id", "course_id", "completed_at"}
-    assert queue[0]["course_id"] == "get-started"
-    course_completion.finish_written(root, demo, practice, True)
-    assert len(queue) == 2
-    unrelated = course_completion.completion("journal-sampling")
-    bad = {**unrelated, "course_id": "private answer should never leave this machine"}
-    result = course_completion.report([bad, unrelated])
-    assert result["status"] == "pending"
-    assert queue[-1]["course_id"] == "journal-sampling"
-    assert "private answer" not in json.dumps(queue)
+    assert first["phase"] == "complete"
+    assert first["public_status"]["status"] == "local_only"
+    assert course_completion.finish_written(root, demo, practice, True) == first
+    assert not queue
+    assert not list(tmp_path.rglob("course-completions.sqlite3"))

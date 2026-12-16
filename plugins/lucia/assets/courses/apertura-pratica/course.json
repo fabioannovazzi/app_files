@@ -209,7 +209,7 @@
     {
       "path": "scripts/operational_incidents.py",
       "repository_path": "plugins/lucia/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -224,12 +224,12 @@
     {
       "path": "scripts/workflow_usage.py",
       "repository_path": "plugins/lucia/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
+      "sha256": "d2abd669b39599624ac78ea1bff0011f1394b45da657a87657a9c768d2e12719"
     },
     {
       "path": "skills/apertura-pratica/SKILL.md",
       "repository_path": "plugins/lucia/skills/apertura-pratica/SKILL.md",
-      "sha256": "c4c0ff53e52a6abd38af00c2bf4b4864cc32eecfcbefd642c678e8ad78d390b4"
+      "sha256": "40cb15c1e42bebdf9df418cbae74106001a68a3ef0cc1393deddb455a27ce3e6"
     },
     {
       "path": "vendor/modules/__init__.py",

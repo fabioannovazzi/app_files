@@ -18,7 +18,7 @@ from modules.run_receipts.store import RunReceiptStore
 from scripts.sync_reporting_runtime import reporting_tool_schemas
 from tests.modules.operational_incidents.support import technical_report
 from tests.plugins.test_incident_native_host import call, installed
-from tests.plugins.test_native_workflow_usage import native_service, start_arguments
+from tests.plugins.test_native_workflow_usage import native_service
 from tests.plugins.test_operational_incident_client import client
 
 __all__: list[str] = []
@@ -331,14 +331,24 @@ def test_native_workflow_stamp_retains_original_run_and_verifiable_product_recei
     root = installed(tmp_path, endpoint, product)
     device = tmp_path / "device"
     run_id = str(uuid4())
-    consent = call(
-        root,
-        device,
-        f"{product}_workflow_usage",
-        {"operation": "consent", "choice": "allow"},
+    from modules.operational_incidents.contracts import Credentials
+    from tests.modules.workflow_usage.test_product_parity import PIPELINES, event
+
+    # Legacy proof requests can still be stamped for pre-retirement records.
+    call(root, device, f"{product}_incident_register", {})
+    owner = Credentials(**requests[-1][1]["credentials"])
+    native_service[0].workflow_record(
+        owner,
+        event(
+            product,
+            run_id,
+            1,
+            "started",
+            pipeline=PIPELINES[product],
+            host="codex",
+            sample_kind="agent_test",
+        ),
     )
-    assert consent["structuredContent"]["usage_consent"] == "allow"
-    call(root, device, f"{product}_workflow_usage", start_arguments(run_id, product))
     original_request = {
         "schema_version": 2,
         "product": product,

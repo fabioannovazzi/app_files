@@ -114,7 +114,7 @@
     {
       "path": "scripts/operational_incidents.py",
       "repository_path": "plugins/clara/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -132,14 +132,9 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "repository_path": "plugins/clara/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/advisory-brief-planner/SKILL.md",
       "repository_path": "plugins/clara/skills/advisory-brief-planner/SKILL.md",
-      "sha256": "226d3feb079e9b0cfd8886f607fd64d21a202d8e13fe5545f81ddf67ae44f4ad"
+      "sha256": "8486497e572e117c31a57d6ae43b4303b128586babeb7f86e92994897181a522"
     },
     {
       "path": "skills/advisory-brief-planner/references/advisory-contract.md",

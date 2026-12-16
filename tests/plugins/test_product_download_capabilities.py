@@ -113,7 +113,7 @@ def _run(
         ("lucia", "revisione-contratti", "lucia"),
     ],
 )
-def test_packaged_reporting_cli_retains_task_without_native_mcp(
+def test_packaged_reporting_cli_rejects_usage_commands(
     product, pipeline, event_product, tmp_path
 ):
     with ZipFile(ROOT / f"plugin_packages/{product}/{product}-plugin.zip") as archive:
@@ -135,47 +135,16 @@ def test_packaged_reporting_cli_retains_task_without_native_mcp(
     )
     helper_args = [helper, "--settings", str(settings)]
     env = dict(os.environ)
-    begin = [
-        *helper_args,
-        "start",
-        "--run-id",
-        run_id,
-        "--pipeline",
-        pipeline,
-        "--host",
-        "codex",
-        "--sample-kind",
-        "agent_test",
-    ]
-
-    # The documented reporting CLI uses ordinary Python script imports. -I
-    # removes its own scripts directory and is not part of that launch contract.
-    started = _run(begin, tmp_path / "start", env, isolated=False)
-    reopened = _run(begin, tmp_path / "reopened", env, isolated=False)
-    _run(
-        [*helper_args, "record", "--run-id", run_id, "--kind", "completed"],
-        tmp_path / "completion",
-        env,
-        isolated=False,
-    )
-    retained = _run(
-        [*helper_args, "status", "--run-id", run_id],
-        tmp_path / "status",
-        env,
-        isolated=False,
-    )
-
-    assert started["run_id"] == reopened["run_id"] == retained["run_id"] == run_id
-    assert [item["event"]["kind"] for item in retained["local_events"]] == [
-        "started",
-        "completed",
-    ]
-    assert retained["local_events"][0]["event"]["sample_kind"] == "agent_test"
-    assert retained["local_events"][0]["event"]["pipeline"] == pipeline
-    assert retained["local_events"][0]["event"].get("product") == event_product
-    assert retained["queued"] == 2
-    assert retained["remote"] is None
-    assert (tmp_path / "incident-state/workflow-usage.sqlite3").is_file()
+    for command in ("start", "record", "consent", "flush", "pending"):
+        rejected = subprocess.run(
+            [sys.executable, *helper_args, command],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        assert rejected.returncode == 2 and "invalid choice" in rejected.stderr
+    assert not (tmp_path / "incident-state/workflow-usage.sqlite3").exists()
 
 
 def test_packaged_script_review_preserves_unpaid_balance_and_real_completion_gate(

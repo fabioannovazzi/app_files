@@ -422,7 +422,7 @@
     {
       "path": "scripts/operational_incidents.py",
       "repository_path": "plugins/vera/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -435,14 +435,9 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "repository_path": "plugins/vera/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/bilancio-oic/SKILL.md",
       "repository_path": "plugins/vera/skills/bilancio-oic/SKILL.md",
-      "sha256": "45489a753957ad1878967fd4baf2621a77bdc1b2dff84cdfe6f4bd324ad0df0f"
+      "sha256": "799dbfe662e091471d1111f86dd868b31e375fc0f09a34fde25fed44ae771ce4"
     },
     {
       "path": "skills/vera/references/connected-studio-knowledge.md",

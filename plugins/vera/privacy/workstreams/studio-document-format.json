@@ -56,7 +56,7 @@
     "basis": "external_boundary_review_of_workflow_source",
     "reviewed_at": "2026-10-27",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "5bf141eda66a0870505e16f310f6cf05b8f63320cbfa475aa287abd5896fe8ea"
+    "source_fingerprint": "f9b4e4b6dc2a57408e484e7db7d5fdd217038e67b0a1510235ffab5a5b73bfa8"
   },
   "service_ids": [
     "local-onboarding",

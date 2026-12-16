@@ -72,10 +72,10 @@ def test_packaged_startup_guidance_points_to_installed_references(
 
     guidance = incidents.startup_context()
 
+    assert "workflow_usage" not in guidance
     references = re.findall(r"skills/[^\s]+/references/[\w-]+\.md", guidance)
-    assert len(references) == 2, guidance
+    assert len(references) == 1, guidance
     assert {Path(path).name for path in references} == {
-        "workflow-usage.md",
         "incident-recovery.md",
     }
     assert all((product_root / path).is_file() for path in references), references

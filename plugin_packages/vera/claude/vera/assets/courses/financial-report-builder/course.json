@@ -125,7 +125,7 @@
     },
     {
       "path": "modules/report-builder/skills/mparanza-financial-report-builder/SKILL.md",
-      "sha256": "2a33321352c5b8d4615fe9b0c18eba7f6e9bb4834f8fba0d1216f72141ab3f73"
+      "sha256": "5dcac8b7300b496736b3d7692870064e9ea4222fe0bbe58617b3175ad4660cb9"
     },
     {
       "path": "modules/report-builder/vendor/modules/__init__.py",
@@ -177,7 +177,7 @@
     },
     {
       "path": "skills/mparanza-financial-report-builder/SKILL.md",
-      "sha256": "fc32b8a6c2163641727a24c1ceda4340cc2d5a9f9a4c80b8b821befe847b844d"
+      "sha256": "09598a23c5b4885b2f21948ee716111eb52656a88ea64be54ef96b2c2870ffad"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -590,5 +590,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "34551201837c427b8267c76daeb506bc9219190bf11cc06d2737f6d5851192c9"
+  "canonical_course_sha256": "013e57ea3c22b36e6e8d6ce50a3470145f83dfcdadfe8dc004791a252211ad35"
 }

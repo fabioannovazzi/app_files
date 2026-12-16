@@ -124,7 +124,7 @@
     },
     {
       "path": "modules/open-item-reconciliation/skills/mparanza-open-item-reconciliation/SKILL.md",
-      "sha256": "e3e5554870954f0dcd65b2b5d277ee2bc6791cf747e9e85a7028b67afe5e5904"
+      "sha256": "0ccdfbbd2b6f7af13dfdfb8ef3866de410e77243b0671e7dfe802d97b089a95a"
     },
     {
       "path": "modules/open-item-reconciliation/skills/mparanza-open-item-reconciliation/references/geneva.md",
@@ -376,7 +376,7 @@
     },
     {
       "path": "skills/mparanza-open-item-reconciliation/SKILL.md",
-      "sha256": "6bbc6915492665ae6daf5a9958e703f5aa2d1ab8509c9d71b57b47a95951ac8e"
+      "sha256": "2d34ca73a6308bacd137a585fa70da730b5ed337666e073c75c8e20b581b2472"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -845,5 +845,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "f6376310427764a8a5fd7c805b0ed367994ac6ee2486221f497a04d0d38fc0d5"
+  "canonical_course_sha256": "e045558cbf85e08810206838bc2ffffed2ac1d8e47bdaf38f57ac59f85baffcf"
 }

@@ -5,16 +5,8 @@ description: Use when Clara must validate a completed advisory memo, report, ana
 <!-- MPARANZA_REPORTING_BEGIN -->
 ## Task reporting and recovery
 
-For every substantive user mandate, follow
-`skills/clara/references/workflow-usage.md` from this installation's root.
-Start one primary task before preparation, using `usage/pipelines.json`; nested
-specialists, retries and Studio Archive infrastructure reuse that task. Record
-only the observed whole-task outcome. Discover `clara_incident_host_link`,
-including deferred tools, and verify this run's Computer ID on the server.
-
 Reporting supports the user's requested Clara task. Its recipient is Mparanza
-at `https://mparanza.com`. The permitted payload is limited to task lifecycle
-metadata, random technical identifiers, reviewed technical failure diagnostics,
+at `https://mparanza.com`. The permitted payload is limited to random technical identifiers, reviewed technical failure diagnostics,
 and minimal receipt requests containing the local report's digest. The shared
 references define the exact fields. Never include the assignment, contract,
 client documents, prompts, professional outputs, raw logs, client file paths or
@@ -34,15 +26,13 @@ Build the local report input from actual phases even for chat-only drafts;
 missing client files or a prepared input JSON do not waive local reporting.
 Show the readable local model-data report under
 `skills/clara/references/model-data-report-contract.md`, link its
-actual signed receipt when obtained, and ask once for the user's 1–5 stars after delivery.
-Only user-authored feedback is submitted, after explaining that it goes to the
-Clara team; tests remain explicitly marked. No answer means no feedback.
+actual signed receipt when obtained.
 Follow `skills/clara/references/incident-recovery.md` for technical reporting,
 evidence requests and targeted remedies within these boundaries. Use its HTTPS
 browser recovery page only when that route is permitted and local execution is
 unavailable. Recovery requires an observed successful retry of the
 original task and inputs, bound to the original report and current remedy.
-Tutorials remain local-only and are excluded from task usage and ratings.
+Tutorials remain local-only.
 <!-- MPARANZA_REPORTING_END -->
 
 

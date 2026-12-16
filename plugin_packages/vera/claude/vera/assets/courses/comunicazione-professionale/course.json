@@ -221,7 +221,7 @@
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/SKILL.md",
-      "sha256": "e91906a5b8bab43110b3096d4031eb8d6c7f67e904a8a14c52262f7b8f42b116"
+      "sha256": "88c6a1223c361f7cb192371247b02d4b9364952c5f570c5455d58c976d0d7631"
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/agents/openai.yaml",
@@ -249,7 +249,7 @@
     },
     {
       "path": "skills/mparanza-comunicazione-professionale/SKILL.md",
-      "sha256": "10bf0e9445aa44400bfaee9343c71c664f5263c5869c750c43b8e632f5cb695f"
+      "sha256": "bc953027834c810ee3562a3e85c47c33f294f8184ca0cde6c3fe8304bb3fb81d"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -838,5 +838,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "89f55519774608974c698154c557aeeb1eea399ff5c08ff96063670c972e644f"
+  "canonical_course_sha256": "dd5c91a4efb6a90d8e529369833bdad77f477f51367255f4e9547edd18bc5aa1"
 }

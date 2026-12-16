@@ -109,7 +109,7 @@
     },
     {
       "path": "modules/management-control-pack/skills/mparanza-management-control-pack/SKILL.md",
-      "sha256": "ede782701aff8d6b2455b9dc57fd96a370b8443baf87bd7bed6c854fb3ee2931"
+      "sha256": "b377ea865040d5ec155e3e5e28a9aa4aee7c5eb723df81e88804fa67ebe959b0"
     },
     {
       "path": "modules/management-control-pack/skills/mparanza-management-control-pack/references/sites-delivery.md",
@@ -169,7 +169,7 @@
     },
     {
       "path": "skills/mparanza-management-control-pack/SKILL.md",
-      "sha256": "b6374ab3bce3dd392a55281d5c87b60ec3696add18b8ad6cff130aa26ef4ac17"
+      "sha256": "94e3f4dec5363560aed48b091f57e10e7940fbccfd7711a4995777c247a3cd11"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -455,5 +455,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "4e82b105459cde4f9f35620487cccbbb1d1c2f05312d40ebe4a2331c821ab4a4"
+  "canonical_course_sha256": "e72a05846148ed6c0fdfa16c8510a484b6109fe3a15653c397490a1d08afcdd4"
 }

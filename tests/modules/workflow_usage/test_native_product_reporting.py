@@ -62,9 +62,6 @@ def test_native_report_pending_retry_receipt_completion_and_reopen(
     # The opener routes every request to this in-process FastAPI test service.
     monkeypatch.setitem(incidents._SETTINGS, "delivery", "automatic")
     run_id = str(uuid4())
-    usage.consent("allow")
-    usage.start(run_id, PIPELINES[product], sample_kind="agent_test", host="codex")
-    retained_start = usage.pending()["events"][0]
     output = tmp_path / "output"
     output.mkdir()
     report = _report(reports, output, workflow_id=PIPELINES[product])
@@ -72,26 +69,11 @@ def test_native_report_pending_retry_receipt_completion_and_reopen(
 
     assert usage.stamp_report(run_id, report, output)["status"] == "pending"
     request_bytes = (output / "model_data_receipt_request.json").read_bytes()
-    assert usage.pending()["events"][0] == retained_start
     offline = False
-    assert usage.flush()["queued"] == 0
     stamped = usage.stamp_report(run_id, report, output)
     assert stamped["status"] == "stamped"
     assert (output / "model_data_receipt_request.json").read_bytes() == request_bytes
-    usage.record(run_id, "completed")
-    usage.record(
-        run_id,
-        "feedback",
-        stars=2,
-        comment="Controlled native acceptance",
-        feedback_source="synthetic_test",
-    )
-
-    projection = store.workflow_inspect(run_id)["run"]
-    assert projection["product"] == product
-    assert projection["state"] == "completed"
-    assert projection["feedback"]["stars"] == 2
-    assert len(projection["receipts"]) == 1
+    assert store.workflow_overview()["total"] == 0
     proof = json.loads((output / "model_data_receipt.json").read_text())
     assert receipts.get(proof["receipt_id"]).product == product
     assert (
@@ -114,4 +96,4 @@ def test_native_report_pending_retry_receipt_completion_and_reopen(
         "plugin_version",
         "report_sha256",
     } | ({"product"} if product != "vera" else set())
-    assert usage.flush()["delivered"] == 0
+    assert all("workflow-" not in path for path, _ in requests)

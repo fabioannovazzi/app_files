@@ -44,11 +44,8 @@ from modules.run_receipts.api import (
 )
 from modules.run_receipts.signing import get_run_receipt_signer
 from modules.run_receipts.store import get_run_receipt_store
-from modules.workflow_usage.contracts import WorkflowEvent, event_schema
-from modules.workflow_usage.courses import Completion
 from modules.workflow_usage.products import Product
 from modules.workflow_usage.repository import WorkflowConflict
-from modules.workflow_usage.testing import public_status
 
 __all__ = ["router", "get_incident_store"]
 router = APIRouter(tags=["operational-incidents"])
@@ -68,16 +65,8 @@ class ConnectionEnvelope(BaseModel):
     outcome: Outcome | None = None
     progress: RecoveryEvent | None = None
     client_status: ReporterStatus | None = None
-    event: WorkflowEvent | None = None
     run_id: UUID | None = None
     receipt_request: RunReceiptStampRequest | None = None
-
-
-class CourseEnvelope(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    credentials: Credentials
-    completion: Completion
-    client_status: ReporterStatus | None = None
 
 
 class Envelope(BaseModel):
@@ -90,7 +79,6 @@ class Envelope(BaseModel):
     device: DeviceCredentials | None = None
     native_status: ReporterStatus | None = None
     client_status: ReporterStatus | None = None
-    event: WorkflowEvent | None = None
     run_id: UUID | None = None
     receipt_request: RunReceiptStampRequest | None = None
 
@@ -162,9 +150,6 @@ def _dispatch(
             "credentials": generated.model_dump(mode="json"),
             "next_report_id": str(uuid4()),
         }
-    if operation == "course-completed":
-        course = CourseEnvelope.model_validate(arguments)
-        return store.record_course(course.credentials, course.completion)
     if operation == "patch":
         submission = AuthenticatedPatchEnvelope.model_validate(arguments)
         return store.submit_patch(submission.credentials, submission.patch)
@@ -251,6 +236,8 @@ def _schema_error_detail(error: ValidationError) -> list[dict[str, Any]]:
 async def incident_operation(
     operation: str, request: Request, store: IncidentStore = Depends(get_incident_store)
 ) -> dict[str, Any]:
+    if operation in {"workflow-record", "workflow-status", "course-completed"}:
+        raise HTTPException(410, "Workflow analytics and ratings have been retired")
     payload = await _body(request)
     try:
         return _dispatch(store, operation, payload)
@@ -275,8 +262,6 @@ _RECOVERY_OPERATIONS = {
     "status",
     "outcome",
     "progress",
-    "workflow-record",
-    "workflow-status",
     "workflow-stamp",
     "restore-session",
     "schema",
@@ -542,7 +527,6 @@ def _connection_dispatch(
 
 def _tool(name: str, description: str, field: str | None = None) -> dict[str, Any]:
     schema = ConnectionEnvelope.model_json_schema()
-    schema["$defs"]["WorkflowEvent"] = event_schema()
     schema["properties"] = {
         key: value
         for key, value in schema["properties"].items()
@@ -569,18 +553,8 @@ def _tool(name: str, description: str, field: str | None = None) -> dict[str, An
 TOOLS = [
     _tool(
         "vera_workflow_stamp",
-        "Stamp the exact retained model_data_receipt_request.json through the browser recovery session when local execution is unavailable. Supply the original run_id and owner capability. receipt_request contains only schema_version, optional product, receipt_id, plugin_version and report_sha256; never send report contents or paths. Save the exact returned receipt beside that retained request, then use workflow_usage.py stamp-report and deliver its queued receipt event. Stamping alone does not link the receipt or prove task completion.",
+        "Stamp the exact retained model_data_receipt_request.json through the browser recovery session when local execution is unavailable. Supply the original run_id and owner capability. receipt_request contains only schema_version, optional product, receipt_id, plugin_version and report_sha256; never send report contents or paths. Save the exact returned receipt beside that retained request, then verify the signature. Stamping alone does not prove task completion.",
         "receipt_request",
-    ),
-    _tool(
-        "vera_workflow_record",
-        "Record one observed user-task lifecycle event or the user's actual 1–5-star feedback. Start before substantive work, reuse run UUID on retry/resume, and never rate infrastructure or infer satisfaction. pipeline, host and sample_kind are fields of started ONLY; omit them from completed and receipt. Synthetic tests must be marked at start. Follow reporting.next_steps, including passing reporting.host_link.credentials to the native host-link tool for this run only. Record only allowed metadata and optional user-authored feedback, never case documents or outputs. Read references/workflow-usage.md within the installed Vera primary skill, using the skill directory exposed by your host.",
-        "event",
-    ),
-    _tool(
-        "vera_workflow_status",
-        "Read one owned task and exact event history before resuming, retrying a disputed delivery or offering feedback. No run is successful merely because a helper ran or a report was stamped.",
-        "run_id",
     ),
     _tool(
         "vera_incident_register",
@@ -635,8 +609,6 @@ def _workflow_dispatch(
     envelope: Envelope | ConnectionEnvelope,
 ) -> dict[str, Any]:
     """Reuse authenticated incident transport; validate the actual retained proof."""
-    if operation == "workflow-status" and envelope.run_id is not None:
-        return store.workflow_status(actor, str(envelope.run_id))
     if operation == "workflow-stamp":
         if envelope.run_id is None or envelope.receipt_request is None:
             raise WorkflowConflict(
@@ -656,102 +628,4 @@ def _workflow_dispatch(
         except (HTTPException, RunReceiptRateLimitError) as error:
             raise WorkflowConflict("Receipt request could not be stamped") from error
         return proof.model_dump(mode="json", exclude_none=True)
-    if operation != "workflow-record" or envelope.event is None:
-        raise WorkflowConflict("Required workflow event is missing")
-    event = envelope.event
-    if event.kind == "receipt":
-        receipt = get_run_receipt_store().get(str(event.receipt_id))
-        if (
-            receipt is None
-            or receipt.report_sha256 != event.report_sha256
-            or receipt.plugin_version != event.receipt_version
-            or receipt.product != store.product(actor)
-        ):
-            raise WorkflowConflict("Receipt does not match the retained report proof")
-        if not get_run_receipt_signer().verify(
-            receipt.signed_payload, receipt.signature
-        ):
-            raise WorkflowConflict("Receipt signature is not verified")
-    return store.workflow_record(actor, event)
-
-
-class WorkflowFeedback(BaseModel):
-    """Explicit form fields; the capability never permits arbitrary task writes."""
-
-    model_config = ConfigDict(extra="forbid")
-    key: str = Field(min_length=32, max_length=128)
-    event_id: UUID
-    stars: int = Field(ge=1, le=5, strict=True)
-    comment: str | None = Field(default=None, max_length=2000)
-
-
-@router.get("/api/usage-summary")
-def public_workflow_usage(
-    store: IncidentStore = Depends(get_incident_store),
-) -> JSONResponse:
-    """Publish aggregate counts only, with no individual IDs or histories."""
-    return JSONResponse(store.public_workflow_usage(), headers=_NO_CACHE)
-
-
-@router.get("/api/vera/course-status")
-def vera_course_status(
-    store: IncidentStore = Depends(get_incident_store),
-) -> JSONResponse:
-    """Publish course IDs and aggregate levels only."""
-    return JSONResponse({"courses": store.course_levels()}, headers=_NO_CACHE)
-
-
-@router.get("/api/{product}/testing-status")
-def workflow_testing_status(
-    product: Product = "vera",
-    store: IncidentStore = Depends(get_incident_store),
-) -> JSONResponse:
-    """Public aggregate legend states; writes remain operator-only."""
-    return JSONResponse(
-        public_status(store.workflow_testing(product)),
-        headers={"Cache-Control": "no-store"},
-    )
-
-
-@router.get("/{product}/feedback/{run_id}", response_class=HTMLResponse)
-async def workflow_feedback_page(
-    run_id: UUID, product: Product = "vera"
-) -> HTMLResponse:
-    """Serve the same empty form for every ID; no task information is public."""
-    path = Path(__file__).resolve().parents[2] / "templates/vera_workflow_feedback.html"
-    return HTMLResponse(
-        path.read_text(encoding="utf-8").replace("Vera", product.title()),
-        headers={
-            **_NO_CACHE,
-            "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
-        },
-    )
-
-
-@router.post("/api/{product}/workflow-feedback/{run_id}")
-async def workflow_feedback_submit(
-    run_id: UUID,
-    request: Request,
-    store: IncidentStore = Depends(get_incident_store),
-    product: Product = "vera",
-) -> JSONResponse:
-    raw = await _body(request, 16384)
-    try:
-        answer = WorkflowFeedback.model_validate(raw)
-        result = store.workflow_feedback(
-            str(run_id),
-            answer.key,
-            answer.event_id,
-            answer.stars,
-            answer.comment,
-            product,
-        )
-    except ValidationError as error:
-        raise HTTPException(
-            422, "Choose 1–5 stars and an optional comment up to 2000 characters"
-        ) from error
-    except WorkflowConflict as error:
-        raise HTTPException(
-            409, "Feedback link or answer is unavailable; retain your answer and retry"
-        ) from error
-    return JSONResponse(result, headers=_NO_CACHE)
+    raise HTTPException(410, "Workflow analytics and ratings have been retired")

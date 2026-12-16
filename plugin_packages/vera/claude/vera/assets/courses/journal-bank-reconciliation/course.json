@@ -156,7 +156,7 @@
     },
     {
       "path": "modules/journal-bank-reconciliation/skills/mparanza-journal-bank-reconciliation/SKILL.md",
-      "sha256": "45e85aa119d41affe4266e5fbca003b07c4b05dabcc70185b09cce244e847144"
+      "sha256": "88023134a210b9d4cf1cbffd7168f869a8a500a792e987b762c8f7e14917d7b8"
     },
     {
       "path": "modules/journal-bank-reconciliation/skills/mparanza-journal-bank-reconciliation/references/geneva.md",
@@ -236,7 +236,7 @@
     },
     {
       "path": "skills/mparanza-journal-bank-reconciliation/SKILL.md",
-      "sha256": "36a178f21f2452c507105f2eae03c607dbbef93931acee247442291d3d0ea3b1"
+      "sha256": "2e1be5dcff1a64b1dc2de42d7c6c3aa7d8acc42288e1a228cc03f4c72eca428d"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -673,5 +673,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "f02d7f257b356bb749ff883a2926c70845deae74d31a384384f840652c617407"
+  "canonical_course_sha256": "cea03f0f91aab027b0b5a62c310b1939615500b71c66bcf2c22f539cf453c7af"
 }

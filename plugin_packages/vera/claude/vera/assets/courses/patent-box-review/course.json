@@ -281,7 +281,7 @@
     },
     {
       "path": "modules/patent-box-review/skills/mparanza-patent-box-review/SKILL.md",
-      "sha256": "b8a3949a7ddbd9d05cc7ffb300d17c3992c1ffaf27ede890b457ac94e91b7df9"
+      "sha256": "7a3c142628c201c32c5c7319b9c5a306a435005ab3b682be6d0f708af62aa757"
     },
     {
       "path": "modules/patent-box-review/templates/declaration_bridge.csv",
@@ -353,7 +353,7 @@
     },
     {
       "path": "skills/mparanza-patent-box-review/SKILL.md",
-      "sha256": "6fbeeb8255b1a8259fb05040f7cbdaee1cf5c21436e9cdfd925ceb99ca59de5d"
+      "sha256": "bbf7ff3fc4e55f7c3d95c39497ac7abc3b12f633daab110a13f3e22471bbe4fe"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -790,5 +790,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "32f386764a88d49f7bb20a8f857acc803e90b061fd39a9fdefed0b98c3531f3d"
+  "canonical_course_sha256": "4e3581b8baff97aaff3d377a308eb0e7fb06d3ecf6e237ae764c949a64019746"
 }

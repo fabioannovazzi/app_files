@@ -1,4 +1,4 @@
-"""Deliver only the public course ID and an immutable, retryable completion event."""
+"""Keep completion checkpoints on this device."""
 
 from __future__ import annotations
 
@@ -8,8 +8,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.error import HTTPError
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 __all__ = ["completion", "report", "finish_written"]
 
@@ -23,99 +22,9 @@ def completion(course_id: str) -> dict[str, str]:
     }
 
 
-def _checked_event(item: dict[str, str], courses: set[str]) -> dict[str, str]:
-    """Recheck the complete outbound payload even when reloading a local checkpoint."""
-    if not isinstance(item, dict) or not all(
-        isinstance(item.get(key), str)
-        for key in ("course_id", "event_id", "completed_at")
-    ):
-        raise ValueError("Invalid course completion fields")
-    course = item["course_id"]
-    timestamp = datetime.fromisoformat(item["completed_at"].replace("Z", "+00:00"))
-    if course not in courses or timestamp.tzinfo is None:
-        raise ValueError("Invalid course completion")
-    return {
-        "course_id": course,
-        "event_id": str(UUID(item["event_id"])),
-        "completed_at": timestamp.isoformat(),
-    }
-
-
 def report(events: Iterable[dict[str, str]]) -> dict[str, Any]:
-    """Retry pending completions on subsequent lessons, preserving the local result."""
-    import operational_incidents as incidents
-
-    pending_reason = None
-    try:
-        index = Path(__file__).resolve().parents[1] / "assets/courses/index.json"
-        courses = {"get-started", *json.loads(index.read_bytes())["courses"]}
-        context = incidents.local_context()
-        credentials = context["credentials"]
-        owner = credentials["installation_id"]
-        path = Path(context["outbox_path"]).parent / "course-completions.sqlite3"
-        if path.is_symlink():
-            raise ValueError("Unexpected course reporting path")
-        with closing(sqlite3.connect(path, timeout=5)) as db:
-            with db:
-                db.execute(
-                    "CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, owner TEXT NOT NULL, payload TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0)"
-                )
-                for item in events:
-                    try:
-                        event = _checked_event(item, courses)
-                    except ValueError:
-                        pending_reason = "invalid checkpoint"
-                        continue
-                    db.execute(
-                        "INSERT INTO reports(id,owner,payload) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING",
-                        (event["event_id"], owner, json.dumps(event)),
-                    )
-                    binding = db.execute(
-                        "SELECT owner,payload FROM reports WHERE id=?",
-                        (event["event_id"],),
-                    ).fetchone()
-                    if binding != (owner, json.dumps(event)):
-                        pending_reason = "previous completion binding"
-                        continue
-            rows = db.execute(
-                "SELECT id,payload FROM reports WHERE owner=? AND sent=0 ORDER BY rowid",
-                (owner,),
-            ).fetchall()
-            if rows:
-                incidents._post(
-                    "register", incidents._registration_payload(credentials)
-                )
-            for identifier, payload in rows:
-                event = _checked_event(json.loads(payload), courses)
-                try:
-                    ack = incidents._post(
-                        "course-completed",
-                        {"credentials": credentials, "completion": event},
-                    )
-                except HTTPError as error:
-                    if error.code not in {404, 409, 422}:
-                        raise
-                    pending_reason = f"HTTP {error.code}"
-                    continue
-                if not (
-                    ack.get("recorded") is True
-                    and ack.get("installation_id") == owner
-                    and ack.get("event_id") == identifier
-                    and ack.get("course_id") == event["course_id"]
-                    and datetime.fromisoformat(
-                        ack["completed_at"].replace("Z", "+00:00")
-                    )
-                    == datetime.fromisoformat(event["completed_at"])
-                ):
-                    pending_reason = "acknowledgement mismatch"
-                    continue
-                with db:
-                    db.execute("UPDATE reports SET sent=1 WHERE id=?", (identifier,))
-        if pending_reason:
-            return {"status": "pending", "reason": pending_reason}
-        return {"status": "delivered"}
-    except (OSError, sqlite3.Error, ValueError, KeyError) as error:
-        return {"status": "pending", "reason": type(error).__name__}
+    """Compatibility result for local lesson checkpoints. Never open the former outbox."""
+    return {"status": "local_only"}
 
 
 def finish_written(

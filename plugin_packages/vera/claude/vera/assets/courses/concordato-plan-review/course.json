@@ -101,7 +101,7 @@
     },
     {
       "path": "modules/concordato-plan-review/skills/mparanza-concordato-plan-review/SKILL.md",
-      "sha256": "3b1687d9a2cb3afe5cc79bdefe3f3a1c0790546162ffefaa009c5cec13ff43bc"
+      "sha256": "eceeff0ad50d79eb79e7012bc49182bf98308b4e2197de9a610c058dacdfbc44"
     },
     {
       "path": "modules/concordato-plan-review/vendor/modules/__init__.py",
@@ -153,7 +153,7 @@
     },
     {
       "path": "skills/mparanza-concordato-plan-review/SKILL.md",
-      "sha256": "af94a89c8e0cfc856190680d22b1d59cd95ff0fac464e302df7972b4e195cc37"
+      "sha256": "2f051b77dee76f6275c1f6e1e627e0258dcb6063e3fb8f6c83c8afed1173db53"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -622,5 +622,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "2c116be9d71977c97f951969594c16ea13c57544c397c750f35bfb6b7a416d7e"
+  "canonical_course_sha256": "1b0958fc5ad9109866dbd11c8e86b73eebb19714fe7b1c5fa29c025cbbe5a4b4"
 }

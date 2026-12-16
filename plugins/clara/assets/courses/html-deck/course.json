@@ -130,7 +130,7 @@
     {
       "path": "scripts/operational_incidents.py",
       "repository_path": "plugins/clara/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -148,14 +148,9 @@
       "sha256": "771dec6416bb5bd0eb2453caed09fbd9644c1386dab1c187c1d2b859e377d8ef"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "repository_path": "plugins/clara/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/html-deck/SKILL.md",
       "repository_path": "plugins/clara/skills/html-deck/SKILL.md",
-      "sha256": "6a9a8233ba428b218117cbe929ce934644ea6486915a1561e8c855997eb5ea28"
+      "sha256": "6e00c6ace1ab6368dd06ca5f0f2f8225b002f9a2c873acb38f1c0f3e36aeca5c"
     },
     {
       "path": "skills/html-deck/references/evidence-bindings.md",

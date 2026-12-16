@@ -57,7 +57,7 @@
     },
     {
       "path": "modules/scissione-guidata/skills/mparanza-scissione-guidata/SKILL.md",
-      "sha256": "b05220cdfd90961b67fc8149b3f3db143b497dd123b8894887692bd5d2cc9717"
+      "sha256": "d1556c13b64a2d4662b248832744cfdd52f35b6afcbdb1168b5186503e952a70"
     },
     {
       "path": "modules/scissione-guidata/vendor/modules/__init__.py",
@@ -109,7 +109,7 @@
     },
     {
       "path": "skills/mparanza-scissione-guidata/SKILL.md",
-      "sha256": "23a939b12cb17a0bb2ffc516af223afc10c18dbc3c4747497fbbde9a6d08cc12"
+      "sha256": "360143dea26b1135ffbc6704f3f126c9d42247eda67fed5850859819a1115abb"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -562,5 +562,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "c4a9d585fb56bb7d80207572cf11e1fd47f2bc99aa7a9dcb15776a983605a469"
+  "canonical_course_sha256": "7cf7b6c4903a7143b957074c2c203c03a524382ac940b7e134b0a55e4d5ceb48"
 }

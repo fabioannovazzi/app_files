@@ -169,11 +169,7 @@ def test_vera_cowork_services_include_shared_runtime_and_run_receipts() -> None:
         for manifest in manifests
         for boundary in manifest["external_boundaries"]
     }
-    assert boundaries.pop(("workflow-usage", "public-distinct-user-usage")) == [
-        "openai-codex",
-        "anthropic-cowork",
-        "google-antigravity",
-    ]
+    assert not any(service == "workflow-usage" for service, _ in boundaries)
     private_boundary_profiles = {**expected, "workflow-usage": RUNTIME_PROFILE_IDS}
     assert all(
         profiles == private_boundary_profiles[service]

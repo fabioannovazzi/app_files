@@ -323,7 +323,9 @@ def test_clara_cowork_instructions_are_host_neutral(clara_entries) -> None:
         in instruction_docs["skills/mparanza-clara/SKILL.md"]
     )
     assert "claraIncidents" not in combined
-    assert "clara_workflow_usage" in instruction_docs["skills/mparanza-clara/SKILL.md"]
+    assert (
+        "clara_workflow_usage" not in instruction_docs["skills/mparanza-clara/SKILL.md"]
+    )
     assert (
         "HTTPS browser recovery page"
         in instruction_docs["skills/mparanza-clara/SKILL.md"]

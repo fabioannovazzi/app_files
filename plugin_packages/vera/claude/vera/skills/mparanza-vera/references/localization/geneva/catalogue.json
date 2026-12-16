@@ -1,155 +1,155 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/Users/fabio/.codex/worktrees/incident-diagnostics-1216/app_files/plugins/vera",
-  "version": "0.1.686",
-  "captured_at": "2026-12-16T09:45:43.494628+00:00",
-  "catalogue_fingerprint": "8ee5490b0ba472870bdec17807e56512e345fca466114d274292b8f73c364d75",
-  "manifest_sha256": "531edf9177101d59af5db46c32a23767a2cbc6a8132067c51b85cbc633b8ab37",
+  "root": "/private/tmp/retire-usage-dec16/plugins/vera",
+  "version": "0.1.687",
+  "captured_at": "2026-12-16T16:51:02.576919+00:00",
+  "catalogue_fingerprint": "db1b57d150000c350f2e2986f8d52aeb07d9a49b57c1ef59c6b3b88f9acbb18f",
+  "manifest_sha256": "eb5a9c66fe9de1e77fcbbea6ae2808c792f9abb2f6f56d4da4b94caacf0b7227",
   "entries": [
     {
       "function_id": "adeguati-assetti",
       "skill_path": "skills/adeguati-assetti/SKILL.md",
-      "sha256": "1ff241eb208c5edba9299e66688c7f4617c7315b17511698f8d926d2544d2e37"
+      "sha256": "51abeb274ebfe5472db4bfab61439f6aecc1b866a6deaabbfaf99919e9198420"
     },
     {
       "function_id": "adversarial-opinion",
       "skill_path": "skills/adversarial-opinion/SKILL.md",
-      "sha256": "4e896626006787863d6fc86659dded9a10816d4f53b667eebecc67e0dde57727"
+      "sha256": "65caa0f3b80664253d7bc865dd508bdf8fe3ae76cf204dac86a8704f2e2280ef"
     },
     {
       "function_id": "agenzia-acquisition",
       "skill_path": "skills/agenzia-acquisition/SKILL.md",
-      "sha256": "22dc3b2e8ad8488058534e12d97dd58762353a338c7940f3c1450c7f44d1c29b"
+      "sha256": "8f47c1dc293a5a236b287ac00b2527d31a542e35676ea88d9c4d486eddb1ef9b"
     },
     {
       "function_id": "aml-review",
       "skill_path": "skills/aml-review/SKILL.md",
-      "sha256": "a6187336514c6a1b28265b55a9787a8ffecc4d94304ec3a72dd773fd5a42c2b0"
+      "sha256": "cffe62accb37b2b22df1e62158f730b6a3542fc796894dd75ed40d9376a7dd9c"
     },
     {
       "function_id": "archive-organization",
       "skill_path": "skills/archive-organization/SKILL.md",
-      "sha256": "59e7f5c89762425873eeb46b66d910bf02c75f88a6dc0d45a98193b637e4a0b3"
+      "sha256": "861b36ad0502273e9d0204d1858a678a026056aed6fb8fb1cfe3a518da442d73"
     },
     {
       "function_id": "avviso-intake",
       "skill_path": "skills/avviso-intake/SKILL.md",
-      "sha256": "40f98f557d4ea5ed646e6e2f8ce6fb2c83b31f1750558a3e871f76c731f5ba2e"
+      "sha256": "1baf6df0c4a9642d143d43bbdfb8b1af758375cd0571b0bfdaf406b0a0e5e1a0"
     },
     {
       "function_id": "bandi-agevolazioni",
       "skill_path": "skills/bandi-agevolazioni/SKILL.md",
-      "sha256": "f72c65d9f99ba5c76bf737dbfef38b243deb2e6aecf43cb9556945d8a1855d0c"
+      "sha256": "4c5a953cb07d7f7aa9623097151ef7f47a425f1100e89d2985ea23937094d453"
     },
     {
       "function_id": "bank-csv-download",
       "skill_path": "skills/bank-csv-download/SKILL.md",
-      "sha256": "4eca6f8badac97a34faedea65daa2eaf0fcc3d5812b712b3de17efe2dd38020c"
+      "sha256": "c14524b56326c43abcf96afbf5af93c6ef79b6ac0cfb9ef75ff6af147b9e2117"
     },
     {
       "function_id": "bilancio-oic",
       "skill_path": "skills/bilancio-oic/SKILL.md",
-      "sha256": "45489a753957ad1878967fd4baf2621a77bdc1b2dff84cdfe6f4bd324ad0df0f"
+      "sha256": "799dbfe662e091471d1111f86dd868b31e375fc0f09a34fde25fed44ae771ce4"
     },
     {
       "function_id": "browser-automation",
       "skill_path": "skills/browser-automation/SKILL.md",
-      "sha256": "3a5a726a531a7ec81a7b3c6b7f72b7b897b84278c8c8bd9bc497dc04a20d7440"
+      "sha256": "63ba940a91f694fad8404060cb9ecc986482c29d7c60dc643ad2aa28cff73d46"
     },
     {
       "function_id": "business-planning",
       "skill_path": "skills/business-planning/SKILL.md",
-      "sha256": "46b0d02e3be0a3c993487d700957b72e5c21df5bb8cf8066bf166933d39af98e"
+      "sha256": "dd112540eeefda3c93acbeea1731b982924e8385b682681e976448cdd1ab6045"
     },
     {
       "function_id": "business-valuation",
       "skill_path": "skills/business-valuation/SKILL.md",
-      "sha256": "9991b0d38dd4478e49ef0b160724c8b7e4302caba47afb686d2087b899bc3b4a"
+      "sha256": "33e6bfbbcf12a65e9ddeab26e2fb13eaf92519766172e884c37e028c71878f52"
     },
     {
       "function_id": "centrale-rischi-review",
       "skill_path": "skills/centrale-rischi-review/SKILL.md",
-      "sha256": "be589fca11984dbac3e2d676a542f39b48b82c1fde8efb2e9ed21caf3b43e377"
+      "sha256": "711a73df41ad21dda8d4e4bcf729cbac194ec4a43d8b63b4218105aa0b090413"
     },
     {
       "function_id": "composizione-negoziata",
       "skill_path": "skills/composizione-negoziata/SKILL.md",
-      "sha256": "415fdfca3544d875e58a5245b16a965657b56b8a58428902fdebf8a83f7fc8d5"
+      "sha256": "81a42849f7c1d8c1bee9c08cfb2e572ac79527493391ab2343dfb104530d2c9f"
     },
     {
       "function_id": "comunicazione-professionale",
       "skill_path": "skills/comunicazione-professionale/SKILL.md",
-      "sha256": "bd9230b46f73720da6734d8c45cd95009d2e6bf3454ebf9951917b5ff0dfbab1"
+      "sha256": "876183ba86b56e2beef27a6883af461e2c7c11fee09bafaf12ee76be8aeff5db"
     },
     {
       "function_id": "concordato-plan-review",
       "skill_path": "skills/concordato-plan-review/SKILL.md",
-      "sha256": "2293312eb596a2042b7979eb8875ef06ae0a5d38708fb11e6bb1d3b3963624e9"
+      "sha256": "f3b996b7bdc7b2521a8368acb739fda92b89e00f63953bc5ccc16808efd5c796"
     },
     {
       "function_id": "contenzioso-tributario",
       "skill_path": "skills/contenzioso-tributario/SKILL.md",
-      "sha256": "c3ededcbe7ac4080649ac5d599e65993614ed1bb5ab7c18523e166d092c5b8e3"
+      "sha256": "f5a30869a325fd2a1e96f9ae3a35a4459a85c620fe0748c10748df700fcbd29b"
     },
     {
       "function_id": "datev-invoice-start",
       "skill_path": "skills/datev-invoice-start/SKILL.md",
-      "sha256": "9f91cd37fd9079286cd4f9df7fa309ff00ee5d110b4985301552e980f011ee8b"
+      "sha256": "259281a3f66a24c7ec16fce56e5d10ccae46975a199a6014d82739b7f1e7447b"
     },
     {
       "function_id": "dati-fiscali-strutturati",
       "skill_path": "skills/dati-fiscali-strutturati/SKILL.md",
-      "sha256": "ec63692a9af5be27d8dcd0b3b52a9e7304b2e902b3c7b77b9759f0a03bba617b"
+      "sha256": "718328263d8e8988d8675ab36967b7b4debf474e68a40b4628ba9914b5f8da39"
     },
     {
       "function_id": "deep-research",
       "skill_path": "skills/deep-research/SKILL.md",
-      "sha256": "33d49c2a8f655e0d9a8148d84f3fa22a7cb9d5d01a140ebd8831bfa003657a09"
+      "sha256": "3b2eed19aa1122ec189a28855e31872c6d41c3ef5f7b9312c660ee368b2c6333"
     },
     {
       "function_id": "email-cliente",
       "skill_path": "skills/email-cliente/SKILL.md",
-      "sha256": "0e2865172b988e46428f57ae7d22ecb6d034991fa044d99d237a0faac1ce450b"
+      "sha256": "9903da2fe2719ca566ecfa289848cd286bf0759943d1814fb992ee1a7df25faf"
     },
     {
       "function_id": "esg-reporting-assurance",
       "skill_path": "skills/esg-reporting-assurance/SKILL.md",
-      "sha256": "4afa220c05d892a9b6c5739820b9a48c9b75c1050e15958842d5a2e552415c35"
+      "sha256": "5efefbe7e36b7356e5c65f22667a2012b54bb72d524b007d35b1e501cb619447"
     },
     {
       "function_id": "fatture-xml-check",
       "skill_path": "skills/fatture-xml-check/SKILL.md",
-      "sha256": "ce48534c880be1fd98c69441f33b4657c419bd58c2278c52caa90cf2747dc2f8"
+      "sha256": "de20b009f603e3bc2a44b0aa1274abfc203202a2a0771ddcaae2ebb85288db38"
     },
     {
       "function_id": "financial-analysis",
       "skill_path": "skills/financial-analysis/SKILL.md",
-      "sha256": "9c9b2b9ff4b98248c3b309f2ac5ffc86a55e93aad29c34c3bdb285249f36ebf7"
+      "sha256": "be9cb28b885d906281712cbb1e10c96eb24d6dc80526d723d405183ace658c78"
     },
     {
       "function_id": "financial-report-builder",
       "skill_path": "skills/financial-report-builder/SKILL.md",
-      "sha256": "8d63dbffa8e973e8ac0374bfff9da4c586340237b25457c249685f465a27669f"
+      "sha256": "6d3f123fda859281b96d39ae4cf11d7e13322a052e056a21246d0f7c54a3bceb"
     },
     {
       "function_id": "fusione-guidata",
       "skill_path": "skills/fusione-guidata/SKILL.md",
-      "sha256": "f4af1cb6403b32e3ef30effa5c19c4ee5217d199e67d0bf19a7cc49985b3e41f"
+      "sha256": "8cceb6b711989dc0e7dc2804a2bb666dc108372757628c446635a168aca11f78"
     },
     {
       "function_id": "invoice-xml",
       "skill_path": "skills/invoice-xml/SKILL.md",
-      "sha256": "572861cc93fe9d9372cd258cd5b6a661b83cc10a2067e39966430ee99497a548"
+      "sha256": "5e68be06296a2f9c9b2174a6b1172b6dc49747721fd9d963ccc1fc9ee62cd611"
     },
     {
       "function_id": "journal-bank-reconciliation",
       "skill_path": "skills/journal-bank-reconciliation/SKILL.md",
-      "sha256": "a9d458e497101130ab0957e3090aec69008a856fc1291d9c7c8603d762cb46e6"
+      "sha256": "42bef9a024b42f972e40081aa0003b2fb595bb6cb42b8c46ae64c5cbea0a8d8e"
     },
     {
       "function_id": "journal-sampling",
       "skill_path": "skills/journal-sampling/SKILL.md",
-      "sha256": "fe2ade5b9b6e3cdc6a5904cdb9a8bc3dc0886ff0a0576333b3e9294136013170"
+      "sha256": "7cddf72067a873c9b6484a071a0b07212e234b5149fb8228920deeeab9a2aa1e"
     },
     {
       "function_id": "learn-with-vera",
@@ -169,67 +169,67 @@
     {
       "function_id": "lipe",
       "skill_path": "skills/lipe/SKILL.md",
-      "sha256": "d64d6f6ecdfc9195f0dc0b0d19053c66c294baf5f8670dfbcc50987f64b51589"
+      "sha256": "e4eae3c26a14b0e69a1cd8f0594d609152222aa1eb93e38f288d6a32596166e0"
     },
     {
       "function_id": "management-control-pack",
       "skill_path": "skills/management-control-pack/SKILL.md",
-      "sha256": "6e7a4e42e90e74c13c4632400027f3a12e4e094df57a1e8e9dd296166e5cdae3"
+      "sha256": "bede1ce34c3717b926e9de861047da62e76d36ffc2e479ad4387ecc3da580aed"
     },
     {
       "function_id": "new-client",
       "skill_path": "skills/new-client/SKILL.md",
-      "sha256": "da8f93738d06809534afac4075ad285e3912b47903b7a194dd7f1665385c3886"
+      "sha256": "8717ae421260d9cf38a72aaa92110183a9f95d5e714367bb49d3f7b53d8f8658"
     },
     {
       "function_id": "open-item-reconciliation",
       "skill_path": "skills/open-item-reconciliation/SKILL.md",
-      "sha256": "ac8cf5d6e45722746e1488c16be2fa386a11cd1c0610dd7ac2a30305bccd40de"
+      "sha256": "614527d97b605c399f500017e062e340bdc40828d0533eeeaa7c58275fb30dfc"
     },
     {
       "function_id": "organizzazione-lavoro",
       "skill_path": "skills/organizzazione-lavoro/SKILL.md",
-      "sha256": "59db05b4b658108834132fc8b38e8eec2636ba5945d68460fc0ff37d706a9524"
+      "sha256": "fc3954d63b6a2a3f77fc3952b00832ceea34deaa4305e3a06eff49bf99d53908"
     },
     {
       "function_id": "patent-box-review",
       "skill_path": "skills/patent-box-review/SKILL.md",
-      "sha256": "968e234a557bbd4fffa5d348b4f84fa4c5b44d39dd95690621ac11386a37247e"
+      "sha256": "a0aa070de81e52f1509b197e04e3ab96658461a7dd2999334beed8f6422bfc19"
     },
     {
       "function_id": "posizioni-negoziali",
       "skill_path": "skills/posizioni-negoziali/SKILL.md",
-      "sha256": "116e1233ff77a8dce883a5ceb723e2fecafe437d5788974527d6021707e201af"
+      "sha256": "a081f801dcfbfe43afe5e435bfa260ae75c7c2f563d47face0cef5f16cccf3ac"
     },
     {
       "function_id": "presenza-digitale-studio",
       "skill_path": "skills/presenza-digitale-studio/SKILL.md",
-      "sha256": "8b1e67796e4fcb8f5bb8cec75b32a7fe1f428fdb867146ccb08d8f21e9e61f04"
+      "sha256": "b03f6e6b892983b46724c7c0aab2a8201d3f48819931be190164fc401215f365"
     },
     {
       "function_id": "previdenza-inps",
       "skill_path": "skills/previdenza-inps/SKILL.md",
-      "sha256": "cc89f02b5c0bea20189b67373d895a54800ce53754977d1f45f4a202eeabe1ce"
+      "sha256": "ccac9d02f8cea7ce87d1f0b2fce54f996d705950f1192978c51ed727f612ed8e"
     },
     {
       "function_id": "purchase-invoice-review",
       "skill_path": "skills/purchase-invoice-review/SKILL.md",
-      "sha256": "d65c6d7e30571aedb47cb52d09b44f21c0453cb926ea586ad72f085fb0c3c09d"
+      "sha256": "e15ec7d7be2c237fc9815f315ec158efe7cb77f5ba3ba05e67a70826cd30ca18"
     },
     {
       "function_id": "quesito-legale-fiscale",
       "skill_path": "skills/quesito-legale-fiscale/SKILL.md",
-      "sha256": "87d8b4907d157315331a4c803436640692afefaca9df716d8063bbecdd26de79"
+      "sha256": "02ff3711b45c6bf583215cdf78d99597a2e1a064f98db20ad4307c688c6468b5"
     },
     {
       "function_id": "rating-legalita",
       "skill_path": "skills/rating-legalita/SKILL.md",
-      "sha256": "4ecdbd891fd2a63168a588d73a7f38bf65951689311725ad74c8464ab2516c7a"
+      "sha256": "968559b0c9c78f99303cc672ee85b3e2ff2d1143cfbe55f3c85745acd034be0c"
     },
     {
       "function_id": "registro-imprese-sari",
       "skill_path": "skills/registro-imprese-sari/SKILL.md",
-      "sha256": "4d4b4538730587228924d69b5a54e1d6b56c313239df11cb9c853b85597a5526"
+      "sha256": "144dcf395a5911787f7e6eb5085833a49387060752e010d482422852e244a0f4"
     },
     {
       "function_id": "research-subscriptions",
@@ -239,12 +239,12 @@
     {
       "function_id": "sales-plan",
       "skill_path": "skills/sales-plan/SKILL.md",
-      "sha256": "beaff669acb8b85db7904b9c7319675e5d3927a3f6fe6e32acf0089906785ade"
+      "sha256": "b8a0e24a30e23365126171db15b49230df600eff8f7868affa97d86cb7fc9557"
     },
     {
       "function_id": "scissione-guidata",
       "skill_path": "skills/scissione-guidata/SKILL.md",
-      "sha256": "3a3d4f5e47154cc4f8434c3237787cfb6daa7e4ed9dc0d51c37875cc784c1a41"
+      "sha256": "a2882fd314852a82abcd4d8c078a20454085e1c6e3f9a8f5dbe5f6538bee0a54"
     },
     {
       "function_id": "studio-archive",
@@ -254,32 +254,32 @@
     {
       "function_id": "studio-document-format",
       "skill_path": "skills/studio-document-format/SKILL.md",
-      "sha256": "380614a5a41b3c2ef532bcab4e53b82bd50646a54e883a17215e247ca7d6d07c"
+      "sha256": "33752f616dbcb3bf8afad1cb8562702c5c710c44b191a0e1e81c9b1dd8be88f8"
     },
     {
       "function_id": "trasformazione",
       "skill_path": "skills/trasformazione/SKILL.md",
-      "sha256": "b90c100bd601154d13b531f8ba368c2e91fc70c7c987d185efc4868d9ab4a2db"
+      "sha256": "2c60c4c9344caf4dbb44d8d84303c285756ce86c27f9dfdb58a540b975ae8036"
     },
     {
       "function_id": "treasury-forecast",
       "skill_path": "skills/treasury-forecast/SKILL.md",
-      "sha256": "a3d87e9b039890387989555dd351a0a87027e2fb11b0dd681fb691b1fa5c9f6f"
+      "sha256": "41681a4f891ea2a861ab1c049fb0d4278df1762febad722a93c3acf3bf515ce0"
     },
     {
       "function_id": "variance-analysis",
       "skill_path": "skills/variance-analysis/SKILL.md",
-      "sha256": "956a513593b44d4228096bad2bff6374a82ea7d170168fe0502282bb6613619b"
+      "sha256": "d63d9e7f3bdbdaf24efda7283c7bdf3ee4116bed21dc647b14bcf4dcca364eb6"
     },
     {
       "function_id": "vera",
       "skill_path": "skills/vera/SKILL.md",
-      "sha256": "4ba368a977dde4e38c3cf0ad7a0013d2bfea0ac69de53e54e253c028f7df63d5"
+      "sha256": "79d5413f475b766b5764c6e805abfb5c0b3bd8fc3e57dee42a86d56f8bcdb59b"
     },
     {
       "function_id": "vouching",
       "skill_path": "skills/vouching/SKILL.md",
-      "sha256": "90f93a63ccef4449ff92c06163d5acba9c1ddadf43e356f6a548294c27a5875f"
+      "sha256": "60e689b55265725da93ec747d07c7bef02847b0204fc38fd56a905841c8caf92"
     }
   ]
 }

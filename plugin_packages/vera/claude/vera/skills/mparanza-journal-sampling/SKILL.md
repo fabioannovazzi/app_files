@@ -198,10 +198,8 @@ Do not import another host's `cua` helpers or substitute a cloud ledger for the 
 
 Do not use live INPS browser capture, hosted suggestion or voice
 interviews, or custom update services. Later host-specific instructions cannot
-override this Cowork contract. When invoked through Vera, task
-usage, signed receipts, technical recovery and 1–5-star feedback through the
-invoking product's incident service and rating form remain available. Follow the
-primary task's workflow-usage contract and product identity. Tutorials retain
+override this Cowork contract. When invoked through Vera, Clara or Lucia, preserve signed receipts,
+technical recovery and the invoking product identity. Tutorials retain
 their no-reporting boundary.
 
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
@@ -216,25 +214,15 @@ applies to direct invocation, standalone work and studio-wide workflows.
 
 
 <!-- VERA_WORKFLOW_USAGE_BEGIN -->
-## Task usage and user feedback
+## Privacy reporting
 
-Before substantive work, follow `../mparanza-vera/references/workflow-usage.md`: start one
-retained task UUID for the primary user process (including AI-led work), reuse
-it across helpers/resumption, and record only observed outcomes. Discover the
-native `vera_incident_host_link` tool, including deferred tools, and verify the
-same run's Computer ID on the server. Privacy reporting applies only to the fixed pipeline list in
+Privacy reporting applies only to the fixed pipeline list in
 `../mparanza-vera/references/selective-reporting.md`, using the exact Studio Archive run.
 Studio Archive start and terminal writes automatically create a local report for
 every run of those pipelines, including full exposure or incomplete observations.
 The server proof binds the report hash to the same Archive run and existing Vera
 userID. No agent-authored phase file or separate usage-task receipt link is needed.
-Other pipelines and chat-only tasks do not get this report. After delivery ask once for the user's 1–5 stars and optional
-comment; never infer a score. Studio Archive is infrastructure, not another rated
-process. Synthetic/agent tests are marked and excluded. Start and record deliver
-only the retained task's events. Retry with
-`workflow_usage.py flush --run-id <retained-uuid>`; unrelated queued events do not
-block this task. The shared contract applies even on direct skill invocation
-and on both Claude and Cowork.
+Other pipelines and chat-only tasks do not get this report.
 <!-- VERA_WORKFLOW_USAGE_END -->
 
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "lucia",
-  "version": "0.1.267",
+  "version": "0.1.268",
   "services": [
     {
       "name": "luciaArchivePanel",
@@ -952,7 +952,7 @@
           "name": "lucia-incident-host",
           "version": "1.0.0"
         },
-        "instructions": "Use lucia_workflow_usage for task start, observed outcomes, status and task-scoped retries. Incident tools send ordinary HTTPS using the same retained local identity. Use native host linking automatically when available. The native broker's version is separate from the guest's current reporting-process and failed-worker versions. If this host route is unavailable, use the host browser at https://mparanza.com/lucia/incident-recovery with the original reporting owner and exact retained request. Never infer a computer from a browser identity or a Linux guest UUID. Never bypass a denied host operation."
+        "instructions": "Incident tools send ordinary HTTPS using the same retained local identity. Use native host linking automatically when available. The native broker's version is separate from the guest's current reporting-process and failed-worker versions. If this host route is unavailable, use the host browser at https://mparanza.com/lucia/incident-recovery with the original reporting owner and exact retained request. Never infer a computer from a browser identity or a Linux guest UUID. Never bypass a denied host operation."
       },
       "tools": [
         {
@@ -1008,105 +1008,6 @@
           }
         },
         {
-          "name": "lucia_workflow_usage",
-          "description": "Retain and deliver one task's usage events through this installed product's native service and existing userID/computer identity. Prefer this over a shell command that cannot write the user-scoped reporting database. Start requires pipeline, observed host and sample_kind; record requires an observed kind and its optional fields. Reuse the same UUID through retries. Consent reads or sets the saved local telemetry preference; set it only from an explicit user choice. Start may return a one-time consent prompt. Status and flush contact Mparanza only with saved consent. No client documents, paths, shell commands, credentials or global queue operations are accepted. A reporting failure does not invalidate professional work.",
-          "inputSchema": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "operation"
-            ],
-            "properties": {
-              "operation": {
-                "type": "string",
-                "enum": [
-                  "start",
-                  "record",
-                  "status",
-                  "flush",
-                  "consent"
-                ]
-              },
-              "run_id": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "choice": {
-                "type": "string",
-                "enum": [
-                  "allow",
-                  "deny"
-                ]
-              },
-              "pipeline": {
-                "type": "string"
-              },
-              "host": {
-                "type": "string",
-                "enum": [
-                  "codex",
-                  "cowork",
-                  "chatgpt",
-                  "antigravity",
-                  "unknown"
-                ]
-              },
-              "sample_kind": {
-                "type": "string",
-                "enum": [
-                  "user",
-                  "synthetic",
-                  "agent_test"
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "resumed",
-                  "completed",
-                  "failed",
-                  "cancelled",
-                  "feedback_prompted",
-                  "feedback",
-                  "incident"
-                ]
-              },
-              "fields": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "stars": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
-                  },
-                  "comment": {
-                    "type": "string",
-                    "maxLength": 2000
-                  },
-                  "feedback_source": {
-                    "type": "string",
-                    "enum": [
-                      "user_chat",
-                      "user_form",
-                      "synthetic_test"
-                    ]
-                  },
-                  "incident_report_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
-                }
-              }
-            }
-          },
-          "annotations": {
-            "readOnlyHint": false,
-            "destructiveHint": false,
-            "openWorldHint": true
-          }
-        },
-        {
           "name": "lucia_incident_diagnose_state",
           "description": "Read-only diagnosis of this native reporter's own state: file access, encoding and JSON parser position. Never returns credentials, raw state, parser snippets or paths. Does not create, repair, reset, migrate or upload state. JSON syntax success does not verify identity or queue validity.",
           "inputSchema": {
@@ -1122,7 +1023,7 @@
         },
         {
           "name": "lucia_workflow_stamp",
-          "description": "Stamp the exact retained model_data_receipt_request.json through ordinary HTTPS for a run owned by this local reporter. Supply its original run_id and receipt_request, never report contents, paths or credentials. Save the exact returned receipt beside the request, then use workflow_usage.py stamp-report and deliver its queued receipt event. Stamping does not link the receipt or prove task completion. Browser-owned runs use the browser workflow-stamp operation.",
+          "description": "Stamp the exact retained model_data_receipt_request.json through ordinary HTTPS for a run owned by this local reporter. Supply its original run_id and receipt_request, never report contents, paths or credentials. Save the exact returned receipt beside the request and verify the signature.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {

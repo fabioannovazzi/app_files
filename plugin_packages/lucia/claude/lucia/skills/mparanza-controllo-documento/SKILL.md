@@ -21,17 +21,10 @@ that pending reports were delivered or that unavailable checks ran.
 <!-- MPARANZA_REPORTING_BEGIN -->
 ## Task reporting and recovery
 
-For this requested review, within the authorization boundaries above, follow
-`skills/mparanza-lucia/references/workflow-usage.md` from this installation's root.
-Start one primary task before preparation, using `usage/pipelines.json`; nested
-specialists, retries and Studio Archive infrastructure reuse that task. Record
-only the observed whole-task outcome. Discover `lucia_incident_host_link`,
-including deferred tools, and verify this run's Computer ID on the server.
 Build the report input from actual phases even for chat-only drafts; missing
 client files or a prepared input JSON do not waive reporting. Show the readable
 local model-data report under `skills/mparanza-lucia/references/model-data-report-contract.md`, link its
-actual signed receipt, and ask once for the user's 1–5 stars after delivery.
-Only user-authored feedback is submitted; tests remain explicitly marked.
+actual signed receipt.
 Follow `skills/mparanza-lucia/references/incident-recovery.md` for automatic technical
 reporting, evidence requests and targeted remedies. Use the HTTPS browser recovery
 page only for a technical transport/runtime failure when that same reporting
@@ -41,7 +34,7 @@ Send only the documented technical fields, never document text, quotations,
 party names, document paths, raw logs or conversation history.
 Recovery requires an observed successful retry of the
 original task and inputs, bound to the original report and current remedy.
-Tutorials remain local-only and are excluded from task usage and ratings.
+Tutorials remain local-only.
 <!-- MPARANZA_REPORTING_END -->
 
 

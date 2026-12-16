@@ -86,7 +86,7 @@
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "1005055c1d8c02269ac404337751b937bbec8c0178875866a7419f310b60b366"
+    "source_fingerprint": "510fbb7b563618d27df333fec5d6448b07d8159f9810a83df22b383ce94a1790"
   },
   "governed_repository_paths": [
     "plugins/deep-research-validator/skills/legal-tax-answer-review/references/adversarial-scope.md",

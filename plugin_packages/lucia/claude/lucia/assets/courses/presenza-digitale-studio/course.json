@@ -105,7 +105,7 @@
     },
     {
       "path": "modules/presenza-digitale-studio/skills/mparanza-presenza-digitale-studio/SKILL.md",
-      "sha256": "3ea242d21c49155ab5601b117bd9e80e9f0fd3fa7dad5a12f66413d0947a6155"
+      "sha256": "58f1b58c283141f47747841894166f11e6aa98860e2527ed5ad62df036ef6694"
     },
     {
       "path": "modules/presenza-digitale-studio/skills/mparanza-presenza-digitale-studio/agents/openai.yaml",
@@ -133,7 +133,7 @@
     },
     {
       "path": "skills/mparanza-presenza-digitale-studio/SKILL.md",
-      "sha256": "2583f9177b8f986b388184df2a125013802e48237521b969dd77b619ba6bcb7f"
+      "sha256": "1e060da302e68a136ecd6951b8d4a3e17db9165d7103f4d894da8d292f76d3a2"
     },
     {
       "path": "skills/mparanza-presenza-digitale-studio/references/lucia-lawyer-profile.md",
@@ -430,5 +430,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "f43536d9fb99f82d84cabc127059ea352090f47e09babe78ad8fc0af9688800d"
+  "canonical_course_sha256": "937fc190cb96126c51525882c5c333aa112bbf3aca0a19b932b747a7cb970a5f"
 }

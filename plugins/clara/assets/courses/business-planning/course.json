@@ -232,7 +232,7 @@
     {
       "path": "skills/business-planning/SKILL.md",
       "repository_path": "plugins/clara/skills/business-planning/SKILL.md",
-      "sha256": "7d573d9ec382e0b24db35c35d81a64aaaffb71fd4ea53b7eed4daedc27bcab0a"
+      "sha256": "b5e8619ac7f69b741effd00294fa6af04264d98a5b0ea7a6a8a9146607db44d0"
     },
     {
       "path": "vendor/modules/__init__.py",

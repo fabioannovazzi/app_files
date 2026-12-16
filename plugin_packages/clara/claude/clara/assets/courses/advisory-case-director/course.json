@@ -88,7 +88,7 @@
     },
     {
       "path": "skills/mparanza-advisory-case-director/SKILL.md",
-      "sha256": "8195f68f900c3deb4807392964d64fbbb85f3a490d5e9aaaf2688983dee64fe7"
+      "sha256": "b8fdded62709e97dce6d56bb637056b19bb1233d71f29aaff97147214249f863"
     },
     {
       "path": "skills/mparanza-advisory-case-director/references/case-direction-return.md",
@@ -433,5 +433,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "1c87fdc7804c4d25533d5fe8b99cc9f90a76a910ff1fabc5671951c4f77bcf77"
+  "canonical_course_sha256": "eb303555ffc22227c4b2badaffede00e537337d7e73110f46dea8a8106387bf4"
 }

@@ -133,7 +133,7 @@
     },
     {
       "path": "modules/studio-archive/skills/mparanza-studio-archive/SKILL.md",
-      "sha256": "94bd386ae8a83956b1a34da628a1b888629c8dfb4401dec221c01cea731b8d7e"
+      "sha256": "1fd84944791df01d97a1040d74c5d63e23836bde7d9cc77151cada351f5fe00f"
     },
     {
       "path": "modules/studio-archive/skills/mparanza-studio-archive/agents/openai.yaml",
@@ -241,7 +241,7 @@
     },
     {
       "path": "skills/mparanza-studio-archive/SKILL.md",
-      "sha256": "1f030629f600c77875c378ada34dd691431940f3c35c34275544a5f877bf4ea2"
+      "sha256": "285514bc8ad353db1fc4b1388ac5c79e55e2bf667155c6dd817c16344caa7101"
     },
     {
       "path": "skills/mparanza-studio-archive/references/whatsapp-cowork.md",

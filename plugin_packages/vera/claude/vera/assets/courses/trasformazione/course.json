@@ -65,7 +65,7 @@
     },
     {
       "path": "modules/trasformazione/skills/mparanza-trasformazione/SKILL.md",
-      "sha256": "63f3c9c9db1549d99c3429178146fd2f68ecb3c170b5de7a2732e3a1faf3657c"
+      "sha256": "5e985a50ac14b45bd333e055923469530d14a47a28fda7a61b1a81f7c7d4a7b2"
     },
     {
       "path": "scripts/archive_cli.py",
@@ -129,7 +129,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -140,12 +140,8 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-trasformazione/SKILL.md",
-      "sha256": "4b2fe45568bf6ea109d41ca8c00367503a78353a55bb04435d6a919431fd158d"
+      "sha256": "bf67b1a7345e247774381f9b7f0ef478856a5f0e7ef41009e48c96e071699a11"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -574,5 +570,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "f9a09f3bdea21396101dcd5793d0c1b5d4681341d55218cd599ab9f1654b0911"
+  "canonical_course_sha256": "f6334400b9a0d5b1c4cb5623634b01e3d7e9e96a360e4fc0129a63b735d2c7fc"
 }

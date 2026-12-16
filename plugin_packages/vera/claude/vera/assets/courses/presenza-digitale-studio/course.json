@@ -105,7 +105,7 @@
     },
     {
       "path": "modules/presenza-digitale-studio/skills/mparanza-presenza-digitale-studio/SKILL.md",
-      "sha256": "0823ada4b5017cbeb0b6c1bcab85f7f6cd4cee571129ed58c067040709a77bf2"
+      "sha256": "58f1b58c283141f47747841894166f11e6aa98860e2527ed5ad62df036ef6694"
     },
     {
       "path": "modules/presenza-digitale-studio/skills/mparanza-presenza-digitale-studio/agents/openai.yaml",
@@ -133,7 +133,7 @@
     },
     {
       "path": "skills/mparanza-presenza-digitale-studio/SKILL.md",
-      "sha256": "130e39f9e64024a74ce0d7bf5348b9f30b56fdf9f6b81f03eb55725a51d4fe57"
+      "sha256": "17733e2e31ce38203535cfb665e9b2881cdefb6287c89e13af2ed7d07105d23f"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -562,5 +562,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "ccbc8c6675575842d4ebbc5cc6d4f7524cadb967cb675bebc07d30155c8008c2"
+  "canonical_course_sha256": "d638cd2986cf1f6299becc6b0b6d23e2acd849c4649861e6abee446e3a5356af"
 }

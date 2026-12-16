@@ -64,7 +64,7 @@
     },
     {
       "path": "modules/treasury-forecast/skills/mparanza-treasury-forecast/SKILL.md",
-      "sha256": "0ac0d2d557a058398b5989a147d59fb598976cb1703cbc8e3090dc6f653f1f36"
+      "sha256": "b5574a26cdc694f4bcb5cb6d5da5d7c079e579a8a0366472dd7727883cf92c43"
     },
     {
       "path": "modules/treasury-forecast/skills/mparanza-treasury-forecast/references/geneva.md",
@@ -120,7 +120,7 @@
     },
     {
       "path": "skills/mparanza-treasury-forecast/SKILL.md",
-      "sha256": "57a0a03303d762aba40388c19e22a8bd0db2393f8424990d62a9c2328601dbcb"
+      "sha256": "1d50c0842aa6205bea5a191bced5c2e19c048f12f2ad75c4f05b0fd794e5e5ac"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -442,5 +442,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "90ab1bb1541c87711cb6ec3158c322ce6177141ca1d8761a17c89f32a85805f7"
+  "canonical_course_sha256": "f05e8df8c9632a90f9fffa2fd79392907e12e778b3b82edb566101e1928d0027"
 }

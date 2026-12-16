@@ -120,7 +120,7 @@
     },
     {
       "path": "modules/business-valuation/skills/mparanza-business-valuation/SKILL.md",
-      "sha256": "7e0f4d8d4c976733fdf1caa9b5996f77ba755b9e252ac427c0bb846a48cfead5"
+      "sha256": "ea8069dc15af1e7cadcc0765343d88881ad51351f22c3ecf292cc23312ac2392"
     },
     {
       "path": "modules/business-valuation/vendor/modules/__init__.py",
@@ -176,7 +176,7 @@
     },
     {
       "path": "skills/mparanza-business-valuation/SKILL.md",
-      "sha256": "f7e930f788521f59828db89f442d08fe356f20476b0fb6e143c751ef27afbb07"
+      "sha256": "bfd70c0171853b7b4081661164a607cbc9ee7d0fd004da70955e11fe0e7b7031"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -440,5 +440,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "0d436af6e985dce3dc3089106afe3c9b6045e38c28438f8a0001adc46e2462fb"
+  "canonical_course_sha256": "e8f3ea5354d642f369642200d8b0f398413de7b81c2a10767ede0d2688d892dd"
 }

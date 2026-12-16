@@ -182,91 +182,35 @@ def test_connector_receipt_fallback_keeps_original_product_and_run(service, prod
 
 
 @pytest.mark.parametrize("product", PIPELINES)
-def test_full_task_receipt_feedback_and_public_count_are_product_scoped(
-    service, product
-):
-    client, store, receipts, signer, owners, _ = service
-    owner = owners[product].model_dump(mode="json")
-    run_id = uuid4()
-    start = event(
-        product,
-        run_id,
-        1,
-        "started",
-        pipeline=PIPELINES[product],
-        host="codex",
-        sample_kind="agent_test",
-    )
-    stamp = {
-        "schema_version": 2,
-        "product": product,
-        "receipt_id": str(uuid4()),
-        "plugin_version": "1.0.0",
-        "report_sha256": "a" * 64,
+def test_retired_analytics_and_feedback(service, product):
+    client, store, _, _, owners, _ = service
+    run = uuid4()
+    payload = {
+        "credentials": owners[product].model_dump(mode="json"),
+        "event": event(
+            product,
+            run,
+            1,
+            "started",
+            pipeline=PIPELINES[product],
+            host="codex",
+            sample_kind="user",
+        ).model_dump(mode="json", exclude_none=True),
     }
-
-    # Drive the normal public API with one original run and its real signed proof.
+    for op in ("workflow-record", "workflow-status", "course-completed"):
+        assert (
+            client.post(f"/api/operational-incidents/{op}", json=payload).status_code
+            == 410
+        )
+    assert client.get(f"/api/{product}/testing-status").status_code == 404
+    assert client.get(f"/{product}/feedback/{run}").status_code == 404
     assert (
         client.post(
-            "/api/operational-incidents/workflow-record",
-            json={
-                "credentials": owner,
-                "event": start.model_dump(mode="json", exclude_none=True),
-            },
+            f"/api/{product}/workflow-feedback/{run}", json={"stars": 5}
         ).status_code
-        == 200
+        == 404
     )
-    response = client.post(f"/api/{product}/run-receipts", json=stamp)
-    assert response.status_code == 201
-    proof = response.json()
-    retained = receipts.get(stamp["receipt_id"])
-    assert retained.product == product
-    assert signer.verify(retained.signed_payload, proof["signature"])
-    attach = event(
-        product,
-        run_id,
-        2,
-        "receipt",
-        receipt_id=stamp["receipt_id"],
-        receipt_version="1.0.0",
-        report_sha256=stamp["report_sha256"],
-    )
-    assert (
-        client.post(
-            "/api/operational-incidents/workflow-record",
-            json={
-                "credentials": owner,
-                "event": attach.model_dump(mode="json", exclude_none=True),
-            },
-        ).status_code
-        == 200
-    )
-    completion = event(product, run_id, 3, "completed")
-    acknowledged = client.post(
-        "/api/operational-incidents/workflow-record",
-        json={
-            "credentials": owner,
-            "event": completion.model_dump(mode="json", exclude_none=True),
-        },
-    )
-    assert acknowledged.status_code == 200
-    answer = {
-        "key": acknowledged.json()["feedback_url"].split("#")[1],
-        "event_id": str(uuid4()),
-        "stars": 2,
-        "comment": "Synthetic acceptance feedback",
-    }
-    assert (
-        client.post(
-            f"/api/{product}/workflow-feedback/{run_id}", json=answer
-        ).status_code
-        == 200
-    )
-
-    projection = client.get(f"/api/{product}/testing-status").json()
-    assert projection["pipelines"][PIPELINES[product]] == "agent"
-    assert store.workflow_inspect(str(run_id))["run"]["feedback"]["stars"] == 2
-    assert store.workflow_inspect(str(run_id))["run"]["product"] == product
+    assert store.workflow_overview()["total"] == 0
 
 
 def test_same_named_pipeline_does_not_promote_another_product(service):
@@ -387,5 +331,5 @@ def test_clara_receipt_cannot_attach_to_lucia_task(service):
         },
     )
 
-    assert result.status_code == 409
+    assert result.status_code == 410
     assert store.workflow_inspect(str(run_id))["run"]["receipts"] == []

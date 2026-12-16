@@ -97,7 +97,7 @@
     },
     {
       "path": "modules/previdenza-inps/skills/mparanza-previdenza-inps/SKILL.md",
-      "sha256": "6ad51bf66ff62d6eb3064ea3b2bcc1e928f4358f4b25e17ab835dc4e9cd00589"
+      "sha256": "7e167709fee872016c31a13629cc6395dcbe073e52c70145e0c9ad59340e5dd1"
     },
     {
       "path": "modules/previdenza-inps/skills/mparanza-previdenza-inps/agents/openai.yaml",
@@ -157,7 +157,7 @@
     },
     {
       "path": "skills/mparanza-previdenza-inps/SKILL.md",
-      "sha256": "c4474edc62534b5ca9df17ff5e44edb6e24b283331dfbd9fb7b976e75549efd2"
+      "sha256": "9c8251b8c117474fac4556f716090ad97243dee5d0295e653607ea902ff055ae"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -786,5 +786,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "00aeb89b0b8f9002fc4f3215e072d47e196207c0a3c9214be55652ba307f0ea3"
+  "canonical_course_sha256": "229e53c4f5ce900628ac28563da45da3af6a8841bc47fb06e0c4aa3c966f18be"
 }

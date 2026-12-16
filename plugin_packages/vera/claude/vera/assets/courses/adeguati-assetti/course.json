@@ -97,7 +97,7 @@
     },
     {
       "path": "modules/adeguati-assetti/skills/mparanza-adeguati-assetti/SKILL.md",
-      "sha256": "271ccd9a7c6d32d13aca99925d93fdd3cbbf15336f872329e5fec05103dc79d1"
+      "sha256": "88dc48f64aaf8986aca031c43c362a7bca770d5e2b09a850c3535482b5d360d0"
     },
     {
       "path": "modules/adeguati-assetti/skills/mparanza-adeguati-assetti/references/geneva.md",
@@ -153,7 +153,7 @@
     },
     {
       "path": "skills/mparanza-adeguati-assetti/SKILL.md",
-      "sha256": "8d8e6ec1fe38d0b2d2e5d56d7f898f8327a9d5c87abc78552c2aff9d43de7b03"
+      "sha256": "796629eeca2a12484e29435a808d56e1e8f2dd9b4bd78a3d6a22f80a9dcfb0d1"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -995,5 +995,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "d065f79ec1bab19f84d5d50183a5bf7f750f68cddbc710f2d3ed2e0319be942d"
+  "canonical_course_sha256": "fa1d3e79f6c4854d792cf4216f2761253bf93107f889f0bc4e459316fcb86852"
 }

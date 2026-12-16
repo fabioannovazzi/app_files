@@ -77,7 +77,7 @@
     },
     {
       "path": "modules/fusione-guidata/skills/mparanza-fusione-guidata/SKILL.md",
-      "sha256": "0318328127f18b288b8f1a9a488007edbaff83019ec2c2adbe2de2fcbbc19bab"
+      "sha256": "2a451dcd9fc17dcd70e69572ae7ca7cab632c5e15c4859b15b8baf6e9f142d82"
     },
     {
       "path": "modules/fusione-guidata/skills/mparanza-fusione-guidata/agents/openai.yaml",
@@ -125,7 +125,7 @@
     },
     {
       "path": "skills/mparanza-fusione-guidata/SKILL.md",
-      "sha256": "03ef8df8f6f99d4409b9549f9bedd7c4c60367ca45ab4f74e248652b9bc00c84"
+      "sha256": "5191d494e3203809643164def700c82652f00847c8f77d6bb07443c79a9320e9"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -530,5 +530,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "9d4448770e2dcbcafcd2947cc720ea36504c7e0c5acb8571322241a581bc25ef"
+  "canonical_course_sha256": "a95608c431dacbec37a775b2f421597a4a3489cbc00ab434555457a266459d57"
 }

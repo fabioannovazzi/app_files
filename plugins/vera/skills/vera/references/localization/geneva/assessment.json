@@ -104,6 +104,14 @@
     "scope": "Shared failure isolation and an independent working-folder fallback; all entrypoint bytes and existing jurisdiction dispositions retained. No new jurisdiction or installed-host acceptance. Source and failure-injection evidence: docs/audits/vera-archive-graceful-failure-plan.md.",
     "version": "0.1.608"
   },
+  "archive_guidance_consistency_20261116": {
+    "changed_entrypoints": [
+      "studio-archive"
+    ],
+    "previous_catalogue_fingerprint": "172bc1c98decd6cf1f3af0e7cc398e22506f1b00d78c2b15c5141828278e1484",
+    "scope": "Replace obsolete separate-root wording with the approved common root and product-specific visibility. No jurisdiction judgment changed.",
+    "version": "0.1.650"
+  },
   "archive_handled_error_release_binding": {
     "date": "2026-10-17",
     "previous_catalogue_fingerprint": "f6092ccdfe9d186ab17a91ff632e8fe192d9b3737ffe1984ab3b428a638d80d1",
@@ -141,6 +149,11 @@
     "scope": "Only canonical product version changed in the captured catalogue; function IDs and all skill bytes match the 0.1.354 snapshot. Existing Geneva dispositions remain unchanged. Secure legacy profile bootstrap preserves existing approval and source isolation; no additional legal adaptation or Geneva acceptance claimed.",
     "version": "0.1.355"
   },
+  "archive_project_selection_release_binding": {
+    "previous_catalogue_fingerprint": "457480635964025da767936a9adc17cdea494fcabb39d0a526aaa1ca7dc108ef",
+    "scope": "Studio Archive workflow preparation preserves the selected project and engagement. Existing Geneva territorial assessments are unchanged.",
+    "version": "0.1.677"
+  },
   "archive_recovery_release_binding_20261021": {
     "changed_entrypoints": [],
     "previous_catalogue_fingerprint": "0222f7c5954d155feccb1e8fefd334b3b5634c681143049bbfde231a1593dba8",
@@ -168,6 +181,11 @@
     ],
     "scope": "Studio Archive reuses its owner-private root-bound text index across chats; configuration and run selection remain session-owned. No jurisdiction, professional workflow or source qualification changes. Existing localization judgments retained.",
     "version": "0.1.645"
+  },
+  "archive_search_recovery_release_binding_20261115": {
+    "previous_catalogue_fingerprint": "86c9e546dd20aaec0be5491e235745fc0832d430918823a9e658e392c28758f2",
+    "scope": "Manifest version binding only: every skill entrypoint ID and byte hash is unchanged. Native search repairs stale local indexing; existing jurisdiction judgments and professional acceptance limits remain unchanged.",
+    "version": "0.1.648"
   },
   "archive_session_release_binding": {
     "previous_catalogue_fingerprint": "6abf48f74a46a4c6639feaaf1a6358c615985cfed6565345d3e7ca15edbd0ce8",
@@ -246,7 +264,7 @@
     "scope": "Canonical version only; all skill entrypoint hashes and existing jurisdiction judgments unchanged. No new jurisdiction acceptance.",
     "version": "0.1.520"
   },
-  "catalogue_fingerprint": "8ee5490b0ba472870bdec17807e56512e345fca466114d274292b8f73c364d75",
+  "catalogue_fingerprint": "db1b57d150000c350f2e2986f8d52aeb07d9a49b57c1ef59c6b3b88f9acbb18f",
   "catalogue_update": {
     "date": "2026-09-30",
     "scope": "Integrated upstream main f09267a16fc906f813de80675b2b8328f33c979d including the synthetic-only transformation prototype and assetti construction source. Existing Geneva dispositions and evidence limits are retained; business-valuation and transformation remain Unresolved. This is catalogue coverage, not new Swiss professional qualification.",
@@ -668,6 +686,11 @@
     "basis": "The Vera wrapper now distinguishes a native component check from the root CLI. The skill IDs, jurisdiction methods and existing assessment decisions are unchanged.",
     "previous_catalogue_fingerprint": "dec78462f6d2840e323f70120784e7fe249bf49baf2a3721155e1e886ce95b56"
   },
+  "incident_diagnostics_release_20261216": {
+    "previous_catalogue_fingerprint": "7debf6442ecc8f0f8eb51958a072d6412b99ccb5e12139b395a8f65481988adc",
+    "scope": "Manifest version refresh only; skill entrypoints and jurisdiction judgments unchanged.",
+    "version": "0.1.686"
+  },
   "incident_pipeline_release_binding": {
     "date": "2026-10-13",
     "fresh_geneva_acceptance": false,
@@ -742,11 +765,6 @@
     "review": "Merged the existing LIPE and costing assessment rows without changing their territorial judgments. Canonical version advanced; LIPE remains an Italian VAT workflow. The new Italian course adds no Swiss qualification.",
     "version": "0.1.338"
   },
-  "native_execution_startup_release_binding": {
-    "previous_catalogue_fingerprint": "37a5711fd532f5db51c1f38f292d741cecf8906346a4d3b0f14adcbec7caa178",
-    "scope": "Version and native execution startup maintenance. All skill entrypoints and Geneva assessments are unchanged.",
-    "version": "0.1.667"
-  },
   "lipe_diagnostics_release_binding": {
     "previous_catalogue_fingerprint": "9226d57371fc260aef77f29929303d579802dc3617c479c2fe4805f0fb77cff3",
     "scope": "Version and LIPE diagnostic maintenance. Skill entrypoint identities and Geneva assessments are unchanged.",
@@ -772,6 +790,19 @@
     "previous_catalogue_fingerprint": "89920afa40330f8cfb5fce2816f9106c3613bc1161068131038c17bade88848b",
     "version": "0.1.478"
   },
+  "local_first_reconciliation_binding_20261117": {
+    "date": "2026-11-17",
+    "previous_catalogue_fingerprint": "f6c1015d2a6bb378f41918258fca602dbda40834d81038f0dfd4bfb24057eecd",
+    "reviewed_entrypoints": [
+      "journal-bank-reconciliation"
+    ],
+    "scope": "Restore source-replayed local cash links before bounded residual semantic review and stronger-model escalation. Accounting-treatment review remains purpose-dependent. No change to Geneva currency, input qualification or jurisdiction dispositions; no new Geneva acceptance claimed."
+  },
+  "local_first_release_20261117": {
+    "previous_catalogue_fingerprint": "8be799bccdd53338b987e7183741859f9bba5fb8f67d9c399d871cfc46ae3f3f",
+    "scope": "Canonical release version binding only. Existing skill identities and jurisdiction judgments remain unchanged.",
+    "version": "0.1.653"
+  },
   "local_whatsapp_release_binding_20261112": {
     "previous_catalogue_fingerprint": "43b6eb1c3ff4830f68d0fbc89b8cb0242118774d32099c55bf81d95ad288c80d",
     "reviewed_entrypoints": [
@@ -780,6 +811,14 @@
     ],
     "scope": "Local native WhatsApp access, selected document staging, request tracking and user-authorized one-to-one messages. Existing jurisdiction judgments retained: these technical correspondence functions do not establish Swiss legal/tax correctness, professional acceptance or live Windows support. Mac controlled self-chat round trip only.",
     "version": "0.1.626"
+  },
+  "lowercase_archive_layout_binding_20261116": {
+    "changed_entrypoints": [
+      "studio-archive"
+    ],
+    "previous_catalogue_fingerprint": "81f4cc2891651a7d5639c06892df31e62b55ac9282e00939caa2b0b974f870af",
+    "scope": "Studio Archive paths use lowercase product folders for existing and new projects. No professional workflow or jurisdiction assessment changed.",
+    "version": "0.1.649"
   },
   "lucia_local_reporting_release_binding": {
     "previous_catalogue_fingerprint": "0b6be734ec4eafcf14af70d70126d0b4b92a3f494e7743ea2af50130cd6d93dd",
@@ -903,6 +942,11 @@
     "scope": "Manifest-only catalogue identity update. All 55 skill entrypoints and jurisdiction judgments are unchanged; native execution and incident task scoping establish no additional Geneva acceptance.",
     "version": "0.1.446"
   },
+  "native_execution_startup_release_binding": {
+    "previous_catalogue_fingerprint": "37a5711fd532f5db51c1f38f292d741cecf8906346a4d3b0f14adcbec7caa178",
+    "scope": "Version and native execution startup maintenance. All skill entrypoints and Geneva assessments are unchanged.",
+    "version": "0.1.667"
+  },
   "native_host_adapters_release_binding_20261021": {
     "previous_catalogue_fingerprint": "1aec3fcdcec2c2ade621ff1486afc08212be31f5e260b83da91267168bc41567",
     "scope": "Integrates pending Archive intake and reporting repairs with native Cowork and Antigravity bounded worker handoffs. Existing jurisdiction dispositions remain unchanged. Component probes and regressions do not resume or establish campaign acceptance.",
@@ -975,6 +1019,11 @@
     "review": "The Vera router now links optional connector setup for Codex, Cowork and Antigravity. No function IDs, Geneva dispositions, jurisdiction adaptations or professional acceptance claims change. The standalone installer and Second Brain guidance do not establish acceptance in a user account.",
     "reviewed_at": "2026-10-02",
     "version": "0.1.335"
+  },
+  "orchestrator_pilot_binding_20261119": {
+    "deployment": "held",
+    "scope": "Journal-bank explicit cash reconciliation pilot; general source evidence, arithmetic and semantic matching; no jurisdiction-specific legal or tax treatment added. Existing Geneva classifications remain unchanged.",
+    "source": "plugins/vera/skills/journal-bank-reconciliation/SKILL.md"
   },
   "package_integrity_release_binding": {
     "date": "2026-10-14",
@@ -1057,6 +1106,13 @@
     "scope": "Manifest version changed; all 55 skill entrypoint bytes and existing jurisdiction judgments remain unchanged. The reconciliation workbook now retains mapped source references and counterparties. No new model or hosted transmission path.",
     "version": "0.1.603"
   },
+  "reconciliation_recovery_review_2026_11_18": {
+    "finding": "Source-reference preservation and bounded stronger-stage response recovery; local matching and Geneva adaptations unchanged. Synthetic controller checks; no new local professional acceptance.",
+    "previous_catalogue_fingerprint": "0eefe1be41f90cd1921edff9ba34712b329e21c2fa54871cb13bc7a253eb88d5",
+    "reviewed_entrypoints": [
+      "journal-bank-reconciliation"
+    ]
+  },
   "reconciliation_repair_release_binding_20261026": {
     "previous_catalogue_fingerprint": "e0bad020982658cc82b4019ab478e12a357406399022920667bcbdfc92d9d278",
     "reviewed_at": "2026-10-26",
@@ -1128,6 +1184,12 @@
     "previous_catalogue_fingerprint": "e9850cd0c9196745c430ddb4f4dd75bd8f8329de646a5a8d5029b7b4131c4282",
     "scope": "Manifest cache identity updated for residual batching release; no new jurisdiction acceptance.",
     "version": "0.1.579"
+  },
+  "review_completion_binding_20261120": {
+    "changed_entrypoints": [
+      "journal-bank-reconciliation"
+    ],
+    "scope": "Source-bound search history, explicit open dispositions and separate document questions. No changes to currency, jurisdiction or account-policy semantics."
   },
   "rows": [
     {
@@ -2268,6 +2330,24 @@
     "scope": "Canonical manifest/version binding refresh. All 55 skill entrypoint IDs and bytes, assessment rows and Geneva jurisdiction dispositions are preserved. Shared host discovery and bounded semantic reconciliation do not establish new Swiss client, installed-host or professional acceptance.",
     "version": "0.1.471"
   },
+  "separate_product_work_20261116": {
+    "changed_entrypoints": [
+      "studio-archive"
+    ],
+    "previous_catalogue_fingerprint": "23009280636b7c195fa17290097893780b505be313aa5c60dd60b7793e9de299",
+    "scope": "Shared root and client directory; engagements, documents, search and saved links stay within the selected product. No jurisdiction judgment changed.",
+    "version": "0.1.650"
+  },
+  "shared_archive_release_binding_20261116": {
+    "changed_entrypoints": [],
+    "previous_catalogue_fingerprint": "035e0c95717bdcd9f279f600d4f1131982fba597ffa0e61ef05d8e253bd00567",
+    "scope": "Shared Archive profile and product subfolders; installed Archive search recovery preserved. No jurisdiction judgments changed.",
+    "version": "0.1.649"
+  },
+  "shared_archive_ui_release_binding_20261116": {
+    "previous_catalogue_fingerprint": "23dc6f83c9730f60cf8f8b531e520b3efb01b6f7c838288b988bd511d769e726",
+    "scope": "Shared Archive presentation, scoped search and exact saved-document navigation. No jurisdiction-specific behavior or professional acceptance claim changes."
+  },
   "shared_product_reporting_release_binding": {
     "date": "2026-10-18",
     "previous_catalogue_fingerprint": "7786dfdabfeb9ad9c7f190ed8be53364ce5776333e525ad8026f95c32d1de64f",
@@ -2422,6 +2502,11 @@
     "evidence": "Real standalone task regression with retained source files; module namesake and path escape checks.",
     "scope": "Root-owned standalone helper invocation and explicit launcher instructions; no changes to Geneva workflow eligibility or professional scope.",
     "version": "0.1.486"
+  },
+  "startup_hook_removal_release_binding": {
+    "previous_catalogue_fingerprint": "240c44bd58057623cc42858e3fd8080b63ae83547ecd25efc43ea2684e2c6c3a",
+    "scope": "Vera startup hook removal and version update. Geneva territorial assessments are unchanged.",
+    "version": "0.1.668"
   },
   "studio_archive_architecture_release_binding_20261020": {
     "basis": "All 55 skill IDs and paths are unchanged. The Vera entrypoint now prefers the native task-reporting service over shell writes to user-scoped state and makes reporting failures nonblocking for professional work. This changes reporting transport, not jurisdictional advice or specialist applicability. Other entrypoint hashes, Geneva judgments and acceptance status are unchanged.",
@@ -2637,6 +2722,11 @@
     "scope": "Manifest version only. All skill entries and professional judgments are unchanged; this binding does not establish professional or installed-host acceptance.",
     "version": "0.1.500"
   },
+  "tutorial_lowercase_fix_20261116": {
+    "previous_catalogue_fingerprint": "6b86d48c2d8177fd83f35afbc0017a2339f343798b9a237438e75886e8ec349b",
+    "scope": "Tutorial metadata uses the existing lowercase Archive area. No skill entrypoint bytes or professional jurisdiction judgments changed.",
+    "version": "0.1.650"
+  },
   "unicode_pdf_main_integration_20261018": {
     "scope": "All55 current-main skill entrypoint hashes and assessment rows retained. Updated product manifest binding only; no new Swiss professional or host acceptance.",
     "version": "0.1.416"
@@ -2668,6 +2758,10 @@
     "previous_catalogue_fingerprint": "719b6337ff0da2bf046e16928011835acabf1ca7bf7a4951f14389abbd35bfa3",
     "scope": "The repository workspace stylesheet now matches the already packaged and verified stylesheet. No skill entrypoint or Geneva assessment changed.",
     "version": "0.1.541"
+  },
+  "usage_retirement_binding": {
+    "date": "2026-12-16",
+    "scope": "Removed task tracking and rating prompts. Professional scope and jurisdiction unchanged."
   },
   "valuation_cnc_integration": {
     "reviewed_at": "2026-09-29T23:44:22.110465+00:00",
@@ -2801,95 +2895,5 @@
     "reviewed_at": "2026-10-17",
     "scope": "Adds the same task-level usage, outcome and optional 1-5-star reporting contract to existing user processes. Function identities and prior Geneva professional dispositions are unchanged. Usage, technical receipts and satisfaction do not establish professional testing or Geneva acceptance.",
     "version": "0.1.404"
-  },
-  "archive_search_recovery_release_binding_20261115": {
-    "version": "0.1.648",
-    "previous_catalogue_fingerprint": "86c9e546dd20aaec0be5491e235745fc0832d430918823a9e658e392c28758f2",
-    "scope": "Manifest version binding only: every skill entrypoint ID and byte hash is unchanged. Native search repairs stale local indexing; existing jurisdiction judgments and professional acceptance limits remain unchanged."
-  },
-  "shared_archive_release_binding_20261116": {
-    "previous_catalogue_fingerprint": "035e0c95717bdcd9f279f600d4f1131982fba597ffa0e61ef05d8e253bd00567",
-    "version": "0.1.649",
-    "scope": "Shared Archive profile and product subfolders; installed Archive search recovery preserved. No jurisdiction judgments changed.",
-    "changed_entrypoints": []
-  },
-  "lowercase_archive_layout_binding_20261116": {
-    "previous_catalogue_fingerprint": "81f4cc2891651a7d5639c06892df31e62b55ac9282e00939caa2b0b974f870af",
-    "version": "0.1.649",
-    "scope": "Studio Archive paths use lowercase product folders for existing and new projects. No professional workflow or jurisdiction assessment changed.",
-    "changed_entrypoints": [
-      "studio-archive"
-    ]
-  },
-  "tutorial_lowercase_fix_20261116": {
-    "version": "0.1.650",
-    "previous_catalogue_fingerprint": "6b86d48c2d8177fd83f35afbc0017a2339f343798b9a237438e75886e8ec349b",
-    "scope": "Tutorial metadata uses the existing lowercase Archive area. No skill entrypoint bytes or professional jurisdiction judgments changed."
-  },
-  "separate_product_work_20261116": {
-    "version": "0.1.650",
-    "previous_catalogue_fingerprint": "23009280636b7c195fa17290097893780b505be313aa5c60dd60b7793e9de299",
-    "scope": "Shared root and client directory; engagements, documents, search and saved links stay within the selected product. No jurisdiction judgment changed.",
-    "changed_entrypoints": [
-      "studio-archive"
-    ]
-  },
-  "archive_guidance_consistency_20261116": {
-    "version": "0.1.650",
-    "previous_catalogue_fingerprint": "172bc1c98decd6cf1f3af0e7cc398e22506f1b00d78c2b15c5141828278e1484",
-    "scope": "Replace obsolete separate-root wording with the approved common root and product-specific visibility. No jurisdiction judgment changed.",
-    "changed_entrypoints": [
-      "studio-archive"
-    ]
-  },
-  "shared_archive_ui_release_binding_20261116": {
-    "previous_catalogue_fingerprint": "23dc6f83c9730f60cf8f8b531e520b3efb01b6f7c838288b988bd511d769e726",
-    "scope": "Shared Archive presentation, scoped search and exact saved-document navigation. No jurisdiction-specific behavior or professional acceptance claim changes."
-  },
-  "local_first_reconciliation_binding_20261117": {
-    "date": "2026-11-17",
-    "previous_catalogue_fingerprint": "f6c1015d2a6bb378f41918258fca602dbda40834d81038f0dfd4bfb24057eecd",
-    "reviewed_entrypoints": [
-      "journal-bank-reconciliation"
-    ],
-    "scope": "Restore source-replayed local cash links before bounded residual semantic review and stronger-model escalation. Accounting-treatment review remains purpose-dependent. No change to Geneva currency, input qualification or jurisdiction dispositions; no new Geneva acceptance claimed."
-  },
-  "local_first_release_20261117": {
-    "version": "0.1.653",
-    "previous_catalogue_fingerprint": "8be799bccdd53338b987e7183741859f9bba5fb8f67d9c399d871cfc46ae3f3f",
-    "scope": "Canonical release version binding only. Existing skill identities and jurisdiction judgments remain unchanged."
-  },
-  "reconciliation_recovery_review_2026_11_18": {
-    "previous_catalogue_fingerprint": "0eefe1be41f90cd1921edff9ba34712b329e21c2fa54871cb13bc7a253eb88d5",
-    "reviewed_entrypoints": [
-      "journal-bank-reconciliation"
-    ],
-    "finding": "Source-reference preservation and bounded stronger-stage response recovery; local matching and Geneva adaptations unchanged. Synthetic controller checks; no new local professional acceptance."
-  },
-  "orchestrator_pilot_binding_20261119": {
-    "scope": "Journal-bank explicit cash reconciliation pilot; general source evidence, arithmetic and semantic matching; no jurisdiction-specific legal or tax treatment added. Existing Geneva classifications remain unchanged.",
-    "source": "plugins/vera/skills/journal-bank-reconciliation/SKILL.md",
-    "deployment": "held"
-  },
-  "review_completion_binding_20261120": {
-    "changed_entrypoints": [
-      "journal-bank-reconciliation"
-    ],
-    "scope": "Source-bound search history, explicit open dispositions and separate document questions. No changes to currency, jurisdiction or account-policy semantics."
-  },
-  "startup_hook_removal_release_binding": {
-    "previous_catalogue_fingerprint": "240c44bd58057623cc42858e3fd8080b63ae83547ecd25efc43ea2684e2c6c3a",
-    "scope": "Vera startup hook removal and version update. Geneva territorial assessments are unchanged.",
-    "version": "0.1.668"
-  },
-  "archive_project_selection_release_binding": {
-    "previous_catalogue_fingerprint": "457480635964025da767936a9adc17cdea494fcabb39d0a526aaa1ca7dc108ef",
-    "scope": "Studio Archive workflow preparation preserves the selected project and engagement. Existing Geneva territorial assessments are unchanged.",
-    "version": "0.1.677"
-  },
-  "incident_diagnostics_release_20261216": {
-    "version": "0.1.686",
-    "previous_catalogue_fingerprint": "7debf6442ecc8f0f8eb51958a072d6412b99ccb5e12139b395a8f65481988adc",
-    "scope": "Manifest version refresh only; skill entrypoints and jurisdiction judgments unchanged."
   }
 }

@@ -221,7 +221,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -232,12 +232,8 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-attribute-reporting/SKILL.md",
-      "sha256": "0d318fba705a38bd2909be97dcba0d77bdfea185759d7040e57750c1b9838ecb"
+      "sha256": "34dc04a535e75817adc042ea5dcb7e5049df802c3bcf1b85b7ecbf96cdefb69f"
     },
     {
       "path": "vendor/modules/__init__.py",
@@ -534,5 +530,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "9c05ef57a406f6cd8bd59b408d2b6013227bb3f7454c68c576c4b4238b766add"
+  "canonical_course_sha256": "5de1b16067def5fa963f506525847a6743fb8508243b33051b6aa3f0d380568c"
 }

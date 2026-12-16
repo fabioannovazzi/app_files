@@ -73,7 +73,7 @@
     },
     {
       "path": "modules/passive-invoice-audit/skills/mparanza-purchase-invoice-review/SKILL.md",
-      "sha256": "3cb92f50ebdc6142dce1907b5d4e25030c829106dc5f609d804634c581e1f827"
+      "sha256": "77e1f76b74e074761aab56e27ad331408fbb68651f4ecfd432e65e52c40b4730"
     },
     {
       "path": "modules/passive-invoice-audit/skills/mparanza-purchase-invoice-review/references/geneva.md",
@@ -129,7 +129,7 @@
     },
     {
       "path": "skills/mparanza-purchase-invoice-review/SKILL.md",
-      "sha256": "6b7be70394fc819cea7a0f93aee22ab4b38fca8eb1ea7f3af01bb3632d272ad5"
+      "sha256": "12f6eb7b1c1f0faf37bfff5d5fa74b16314924d4808ded48aeafd89101ef39c0"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -626,5 +626,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "18fa260925ad98d2d70024c27cf2f1f902ebbb5cf38b280e507bd0c18a689d86"
+  "canonical_course_sha256": "85a9a6ce4fd2afd8e5aba34056f24d94792a197cae4661bdd22842da11db460f"
 }
