@@ -122,3 +122,23 @@ def test_mixed_html_and_backend_change_keeps_product_checks(workflow, event, pat
     assert not all(
         any(match(path, pattern) for pattern in patterns) for path in changed
     )
+
+
+def test_published_course_alias_requires_existing_local_target(tmp_path):
+    courses = tmp_path / "static/shared/courses"
+    courses.mkdir(parents=True)
+    page = courses / "course.html"
+    page.write_text(
+        '<title>Course</title><meta name="viewport" content="width=device-width">'
+        '<a href="/static/shared/courses/vera/lesson.csv">Example</a>'
+    )
+    mapping = courses / "file-aliases.json"
+    mapping.write_text('{"aliases":{"vera/lesson.csv":"source.csv"}}')
+    with pytest.raises(AssertionError, match="Missing local asset"):
+        CHECKS.validate_page(page, tmp_path)
+    (courses / "source.csv").write_text("example")
+    CHECKS.validate_page(page, tmp_path)
+    mapping.write_text('{"aliases":{"vera/lesson.csv":"../private.csv"}}')
+    (courses.parent / "private.csv").write_text("private")
+    with pytest.raises(AssertionError):
+        CHECKS.validate_page(page, tmp_path)

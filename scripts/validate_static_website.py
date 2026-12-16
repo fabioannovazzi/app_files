@@ -39,6 +39,16 @@ def validate_page(page: Path, root: Path) -> None:
         # Server routes are outside this static-file check.
         if path and not Path(path).suffix:
             continue
+        # Mirror CourseFiles.get_response for hash-addressed lesson downloads.
+        courses = root / "static/shared/courses"
+        if not target.is_file() and target.is_relative_to(courses):
+            alias = target.relative_to(courses).as_posix()
+            mapping = courses / "file-aliases.json"
+            if mapping.is_file():
+                relative = json.loads(mapping.read_bytes())["aliases"].get(alias)
+                if relative:
+                    target = (courses / relative).resolve()
+                    assert target.is_relative_to(courses.resolve()), value
         assert target.is_file(), f"Missing local asset: {page}: {value}"
         if url.fragment and target.suffix == ".html":
             if target not in targets:
