@@ -331,17 +331,14 @@
   function getPointReview(caseId) {
     if (!reviewsByCase.has(caseId)) {
       const directory = sole ? "sole-24-ore-punti" : "dettagli-estesi";
-      const version = sole ? 37 : 30;
+      const version = "astra63-20261216";
       const detail = fetch(`${directory}/${encodeURIComponent(caseId)}.json?v=${version}`)
         .then((response) => {
           if (!response.ok) throw new Error("Dettaglio non disponibile");
           return response.json();
         });
-      const evidence = sole ? null : fetch(`verifica-punti/${encodeURIComponent(caseId)}.json?v=${version}`)
-        .then((response) => response.ok ? response.json() : null)
-        .catch(() => null);
-      const request = Promise.all([detail, evidence])
-        .then(([review, verification]) => {
+      const request = detail
+        .then((review) => {
           const scores = dataCases.get(caseId).scores;
           const active = new Set(Object.keys(scores["vera-astra-63"].points));
           review.points = review.points.filter(point => active.has(point.id));
@@ -350,10 +347,8 @@
             for (const [id, entry] of Object.entries(scores)) {
               const score = entry.points[point.id];
               if (![0, 1].includes(score)) throw new Error("Requisito non disponibile");
-              const earlier = point.results[id];
-              const reuse = hasOpinion(id, caseId) && earlier?.score === score;
-              point.results[id] = {score, evidence: reuse ? earlier.evidence || [] : [], scoresOnly: true,
-                historicalReason: reuse ? earlier.reason || "" : ""};
+              const evidence = hasOpinion(id, caseId) ? point.results[id]?.evidence || [] : [];
+              point.results[id] = {score, evidence, scoresOnly: true};
             }
           }
           return review;
@@ -476,9 +471,6 @@
       if (sole || result.scoresOnly) {
         card.append(node("h4", product), node("p", result.score ? t("1 punto · Requisito soddisfatto", "1 point · Requirement met") : t("0 punti · Requisito non soddisfatto", "0 points · Requirement not met"), "review-verdict"));
         if (result.evidence.length) appendRegisteredPassages(card, result);
-        if (result.historicalReason) {
-          card.append(node("p", t("Motivazione della precedente valutazione pubblicata", "Reason from the previous published grading"), "muted"), sourceText("p", result.historicalReason));
-        }
         if (canOpenOpinion(id, review.id)) card.append(opinionButton(id, review.id));
         cards.append(card);
         continue;

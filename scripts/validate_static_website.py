@@ -59,26 +59,32 @@ def validate_benchmark(path: Path) -> None:
     assert len(cases) == data["case_count"] == 55
     assert len({case["case"] for case in cases}) == len(cases)
 
+    assert data["grader"] == "GPT-6.3 Astra High"
+    records = (path.parent / "confronta-dati.js").read_text(encoding="utf-8")
+    by_case = {}
+    for line in records.splitlines():
+        if '"scores"' in line:
+            row = json.loads(line.strip().rstrip(","))
+            by_case[row["id"]] = row["scores"]
+    raw = (path.parent / "confronta-concordanza.js").read_text(encoding="utf-8")
+    outcomes = json.loads(raw.split("window.fiscalBenchmarkOutcomes =", 1)[1].strip().rstrip(";"))
+    assert set(by_case) == set(outcomes) == {case["case"] for case in cases}
     for system in ("vera", "codex"):
-        totals = data["totals"][system]
-        for metric in ("content", "coverage", "citations"):
-            rows = [case["metrics"][system][metric] for case in cases]
-            result = totals[metric]
-            for part in ("n", "d"):
-                assert result[part] == sum(row[part] for row in rows), (
-                    system,
-                    metric,
-                    part,
-                )
-            assert result["minimum_confirmed"] == any(
-                row["minimum_confirmed"] for row in rows
-            ), (system, metric)
-            assert result["percent"] == (200 * result["n"] + result["d"]) // (
-                2 * result["d"]
-            ), (system, metric)
-
-        assert totals["content"]["d"] == data["required_content_points"] == 491
-        assert totals["coverage"]["d"] == totals["content"]["n"]
+        key = system + "-astra-6"
+        totals = [0, 0, 0, 0]
+        for case in cases:
+            k = case["case"]
+            points = by_case[k][key]["points"]
+            assert all(v in (0, 1) for v in points.values())
+            votes = outcomes[k]["results"][key]
+            assert len(votes) == 1 and votes[0]["result"] in ("pass", "fail")
+            expected = [sum(points.values()), len(points), int(votes[0]["result"] == "pass"), 1]
+            assert by_case[k][key]["content"][:2] == expected[:2]
+            assert case["metrics"][system] == expected
+            totals = [a + b for a, b in zip(totals, expected)]
+        assert totals == data["totals"][system]
+        assert totals[1] == data["required_content_points"] == 491
+        assert totals[3] == 55
 
 
 def browser_check(pages: list[Path], root: Path) -> None:
