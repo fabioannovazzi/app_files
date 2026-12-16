@@ -5,7 +5,7 @@ window.fiscalBenchmarkComparison = {
     {"id": "codex-astra-63", "label": "Astra 6.3 — Codex", "opinion": false},
     {"id": "codex-sol-62", "label": "Sol 6.2 — Codex"},
     {"id": "codex-astra-62", "label": "Astra 6.2 — Codex"},
-    {"id": "specialista-zeta", "label": "Zeta"},
+    {"id": "specialista-zeta", "label": "Rigo"},
     {"id": "vera-astra-62", "label": "Astra 6.2 — Vera"},
     {"id": "vera-opus-55", "label": "Opus 5.5 — Vera"},
     {"id": "cowork-opus-55", "label": "Opus 5.5 — Cowork"},

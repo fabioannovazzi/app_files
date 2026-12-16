@@ -331,7 +331,7 @@
 <p data-en="For Content, every requirement has equal weight across the collection, so a nine-requirement question contributes more than a three-requirement one. For Agreement, each question has equal weight: in new evaluations it earns one point if the answer meets every central requirement and zero otherwise.">Per i Contenuti ogni requisito pesa uguale sul totale. Un quesito con nove requisiti pesa quindi più di uno con tre. Per la concordanza ogni quesito pesa uguale: nelle nuove valutazioni conta una volta se la risposta soddisfa tutti i requisiti centrali, altrimenti zero.</p>
 <p><span data-en="If an answer meets 8 of 10 requirements and 7 of those 8 have adequate source support, it scores ">Se una risposta soddisfa 8 punti su 10 e 7 di quegli 8 hanno una fonte adeguata, i risultati sono </span><strong data-en="8/10 for content">8/10 per i Contenuti</strong><span data-en=" and "> e </span><strong data-en="7/8 for source coverage">7/8 per la Copertura</strong><span data-en=". For citations, the denominator is the number of distinct uses of cited sources. We add the numerators and denominators and round the percentage to the nearest whole number. A metric with a zero denominator is marked “not applicable”.">. Per le Citazioni, il denominatore è il totale degli usi distinti delle fonti citate. Nei totali sommiamo numeratori e denominatori e arrotondiamo la percentuale all’intero più vicino. Con denominatore zero l’indicatore è «non applicabile».</span></p>
 
-<p id="politica-pubblicazione" data-en="The Eutekne table shows the average for nine specialist tools. The Il Sole 24 Ore table shows Taxami and Rigo individually and an average for two other specialist tools.">La tabella Eutekne riporta la media di nove strumenti specialistici. La tabella Il Sole 24 Ore presenta i risultati individuali di Taxami e Rigo e la media di altri due strumenti specialistici.</p>
+<p id="politica-pubblicazione" data-en="The Eutekne table shows Rigo separately and averages the other eight specialist tools. The Il Sole 24 Ore table shows Taxami and Rigo individually and an average for two other specialist tools.">La tabella Eutekne presenta Rigo separatamente e riporta la media degli altri otto verticali. La tabella Il Sole 24 Ore presenta i risultati individuali di Taxami e Rigo e la media di altri due strumenti specialistici.</p>
 
 <h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
 
@@ -416,12 +416,12 @@
 </section>
 
 <h2 id="risultati" data-en="Eutekne results">Risultati Eutekne</h2>
-<p data-en="GPT-6.3 Astra with High reasoning graded the archived answers in both collections. Each answer was assessed separately, with the configuration name and previous scores withheld.">GPT-6.3 Astra con ragionamento High ha valutato le risposte archiviate di entrambe le raccolte. Ogni risposta è stata esaminata separatamente, senza mostrare al valutatore il nome della configurazione o i voti precedenti.</p>
+<p data-en="GPT-6.3 Astra with High reasoning graded Content and Agreement for the archived answers in both collections. Each answer was assessed separately, with the configuration name and previous scores withheld.">GPT-6.3 Astra con ragionamento High ha valutato Contenuti e Concordanza sulle risposte archiviate di entrambe le raccolte. Ogni risposta è stata esaminata separatamente, senza mostrare al valutatore il nome della configurazione o i voti precedenti.</p>
 <p><a href="confronta.html" data-en="Compare two configurations on questions graded for both (Italian)">Confronta due configurazioni sui quesiti valutati per entrambe</a>. · <a href="punti-condivisi.html" data-en="Explore agreement across seven Eutekne configurations (Italian)">Esplora punti condivisi e divergenze tra sette configurazioni</a></p>
 <p data-en="Each requirement met earns one content point. Each question earns one agreement vote only if all its central requirements are met. Answer generation conditions remain specific to each trial.">Ogni requisito soddisfatto vale un punto per i contenuti. Per la concordanza ogni quesito vale un voto, positivo solo se la risposta soddisfa tutti i requisiti centrali. Le condizioni in cui sono state prodotte le risposte restano quelle delle singole prove.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="risultati" tabindex="0">
 <table class="benchmark-totals benchmark-results" data-localize-counts>
-<caption data-en="17 individual results and the average of 9 specialist tools · 55 benchmark questions · 491 rubric requirements">17 risultati individuali e la media di 9 verticali · 55 quesiti nel benchmark · 491 punti nella griglia</caption>
+<caption data-en="18 individual results and the average of 8 other specialist tools · 55 benchmark questions · 491 rubric requirements">18 risultati individuali e la media degli altri 8 verticali · 55 quesiti nel benchmark · 491 punti nella griglia</caption>
 <thead><tr><th scope="col" data-en="Configuration">Configurazione</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th><th scope="col" data-en="Source coverage">Copertura delle fonti</th></tr></thead>
 <tbody>
 <tr data-release="b38e2bfed1b3"><th scope="row">Astra 6.3 — Codex · Medium</th><td>390/491 (79%)</td><td>41/55 (75%)</td><td>—</td></tr>
@@ -436,23 +436,25 @@
 <tr><th scope="row">Opus 5.5 — Cowork</th><td>329/491 (67%)</td><td>33/55 (60%)</td><td>—</td></tr>
 <tr><th scope="row">Astra 6.3 — Vera</th><td>315/491 (64%)</td><td>35/55 (64%)</td><td>289/315 (92%)</td></tr>
 <tr><th scope="row">Opus 5.5 — Vera</th><td>314/491 (64%)</td><td>31/55 (56%)</td><td>—</td></tr>
+<tr><th scope="row">Rigo</th><td>312/491 (64%)</td><td>29/55 (53%)</td><td>—</td></tr>
 <tr><th scope="row">Astra 6.2 — Vera</th><td>309/491 (63%)</td><td>32/55 (58%)</td><td>295/309 (95%)</td></tr>
 <tr><th scope="row">Sonnet 5.5 — Cowork</th><td>288/491 (59%)</td><td>29/55 (53%)</td><td>—</td></tr>
 <tr><th scope="row">Terra 6.1 — Codex</th><td>279/491 (57%)</td><td>27/55 (49%)</td><td>—</td></tr>
 <tr><th scope="row">Sonnet 5.5 — Vera</th><td>262/491 (53%)</td><td>28/55 (51%)</td><td>—</td></tr>
 <tr><th scope="row">Luna 6 — Codex</th><td>208/491 (42%)</td><td>22/55 (40%)</td><td>163/208 (78%)</td></tr>
-<tr><th scope="row" data-en="Specialist tools (9)">Verticali (9)</th><td>38%</td><td>33%</td><td>—</td></tr>
+<tr><th scope="row" data-en="Other specialist tools (8)">Altri Verticali (8)</th><td>35%</td><td>30%</td><td>—</td></tr>
 </tbody>
 </table>
 </div>
 
 <p data-en="The tables are sorted by rounded content percentage, with rounded agreement percentage breaking ties.">Le tabelle sono ordinate per percentuale arrotondata di contenuti e, a parità, per percentuale arrotondata di concordanza.</p>
-<p data-en="The nine specialist tools have equal weight. Seven cover 55 questions, one covers 48 and one covers 15.">La media dei nove verticali dà lo stesso peso a ciascuno. Sette strumenti coprono 55 quesiti, uno 48 e uno 15.</p>
-<p data-en="Source coverage shows how many earned content points have support from at least one source cited in the answer. A dash means the check is incomplete. The specialist average requires results for all nine tools.">La copertura delle fonti indica quanti punti ottenuti sui contenuti trovano riscontro in almeno una fonte citata nella risposta. Il trattino indica che la verifica è incompleta. Per la media dei verticali servono i risultati di tutti e nove gli strumenti.</p>
+<p data-en="The eight other specialist tools have equal weight. Six cover 55 questions, one covers 48 and one covers 15.">La media degli altri otto verticali dà lo stesso peso a ciascuno. Sei strumenti coprono 55 quesiti, uno 48 e uno 15.</p>
+<p data-en="Source coverage shows how many earned content points have support from at least one source cited in the answer. A dash means the check is incomplete. The specialist average requires results for all eight tools.">La copertura delle fonti indica quanti punti ottenuti sui contenuti trovano riscontro in almeno una fonte citata nella risposta. Il trattino indica che la verifica è incompleta. Per la media dei verticali servono i risultati di tutti e otto gli strumenti.</p>
 
 <h2 data-en="What the Eutekne results show">Che cosa ci dicono i risultati Eutekne</h2>
-<p data-en="Astra 6.3 in Codex meets 390 of 491 requirements at Medium reasoning and 373 at Low. Both trials meet all central requirements on 41 of 55 questions.">Astra 6.3 in Codex con ragionamento Medium soddisfa 390 requisiti su 491. Con Low ne soddisfa 373. Entrambe le prove raggiungono la concordanza in 41 quesiti su 55.</p>
+<p data-en="Astra 6.3 in Codex leads on both measures. Medium earns 17 more content points than Low (390 versus 373 out of 491). Both meet every central requirement on 41 of 55 questions.">Astra 6.3 in Codex è primo per entrambi gli indici. Con ragionamento Medium ottiene 17 punti in più sui contenuti rispetto a Low (390 contro 373 su 491). In entrambe le prove soddisfa tutti i requisiti centrali in 41 quesiti su 55.</p>
 <p data-en="Sol 6.2 in Codex meets more requirements than Astra 6.2 with Vera and MassimarIA in trial II (357 versus 350). Both agree with the editorial answer in 37 cases.">Sol 6.2 in Codex soddisfa più requisiti di Astra 6.2 con Vera e MassimarIA nella prova II (357 contro 350). Le due configurazioni concordano con la soluzione editoriale in 37 casi ciascuna.</p>
+<p data-en="Source coverage ranges from 78% to 98% across the five configurations checked so far. It measures support for points earned. It does not tell us how often a response makes a false claim.">Nelle cinque configurazioni verificate finora, la copertura delle fonti varia dal 78% al 98%. La verifica riguarda i punti ottenuti sui contenuti. Da questo dato non possiamo dedurre con quale frequenza le risposte contengano affermazioni false.</p>
 
 
 
@@ -487,12 +489,13 @@
 <p data-en="We tested Sol 6.2 and Astra 6.2 with Vera more than once to see how consistent the results were.">Abbiamo testato più volte Sol 6.2 e Astra 6.2 con Vera per verificare se i risultati si confermavano.</p>
 
 <h2 id="lettura-risultati-sole" data-en="What the results show for Il Sole 24 Ore’s “L’esperto risponde”">Che cosa ci dicono i risultati sui quesiti di «L’esperto risponde» del Sole 24 Ore</h2>
-<p data-en="Taxami’s second trial has the highest content score, with 333 of 481 requirements met. Sol 6.2 with Vera in trial III agrees on 79 of 111 questions, two more than Taxami.">Taxami nella seconda prova soddisfa 333 requisiti su 481, il risultato più alto sui contenuti. Sol 6.2 con Vera nella prova III raggiunge la concordanza in 79 quesiti su 111, due in più di Taxami.</p>
+<p data-en="Taxami leads on content with 333 of 481 points. Sol 6.2 with Vera in trial III leads on agreement with 79 of 111 questions, two more than Taxami.">Taxami è primo per contenuti con 333 punti su 481. Per concordanza è primo Sol 6.2 con Vera nella prova III con 79 quesiti su 111, due in più di Taxami.</p>
 <p data-en="Astra 6.2 with Vera scores between 292 and 293 content points across three trials. Each trial reaches agreement on 73 of 111 questions.">Nelle tre prove di Astra 6.2 con Vera i contenuti variano di un solo punto, da 292 a 293. In ciascuna prova la concordanza è di 73 quesiti su 111.</p>
+<p data-en="In Codex, Astra 6.3 earns 19 more content points than Astra 6.2 (296 versus 277), but agrees with the reference answer on one fewer question (70 versus 71).">In Codex, Astra 6.3 ottiene 19 punti in più di Astra 6.2 sui contenuti (296 contro 277), ma concorda con la soluzione editoriale in un quesito in meno (70 contro 71).</p>
 
 
-<p data-en="For the seven shared configurations, average content falls from 63.5% on Eutekne to 55.7% on Il Sole 24 Ore. Agreement changes less, from 60.0% to 59.2%.">Per le sette configurazioni comuni, la media dei contenuti passa dal 63,5% su Eutekne al 55,7% sul Sole 24 Ore. La concordanza varia meno, dal 60,0% al 59,2%.</p>
-<p data-en="We compare Sol, Astra 6.2, Terra and Luna in Codex, Sol and Astra 6.2 with Vera, and Astra 6.2 with Vera and Rigo MCP. Each configuration has equal weight. For Sol and Astra 6.2 with Vera we use trial I.">Il confronto comprende Sol, Astra 6.2, Terra e Luna in Codex, Sol e Astra 6.2 con Vera e Astra 6.2 con Vera e Rigo MCP. Ogni configurazione pesa allo stesso modo. Per Sol e Astra 6.2 con Vera usiamo la prova I.</p>
+<p data-en="Across nine model and tool combinations in both tables, average content is 65.0% on Eutekne and 56.8% on Il Sole 24 Ore. Average agreement is closer at 62.0% and 59.7% respectively.">Per le nove combinazioni di modello e strumento presenti in entrambe le tabelle, la media dei contenuti è del 65,0% su Eutekne e del 56,8% sul Sole 24 Ore. Le medie della concordanza sono più vicine, rispettivamente 62,0% e 59,7%.</p>
+<p data-en="We give equal weight to each combination and use unrounded scores. We include Astra 6.2, Astra 6.3 and Sol 6.2 in both Codex and Vera, Terra 6.1 and Luna 6 in Codex, and Astra 6.2 with Vera and Rigo MCP. We use Low for Astra 6.3 in Codex on Eutekne and trial I for Sol 6.2 and Astra 6.2 with Vera on Il Sole 24 Ore. Settings can differ between collections.">Ogni combinazione ha lo stesso peso. Usiamo i punteggi prima dell’arrotondamento. Confrontiamo Astra 6.2, Astra 6.3 e Sol 6.2 sia in Codex sia con Vera, Terra 6.1 e Luna 6 in Codex e Astra 6.2 con Vera e Rigo MCP. Per Astra 6.3 in Codex su Eutekne usiamo Low. Per Sol 6.2 e Astra 6.2 con Vera sul Sole usiamo la prova I. Le impostazioni possono variare tra le due raccolte.</p>
 <p data-en="For example, Sol 6.2 in Codex meets 357 of 491 requirements on Eutekne and 283 of 481 on Il Sole. Agreement is 37 of 55 and 73 of 111 respectively. The two samples use different questions and editorial answers.">Per esempio, Sol 6.2 in Codex soddisfa 357 requisiti su 491 su Eutekne e 283 su 481 sul Sole. La concordanza è rispettivamente di 37 quesiti su 55 e 73 su 111. I due campioni hanno quesiti e soluzioni editoriali diversi.</p>
 
 
