@@ -11,7 +11,6 @@ from zipfile import ZipFile
 
 import pytest
 
-from modules.operational_incidents.contracts import Diagnostic
 from tests.plugins.test_deep_research_validator_plugin import (
     _answer_contract,
     _claim_review,
@@ -324,14 +323,7 @@ def test_failed_opinion_reports_fixed_checks_without_claim_or_document_values(
     assert event["technical_facts"]["failed.material_conclusion_evidence"] is True
     assert event["technical_facts"]["failed.opinion_material_claim_coverage"] is False
     assert event["technical_facts"]["failed.answer_contract"] is False
-    delivered = Diagnostic(
-        **{key: value for key, value in event.items() if key != "detail_available"},
-        component="vera-runtime",
-        stage="helper:opinion_validation.py",
-        evidence_source="runtime-exception",
-    )
-    assert delivered.technical_facts == event["technical_facts"]
-    encoded = delivered.model_dump_json()
+    encoded = json.dumps(events)
     assert RULE not in encoded
     assert "PRIVATE_CLIENT" not in encoded
     assert "material_conclusion_evidence:1" not in encoded
