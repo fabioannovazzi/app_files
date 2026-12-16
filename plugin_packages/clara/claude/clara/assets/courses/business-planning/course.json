@@ -190,7 +190,7 @@
     },
     {
       "path": "skills/mparanza-business-planning/SKILL.md",
-      "sha256": "6f33afc3ae044574f59d9fc2326efbd87ffea6bf0e4ab32377fcd5bfc5f93fa2"
+      "sha256": "5af3d0ee4f7c3eee2bfad0540fa372ecf53eff8c593a116817d6ed3fe418c674"
     },
     {
       "path": "vendor/modules/__init__.py",
@@ -382,5 +382,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "8f723ed2584fb29ab4e55b10d346868fd0e041b73d5e658df4bad887bcbe648d"
+  "canonical_course_sha256": "30eb166627db81bb109fe586ada592443a5b141d542d191bf22e19d6bceaa757"
 }

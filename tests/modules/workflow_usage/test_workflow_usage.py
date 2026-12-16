@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib
 import json
-import urllib.error
 from pathlib import Path
 from uuid import uuid4
 
@@ -68,21 +67,11 @@ def setup(tmp_path, monkeypatch):
     return store, credentials, TestClient(app)
 
 
-def post(client, owner, item):
-    return client.post(
-        "/api/operational-incidents/workflow-record",
-        json={
-            "credentials": owner.model_dump(mode="json"),
-            "event": item.model_dump(mode="json", exclude_none=True),
-        },
-    )
-
-
 def test_complete_task_receipt_feedback_and_operator_metrics(setup):
     store, owner, client = setup
     run_id = uuid4()
-    post(client, owner, event(run_id))
-    post(client, owner, event(run_id, 2, "completed"))
+    store.workflow_record(owner, event(run_id))
+    store.workflow_record(owner, event(run_id, 2, "completed"))
     proof = {
         "receipt_id": str(uuid4()),
         "report_sha256": "a" * 64,
@@ -90,8 +79,7 @@ def test_complete_task_receipt_feedback_and_operator_metrics(setup):
         "schema_version": 1,
     }
     stamped = client.post("/api/vera/run-receipts", json=proof)
-    linked = post(
-        client,
+    linked = store.workflow_record(
         owner,
         event(
             run_id,
@@ -102,9 +90,8 @@ def test_complete_task_receipt_feedback_and_operator_metrics(setup):
             report_sha256=proof["report_sha256"],
         ),
     )
-    post(client, owner, event(run_id, 4, "feedback_prompted"))
-    post(
-        client,
+    store.workflow_record(owner, event(run_id, 4, "feedback_prompted"))
+    store.workflow_record(
         owner,
         event(
             run_id,
@@ -119,9 +106,8 @@ def test_complete_task_receipt_feedback_and_operator_metrics(setup):
     report = summarize(store.workflow_overview())
 
     assert stamped.status_code == 201
-    assert linked.status_code == 200
-    assert linked.json()["reporting"]["model_data_receipt"] == "linked"
-    assert linked.json()["reporting"]["model_data_report_scope"] == "archive_run"
+    assert linked["reporting"]["model_data_receipt"] == "linked"
+    assert linked["reporting"]["model_data_report_scope"] == "archive_run"
     assert report["totals"]["completed"] == 1
     assert report["totals"]["receipt_linked_runs"] == 1
     assert report["totals"]["stars"] == {"1": 0, "2": 1, "3": 0, "4": 0, "5": 0}
@@ -135,9 +121,9 @@ def test_complete_task_receipt_feedback_and_operator_metrics(setup):
 def test_cowork_completion_exposes_missing_host_link_and_archive_report_scope(setup):
     store, owner, client = setup
     run_id = uuid4()
-    post(client, owner, event(run_id, host="cowork", sample_kind="agent_test"))
+    store.workflow_record(owner, event(run_id, host="cowork", sample_kind="agent_test"))
 
-    reply = post(client, owner, event(run_id, 2, "completed")).json()
+    reply = store.workflow_record(owner, event(run_id, 2, "completed"))
 
     assert reply["reporting"]["computer_link"] == "unlinked"
     assert reply["reporting"]["computer_id"] is None
@@ -162,9 +148,9 @@ def test_excluded_vera_task_needs_no_privacy_receipt_or_monitoring_alert(
 ):
     store, owner, client = setup
     run_id = uuid4()
-    post(client, owner, event(run_id, pipeline=pipeline))
+    store.workflow_record(owner, event(run_id, pipeline=pipeline))
 
-    response = post(client, owner, event(run_id, 2, "completed")).json()
+    response = store.workflow_record(owner, event(run_id, 2, "completed"))
 
     assert response["reporting"]["model_data_receipt"] == "not_applicable"
     assert response["reporting"]["model_data_report_scope"] == "not_applicable"
@@ -179,8 +165,8 @@ def test_native_binding_updates_same_cowork_run_status_without_event_replay(setu
     device = DeviceCredentials(
         device_id=uuid4(), device_key=uuid4().hex, native_app="cowork"
     )
-    post(client, owner, event(run_id, host="cowork", sample_kind="agent_test"))
-    post(client, owner, event(run_id, 2, "completed"))
+    store.workflow_record(owner, event(run_id, host="cowork", sample_kind="agent_test"))
+    store.workflow_record(owner, event(run_id, 2, "completed"))
     store.register(owner, device)
 
     status = store.workflow_status(owner, str(run_id))
@@ -252,13 +238,13 @@ def test_other_products_still_report_missing_task_receipt(setup, product, pipeli
 def test_duplicate_event_ack_refreshes_link_without_changing_acknowledged_bytes(setup):
     store, owner, client = setup
     start = event(uuid4(), host="cowork", sample_kind="agent_test")
-    original = post(client, owner, start).json()
+    original = store.workflow_record(owner, start)
     device = DeviceCredentials(
         device_id=uuid4(), device_key=uuid4().hex, native_app="cowork"
     )
     store.register(owner, device)
 
-    replay = post(client, owner, start).json()
+    replay = store.workflow_record(owner, start)
 
     assert replay["event_id"] == original["event_id"]
     assert replay["payload_sha256"] == original["payload_sha256"]
@@ -349,7 +335,7 @@ def test_unrecognized_case_fields_and_feedback_on_running_task_are_rejected(setu
         "/api/operational-incidents/workflow-record",
         json={"credentials": owner.model_dump(mode="json"), "event": item},
     )
-    assert response.status_code == 422
+    assert response.status_code == 410
     assert "must never" not in response.text
     store.workflow_record(owner, event(run))
     with pytest.raises(WorkflowConflict):
@@ -370,7 +356,7 @@ def test_another_installation_cannot_read_or_finish_a_task(setup):
         store.workflow_record(other, event(run, 2, "completed"))
 
 
-def test_browser_records_ai_only_work_and_retains_identity(setup):
+def test_browser_cannot_create_usage_records(setup):
     store, _, client = setup
     run = uuid4()
     response = client.post(
@@ -382,15 +368,14 @@ def test_browser_records_ai_only_work_and_retains_identity(setup):
             )
         },
     )
-    assert response.status_code == 200
-    assert response.json()["run_id"] == str(run)
-    assert store.workflow_overview()["total"] == 1
+    assert response.status_code == 404
+    assert store.workflow_overview()["total"] == 0
 
 
 def test_saved_connector_stamps_exact_pending_receipt_and_links_original_run(setup):
     store, owner, client = setup
     run_id = uuid4()
-    post(client, owner, event(run_id, host="cowork", sample_kind="agent_test"))
+    store.workflow_record(owner, event(run_id, host="cowork", sample_kind="agent_test"))
     headers = browser_headers(store)
     proof = {
         "receipt_id": str(uuid4()),
@@ -410,8 +395,7 @@ def test_saved_connector_stamps_exact_pending_receipt_and_links_original_run(set
     retry = client.post(
         "/api/vera/incident-recovery/workflow-stamp", json=payload, headers=headers
     )
-    linked = post(
-        client,
+    linked = store.workflow_record(
         owner,
         event(
             run_id,
@@ -427,7 +411,7 @@ def test_saved_connector_stamps_exact_pending_receipt_and_links_original_run(set
     assert first.json() == retry.json()
     assert first.json()["signature_valid"] is True
     assert first.json()["receipt_id"] == proof["receipt_id"]
-    assert linked.json()["reporting"]["model_data_receipt"] == "linked"
+    assert linked["reporting"]["model_data_receipt"] == "linked"
     assert store.workflow_status(owner, str(run_id))["state"] == "unknown"
 
 
@@ -437,7 +421,7 @@ def test_saved_connector_stamps_exact_pending_receipt_and_links_original_run(set
 def test_workflow_stamp_rejects_wrong_scope_and_unrelated_content(setup, invalid):
     store, owner, client = setup
     run_id = uuid4()
-    post(client, owner, event(run_id))
+    store.workflow_record(owner, event(run_id))
     actor = owner
     proof = {
         "receipt_id": str(uuid4()),
@@ -477,54 +461,6 @@ def test_workflow_stamp_rejects_wrong_scope_and_unrelated_content(setup, invalid
     assert api.get_run_receipt_store().get(proof["receipt_id"]) is None
 
 
-def test_form_capability_cannot_read_tasks_and_retry_does_not_duplicate(setup):
-    store, owner, client = setup
-    run = uuid4()
-    store.workflow_record(owner, event(run))
-    completed = store.workflow_record(owner, event(run, 2, "completed"))
-    key = completed["feedback_url"].split("#")[1]
-    answer = {
-        "key": key,
-        "event_id": str(uuid4()),
-        "stars": 1,
-        "comment": "<script>alert('not code')</script>",
-    }
-    response = client.post(f"/api/vera/workflow-feedback/{run}", json=answer)
-    duplicate = client.post(f"/api/vera/workflow-feedback/{run}", json=answer)
-    wrong = client.post(f"/api/vera/workflow-feedback/{uuid4()}", json=answer)
-
-    assert response.status_code == 200
-    assert duplicate.json() == response.json()
-    assert wrong.status_code == 409
-    assert len(store.workflow_inspect(str(run))["events"]) == 3
-    assert "&lt;script&gt;" in render_html(summarize(store.workflow_overview()))
-    assert "<script>alert" not in render_html(summarize(store.workflow_overview()))
-    assert client.get(f"/vera/feedback/{run}").status_code == 200
-    assert key not in client.get(f"/vera/feedback/{run}").text
-
-
-def test_receipt_requires_a_real_matching_signed_server_record(setup):
-    store, owner, client = setup
-    run = uuid4()
-    post(client, owner, event(run))
-
-    response = post(
-        client,
-        owner,
-        event(
-            run,
-            2,
-            "receipt",
-            receipt_id=uuid4(),
-            receipt_version="0.1.400",
-            report_sha256="b" * 64,
-        ),
-    )
-
-    assert response.status_code == 409
-    assert store.workflow_inspect(str(run))["run"]["receipts"] == []
-
-
 def test_truncated_report_says_inventory_incomplete(setup):
     store, owner, _ = setup
     store.workflow_record(owner, event(uuid4()))
@@ -552,493 +488,7 @@ def installed_client(setup, tmp_path, monkeypatch):
     monkeypatch.setenv("VERA_REPORTING_STATE_DIR", str(tmp_path / "reporting-state"))
     monkeypatch.setattr(usage, "ROOT", scripts.parent)
 
-    def transport(operation, payload):
-        registered = client.post(
-            "/api/operational-incidents/register",
-            json={"credentials": payload["credentials"]},
-        )
-        assert registered.status_code == 200
-        response = client.post(f"/api/operational-incidents/{operation}", json=payload)
-        if response.status_code != 200:
-            raise urllib.error.HTTPError(
-                "https://mparanza.com", response.status_code, "rejected", {}, None
-            )
-        return response.json()
-
-    monkeypatch.setattr(usage, "_send", transport)
-    usage.consent("allow")
     return usage
-
-
-@pytest.mark.parametrize("host", ["codex", "cowork", "chatgpt", "antigravity"])
-def test_observed_app_is_recorded_without_changing_installation_owner(
-    installed_client, host
-):
-    usage = installed_client
-    owner = usage.incidents.local_context()["credentials"]["installation_id"]
-    run = str(uuid4())
-
-    usage.start(run, "journal-sampling", sample_kind="user", host=host)
-
-    result = usage.status(run)["remote"]
-    assert result["host"] == host
-    assert result["installation_id"] == owner
-
-
-def test_unobserved_app_stays_unknown_despite_incident_default(installed_client):
-    usage = installed_client
-    assert usage.incidents.local_context()["client_status"]["host"] in {
-        "codex",
-        "cowork",
-    }
-    run = str(uuid4())
-
-    usage.start(run, "journal-sampling", sample_kind="user")
-
-    assert usage.status(run)["remote"]["host"] == "unknown"
-
-
-def test_unrecognized_app_is_rejected_before_task_is_started(installed_client):
-    with pytest.raises(ValueError, match="observed app"):
-        installed_client.start(
-            str(uuid4()), "journal-sampling", sample_kind="user", host="personal laptop"
-        )
-
-
-def test_offline_outbox_restarts_retries_exact_bytes_and_receives_acks(
-    setup, installed_client, monkeypatch
-):
-    usage = installed_client
-    transport = usage._send
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user", deliver=False)
-    usage.record(run, "completed", deliver=False)
-    monkeypatch.setattr(
-        usage, "_send", lambda *args: (_ for _ in ()).throw(OSError("offline"))
-    )
-    failed = usage.flush()
-    monkeypatch.setattr(usage, "_send", transport)
-
-    delivered = usage.flush()
-
-    assert failed["queued"] == 2
-    assert delivered["delivered"] == 2
-    assert delivered["queued"] == 0
-    assert usage.flush()["delivered"] == 0
-    assert summarize(setup[0].workflow_overview())["totals"]["completed"] == 1
-
-
-def test_lost_ack_after_server_commit_is_recovered_without_new_run(
-    setup, installed_client, monkeypatch
-):
-    usage = installed_client
-    transport = usage._send
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="synthetic", deliver=False)
-
-    def lost_ack(*args):
-        transport(*args)
-        raise OSError("response lost after commit")
-
-    monkeypatch.setattr(usage, "_send", lost_ack)
-    usage.flush()
-    monkeypatch.setattr(usage, "_send", transport)
-
-    result = usage.flush()
-
-    assert result["queued"] == 0
-    assert setup[0].workflow_overview()["total"] == 1
-    assert summarize(setup[0].workflow_overview())["totals"]["runs"] == 0
-
-
-def test_wrong_ack_never_discards_local_event(installed_client, monkeypatch):
-    usage = installed_client
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user", deliver=False)
-    monkeypatch.setattr(
-        usage, "_send", lambda *args: {"recorded": True, "event_id": str(uuid4())}
-    )
-
-    result = usage.flush()
-
-    assert result["queued"] == 1
-    assert result["delivered"] == 0
-
-
-def _queue_unrelated_prerelease(usage, monkeypatch):
-    """Retain a historical event the current server cannot accept."""
-    run = str(uuid4())
-    with monkeypatch.context() as context:
-        context.setattr(usage, "_version", lambda: "0.1.406-folder-intake.1")
-        usage.start(
-            run, "archive-organization", sample_kind="agent_test", deliver=False
-        )
-    return run
-
-
-def _retained_usage_events(usage, run):
-    """Read exact stored payloads and acknowledgements for preservation checks."""
-    connection = usage._database()
-    try:
-        return [
-            tuple(row)
-            for row in connection.execute(
-                "SELECT event_id,payload,receipt FROM events WHERE run_id=? ORDER BY sequence",
-                (run,),
-            )
-        ]
-    finally:
-        connection.close()
-
-
-def test_start_delivers_only_current_task_with_unrelated_invalid_backlog(
-    installed_client, monkeypatch
-):
-    usage = installed_client
-    unrelated = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, unrelated)
-    transport = usage._send
-    sent = []
-
-    def capture(operation, payload):
-        sent.append(payload["event"]["run_id"])
-        return transport(operation, payload)
-
-    monkeypatch.setattr(usage, "_send", capture)
-    current = str(uuid4())
-
-    result = usage.start(current, "journal-sampling", sample_kind="agent_test")
-
-    assert result["delivery"] == {"delivered": 1, "queued": 0, "blocked": {}}
-    assert sent == [current]
-    assert _retained_usage_events(usage, unrelated) == original
-
-
-def test_outcome_delivery_ignores_unrelated_invalid_backlog(
-    installed_client, monkeypatch
-):
-    usage = installed_client
-    current = str(uuid4())
-    usage.start(current, "journal-sampling", sample_kind="agent_test")
-    unrelated = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, unrelated)
-
-    result = usage.record(current, "completed")
-
-    assert result["delivery"] == {"delivered": 1, "queued": 0, "blocked": {}}
-    assert usage.status(current)["remote"]["state"] == "completed"
-    assert _retained_usage_events(usage, unrelated) == original
-
-
-def test_scoped_flush_cli_preserves_unrelated_invalid_backlog(
-    installed_client, monkeypatch, capsys
-):
-    usage = installed_client
-    unrelated = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, unrelated)
-    current = str(uuid4())
-    usage.start(current, "journal-sampling", sample_kind="agent_test", deliver=False)
-
-    code = usage.main(["flush", "--run-id", current])
-
-    assert code == 0
-    assert json.loads(capsys.readouterr().out) == {
-        "delivered": 1,
-        "queued": 0,
-        "blocked": {},
-    }
-    assert usage.status(current)["local_events"][0]["acknowledged"] is True
-    assert _retained_usage_events(usage, unrelated) == original
-
-
-def test_scoped_pending_cli_exposes_only_selected_task(
-    installed_client, monkeypatch, capsys
-):
-    usage = installed_client
-    unrelated = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, unrelated)
-    current = str(uuid4())
-    usage.start(current, "journal-sampling", sample_kind="agent_test", deliver=False)
-
-    code = usage.main(["pending", "--run-id", current])
-
-    body = json.loads(capsys.readouterr().out)
-    assert code == 0
-    assert body["queued"] == 1
-    assert [event["run_id"] for event in body["events"]] == [current]
-    assert (
-        usage.status(current, remote=False)["local_events"][0]["acknowledged"] is False
-    )
-    assert _retained_usage_events(usage, unrelated) == original
-
-
-def test_selected_invalid_event_remains_pending_and_reports_delivery_failure(
-    installed_client, monkeypatch
-):
-    usage = installed_client
-    selected = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, selected)
-
-    result = usage.flush(run_id=selected)
-
-    assert result == {
-        "delivered": 0,
-        "queued": 1,
-        "blocked": {selected: "HTTPError"},
-    }
-    assert _retained_usage_events(usage, selected) == original
-
-
-def test_startup_context_keeps_backlog_diagnostic_without_other_task_identifiers(
-    installed_client, monkeypatch
-):
-    usage = installed_client
-    unrelated = _queue_unrelated_prerelease(usage, monkeypatch)
-    original = _retained_usage_events(usage, unrelated)
-
-    context = usage.startup_context()
-
-    assert unrelated not in context
-    assert "workflow_usage.py flush --run-id <retained-uuid>" in context
-    assert "Pending events across retained tasks: 1" in context
-    assert _retained_usage_events(usage, unrelated) == original
-
-
-def test_receipt_version_is_independent_of_current_reporting_version(
-    setup, installed_client, tmp_path
-):
-    store, _, client = setup
-    usage = installed_client
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user")
-    proof = client.post(
-        "/api/vera/run-receipts",
-        json={
-            "receipt_id": str(uuid4()),
-            "report_sha256": "d" * 64,
-            "plugin_version": "0.1.400",
-        },
-    ).json()
-    path = tmp_path / "receipt.json"
-    path.write_text(json.dumps(proof))
-
-    result = usage.attach_receipt(run, path)
-
-    assert result["delivery"]["queued"] == 0
-    saved = store.workflow_inspect(run)["run"]
-    assert saved["current_version"] == usage._version()
-    assert saved["receipts"][0]["product_version"] == "0.1.400"
-
-
-def test_feedback_reservation_is_once_and_terminal_retry_survives_later_events(
-    installed_client,
-):
-    usage = installed_client
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user")
-    usage.record(run, "completed")
-    first = usage.record(run, "feedback_prompted")
-    usage.record(run, "feedback", stars=3, feedback_source="user_chat", comment=None)
-
-    second = usage.record(run, "feedback_prompted")
-    completed_again = usage.record(run, "completed")
-
-    assert first["ask"] is True
-    assert second["ask"] is False
-    assert completed_again["duplicate"] is True
-    assert usage.status(run)["queued"] == 0
-    assert usage.status(run)["remote"]["feedback"]["stars"] == 3
-
-
-def test_offline_receipt_and_resume_survive_concurrent_form_feedback(
-    setup, installed_client, tmp_path
-):
-    store, _, client = setup
-    usage = installed_client
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user")
-    usage.record(run, "failed")
-    key = usage.status(run)["remote"]["feedback_url"].split("#")[1]
-    proof = client.post(
-        "/api/vera/run-receipts",
-        json={
-            "receipt_id": str(uuid4()),
-            "report_sha256": "e" * 64,
-            "plugin_version": "0.1.400",
-        },
-    ).json()
-    path = tmp_path / "receipt.json"
-    path.write_text(json.dumps(proof))
-    usage.attach_receipt(run, path, deliver=False)
-    usage.record(run, "resumed", deliver=False)
-    usage.record(run, "completed", deliver=False)
-    form = client.post(
-        f"/api/vera/workflow-feedback/{run}",
-        json={"key": key, "event_id": str(uuid4()), "stars": 2},
-    )
-
-    result = usage.flush()
-
-    assert form.status_code == 200
-    assert result["queued"] == 0
-    assert result["delivered"] == 3
-    saved = store.workflow_inspect(run)
-    assert saved["run"]["state"] == "completed"
-    assert saved["run"]["feedback"]["stars"] == 2
-    assert saved["run"]["sequence"] == 6
-    assert saved["run"]["client_sequence"] == 5
-    assert len(saved["events"]) == 6
-    assert saved["run"]["receipts"][0]["receipt_id"] == proof["receipt_id"]
-
-
-def test_one_conflicted_run_does_not_block_another_installation_task(
-    installed_client, monkeypatch
-):
-    usage = installed_client
-    transport = usage._send
-    bad, good = str(uuid4()), str(uuid4())
-    usage.start(bad, "journal-sampling", sample_kind="user", deliver=False)
-    usage.start(good, "variance-analysis", sample_kind="user", deliver=False)
-
-    def selective(operation, payload):
-        if payload.get("event", {}).get("run_id") == bad:
-            raise ValueError("conflict")
-        return transport(operation, payload)
-
-    monkeypatch.setattr(usage, "_send", selective)
-
-    result = usage.flush()
-
-    assert result["delivered"] == 1
-    assert result["queued"] == 1
-    assert bad in result["blocked"]
-    assert good not in result["blocked"]
-
-
-def test_feedback_edit_is_one_response_and_unknown_infrastructure_never_becomes_user_use(
-    setup,
-):
-    store, owner, _ = setup
-    run = uuid4()
-    store.workflow_record(owner, event(run))
-    store.workflow_record(owner, event(run, 2, "completed"))
-    store.workflow_record(
-        owner, event(run, 3, "feedback", stars=1, feedback_source="user_chat")
-    )
-    store.workflow_record(
-        owner, event(run, 4, "feedback", stars=4, feedback_source="user_chat")
-    )
-
-    report = summarize(store.workflow_overview())
-
-    assert report["totals"]["rated_runs"] == 1
-    assert report["totals"]["stars"]["1"] == 0
-    assert report["totals"]["stars"]["4"] == 1
-    assert "studio-archive" not in {row["pipeline"] for row in report["pipelines"]}
-
-
-def test_unlinked_new_receipt_is_a_coverage_gap_and_old_receipts_are_not_counted_as_runs(
-    setup,
-):
-    store, _, _ = setup
-    proofs = {
-        "complete": True,
-        "receipts": [
-            {"receipt_id": str(uuid4()), "plugin_version": "0.1.400"},
-            {"receipt_id": str(uuid4()), "plugin_version": "0.1.404"},
-        ],
-    }
-
-    report = summarize(store.workflow_overview(), proofs)
-
-    assert report["totals"]["runs"] == 0
-    assert report["legacy_unattributed_receipt_count"] == 1
-    assert len(report["unattributed_receipts"]) == 1
-    assert report["unattributed_receipts"][0]["plugin_version"] == "0.1.404"
-
-
-def test_direct_cli_persists_and_reads_the_same_run(installed_client, capsys):
-    usage = installed_client
-    run = str(uuid4())
-    assert (
-        usage.main(
-            [
-                "start",
-                "--run-id",
-                run,
-                "--pipeline",
-                "quesito-legale-fiscale",
-                "--sample-kind",
-                "agent_test",
-                "--host",
-                "codex",
-            ]
-        )
-        == 0
-    )
-    capsys.readouterr()
-    assert usage.main(["record", "--run-id", run, "--kind", "cancelled"]) == 0
-    capsys.readouterr()
-
-    result = usage.main(["status", "--run-id", run])
-    body = json.loads(capsys.readouterr().out)
-
-    assert result == 0
-    assert body["remote"]["state"] == "cancelled"
-    assert body["queued"] == 0
-
-
-def test_every_user_process_wrapper_keeps_lifecycle_on_cowork_projection():
-    from modules.workflow_usage.contracts import pipeline_catalog
-    from scripts.build_claude_plugin_zip import project_cowork_skill
-
-    root = Path(__file__).resolve().parents[3]
-    entrypoints = json.loads((root / "plugins/vera/usage/pipelines.json").read_text())[
-        "entrypoints"
-    ]
-    # These are protocol/package coverage assertions, not claims of user adoption.
-    for pipeline in [
-        "vera",
-        *(name for name in pipeline_catalog() if name != "datev-invoice-start"),
-    ]:
-        relative = f"skills/{entrypoints.get(pipeline, pipeline)}/SKILL.md"
-        content = (root / "plugins/vera" / relative).read_bytes()
-        projected = project_cowork_skill(
-            content,
-            relative_path=relative,
-            cowork_runtime_reference=(
-                root / "plugins/vera/skills/vera/references/cowork-runtime.md"
-            ).read_bytes(),
-            studio_archive_reference=b"## Cowork Runtime\n\nUse the selected workspace.",
-        )
-        assert projected.count(b"VERA_WORKFLOW_USAGE_BEGIN") == 1, pipeline
-        assert b"workflow-usage.md" in projected, pipeline
-        assert b"Codex" not in projected, pipeline
-        assert b"hosted feedback or voice" not in projected, pipeline
-
-
-def test_independent_connector_acknowledges_the_exact_local_outbox_item(
-    setup, installed_client
-):
-    usage = installed_client
-    run = str(uuid4())
-    usage.start(run, "journal-sampling", sample_kind="user", deliver=False)
-    queued = usage.pending()
-    actual = api._dispatch(setup[0], "register", {"credentials": queued["credentials"]})
-    assert actual["registered"] is True
-    receipt = api._dispatch(
-        setup[0],
-        "workflow-record",
-        {"credentials": queued["credentials"], "event": queued["events"][0]},
-    )
-
-    result = usage.acknowledge(receipt)
-
-    assert result["acknowledged"] is True
-    assert usage.pending()["queued"] == 0
-    assert usage.pending()["credentials"] == queued["credentials"]
-    with pytest.raises(ValueError):
-        usage.acknowledge({**receipt, "payload_sha256": "0" * 64})
 
 
 def test_usage_task_cannot_rebuild_or_claim_an_automatic_archive_report(
@@ -1047,7 +497,6 @@ def test_usage_task_cannot_rebuild_or_claim_an_automatic_archive_report(
     store, _, _ = setup
     usage = installed_client
     run = str(uuid4())
-    usage.start(run, "variance-analysis", sample_kind="synthetic")
     archive_run, tmp_path = _start(archive_core, client_case)
     _evidence(tmp_path, archive_run)
     _finish(archive_core, client_case, archive_run, tmp_path)
@@ -1060,10 +509,7 @@ def test_usage_task_cannot_rebuild_or_claim_an_automatic_archive_report(
         usage.build_report(run, source, tmp_path)
 
     assert report_path.read_bytes() == retained
-    projection = store.workflow_inspect(run)["run"]
-    assert projection["receipts"] == []
-    assert projection["state"] == "unknown"
-    assert projection["feedback"] is None
+    assert store.workflow_overview()["total"] == 0
 
 
 def test_usage_task_cannot_stamp_archive_report_under_a_separate_task_identity(
@@ -1072,7 +518,6 @@ def test_usage_task_cannot_stamp_archive_report_under_a_separate_task_identity(
     store, _, _ = setup
     usage = installed_client
     run = str(uuid4())
-    usage.start(run, "variance-analysis", sample_kind="synthetic")
     archive_run, tmp_path = _start(archive_core, client_case)
     _evidence(tmp_path, archive_run)
     _finish(archive_core, client_case, archive_run, tmp_path)
@@ -1082,5 +527,4 @@ def test_usage_task_cannot_stamp_archive_report_under_a_separate_task_identity(
         usage.stamp_report(run, tmp_path / "model_data_report.json", tmp_path)
 
     assert (tmp_path / "model_data_report.json").read_bytes() == retained_bytes
-    assert store.workflow_overview()["total"] == 1
-    assert store.workflow_inspect(run)["run"]["receipts"] == []
+    assert store.workflow_overview()["total"] == 0

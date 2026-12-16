@@ -31,8 +31,6 @@ def reporting_tool_schemas() -> bytes:
 
     result = []
     for source in TOOLS:
-        if source["name"] in {"vera_workflow_record", "vera_workflow_status"}:
-            continue  # The native workflow_usage tool owns these durable operations.
         tool = json.loads(json.dumps(source))
         if tool["name"] == "vera_incident_register":
             tool["description"] = (
@@ -45,9 +43,7 @@ def reporting_tool_schemas() -> bytes:
                 "Stamp the exact retained model_data_receipt_request.json through ordinary HTTPS "
                 "for a run owned by this local reporter. Supply its original run_id and "
                 "receipt_request, never report contents, paths or credentials. Save the exact "
-                "returned receipt beside the request, then use workflow_usage.py stamp-report "
-                "and deliver its queued receipt event. Stamping does not link the receipt or "
-                "prove task completion. Browser-owned runs use the browser workflow-stamp operation."
+                "returned receipt beside the request and verify the signature."
             )
         schema = tool["inputSchema"]
         definitions = schema.pop("$defs", {})

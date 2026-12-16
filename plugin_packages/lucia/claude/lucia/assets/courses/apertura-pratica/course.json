@@ -164,7 +164,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -176,11 +176,11 @@
     },
     {
       "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
+      "sha256": "d2abd669b39599624ac78ea1bff0011f1394b45da657a87657a9c768d2e12719"
     },
     {
       "path": "skills/mparanza-apertura-pratica/SKILL.md",
-      "sha256": "2066c7608e0b7672eb21dbf0c45012e23174ece65905cbfa39a7570c550cb81e"
+      "sha256": "252e1fd2bc5d616fd584e396dbe0fc77e8083fc20805d69b69c2851ce3099f9e"
     },
     {
       "path": "vendor/modules/deal_redux/references/evidence-and-rounds.md",
@@ -577,5 +577,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "f32115c47677a1191cd0d3edec58b756df973907f44631e387d8b42bc19b509f"
+  "canonical_course_sha256": "530c3ddde72b91dd275926f6eadda45cc4eee76521d6d06832d485e49e60e470"
 }

@@ -59,7 +59,7 @@
     "basis": "external_boundary_review_of_workflow_source",
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "a9db121ff9cf62b1dbdadcce3039e5560fa953fe49a8f00ae92ca760763195ca"
+    "source_fingerprint": "21ad38f45b21c107d8d81a4bc73964a163c92261f2e78439b2df49876e7c32a3"
   },
   "service_ids": [
     "managed-python-runtime",

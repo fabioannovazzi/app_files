@@ -96,7 +96,7 @@
     },
     {
       "path": "modules/client-file-preparation/skills/mparanza-avviso-intake/SKILL.md",
-      "sha256": "cfa64b9167651ec94725567cf5c8cae4b960b53857748d9e8c5da81dddfaa56b"
+      "sha256": "1d7b56e017dc7c0cc5ded05434dd2802f5bef8db0eba916482d36e369adb6ec9"
     },
     {
       "path": "modules/client-file-preparation/templates/email_documenti_mancanti.md",
@@ -156,7 +156,7 @@
     },
     {
       "path": "skills/mparanza-avviso-intake/SKILL.md",
-      "sha256": "1acbe7acb34a6687e1b8df790f02bb15f35732ad8754347531b3a2f797f7b302"
+      "sha256": "02fcc89b38dc9caf8ed8a6b363f9b2c4d6f61bc8b8917b04727a977448fbf821"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -501,5 +501,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "cf97eb58a51b4635103e9197c969afda8ef391d5628758c9ebc6cccac8cefdb6"
+  "canonical_course_sha256": "59c354bda337e050b8d97fb1a58c2a023b77136cca7c9b76d182c18db9023f8d"
 }

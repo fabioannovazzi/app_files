@@ -218,7 +218,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "26322368cb212d5528980b909ecfa1d2bd93e07255f9ca3006213a986cf75a5f",
+  "course_sha256": "3c4b9b966d0f48d023f7231c50038807bc1dc4db8083ec7da71e9d3a0c14d38e",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "2a87b99d8481f246fdca4c32f692ed7a5b79a347140be14095d12983e90e4d1c",
@@ -1059,5 +1059,18 @@
     "course_sha256": "6cffb11e512f35bdcac0221fc507f8107cbff159d3052b8515eb04011e12407e",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/scripts/operational_incidents.py",
+      "plugins/vera/scripts/workflow_usage.py",
+      "plugins/vera/skills/bilancio-oic/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "3c4b9b966d0f48d023f7231c50038807bc1dc4db8083ec7da71e9d3a0c14d38e",
+    "previous_course_sha256": "26322368cb212d5528980b909ecfa1d2bd93e07255f9ca3006213a986cf75a5f",
+    "reviewed_at": "2026-12-16T18:04:06.496113+00:00",
+    "reviewer": "Codex"
   }
 }

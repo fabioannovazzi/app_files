@@ -748,64 +748,9 @@
       "sha256": "205ebcafba5262fb349e63f45781f932a24e3d12971382139c22ba8b1b102742"
     },
     {
-      "path": "scripts/archive_cli.py",
-      "repository_path": "plugins/vera/scripts/archive_cli.py",
-      "sha256": "786c6d01451706127c39b93f986482e157dfa0d5076f651372c33b9e7e180298"
-    },
-    {
-      "path": "scripts/archive_emit.py",
-      "repository_path": "plugins/vera/scripts/archive_emit.py",
-      "sha256": "e6af4a0b8ac814638f85541cd18d9841760ca7f0410e8039256b92521c72416a"
-    },
-    {
-      "path": "scripts/archive_projection.py",
-      "repository_path": "plugins/vera/scripts/archive_projection.py",
-      "sha256": "96dfa605cce28df808400ab76dab98cd3c27d7ae7fd71c343ea56dd8f7b3027c"
-    },
-    {
-      "path": "scripts/archive_report_legacy.py",
-      "repository_path": "plugins/vera/scripts/archive_report_legacy.py",
-      "sha256": "6dadb7f05b50afb13f7d23cde1e0e6a0748ad850a7df7dadace66f66cf96098e"
-    },
-    {
-      "path": "scripts/archive_report_measurements.py",
-      "repository_path": "plugins/vera/scripts/archive_report_measurements.py",
-      "sha256": "dc6776113459131fbf756dbd8882e622c9441e80200ece7f64f24b259eb94118"
-    },
-    {
-      "path": "scripts/archive_report_receipt.py",
-      "repository_path": "plugins/vera/scripts/archive_report_receipt.py",
-      "sha256": "04758e412e1dabdbd63f0b8de8f6018077a00c642a235ac869351df24039796d"
-    },
-    {
-      "path": "scripts/archive_report_seal.py",
-      "repository_path": "plugins/vera/scripts/archive_report_seal.py",
-      "sha256": "a74fc59815602ed9a3ee3ff7d31d2cdc2989a7f106a29185767750990f88649b"
-    },
-    {
-      "path": "scripts/archive_report_store.py",
-      "repository_path": "plugins/vera/scripts/archive_report_store.py",
-      "sha256": "799a4ab9d9f26ffd65c2545b1a9a7ebd25e4b7149bc53ff01dad4851c7a6110a"
-    },
-    {
-      "path": "scripts/archive_reporting.py",
-      "repository_path": "plugins/vera/scripts/archive_reporting.py",
-      "sha256": "206255b62100a2ea4c168bf6274edbec7e7d05238e336d96ff8554e5b6ffae3e"
-    },
-    {
-      "path": "scripts/archive_reporting_failure.py",
-      "repository_path": "plugins/vera/scripts/archive_reporting_failure.py",
-      "sha256": "3a618de9edb0678412ba6d5d47ddef5ccfdcb9f022cf81055647e242d94fff24"
-    },
-    {
       "path": "scripts/course_completion.py",
       "repository_path": "plugins/vera/scripts/course_completion.py",
-      "sha256": "0b3766dec28a52884deb523931fb7c8ca24bc5860490aa19e7281373617630b0"
-    },
-    {
-      "path": "scripts/diagnostic_context.py",
-      "repository_path": "plugins/vera/scripts/diagnostic_context.py",
-      "sha256": "60583a020186eb9baef9000f9974694d1ee9207d035742200a682f57591ad153"
+      "sha256": "edd2d4afde82841a2231f7885b9f516404fb72c89ed80ef71612d71eba4bb215"
     },
     {
       "path": "scripts/local_courses.py",
@@ -818,44 +763,14 @@
       "sha256": "7db71667e9c7a00fb148321272c57c7a9bb2f6f4553f7346b815b12c3c772238"
     },
     {
-      "path": "scripts/model_data_report.py",
-      "repository_path": "plugins/vera/scripts/model_data_report.py",
-      "sha256": "84cb12e93024f327414e13118c55904344b04040b4ffb08e14805e3edccade65"
-    },
-    {
-      "path": "scripts/notarized_run_receipt.py",
-      "repository_path": "plugins/vera/scripts/notarized_run_receipt.py",
-      "sha256": "207b7cd59b0b183d9ad37c1b4e4c74c535d464020086120c0869cd930bb6d528"
-    },
-    {
-      "path": "scripts/operational_incidents.py",
-      "repository_path": "plugins/vera/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
-    },
-    {
-      "path": "scripts/selective_reporting.py",
-      "repository_path": "plugins/vera/scripts/selective_reporting.py",
-      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
-    },
-    {
       "path": "scripts/studio_document_format.py",
       "repository_path": "plugins/vera/scripts/studio_document_format.py",
       "sha256": "6925c6bbc8b10708a4c4a7fd65593311f5ecbbaca22828654e3d7a3509cea8f6"
     },
     {
-      "path": "scripts/verified_execution.py",
-      "repository_path": "plugins/vera/scripts/verified_execution.py",
-      "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
-    },
-    {
-      "path": "scripts/workflow_usage.py",
-      "repository_path": "plugins/vera/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/studio-document-format/SKILL.md",
       "repository_path": "plugins/vera/skills/studio-document-format/SKILL.md",
-      "sha256": "380614a5a41b3c2ef532bcab4e53b82bd50646a54e883a17215e247ca7d6d07c"
+      "sha256": "33752f616dbcb3bf8afad1cb8562702c5c710c44b191a0e1e81c9b1dd8be88f8"
     },
     {
       "path": "skills/studio-document-format/references/procedure.md",

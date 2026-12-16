@@ -105,7 +105,7 @@
     {
       "path": "scripts/operational_incidents.py",
       "repository_path": "plugins/lucia/scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -118,14 +118,9 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "repository_path": "plugins/lucia/scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/contenzioso-tributario/SKILL.md",
       "repository_path": "plugins/lucia/skills/contenzioso-tributario/SKILL.md",
-      "sha256": "ff97b32e6dcdb73268b6dcecbec7ca1bb2abfe42a34af6d22fed61f71044ea01"
+      "sha256": "27302289b51e5f62510fe832ac18e12fa9a67e280f7e9b60a23f579d701d642a"
     },
     {
       "path": "vendor/modules/__init__.py",

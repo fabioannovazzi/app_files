@@ -190,7 +190,7 @@
     "reviewed_at": "2026-10-27",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "90cf8bf96dc5ecde8b7bf4989c70dbbff25c6abd5b7dfc249472b04b2b634622"
+    "source_fingerprint": "d593eb4d5489fb88c55187059e9e5b9da8b0fed7916396c293d3b4342f3a74cc"
   },
   "governed_repository_paths": [
     "plugins/vera/skills/vera/references/connected-studio-knowledge.md"

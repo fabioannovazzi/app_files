@@ -89,7 +89,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -100,12 +100,8 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-contenzioso-tributario/SKILL.md",
-      "sha256": "8fa80c13eddcd8cc3723236f748dc8f76bc607382ff7625b16ff0ebeb8aa883e"
+      "sha256": "b8233bd0331144c8c97693b48637ea150c33168f5783ff8658c121200d89eab4"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -598,5 +594,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "40266230d6eb3831b891908fda925ce4741655356bf2b85f7332bb1f44463b45"
+  "canonical_course_sha256": "48c6ffb17ae7f7256d05deb4b819d35e9139e4bde680a1c51fa592dfb7971dc6"
 }

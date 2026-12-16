@@ -97,7 +97,7 @@
     },
     {
       "path": "modules/financial-analysis/skills/mparanza-financial-analysis/SKILL.md",
-      "sha256": "1f9d862dd5384b615a432068ecb76f7887eecd0db730902ecd9cebc0709087e1"
+      "sha256": "dafeeba97fa2a781983ad2c2ec1cf7edf758aeb88b919e94759aa43e7d7a556f"
     },
     {
       "path": "modules/financial-analysis/vendor/modules/__init__.py",
@@ -165,7 +165,7 @@
     },
     {
       "path": "skills/mparanza-financial-analysis/SKILL.md",
-      "sha256": "65c35673bbc67bb48bda13039b26cd1a5a05da789ed65fc206be0026c7c9770e"
+      "sha256": "6273688fea9e1a33bcb3c39559dd2d70fcdd129ff4930ad932e4c57992f1024b"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -578,5 +578,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "9e38c18308c4e0fc32d43b527b1855d34ddd592192900af817de49e48bfce7d4"
+  "canonical_course_sha256": "57469a1892b3525e9c754ac31fb1bdc91af0b3864386c077790863339903114e"
 }

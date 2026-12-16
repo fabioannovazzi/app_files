@@ -108,7 +108,7 @@
     },
     {
       "path": "modules/variance-analysis/skills/mparanza-variance-analysis/SKILL.md",
-      "sha256": "b1584d597cbf262d543532e8343b5c036a2ae6c14828324dd7f7e8a6b013679c"
+      "sha256": "8eb4c58718b4e58edfc8958cc5a5805755cd410bf22c56dc5b987e5a57d8a205"
     },
     {
       "path": "modules/variance-analysis/vendor/modules/__init__.py",
@@ -480,7 +480,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -491,12 +491,8 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-variance-analysis/SKILL.md",
-      "sha256": "cc0b5c4b267c2ef6398ac91999eb7ef31df2015503d7bd1119c93ff9ba9de1da"
+      "sha256": "8627eabbf7c5bd0a58e34f9d967f6e3cc4eca70db0187ac2720cad71f096eaf1"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -909,5 +905,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "71c8458f38abafcc77a52e9251acfc6c5c184cf112dc89dd6d5ee8dd7c069d05"
+  "canonical_course_sha256": "33305cf26186334117d2bf7b137b4043df84bdbd61b1dd90dfcc535942672d9a"
 }

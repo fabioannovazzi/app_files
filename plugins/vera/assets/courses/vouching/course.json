@@ -225,7 +225,7 @@
     {
       "path": "skills/vouching/SKILL.md",
       "repository_path": "plugins/vera/skills/vouching/SKILL.md",
-      "sha256": "90f93a63ccef4449ff92c06163d5acba9c1ddadf43e356f6a548294c27a5875f"
+      "sha256": "60e689b55265725da93ec747d07c7bef02847b0204fc38fd56a905841c8caf92"
     },
     {
       "path": "vendor/modules/__init__.py",

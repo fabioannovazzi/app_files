@@ -209,11 +209,11 @@
     },
     {
       "path": "modules/lipe/skills/mparanza-lipe/SKILL.md",
-      "sha256": "fca02507ec53f1619708b8ec4733b369fb98b7bacb8e57d38461516e6c47f61c"
+      "sha256": "9130803618b7cd62631fa5dcac6c1cff82a0d20aaf8cc74e42802c1dabb1c29d"
     },
     {
       "path": "skills/mparanza-lipe/SKILL.md",
-      "sha256": "9b3e2b1d08d6d87e94dfd7d7cdcec601d1a56c478b405db211e25a3b2b087dd6"
+      "sha256": "8f669a64b7392559e6578bdeab2a6bbc4a0968ad2a9c18e5af1ee6f90af9ca75"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -462,5 +462,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "45d62955b97c4df8bfac1e2482290e371f1cecd881c5a5c6260cbe307f432278"
+  "canonical_course_sha256": "efe934e37851b95d71445c815eddb5fe89e79e0d6ae22e6d7ce26cf383cb7187"
 }

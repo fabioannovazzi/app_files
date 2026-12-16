@@ -36,26 +36,15 @@ applies to direct invocation, standalone work and studio-wide workflows.
 
 
 <!-- VERA_WORKFLOW_USAGE_BEGIN -->
-## Task usage and user feedback
+## Privacy reporting
 
-Before substantive work, follow `references/workflow-usage.md`: start one
-retained task UUID for the primary user process (including AI-led work), reuse
-it across helpers/resumption, and record only observed outcomes. Prefer the
-native `vera_workflow_usage` tool, including deferred tools, for persistence
-and same-task server/Computer ID verification. Reporting failures remain
-explicit and do not invalidate professional work. Privacy reporting applies only to the fixed pipeline list in
+Privacy reporting applies only to the fixed pipeline list in
 `references/selective-reporting.md`, using the exact Studio Archive run.
 Studio Archive start and terminal writes automatically create a local report for
 every run of those pipelines, including full exposure or incomplete observations.
 The server proof binds the report hash to the same Archive run and existing Vera
 userID. No agent-authored phase file or separate usage-task receipt link is needed.
-Other pipelines and chat-only tasks do not get this report. After delivery ask once for the user's 1–5 stars and optional
-comment; never infer a score. Studio Archive is infrastructure, not another rated
-process. Synthetic/agent tests are marked and excluded. Start and record deliver
-only the retained task's events. Retry with
-`workflow_usage.py flush --run-id <retained-uuid>`; unrelated queued events do not
-block this task. The shared contract applies even on direct skill invocation
-and on both Codex and Cowork.
+Other pipelines and chat-only tasks do not get this report.
 <!-- VERA_WORKFLOW_USAGE_END -->
 
 
@@ -1118,9 +1107,8 @@ the same incident route. Preserve the suggestion and continue the existing user
 request without another diagnostic questionnaire. Authorization for a suggestion
 still concerns its exact text; technical failure reporting does not send it.
 
-The standard post-result prompt is now the single star rating in
-`references/workflow-usage.md`. Do not add an unsolicited suggestion interview
-after it. The following legacy suggestion route is available only when the user
+Do not request ratings or start unsolicited suggestion interviews.
+The following legacy suggestion route is available only when the user
 explicitly asks to submit a separate suggestion.
 Never ask on startup, after a trivial action, while handling a failure, or more
 than once in the same conversation. Immediately before asking, run:

@@ -212,7 +212,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "3dddd3d4417b9ae6dc71d1ecf7bbf0fca8e04a769e93a8eb202e643507fccfa0",
+  "course_sha256": "03fecb7a9509e9419abfcc1071f376d8914c6ba182d4679a1f240169ec2b505a",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "377cee7710f53b3ebf29318f3480379fecee7cbeafcde820af7970ca2d581532",
@@ -1167,5 +1167,16 @@
     "course_sha256": "9950f4bb96777e5c3820af084055237bc970989426d0ff8697ea98d9307506ac",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/skills/journal-bank-reconciliation/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "03fecb7a9509e9419abfcc1071f376d8914c6ba182d4679a1f240169ec2b505a",
+    "previous_course_sha256": "3dddd3d4417b9ae6dc71d1ecf7bbf0fca8e04a769e93a8eb202e643507fccfa0",
+    "reviewed_at": "2026-12-16T18:04:06.548428+00:00",
+    "reviewer": "Codex"
   }
 }

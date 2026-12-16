@@ -526,8 +526,8 @@ def test_data_handling_page_explains_only_stable_global_boundaries() -> None:
     assert "installation ID, Archive run ID and report revision" in (
         sections["run-evidence"]["paragraphs"][2]
     )
-    assert "explicit opt-in" in sections["workflow-usage"]["paragraphs"][0]
-    assert "previously queued events" in sections["workflow-usage"]["paragraphs"][0]
+    assert "no longer accepts" in sections["workflow-usage"]["paragraphs"][0]
+    assert "Older installations" in sections["workflow-usage"]["paragraphs"][0]
     assert "without the report, client data" in (
         sections["run-evidence"]["paragraphs"][2]
     )
@@ -574,7 +574,7 @@ def test_usage_disclosure_is_available_once_in_each_language(language: str) -> N
     ]
 
     assert len(sections) == 1
-    assert len(sections[0]["paragraphs"]) == 4
+    assert len(sections[0]["paragraphs"]) == 2
 
 
 def test_data_handling_template_does_not_link_a_synthetic_server_receipt() -> None:

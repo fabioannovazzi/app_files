@@ -96,7 +96,7 @@
     },
     {
       "path": "modules/client-file-preparation/skills/mparanza-client-file-preparation/SKILL.md",
-      "sha256": "56c33bfdbe3be465edd383efb1d88918779c3d886a201fc4223515d2cd565b59"
+      "sha256": "616bdad51dd671d6fc734dbb8c9526da38476070ed972d77ffc79e0f0e2dd481"
     },
     {
       "path": "modules/client-file-preparation/templates/email_documenti_mancanti.md",
@@ -220,7 +220,7 @@
     },
     {
       "path": "modules/new-client/skills/mparanza-new-client/SKILL.md",
-      "sha256": "8aa3cd3d49a13e1077936a6388f87208ad2067bffb50abd6237146c81c96f480"
+      "sha256": "3fc46922b2506792b7db60c2e0ca8b120cea9237d88c99f9e1088fcc19bd8a7c"
     },
     {
       "path": "modules/new-client/skills/mparanza-new-client/references/geneva.md",
@@ -276,7 +276,7 @@
     },
     {
       "path": "skills/mparanza-new-client/SKILL.md",
-      "sha256": "60b1d60c94acfb1054af781615b885dd5eae4c40b3613e3593de585feb096866"
+      "sha256": "53a667fb57dc6c7e23076bee18c28659533340b622a3e4436c177a4078eeeaa9"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -705,5 +705,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "e931765458d64c71922ffba7e818703f2f45658261432aaa2ec59461d7630b04"
+  "canonical_course_sha256": "93651aa1128116f14c696ac48c261cd5a618e93d46eeaa38f11d5c27c2dce8cb"
 }

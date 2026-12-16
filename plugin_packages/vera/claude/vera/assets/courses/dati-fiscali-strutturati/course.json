@@ -96,7 +96,7 @@
     },
     {
       "path": "modules/client-file-preparation/skills/mparanza-dati-fiscali-strutturati/SKILL.md",
-      "sha256": "62208b74ae77a3bd82325b54b07fcc33401e12dc8b082d11ed5b984e9cb80673"
+      "sha256": "21e529f2f4ae22819283ece899f6ea0db4a69bbc67f6591ef75da019a7a1de79"
     },
     {
       "path": "modules/client-file-preparation/templates/email_documenti_mancanti.md",
@@ -156,7 +156,7 @@
     },
     {
       "path": "skills/mparanza-dati-fiscali-strutturati/SKILL.md",
-      "sha256": "591adefdb712a9f1cc844c1e54534c4164d00b2e6c849cef8858e5b78554f5c3"
+      "sha256": "510caa7cfff21e40e695bf6aa4ad5d44eb1079679fac0e4a0000d9d0f52695df"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -525,5 +525,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "68578f421f939f59b9213222b688a5f7806c59142d83ef8a96c36313e1a0456c"
+  "canonical_course_sha256": "548e6404e7817911e334e55ece60c4478d26b1915b7ef835e173b7de9514a5b7"
 }

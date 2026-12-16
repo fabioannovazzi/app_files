@@ -104,21 +104,6 @@ capability and checks the server's reporting status. When the native route is
 unavailable, keep linkage unknown and continue remote reporting. Do not expand
 computer/folder access to manufacture a match.
 
-Workflow event acknowledgements and authenticated workflow status now return
-`reporting.computer_id`, `computer_link`, `model_data_receipt` and bounded
-`next_steps`. These fields describe server evidence independently of the
-professional task outcome. A completed task can still be unlinked or lack a
-signed model-data receipt. Chat inputs and templates require an observed-phase
-report too; the absence of client files does not waive it.
-
-Use `manage_workflow_usage.py computers --days 30` for the server's received
-activity count. It deduplicates proven Computer IDs, excludes explicit tests and
-the product's designated test computers even when a run says `user`, and reports
-unlinked user reporter instances separately. The result retains the exact run
-and reporter references for audit. It is a count of received activity in that
-window, not a census of older or offline installations; do not turn missing
-reporting into a claim that nobody used Vera.
-
 Use `manage_incidents.py app <app-installation-id>` for scoped original reports,
 supplements, deliveries, outcome ownership and retry events across the profile's
 reporter instances, including recovered history. Use `show` on its incident IDs

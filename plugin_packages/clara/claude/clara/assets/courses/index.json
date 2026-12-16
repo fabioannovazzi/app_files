@@ -4,7 +4,7 @@
   "courses": {
     "advisory-brief-planner": {
       "path": "advisory-brief-planner/course.json",
-      "sha256": "ef29eb830838d62907932aa04aef16dced4d8e4948670b39f0963d416f061e5c",
+      "sha256": "ebcc039857a08a671aafe179b3fd971a472dd1b5bc8f7e2b8a990b65f3db1e8c",
       "languages": [
         "it",
         "en",
@@ -29,11 +29,11 @@
         "de": "Lernen, aus einer Anfrage einen klaren Auftrag mit Entscheidung, Quellen, Ergebnis und nächsten Arbeitsschritten zu machen.",
         "es": "Aprender a convertir una petición en un encargo claro: decisión, fuentes, entregable y trabajo siguiente."
       },
-      "source_sha256": "2cd0f1c2ebec1a464b4b9e331288bd328ec0116665406756db87d666270eccb8"
+      "source_sha256": "a32074dfa83800d458492cc7803e32259d341ab4ec954440236a71284e986ec7"
     },
     "advisory-case-director": {
       "path": "advisory-case-director/course.json",
-      "sha256": "07f43e82c78b2abce3699090863e0db92b28eda87b4e8d6fe0f1e1414b340e75",
+      "sha256": "ebe8689a23b8a39800cc81a6b91ddf3a29c27da17df7edf65fcdaf967cfde1c1",
       "languages": [
         "it",
         "en",
@@ -58,11 +58,11 @@
         "de": "Lernen, eine quellenbasierte Arbeitseinschätzung zu pflegen und nächste Schritte bei neuen Informationen anzupassen.",
         "es": "Aprender a mantener una valoración basada en fuentes y actualizar las próximas acciones cuando llega nueva información."
       },
-      "source_sha256": "9dab130e133222999012db5bc8132ec7ea3df19646b90fde8732115aee1ec201"
+      "source_sha256": "18a2229b96f74ae593255d4ed096f2a0ef333cd07abaf639bf8aa489871d1cb3"
     },
     "advisory-deliverable-validator": {
       "path": "advisory-deliverable-validator/course.json",
-      "sha256": "1e32bebbd313333374c2dee88145711bbf11c06443863e3e8d601d9ba752c1a1",
+      "sha256": "e4a58aa198458f48f3ed81864faf0e3e08cb4549f124f1c79d943492ca428e92",
       "languages": [
         "it",
         "en",
@@ -87,11 +87,11 @@
         "de": "Lernen, ob ein Dokument seinen Auftrag erfüllt und seine Empfehlung aus den vorhandenen Quellen folgt.",
         "es": "Aprender a comprobar si un documento responde al encargo y si su recomendación se deriva de las fuentes disponibles."
       },
-      "source_sha256": "cdd7e3543df0038aa9763d573b65bfb6099f4af65d3132c81d0d6fda51756b19"
+      "source_sha256": "07ddb244e6fcce7de1ff887f735aa3f6c5c286cec0cad450b6fd4d26f361279f"
     },
     "attribute-reporting": {
       "path": "attribute-reporting/course.json",
-      "sha256": "fa1bff977ebc7778891a3e7125d16478eae09a66d95531b87ee26d90bd82afa2",
+      "sha256": "c78b6751b162a7a095f2938a717f03ced2b0aa3060ca5a8bb4e505eed3523321",
       "languages": [
         "it",
         "en",
@@ -116,11 +116,11 @@
         "de": "Lernen, ein vorhandenes Handelsdatenpaket bereitzustellen, eine Analyse anzufordern und den geprüften HTML-Bericht zu verwenden.",
         "es": "Aprender a aportar un paquete de datos comerciales existente, solicitar un análisis y utilizar el informe HTML verificado."
       },
-      "source_sha256": "7fb3ca249f89d8dddf6b43e22babfaef0b0097eed45f475b7ebb5de7a9482062"
+      "source_sha256": "944034afacc4171cda66746e86cc9287a36bad4617dedac733e0901e09bf256c"
     },
     "business-planning": {
       "path": "business-planning/course.json",
-      "sha256": "9ea3705744b3eb99c5cc69cd96a97d91a25f0f676a256e9785eb55a9479e2b81",
+      "sha256": "cb490e75b0ee554237110aa05bf62005fdc8738c4e86a9655e51af37244afac2",
       "languages": [
         "it",
         "en"
@@ -136,11 +136,11 @@
         "it": "Imparare a partire da una proposta, fornire i dati disponibili e ottenere un report che aiuti a decidere cosa provare, cambiare o approfondire.",
         "en": "Learn to start from a proposal, supply available information and obtain a report that helps decide what to test, change or investigate."
       },
-      "source_sha256": "b6b3c4bf0868f1abd9eced704c3dd4507acca043fcb2e1b24ea4564e0d200e15"
+      "source_sha256": "dfa8bc4040245ac561b6fa8e5a4e12cf081f1d11ef40eb77e8425b94e515c82a"
     },
     "html-deck": {
       "path": "html-deck/course.json",
-      "sha256": "225bcf4ab64c38188cd2162b044a0697f738695592224186b7838d59fdc4b255",
+      "sha256": "dc522ea1cdf355a336c397f7b294b8d7e0f1b55804cf647344f727bd31cc6e1e",
       "languages": [
         "it",
         "en",
@@ -165,11 +165,11 @@
         "de": "Lernen Sie, aus Dokumenten und einer klaren Anfrage brauchbare Folien zu erstellen, Aussagen zu prüfen und im Browser zu präsentieren.",
         "es": "Aprender a transformar documentos y una petición clara en diapositivas útiles, comprobar sus mensajes y presentarlas en el navegador."
       },
-      "source_sha256": "7e06100b022a4ac4e9c6f27ca4ab905bd7ad7bfa7c3663d5a031c4b23e208d72"
+      "source_sha256": "020a36d9191f58f1b836b6949ca7c3a9b143fec7908ae5d39c223358673220ad"
     },
     "reporting-engine": {
       "path": "reporting-engine/course.json",
-      "sha256": "fbb887ee55b49d495904d0d065492ca8feb2de4eb2eaf90224bfb0f7fb993734",
+      "sha256": "a66ad607b4c92f0d3cf7811cb89928b9ec00e94ec798d8a83245f1da26b42708",
       "languages": [
         "it",
         "en",
@@ -194,7 +194,7 @@
         "de": "Lernen Sie, Ist und Budget zu vergleichen, die Berichtserstellung zu verfolgen und die Abweichungen bei der Monatsbesprechung zu nutzen.",
         "es": "Aprende a comparar resultados y presupuesto, seguir la preparación del informe y utilizar las diferencias en la revisión mensual."
       },
-      "source_sha256": "87fd326a34b02037289cb4b57bf979417a9ff2f628d85888667f1fc79a09cc9f"
+      "source_sha256": "6923de5a89daf999eb8d9c158caf49436f264c08083ff506da9c8efe47e03755"
     }
   }
 }

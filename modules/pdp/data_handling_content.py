@@ -172,37 +172,10 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Workflow usage and optional feedback",
+                "title": "Past usage records",
                 "paragraphs": [
-                    (
-                        "Vera saves workflow events locally. Sending usage statistics to Mparanza "
-                        "requires an explicit opt-in for this product on this installation. No answer "
-                        "or a refusal keeps delivery off. You can ask Vera to change the choice. "
-                        "Enabling it can send previously queued events. Events include the workflow, "
-                        "outcome, timestamps, app and version, and technical identifiers linking "
-                        "activity to an installation and device. This choice concerns usage statistics; "
-                        "fault recovery and signed receipts have separate delivery paths."
-                    ),
-                    (
-                        "Users can rate the result from 1 to 5 stars and add an optional "
-                        "comment to help improve Vera. Without a response, the result remains "
-                        "unrated. Periodic AI monitoring reviews usage, outcomes and feedback "
-                        "to identify problems and improve the functions."
-                    ),
-                    (
-                        "Usage events contain no client documents, task text, filenames, "
-                        "prompts or professional outputs. They can link to an existing "
-                        "technical receipt through its identifier and report hash without "
-                        "sending the report. Studio Archive and supporting operations are not "
-                        "counted as separate processes; synthetic and agent tests are "
-                        "excluded from ordinary usage statistics."
-                    ),
-                    (
-                        "The service operates in Finland. Events, ratings, optional comments "
-                        "and receipt links are retained until administrative deletion, "
-                        "without automatic expiry. Events awaiting delivery remain in the "
-                        "local queue until receipt is acknowledged."
-                    ),
+                    "Mparanza no longer accepts workflow statistics, course completions or ratings from Vera, Clara or Lucia. Older installations may still prompt or queue events locally.",
+                    "Previously received records remain until administrative deletion. Technical incident reports, proposed fixes and signed privacy receipts use separate channels.",
                 ],
             },
             {
@@ -395,41 +368,10 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Statistiche d’uso e valutazioni facoltative",
+                "title": "Dati di utilizzo pregressi",
                 "paragraphs": [
-                    (
-                        "Vera registra localmente gli eventi delle lavorazioni. Le statistiche vengono "
-                        "inviate a Mparanza dopo il consenso esplicito per il prodotto su questa "
-                        "installazione. In assenza di risposta o in caso di rifiuto l’invio resta "
-                        "disattivato. Puoi chiedere a Vera di cambiare la scelta. L’attivazione può "
-                        "includere eventi già in coda. Gli eventi comprendono funzione, esito, orari, "
-                        "applicazione, versione e identificativi tecnici che collegano attività, "
-                        "installazione e dispositivo. La scelta riguarda le statistiche. Diagnosi dei "
-                        "guasti e ricevute firmate seguono percorsi distinti."
-                    ),
-                    (
-                        "L’utente può valutare il risultato da 1 a 5 stelle e aggiungere un "
-                        "commento facoltativo, per aiutarci a migliorare Vera. La mancata "
-                        "risposta resta una valutazione non fornita. Il monitoraggio "
-                        "periodico con AI esamina utilizzo, esiti e feedback per individuare "
-                        "problemi e migliorare le funzioni."
-                    ),
-                    (
-                        "Gli eventi di utilizzo non contengono documenti dei clienti, testo "
-                        "dell’incarico, nomi dei file, prompt o elaborati. Possono essere "
-                        "collegati alla ricevuta tecnica già esistente tramite il suo "
-                        "identificativo e l’hash del report, senza trasmettere il report. "
-                        "Studio Archive e le operazioni di supporto non vengono contati come "
-                        "processi autonomi; le prove sintetiche e i test degli agenti sono "
-                        "esclusi dalle statistiche di utilizzo ordinario."
-                    ),
-                    (
-                        "Il servizio opera in Finlandia. Gli eventi, le valutazioni, gli "
-                        "eventuali commenti e i collegamenti alle ricevute sono conservati "
-                        "fino alla cancellazione amministrativa, senza scadenza automatica. "
-                        "Gli eventi in attesa di invio restano nella coda locale fino alla "
-                        "conferma di ricezione."
-                    ),
+                    "Mparanza non raccoglie più statistiche sui flussi, completamenti dei corsi o valutazioni di Vera, Clara e Lucia. Le versioni precedenti possono ancora mostrare richieste o salvare eventi in locale.",
+                    "I dati già ricevuti restano fino alla cancellazione amministrativa. Segnalazioni tecniche, proposte di correzione e ricevute firmate seguono canali separati.",
                 ],
             },
             {
@@ -644,41 +586,10 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Statistiques d’utilisation et avis facultatifs",
+                "title": "Historique d’utilisation",
                 "paragraphs": [
-                    (
-                        "Vera enregistre localement les événements. Leur transmission à Mparanza exige "
-                        "un accord explicite pour ce produit sur cette installation. Sans réponse ou en "
-                        "cas de refus, l’envoi reste désactivé. Vous pouvez demander à Vera de modifier "
-                        "ce choix. L’activation peut inclure des événements déjà en attente. Le "
-                        "processus, le résultat, les horaires, l’application, la version et des "
-                        "identifiants techniques relient les événements à une installation et un "
-                        "appareil. Le diagnostic des erreurs et les reçus signés suivent des circuits "
-                        "distincts."
-                    ),
-                    (
-                        "L’utilisateur peut noter le résultat de 1 à 5 étoiles et ajouter un "
-                        "commentaire facultatif pour nous aider à améliorer Vera. L’absence "
-                        "de réponse reste une absence de note. Le suivi périodique par IA "
-                        "examine l’utilisation, les résultats et les retours pour repérer les "
-                        "problèmes et améliorer les fonctions."
-                    ),
-                    (
-                        "Les événements d’utilisation ne contiennent ni documents clients, ni "
-                        "texte de la mission, ni noms de fichiers, ni prompts, ni livrables. "
-                        "Ils peuvent être liés à un reçu technique existant par son "
-                        "identifiant et l’empreinte du rapport, sans transmettre le rapport. "
-                        "Studio Archive et les opérations de soutien ne sont pas comptés "
-                        "comme des processus distincts ; les essais synthétiques et les tests "
-                        "des agents sont exclus des statistiques d’utilisation ordinaire."
-                    ),
-                    (
-                        "Le service fonctionne en Finlande. Les événements, notes, "
-                        "commentaires éventuels et liens vers les reçus sont conservés "
-                        "jusqu’à leur suppression administrative, sans expiration "
-                        "automatique. Les événements en attente d’envoi restent dans la file "
-                        "locale jusqu’à confirmation de réception."
-                    ),
+                    "Mparanza ne collecte plus les statistiques des processus, les fins de cours ou les notes de Vera, Clara et Lucia. Les anciennes versions peuvent encore afficher des demandes ou conserver des événements en local.",
+                    "Les données déjà reçues sont conservées jusqu’à leur suppression administrative. Les incidents techniques, les correctifs proposés et les reçus signés suivent des circuits distincts.",
                 ],
             },
             {
@@ -891,41 +802,10 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Nutzungsstatistik und freiwillige Bewertungen",
+                "title": "Frühere Nutzungsdaten",
                 "paragraphs": [
-                    (
-                        "Vera speichert Vorgänge lokal. Nutzungsdaten werden erst nach ausdrücklicher "
-                        "Zustimmung für das Produkt auf dieser Installation an Mparanza übertragen. "
-                        "Ohne Antwort oder bei Ablehnung bleibt der Versand deaktiviert. Sie können "
-                        "Vera bitten, Ihre Wahl zu ändern. Nach Zustimmung können auch bereits "
-                        "vorgemerkte Ereignisse übertragen werden. Die Daten umfassen Vorgang, "
-                        "Ergebnis, Zeitpunkte, Anwendung, Version und technische Kennungen, die "
-                        "Ereignisse mit Installation und Gerät verbinden. Fehlerdiagnose und signierte "
-                        "Belege haben eigene Übertragungswege."
-                    ),
-                    (
-                        "Nutzer können das Ergebnis mit 1 bis 5 Sternen bewerten und einen "
-                        "freiwilligen Kommentar hinzufügen, um Vera zu verbessern. Ohne "
-                        "Antwort bleibt das Ergebnis unbewertet. Die regelmäßige KI-gestützte "
-                        "Auswertung untersucht Nutzung, Ergebnisse und Rückmeldungen, um "
-                        "Probleme zu erkennen und die Funktionen zu verbessern."
-                    ),
-                    (
-                        "Nutzungsereignisse enthalten keine Mandantenunterlagen, "
-                        "Auftragstexte, Dateinamen, Prompts oder Arbeitsergebnisse. Sie "
-                        "können über die Kennung und den Hash des Berichts mit einem "
-                        "vorhandenen technischen Beleg verknüpft werden, ohne den Bericht zu "
-                        "übertragen. Studio Archive und unterstützende Vorgänge werden nicht "
-                        "als eigene Prozesse gezählt; synthetische Tests und Agententests "
-                        "sind von den Statistiken zur regulären Nutzung ausgeschlossen."
-                    ),
-                    (
-                        "Der Dienst wird in Finnland betrieben. Ereignisse, Bewertungen, "
-                        "freiwillige Kommentare und Belegverknüpfungen werden bis zur "
-                        "administrativen Löschung ohne automatischen Ablauf gespeichert. Noch "
-                        "nicht übermittelte Ereignisse bleiben bis zur Empfangsbestätigung in "
-                        "der lokalen Warteschlange."
-                    ),
+                    "Mparanza erfasst für Vera, Clara und Lucia keine Prozessstatistiken, Kursabschlüsse oder Bewertungen mehr. Ältere Versionen können weiterhin nachfragen oder Ereignisse lokal speichern.",
+                    "Bereits erhaltene Daten bleiben bis zur administrativen Löschung gespeichert. Technische Fehlerberichte, Korrekturvorschläge und signierte Belege werden getrennt verarbeitet.",
                 ],
             },
             {
@@ -1135,41 +1015,10 @@ _DATA_HANDLING_CONTENT: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Estadísticas de uso y valoraciones opcionales",
+                "title": "Datos de uso anteriores",
                 "paragraphs": [
-                    (
-                        "Vera guarda los eventos localmente. Su envío a Mparanza exige la aceptación "
-                        "expresa para este producto en esta instalación. Sin respuesta o en caso de "
-                        "rechazo, el envío sigue desactivado. Puedes pedir a Vera que cambie la "
-                        "elección. Al activar el envío se pueden transmitir eventos que ya estaban en "
-                        "cola. Los eventos incluyen proceso, resultado, horarios, aplicación, versión e "
-                        "identificadores técnicos que vinculan actividad, instalación y dispositivo. El "
-                        "diagnóstico de fallos y los recibos firmados tienen vías de envío "
-                        "independientes."
-                    ),
-                    (
-                        "El usuario puede valorar el resultado de 1 a 5 estrellas y añadir un "
-                        "comentario opcional para ayudarnos a mejorar Vera. La falta de "
-                        "respuesta queda sin valoración. El seguimiento periódico con IA "
-                        "examina el uso, los resultados y los comentarios para detectar "
-                        "problemas y mejorar las funciones."
-                    ),
-                    (
-                        "Los eventos de uso no contienen documentos de clientes, texto del "
-                        "encargo, nombres de archivos, prompts ni resultados profesionales. "
-                        "Pueden enlazarse con un recibo técnico existente mediante su "
-                        "identificador y el hash del informe, sin transmitir el informe. "
-                        "Studio Archive y las operaciones de apoyo no se cuentan como "
-                        "procesos independientes; las pruebas sintéticas y de agentes se "
-                        "excluyen de las estadísticas de uso ordinario."
-                    ),
-                    (
-                        "El servicio opera en Finlandia. Los eventos, las valoraciones, los "
-                        "comentarios opcionales y los enlaces a recibos se conservan hasta su "
-                        "eliminación administrativa, sin caducidad automática. Los eventos "
-                        "pendientes de envío permanecen en la cola local hasta la "
-                        "confirmación de recepción."
-                    ),
+                    "Mparanza ya no recoge estadísticas de procesos, finalizaciones de cursos ni valoraciones de Vera, Clara y Lucia. Las versiones anteriores aún pueden mostrar solicitudes o guardar eventos localmente.",
+                    "Los datos ya recibidos se conservan hasta su eliminación administrativa. Las incidencias técnicas, las correcciones propuestas y los recibos firmados se gestionan por separado.",
                 ],
             },
             {

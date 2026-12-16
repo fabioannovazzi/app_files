@@ -35,19 +35,7 @@ const TOOLS = [
   { name: `${PRODUCT}_incident_host_link`, description: "Automatically bind a guest's existing local incident capability to this native host and app at Mparanza. Pass exactly {credentials: {installation_id, installation_key}} using the guest's existing values. The argument is credentials, not capability; do not add run_id. The host key stays out of tool results; no client files, diagnostics or commands are inputs. Does not close an incident.",
     inputSchema: { type: "object", properties: { credentials }, required: ["credentials"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true } },
-  { name: `${PRODUCT}_workflow_usage`, description: "Retain and deliver one task's usage events through this installed product's native service and existing userID/computer identity. Prefer this over a shell command that cannot write the user-scoped reporting database. Start requires pipeline, observed host and sample_kind; record requires an observed kind and its optional fields. Reuse the same UUID through retries. Consent reads or sets the saved local telemetry preference; set it only from an explicit user choice. Start may return a one-time consent prompt. Status and flush contact Mparanza only with saved consent. No client documents, paths, shell commands, credentials or global queue operations are accepted. A reporting failure does not invalidate professional work.",
-    inputSchema: { type: "object", additionalProperties: false, required: ["operation"], properties: {
-      operation: { type: "string", enum: ["start", "record", "status", "flush", "consent"] }, run_id: uuid,
-      choice: { type: "string", enum: ["allow", "deny"] },
-      pipeline: { type: "string" }, host: { type: "string", enum: ["codex", "cowork", "chatgpt", "antigravity", "unknown"] },
-      sample_kind: { type: "string", enum: ["user", "synthetic", "agent_test"] },
-      kind: { type: "string", enum: ["resumed", "completed", "failed", "cancelled", "feedback_prompted", "feedback", "incident"] },
-      fields: { type: "object", additionalProperties: false, properties: {
-        stars: { type: "integer", minimum: 1, maximum: 5 }, comment: { type: "string", maxLength: 2000 },
-        feedback_source: { type: "string", enum: ["user_chat", "user_form", "synthetic_test"] }, incident_report_id: uuid,
-      } },
-    } },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true } },
+
 ];
 const REPORTING_TOOLS = require("./incident_tool_schemas.json").map(tool => {
   for (const definition of Object.values(tool.inputSchema.$defs || {})) {
@@ -86,10 +74,6 @@ function bridge(command, args) {
   checked("scripts/incident_tool_schemas.json", index);
   const manifest = fs.existsSync(path.join(ROOT, ".codex-plugin/plugin.json")) ? ".codex-plugin/plugin.json" : ".claude-plugin/plugin.json";
   const metadata = checked(manifest, index);
-  const workflow = command === "workflow-usage" ? {
-    "scripts/workflow_usage.py": checked("scripts/workflow_usage.py", index),
-    "usage/pipelines.json": checked("usage/pipelines.json", index),
-  } : {};
   const runtimeRoot = process.env.MPARANZA_RUNTIME_ROOT || (process.platform === "win32"
     ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData/Local"), "mpr")
     : path.join(os.homedir(), ".local/share/mparanza/runtime"));
@@ -104,10 +88,6 @@ function bridge(command, args) {
     fs.writeFileSync(path.join(snapshot, "scripts/reporting_product.py"), productHelper, { mode: 0o600 });
     fs.writeFileSync(path.join(snapshot, "scripts/technical_runner.py"), collector, { mode: 0o600 });
     fs.writeFileSync(path.join(snapshot, manifest), metadata, { mode: 0o600 });
-    for (const [relative, bytes] of Object.entries(workflow)) {
-      fs.mkdirSync(path.dirname(path.join(snapshot, relative)), { recursive: true });
-      fs.writeFileSync(path.join(snapshot, relative), bytes, { mode: 0o600 });
-    }
     const program = `import json, runpy, sys
 from pathlib import Path
 root = Path(sys.argv.pop(1))
@@ -116,10 +96,7 @@ import operational_incidents as incidents
 incidents.configure_settings(json.loads(sys.argv.pop(1)))
 from technical_runner import exception_events
 try:
-    if sys.argv[1] == "workflow-usage":
-        from workflow_usage import native_operation
-        sys.stdout.write(json.dumps(native_operation(json.load(sys.stdin))))
-    elif sys.argv[1] == "diagnose-state":
+    if sys.argv[1] == "diagnose-state":
         sys.stdout.write(json.dumps(incidents.diagnose_state()))
     elif sys.argv[1] == "reporting-request":
         from operational_incidents import native_request
@@ -136,8 +113,8 @@ except Exception as error:
     sys.stdout.write(json.dumps({"native_error": {"events": events, "http_status": code if isinstance(code, int) else None, "errno": getattr(error, "errno", None), "sqlite_errorname": getattr(error, "sqlite_errorname", None), "capture_state": "pending" if events else "unavailable", "unavailable": ["This native bridge does not collect raw diagnostic values."]}}))
     raise SystemExit(1)
 `;
-    const result = spawnSync(python, ["-X", "utf8", "-I", "-B", "-c", program, snapshot, JSON.stringify({ ...INTERNAL_SETTINGS, ...(command === "workflow-usage" && args.run_id ? { task_id: args.run_id } : {}) }), command], {
-      cwd: snapshot, encoding: "utf8", input: JSON.stringify(args), timeout: command === "workflow-usage" ? 60000 : 20000, maxBuffer: 1000000,
+    const result = spawnSync(python, ["-X", "utf8", "-I", "-B", "-c", program, snapshot, JSON.stringify(INTERNAL_SETTINGS), command], {
+      cwd: snapshot, encoding: "utf8", input: JSON.stringify(args), timeout: 20000, maxBuffer: 1000000,
     });
     if (result.error || result.status !== 0) {
       const failure = new HostFailure(`Native incident host operation unavailable; inspect its structured technical facts and ${RECOVERY_HELP}`);
@@ -149,7 +126,7 @@ except Exception as error:
 }
 function handle(message) {
   if (message.method === "initialize") return { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: `${PRODUCT}-incident-host`, version: "1.0.0" },
-    instructions: `Use ${PRODUCT}_workflow_usage for task start, observed outcomes, status and task-scoped retries. Incident tools send ordinary HTTPS using the same retained local identity. Use native host linking automatically when available. The native broker's version is separate from the guest's current reporting-process and failed-worker versions. If this host route is unavailable, ${RECOVERY_HELP}. Never infer a computer from a browser identity or a Linux guest UUID. Never bypass a denied host operation.` };
+    instructions: `Incident tools send ordinary HTTPS using the same retained local identity. Use native host linking automatically when available. The native broker's version is separate from the guest's current reporting-process and failed-worker versions. If this host route is unavailable, ${RECOVERY_HELP}. Never infer a computer from a browser identity or a Linux guest UUID. Never bypass a denied host operation.` };
   if (message.method === "ping") return {};
   if (message.method === "tools/list") return { tools: TOOLS };
   if (message.method !== "tools/call") throw new HostFailure("Unsupported native incident method");
@@ -168,7 +145,7 @@ function handle(message) {
           typeof value.installation_key !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(value.installation_key))
         throw new HostFailure("Invalid local incident capability. credentials must contain only installation_id (UUID) and installation_key (32-128 allowed characters), copied unchanged from the original guest incident context. Do not generate replacement credentials. No host linkage has occurred.");
       command = "host-link";
-    } else if (name === TOOLS[2].name) command = "workflow-usage";
+    }
     else if (name === `${PRODUCT}_incident_diagnose_state` && Object.keys(args).length === 0) command = "diagnose-state";
     else if (REPORTING_TOOLS.some(tool => tool.name === name)) {
       const operation = name === `${PRODUCT}_workflow_stamp` ? "workflow-stamp" : name.slice(`${PRODUCT}_incident_`.length);

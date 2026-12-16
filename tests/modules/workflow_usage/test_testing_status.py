@@ -1,15 +1,13 @@
-"""Completed pipeline runs drive a fresh, device-deduplicated public legend."""
+"""Check retained history and retirement of public indicators."""
 
 from __future__ import annotations
 
 import json
-import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from bs4 import BeautifulSoup
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -24,18 +22,6 @@ BEFORE = "2026-10-17T10:00:00+00:00"
 BASELINE = "2026-10-17T11:00:00+00:00"
 AFTER = "2026-10-17T12:00:00+00:00"
 ROOT = Path(__file__).resolve().parents[3]
-
-
-def test_browser_projection_preserves_evidence_on_outage_and_handles_reset():
-    result = subprocess.run(
-        ["node", "--test", "tests/modules/workflow_usage/testing_status_browser.cjs"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=20,
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def register(store, device=None, app="codex"):
@@ -376,241 +362,19 @@ def test_low_stars_and_missing_receipt_do_not_change_testing_level(setup):
     )
 
 
-def test_public_endpoint_returns_only_levels_and_has_no_reset_route(setup):
-    store, _, owner = setup
-    record(store, owner)
-    app = FastAPI()
-    app.include_router(api.router)
-    app.dependency_overrides[api.get_incident_store] = lambda: store
-    client = TestClient(app)
-
-    response = client.get("/api/vera/testing-status")
-
-    assert response.status_code == 200
-    body = response.json()
-    assert set(body) == {"schema_version", "epoch_id", "started_at", "pipelines"}
-    assert body["pipelines"]["journal-sampling"] == "agent"
-    assert set(body["pipelines"].values()) == {"untried", "agent"}
-    assert response.headers["cache-control"] == "no-store"
-    assert client.post("/api/vera/testing-status").status_code == 405
-
-
-def test_course_completions_and_professional_runs_advance_independently(setup):
-    store, agent, agent_owner = setup
-    app = FastAPI()
-    app.include_router(api.router)
-    app.dependency_overrides[api.get_incident_store] = lambda: store
-    client = TestClient(app)
-    professional = device()
-    first = register(store, professional)
-    second_install = register(store, professional)
-    third = register(store, device())
-    fourth = register(store, device())
-
-    def submit(owner, course="journal-sampling", event_id=None, **extra):
-        return client.post(
-            "/api/operational-incidents/course-completed",
-            json={
-                "credentials": owner.model_dump(mode="json"),
-                "completion": {
-                    "event_id": str(event_id or uuid4()),
-                    "course_id": course,
-                    "completed_at": AFTER,
-                    **extra,
-                },
-            },
-        )
-
-    def courses():
-        return client.get("/api/vera/course-status").json()["courses"]
-
-    record(store, first, pipeline="fatture-xml-check")
-    assert courses()["fatture-xml-check"] == "agent"
-    assert courses()["bilancio-oic"] == "untried"
-    assert submit(first, course="fatture-xml-check").status_code == 200
-    assert courses()["fatture-xml-check"] == "tried"
-    key = uuid4()
-    assert submit(agent_owner, event_id=key).status_code == 200
-    assert submit(agent_owner, event_id=key).status_code == 200
-    assert courses()["journal-sampling"] == "agent"
-    assert submit(first, event_id=key).status_code == 409
-    assert submit(first, private_notes="never transmit").status_code == 422
-    assert submit(first, course="unknown-course").status_code == 422
-    assert submit(first).status_code == 200
-    assert submit(second_install).status_code == 200
-    assert submit(third).status_code == 200
-    assert courses()["journal-sampling"] == "tried"
-    assert submit(fourth).status_code == 200
-    assert courses()["journal-sampling"] == "repeated"
-    assert (
-        client.get("/api/vera/testing-status").json()["pipelines"]["journal-sampling"]
-        == "untried"
-    )
-    assert submit(register(store), course="get-started").status_code == 200
-    assert courses()["get-started"] == "completed"
-    assert courses()["fatture-xml-check"] == "tried"
-
-
-def test_public_vera_courses_use_their_own_ids_when_they_record_completion():
-    directory = ROOT / "static/shared/courses"
-    catalogue = BeautifulSoup((directory / "index.html").read_text(), "html.parser")
-    ids = [icon["data-vera-course"] for icon in catalogue.select("[data-vera-course]")]
-    assert not catalogue.select("#clara [data-vera-course], #lucia [data-vera-course]")
-    self_guided = catalogue.select_one(
-        '#vera tbody tr:first-child[data-vera-course-mode="self-guided"]'
-    )
-    assert self_guided is not None and not self_guided.select("[data-vera-course]")
-
-    measured = set()
-    standalone = set()
-    for page in directory.glob("vera/*/*/course.html"):
-        course_id = page.parents[1].name
-        html = BeautifulSoup(page.read_text(), "html.parser")
-        status_script = html.select_one(
-            'script[src="/static/shared/courses/course-status.js"]'
-        )
-        if html.select_one('body[data-vera-course-mode="self-guided"]'):
-            standalone.add(course_id)
-            assert not html.select("[data-vera-course]")
-            assert status_script is None
-            continue
-        measured.add(course_id)
-        assert html.select_one("h1 [data-vera-course]")["data-vera-course"] == course_id
-        assert status_script is not None
-    assert standalone == {"set-up-studio-archive"}
-    assert len(ids) == len(measured) and set(ids) == measured
-
-
-def test_page_resets_every_icon_and_maps_package_aliases_to_primary_pipelines():
-    page = BeautifulSoup(
-        (ROOT / "static/shared/vera/index.html").read_text(), "html.parser"
-    )
-    indicators = page.select('.function-test-indicator[role="img"]')
-
-    without_indicators = {
-        row["href"]
-        for row in page.select("a.module-row:has(h4)")
-        if not row.select_one(".function-test-indicator")
-    }
-    assert without_indicators == {
-        "../learn-with-vera/index.html",
-        "../studio-archive/index.html",
-    }
-    assert {node["data-test-status"] for node in indicators} == {"untried"}
-    assert {node["aria-label"] for node in indicators} == {
-        "Da provare su casi concreti"
-    }
-    assert (
-        page.select_one(
-            '[data-vera-workflow="bilancio-xbrl-it"] [data-testing-pipeline]'
-        )["data-testing-pipeline"]
-        == "bilancio-oic"
-    )
-    assert (
-        page.select_one('[data-vera-workflow="check-entries"] [data-testing-pipeline]')[
-            "data-testing-pipeline"
-        ]
-        == "vouching"
-    )
-    assert (
-        page.select_one(
-            '[data-vera-workflow="passive-invoice-audit"] [data-testing-pipeline]'
-        )["data-testing-pipeline"]
-        == "purchase-invoice-review"
-    )
-    assert (
-        page.select_one(
-            '[data-vera-workflow="report-builder"] [data-testing-pipeline]'
-        )["data-testing-pipeline"]
-        == "financial-report-builder"
-    )
-    mapped = {
-        node["data-testing-pipeline"] for node in page.select("[data-testing-pipeline]")
-    }
-    assert mapped <= pipeline_catalog().keys()
-    assert all(node.has_attr("data-testing-pipeline") for node in indicators)
-    assert page.select_one(
-        '[data-vera-workflow="archive-organization"] [data-testing-pipeline="archive-organization"]'
-    )
-    assert {"adversarial-opinion", "report-enti-locali"} <= mapped
-    assert "studio-archive" not in mapped
-    assert page.select_one('script[src="../vera-testing-status.js"]') is not None
-
-
-def test_native_usage_transport_registers_actual_computer_without_incident(
-    tmp_path, monkeypatch
-):
-    from tests.plugins.test_operational_incident_client import client
-
-    module, store, transport = client(tmp_path, monkeypatch)
-    monkeypatch.setitem(module._SETTINGS, "host", "codex")
-    owner = module.local_context()["credentials"]
-
-    def post(operation, payload):
-        if operation == "workflow-record":
-            return store.workflow_record(
-                Credentials.model_validate(payload["credentials"]),
-                WorkflowEvent.model_validate(payload["event"]),
-            )
-        return transport(operation, payload)
-
-    monkeypatch.setattr(module, "_post", post)
-    item = WorkflowEvent(
-        event_id=uuid4(),
-        run_id=uuid4(),
-        sequence=1,
-        kind="started",
-        occurred_at=AFTER,
-        product_version="0.1.406",
-        pipeline="journal-sampling",
-        host="codex",
-        sample_kind="user",
-    )
-
-    result = module.workflow_transport(
-        "workflow-record",
-        {
-            "credentials": owner,
-            "event": item.model_dump(mode="json", exclude_none=True),
-        },
-    )
-
-    assert result["recorded"] is True
-    installation = store.installation(owner["installation_id"])
-    assert installation["host_link"]["device_id"] == module.host_identity()["device_id"]
-    assert installation["app_link"]["native_app"] == "codex"
-    assert store.queue() == []
-
-
-@pytest.mark.parametrize("unavailable", ["cowork_guest", "identity_unreadable"])
-def test_missing_native_identity_does_not_block_usage_delivery(
-    tmp_path, monkeypatch, unavailable
-):
-    from tests.plugins.test_operational_incident_client import client
-
-    module, store, transport = client(tmp_path, monkeypatch)
-    owner = module.local_context()["credentials"]
-    if unavailable == "cowork_guest":
-        monkeypatch.setitem(module._SETTINGS, "host", "cowork")
-        monkeypatch.setattr(module.platform, "system", lambda: "Linux")
-    else:
-
-        def unavailable_identity():
-            raise OSError("unavailable")
-
-        monkeypatch.setattr(module, "_host_credentials", unavailable_identity)
-
-    def post(operation, payload):
-        if operation == "workflow-status":
-            return {"observed": "transport-continues"}
-        return transport(operation, payload)
-
-    monkeypatch.setattr(module, "_post", post)
-
-    result = module.workflow_transport("workflow-status", {"credentials": owner})
-
-    assert result == {"observed": "transport-continues"}
-    assert store.installation(owner["installation_id"])["host_link"] is None
+@pytest.mark.parametrize("product", ["vera", "clara", "lucia", "courses"])
+def test_catalogue_has_no_usage_ui(product):
+    page = (ROOT / f"static/shared/{product}/index.html").read_text()
+    for token in (
+        "data-test-status",
+        "function-test-",
+        "testing-status.js",
+        "utilizzo/index",
+        "course-legend",
+        "course-status.js",
+        "data-vera-course=",
+    ):
+        assert token not in page
 
 
 @pytest.mark.parametrize(
@@ -646,3 +410,31 @@ def test_supported_cli_configures_only_testing_and_reads_epoch(
     configured = json.loads(capsys.readouterr().out)
     assert configured["agent_devices"] == [str(agent.device_id)]
     assert store.workflow_testing()["epoch_id"] == configured["epoch_id"]
+
+
+def test_legacy_course_records_survive_rejected_delivery(setup):
+    from modules.workflow_usage.courses import Completion
+
+    store, _, owner = setup
+    item = Completion(
+        event_id=uuid4(), course_id="journal-sampling", completed_at=AFTER
+    )
+    store.record_course(owner, item)
+    before = store.course_levels()
+    assert before["journal-sampling"] == "agent"
+    app = FastAPI()
+    app.include_router(api.router)
+    app.dependency_overrides[api.get_incident_store] = lambda: store
+    rejected = TestClient(app).post(
+        "/api/operational-incidents/course-completed",
+        json={
+            "credentials": owner.model_dump(mode="json"),
+            "completion": {
+                **item.model_dump(mode="json"),
+                "course_id": "get-started",
+                "event_id": str(uuid4()),
+            },
+        },
+    )
+    assert rejected.status_code == 410
+    assert store.course_levels() == before

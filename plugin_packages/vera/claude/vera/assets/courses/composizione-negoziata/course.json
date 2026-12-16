@@ -81,7 +81,7 @@
     },
     {
       "path": "modules/composizione-negoziata/skills/mparanza-composizione-negoziata/SKILL.md",
-      "sha256": "b518da52cebfeaa6ff199e1f3e18b59f5867ec103c013440158a02871c42cc0f"
+      "sha256": "1620a310e0b1fd87882154476da20830960ccf13ba8a909c9631349d68b4ff3e"
     },
     {
       "path": "modules/composizione-negoziata/skills/mparanza-composizione-negoziata/agents/openai.yaml",
@@ -165,7 +165,7 @@
     },
     {
       "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
+      "sha256": "c1ac4d9899688c9a92a2031f22f759a2a1b9722392a8ba56a2126a8c3a233bc4"
     },
     {
       "path": "scripts/selective_reporting.py",
@@ -176,12 +176,8 @@
       "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
     },
     {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-composizione-negoziata/SKILL.md",
-      "sha256": "84903f3bee33a9afc7e62833a8a49dd8e59f37293a5570599d4d3344b03759da"
+      "sha256": "cadba625a08b435f477781f047646a0ca65c7278037e4e784ae48d69cfdaa6d9"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -913,5 +909,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "3fd2723bc5877a81c5adfafb97186d0dca69b73200591b93412f468399363ecf"
+  "canonical_course_sha256": "952b5c8c989cabfe47f73bc73e39f042cdf06d49ad76045e5d4e89fd43f9ee22"
 }

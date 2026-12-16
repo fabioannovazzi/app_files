@@ -133,7 +133,7 @@
     },
     {
       "path": "modules/bandi-agevolazioni/skills/mparanza-bandi-agevolazioni/SKILL.md",
-      "sha256": "7bcfd702dd5fdac887c1cb0059864a53685bd61deecf69cad2bd0eb9c170d2b6"
+      "sha256": "ea90066982fff43c1574157ff093a9093bca43b32a9ee69de5f80fd4c17ad33e"
     },
     {
       "path": "modules/bandi-agevolazioni/skills/mparanza-bandi-agevolazioni/agents/openai.yaml",
@@ -225,7 +225,7 @@
     },
     {
       "path": "skills/mparanza-bandi-agevolazioni/SKILL.md",
-      "sha256": "64c12ed9278f0b4a4e0a4ac4ed79fd8eb66ea8ab552942c2cf909aabb84c8a7e"
+      "sha256": "c5a08c9f1b5247d29a8883af73c942b73ca1d10bdc2bb1a86bd306a093237da3"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -774,5 +774,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "cd9ddadfa37a84005b4bee1fd9db3d8a3ebcff4133ccabc65c43602896dd67e7"
+  "canonical_course_sha256": "33730c5144da5c3a0519e1518c8f1f4127dd1070bb1630205ac28532d4ab61d4"
 }

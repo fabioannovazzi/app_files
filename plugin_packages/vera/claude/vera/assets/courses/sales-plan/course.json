@@ -61,7 +61,7 @@
     },
     {
       "path": "modules/sales-plan/skills/mparanza-sales-plan/SKILL.md",
-      "sha256": "b023b68ca5b35749d62f2ef4f626ba2b6b3fd47732de48a66998a1dc6f2e0085"
+      "sha256": "9aa52ff2935ad25f870a7a5b5f84be545dc74e22563fa04a8326426098d5bd05"
     },
     {
       "path": "modules/sales-plan/vendor/modules/__init__.py",
@@ -113,7 +113,7 @@
     },
     {
       "path": "skills/mparanza-sales-plan/SKILL.md",
-      "sha256": "ac3002e87202e3cf894362d039461a38d2796248633e6844f27be0489fe89635"
+      "sha256": "598a77ed337d33417d6acc84c8a40d0eb6591519a30341af026e4d1023f156dc"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -526,5 +526,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "09d7a2fe7a280749c90453f92323004f8780bb090f89d0da5990e0986df6ca46"
+  "canonical_course_sha256": "13735856259e13bf9f36e985d92abec4c4ee73938fd573c268396275f7bca1aa"
 }

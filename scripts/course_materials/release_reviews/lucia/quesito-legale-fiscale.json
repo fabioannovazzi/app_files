@@ -137,7 +137,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "3197b331f9f8aea044662084428defe25e2168d79bf53b233bd10eacf2100901",
+  "course_sha256": "e5c3d91b61db4b5184da352833197596c0f2d29af5b625cb809c3cd5abad9819",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "6f9aa081be53b5bc71d68835cc667530c533ea836ed90428f740e6020577c29d",
@@ -863,5 +863,19 @@
     "source_scope": "Shared Archive root and lowercase product folders, product-owned views and source access, shared Vera Archive UI and adapters, and the previously authorized Vera search and Clara UI/media releases. These source changes are reviewed in PR 1008; their regression and package evidence is separate from historical editorial judgments.",
     "execution_evidence": "GitHub Actions run 43949658512, job 133594447114 at 664990876e4d1e6bb7416d38f6507e395ddd0a6c: 1752 tests passed, 3 skipped, 85.05% coverage. Retained teaching-native.xml binds the actual localized demo/practice cases to the current compiled course digests.",
     "limits": "Preserves prior named editorial and output-artifact judgments. This source-binding comparison does not assert new human learner, visual, installed-host or professional acceptance. The unchanged release verifier must pass against the retained actual JUnit evidence and fresh CI."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "8acd403f49883fafdf532cf11805a1c32df5d13d",
+    "changed_source_paths": [
+      "plugins/deep-research-validator/scripts/adversarial_opinion.py",
+      "plugins/deep-research-validator/scripts/research_record.py",
+      "plugins/deep-research-validator/skills/legal-tax-answer-review/SKILL.md",
+      "plugins/lucia/skills/quesito-legale-fiscale/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "e5c3d91b61db4b5184da352833197596c0f2d29af5b625cb809c3cd5abad9819",
+    "previous_course_sha256": "3197b331f9f8aea044662084428defe25e2168d79bf53b233bd10eacf2100901",
+    "reviewed_at": "2026-12-16T18:04:06.701331+00:00",
+    "reviewer": "Codex"
   }
 }

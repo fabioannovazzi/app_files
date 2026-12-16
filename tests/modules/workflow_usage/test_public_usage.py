@@ -1,10 +1,8 @@
-"""The public dashboard counts distinct users, not runs or private identities."""
+"""Historical aggregation remains private after dashboard retirement."""
 
 from __future__ import annotations
 
 import json
-import subprocess
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -211,62 +209,9 @@ def test_public_usage_never_substitutes_reporting_ids_for_missing_computer_proof
     assert result["identity_complete"] is False
 
 
-def test_public_usage_endpoint_exposes_only_aggregate_fields_and_no_write_route(store):
-    computer = device()
-    owner, run_id = add_run(store, computer, state="completed")
+def test_retired_summary(store):
     app = FastAPI()
     app.include_router(api.router)
-    app.dependency_overrides[api.get_incident_store] = lambda: store
     client = TestClient(app)
-
-    response = client.get("/api/usage-summary")
-
-    assert response.status_code == 200
-    assert set(response.json()) == {
-        "updated_at",
-        "minimum_versions",
-        "minimum_version_release_dates",
-        "supported_apps",
-        "identity_complete",
-        "totals",
-        "functions",
-        "apps",
-    }
-    assert response.json()["minimum_version_release_dates"] == {
-        "vera": "2026-10-25",
-        "clara": "2026-10-25",
-        "lucia": "2026-10-25",
-    }
-    assert response.json()["minimum_versions"] == HTTPS_VERSIONS
-    assert str(computer.device_id) not in response.text
-    assert str(owner.installation_id) not in response.text
-    assert owner.installation_key not in response.text
-    assert run_id not in response.text
-    assert "no-store" in response.headers["cache-control"]
-    assert client.post("/api/usage-summary").status_code == 405
-
-
-@pytest.mark.parametrize("product", ("vera", "clara", "lucia"))
-def test_each_product_links_to_public_usage_with_a_readable_label(product):
-    from bs4 import BeautifulSoup
-
-    page = BeautifulSoup(
-        Path(f"static/shared/{product}/index.html").read_text(encoding="utf-8"),
-        "html.parser",
-    )
-
-    link = page.select_one('a[href="../utilizzo/index.html"]')
-
-    assert link is not None
-    assert link.get_text(strip=True) == "Utilizzo e risultati"
-
-
-def test_usage_browser_keeps_last_counts_on_failure_and_renders_aggregate_rows():
-    result = subprocess.run(
-        ["node", "tests/modules/workflow_usage/public_usage_browser.cjs"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    assert result.returncode == 0, result.stderr
+    assert client.get("/api/usage-summary").status_code == 404
+    assert client.get("/api/vera/course-status").status_code == 404

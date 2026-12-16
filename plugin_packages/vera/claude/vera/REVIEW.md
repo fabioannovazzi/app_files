@@ -2,7 +2,7 @@
 
 ## MCP servers
 These servers run locally over stdio with local files and helper processes.
-The local reporting service sends HTTPS to Mparanza for technical incidents, task events, receipt signatures and user-authored feedback.
+The local reporting service sends HTTPS to Mparanza for technical incidents and receipt signatures.
 Independent browser recovery uses https://mparanza.com/vera/incident-recovery.
 It is operated by the agent when the host permits browser control. Reporting
 credentials authenticate requests; they are never diagnostic content.

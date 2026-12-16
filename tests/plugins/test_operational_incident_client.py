@@ -72,33 +72,18 @@ def test_private_incident_state_reuses_identity_when_chmod_is_denied(
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX permission-change behavior")
 @pytest.mark.parametrize("product", ["vera", "clara", "lucia"])
-def test_private_usage_database_keeps_recording_when_chmod_is_denied(
+def test_incident_identity_survives_chmod_denial_without_usage_storage(
     tmp_path, monkeypatch, product
 ):
     module, _, _ = client(tmp_path, monkeypatch, product)
-    usage = sys.modules["workflow_usage"]
     existing = module.local_context()["credentials"]
-
-    def offline(*args, **kwargs):
-        raise OSError("Synthetic offline transport")
-
-    monkeypatch.setattr(usage, "_send", offline)
-    first_run, next_run = str(uuid4()), str(uuid4())
-    pipelines = json.loads((usage.ROOT / "usage/pipelines.json").read_text())[
-        "pipelines"
-    ]
-    pipeline = next(iter(pipelines))
-    usage.start(first_run, pipeline=pipeline, host="codex", sample_kind="agent_test")
 
     def denied(*args, **kwargs):
         raise PermissionError("Host denies permission changes")
 
     monkeypatch.setattr(Path, "chmod", denied)
 
-    usage.start(next_run, pipeline=pipeline, host="codex", sample_kind="agent_test")
-
-    assert usage.status(next_run, remote=False)["queued"] == 1
-    assert usage.status(first_run, remote=False)["queued"] == 1
+    assert not list(tmp_path.rglob("workflow-usage.sqlite3"))
     assert module.reporting_credentials() == existing
 
 
@@ -513,17 +498,8 @@ def client(tmp_path, monkeypatch, product="vera"):
     (tmp_path / ".codex-plugin/plugin.json").write_bytes(
         (root / ".codex-plugin/plugin.json").read_bytes()
     )
-    # The installed startup now imports its usage sibling; bind that sibling to
-    # this isolated capability rather than the real user's installation state.
-    import sys
-
+    # Managed helpers import the reporter by name. Keep them on the isolated transport.
     monkeypatch.setitem(sys.modules, "operational_incidents", module)
-    usage_spec = importlib.util.spec_from_file_location(
-        "workflow_usage", ROOT / "plugins" / product / "scripts/workflow_usage.py"
-    )
-    usage_module = importlib.util.module_from_spec(usage_spec)
-    usage_spec.loader.exec_module(usage_module)
-    monkeypatch.setitem(sys.modules, "workflow_usage", usage_module)
     monkeypatch.setattr(module, "ROOT", root)
     monkeypatch.setitem(module._SETTINGS, "state_dir", str(tmp_path / "private"))
     store = IncidentStore(tmp_path / "server.sqlite3")

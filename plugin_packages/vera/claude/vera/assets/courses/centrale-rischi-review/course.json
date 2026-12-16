@@ -64,7 +64,7 @@
     },
     {
       "path": "modules/centrale-rischi-review/skills/mparanza-centrale-rischi-review/SKILL.md",
-      "sha256": "cf6bae593d8b69392b0896f152224feef2ba454796b99f254fc1b6f7c7a7e4a5"
+      "sha256": "fa75a9865ee031b230c97d00b1f8be6960c37b07bf979ed1eaa90d251f579536"
     },
     {
       "path": "modules/centrale-rischi-review/vendor/modules/__init__.py",
@@ -116,7 +116,7 @@
     },
     {
       "path": "skills/mparanza-centrale-rischi-review/SKILL.md",
-      "sha256": "d3443f40a4397cc2cc940091b0d50348eb419c68b262875c44dbe2f3d64e75c5"
+      "sha256": "52a7486376b41cea4499efc6a63742cc5da3c154e477fe5f5d65d06c5882c3b0"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -360,5 +360,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "069fee4c878d892de1c76a9e1566f4596d1cacbff922cc4546243ad566135f94"
+  "canonical_course_sha256": "a498c2536f95beab67bf03665afa19173ecc9463c46e67f9b3f2342564c54eba"
 }

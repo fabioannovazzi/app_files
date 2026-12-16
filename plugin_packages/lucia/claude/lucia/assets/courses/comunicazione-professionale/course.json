@@ -221,7 +221,7 @@
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/SKILL.md",
-      "sha256": "a40c7745310ba5366147b7eeabe4c58b04cb06a64ece1ee2f1e234847eae5a11"
+      "sha256": "88c6a1223c361f7cb192371247b02d4b9364952c5f570c5455d58c976d0d7631"
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/agents/openai.yaml",
@@ -249,7 +249,7 @@
     },
     {
       "path": "skills/mparanza-comunicazione-professionale/SKILL.md",
-      "sha256": "e6ff0918242c81f530bc4ebb8cedc786b4b078876fa42d72d254d4938926fc05"
+      "sha256": "ceffea685076ecf174bbe87ad0a94a4d56a3df4a5f76b1dd8e1fdb9376c04605"
     },
     {
       "path": "skills/mparanza-comunicazione-professionale/references/lucia-lawyer-profile.md",
@@ -706,5 +706,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "d6ba3f8d90e7f22a51e664d9e8f0c1dd8ddb69d96d1c90535d24a3ca92dace23"
+  "canonical_course_sha256": "b10c5147100334b94fd4b5809f4846af04a9ac33c6f5c56cc39724c74743b60e"
 }

@@ -4,7 +4,7 @@
   "courses": {
     "apertura-pratica": {
       "path": "apertura-pratica/course.json",
-      "sha256": "884a819f645cef0c25a64e4ca1538ce7a0df8c5fc919d9d6b97eaba4eb007fb8",
+      "sha256": "0a35b63f0b93efdefbc4ce843b2f90145e6ad98aee9f38745c9acbe722d23ea3",
       "languages": [
         "it",
         "en",
@@ -29,11 +29,11 @@
         "de": "Lernen Sie, aus Mandantenanfrage und Unterlagen eine prüfbare Akte zu erstellen und den Bedarf vor der Eröffnung zu erkennen.",
         "es": "Aprende a partir de la solicitud y los documentos del cliente, obtener un expediente revisable e identificar qué falta antes de abrirlo."
       },
-      "source_sha256": "c18e954b4e683e96a36502376412108c7af460a8fab8540a04eeea25b117edce"
+      "source_sha256": "849f95031eae030531920b4fff4feda1835ec40f87a6e1b91db2b8fdfa280613"
     },
     "comunicazione-professionale": {
       "path": "comunicazione-professionale/course.json",
-      "sha256": "86390f6c203bd851283306cd989619e360e11b14e72abd7408a44d6df452d3f4",
+      "sha256": "be9dc5536ed0456b7ca2074ea5adcc8e400376c15cc41d657774b727452758b0",
       "languages": [
         "it",
         "en",
@@ -58,11 +58,11 @@
         "de": "Lernen, aus einem Thema und ausgewählten Quellen eine Mitteilung für eine bestimmte Zielgruppe zu erstellen und das Paket vor der Verwendung zu prüfen.",
         "es": "Aprender a partir de un tema y fuentes seleccionadas, preparar una comunicación para un público concreto y revisar el paquete antes de utilizarlo."
       },
-      "source_sha256": "3fa9024d4828ee276cf02d3ba6033ae8f740e303702e26178ec577cbbf6c8ae5"
+      "source_sha256": "f09bc08740def8dc2593c89c342119aba8c95b711a4a70dd5db4d308fc8f6832"
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "3c01b1c1fa6fe343b3bf2ba74cd8a29a97ed12072724a50b2a5388102d55a726",
+      "sha256": "6f69be61aa83a221b8e0d44168748e0e2123dcb780cfd1109dffd3fdce3d7ab7",
       "languages": [
         "it",
         "en",
@@ -87,11 +87,11 @@
         "de": "Mit den Akten beginnen, Schritte und Fristen prüfen, einen Entwurf vorbereiten und denselben Vorgang bei neuen Belegen aktualisieren lernen.",
         "es": "Aprender a partir de los documentos, verificar pasos y plazos, preparar un borrador y actualizar el mismo expediente al recibir nuevas pruebas."
       },
-      "source_sha256": "bf42d54f99466c344a09308fe79a00560d12fd81f7e9220e0126f3ebb18c0c8e"
+      "source_sha256": "a540a065ddefc7c307c311224bf881a67445a87ce1ddc7cf9a6213516be7dd4f"
     },
     "presenza-digitale-studio": {
       "path": "presenza-digitale-studio/course.json",
-      "sha256": "9b963866112397aa8960ad3d8bd0b367e0c80003288ee7e874522cd436a4ca40",
+      "sha256": "fa7be511a9fc56231f317da0fb472aeb14a080b9d81a085205f23cc501082e6f",
       "languages": [
         "it",
         "en",
@@ -116,11 +116,11 @@
         "de": "Lernen, aus Kanzleiinformationen eine funktionierende Website zu erstellen und sie vor der Veröffentlichungsentscheidung zu prüfen.",
         "es": "Aprender a partir de la información del despacho, obtener un sitio funcional y revisarlo antes de elegir su publicación."
       },
-      "source_sha256": "08b34ef0de022b7fb619a8fa72241d6561fb34358a61d01c99a4191255c5d55e"
+      "source_sha256": "835f4a59504cfcd7ce77eec9fdd6aa5ca2bf86d4b90c9184328eccfd24a174fc"
     },
     "quesito-legale-fiscale": {
       "path": "quesito-legale-fiscale/course.json",
-      "sha256": "6f0d62129900c67336f0a3bd1b6ce0dc1ec9855b8eeeeb9bd75c95d1af4047ae",
+      "sha256": "c1a50a95b6f7ec6912ee9d208720e6ee735f43b20319ffd9d6ad14faa0abb2f2",
       "languages": [
         "it",
         "en",
@@ -145,7 +145,7 @@
         "de": "Lernen, eine fachliche Frage zu stellen, Recherche und Prüfungen zu verfolgen und die Antwort mit Quellen und offenen Punkten zu verwenden.",
         "es": "Aprender a plantear una cuestión profesional, seguir la investigación y las comprobaciones y usar la respuesta con sus fuentes y puntos abiertos."
       },
-      "source_sha256": "3bca5e952cffb51854b2cc836049ff04bd93162a6ae13fb632529a8736ac93f2"
+      "source_sha256": "e5c3d91b61db4b5184da352833197596c0f2d29af5b625cb809c3cd5abad9819"
     }
   }
 }

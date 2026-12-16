@@ -84,7 +84,7 @@
     },
     {
       "path": "modules/journal-sampling/skills/mparanza-journal-sampling/SKILL.md",
-      "sha256": "6d89fe5035ac7e4ecb86f71f3a9fc422fc302d8b979b478b492ff8722c3fd8d0"
+      "sha256": "55068a4d5121549699bc3148aa3d3f71c74c3a2da049d72c6bab7f17a9ff886b"
     },
     {
       "path": "modules/journal-sampling/skills/mparanza-journal-sampling/references/geneva.md",
@@ -160,7 +160,7 @@
     },
     {
       "path": "skills/mparanza-journal-sampling/SKILL.md",
-      "sha256": "a794b6202bc1e2c74cecca14506db9d3278e190475d3cb2b9588d07a09865566"
+      "sha256": "6a969f389b519d0001084ab7ced7936c893ce60395ec2b87aa7b8e84ec573fed"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -573,5 +573,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "61829002a60fce9e175c604850c8c680701ccc98705974e3cdb03e7dc48aac6e"
+  "canonical_course_sha256": "6ead64774e284208489d5d43c486d35e1ee7a8add1b2e01d43a653789c65ca51"
 }

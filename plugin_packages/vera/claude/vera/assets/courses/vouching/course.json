@@ -101,7 +101,7 @@
     },
     {
       "path": "modules/check-entries/skills/mparanza-vouching/SKILL.md",
-      "sha256": "c3544e5ab2a5bbc5fbee6ee61faf9bab8a7dd0e1e05edcec40e3d40facf69d10"
+      "sha256": "8031cf6a1c9cc7ed8405ee07447808a2b4481d55f681eca08583927d9fa5b2e8"
     },
     {
       "path": "modules/check-entries/skills/mparanza-vouching/references/geneva.md",
@@ -181,7 +181,7 @@
     },
     {
       "path": "skills/mparanza-vouching/SKILL.md",
-      "sha256": "bc706f15405adc155550800bbb7ce13a6754e6819ef3c9055356ff30f65ea879"
+      "sha256": "a1d6bf3afa435f12e6a52271c10fa5d272ce684cfb502c572140206c26daa58f"
     },
     {
       "path": "vendor/modules/__init__.py",
@@ -662,5 +662,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "39ae09092ba517a439cab71f5700e4e8d9729453eda2e9453259c301bda7fe83"
+  "canonical_course_sha256": "fb57d44d195768b751457f67ba4e84257a5bbe81e53d87b7833bee2a894e6ec5"
 }

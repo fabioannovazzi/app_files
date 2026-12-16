@@ -169,48 +169,10 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Workflow usage and optional feedback",
+                "title": "Past usage records",
                 "paragraphs": [
-                    (
-                        "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
-                        "to Mparanza LLC requires an explicit opt-in for this product on this installation. "
-                        "No answer or a refusal keeps delivery off. You can ask Vera to change the "
-                        "choice. Enabling it can send previously queued events. Events include the "
-                        "workflow, outcome, timestamps, app and version, and technical identifiers "
-                        "linking activity to an installation and device. This choice concerns usage "
-                        "statistics; fault recovery and signed receipts have separate delivery paths."
-                    ),
-                    (
-                        "Users can rate the result from 1 to 5 stars and add an optional "
-                        "comment to help improve the product. Without a response, the result "
-                        "remains unrated. Periodic "
-                        "AI monitoring reviews usage, outcomes and feedback to identify "
-                        "problems and improve the functions."
-                    ),
-                    (
-                        "Usage events contain no client documents, task text, filenames, "
-                        "prompts or professional outputs. They can link to an existing "
-                        "technical receipt through its identifier and report hash without "
-                        "sending the report. Studio Archive and supporting operations are not "
-                        "counted as separate processes; synthetic and agent tests are "
-                        "excluded from ordinary usage statistics."
-                    ),
-                    (
-                        "The service operates in Finland. Events, ratings, optional comments "
-                        "and receipt links are retained until administrative deletion, "
-                        "without automatic expiry. Events awaiting delivery remain in the "
-                        "local queue until receipt is acknowledged."
-                    ),
-                ],
-                "links": [
-                    {
-                        "label": "Vera usage monitoring",
-                        "href": "/static/shared/vera-compliance/index.html#monitoraggio-utilizzo",
-                    },
-                    {
-                        "label": "Technical description and transmitted fields",
-                        "href": "https://github.com/fabioannovazzi/app_files/blob/af52ef999/plugins/vera/privacy/services/workflow-usage.json",
-                    },
+                    "Mparanza LLC no longer accepts workflow statistics, course completions or ratings from Vera, Clara or Lucia. Older installations may still prompt or queue events locally.",
+                    "Previously received records remain until administrative deletion. Technical incident reports, proposed fixes and signed privacy receipts use separate channels.",
                 ],
             },
             {
@@ -326,9 +288,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                     ),
                     ("to deliver requested downloads and transactional messages;"),
                     ("to troubleshoot failures and provide support;"),
-                    (
-                        "to measure Vera, Clara and Lucia process usage, outcomes and satisfaction and improve its functions; and"
-                    ),
+                    ("to diagnose technical incidents and verify fixes; and"),
                     (
                         "to comply with law, enforce terms, and protect rights, "
                         "safety, and security."
@@ -379,7 +339,7 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
                         "administrative deletion."
                     ),
                     (
-                        "Vera, Clara and Lucia usage monitoring: process events, optional ratings and "
+                        "Historical Vera, Clara and Lucia records: process events, optional ratings and "
                         "comments, and receipt links remain until administrative "
                         "deletion, without automatic expiry. The service stores no "
                         "client documents, prompts or professional outputs in usage events."
@@ -805,39 +765,10 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Workflow usage and optional feedback",
+                "title": "Past usage records",
                 "paragraphs": [
-                    (
-                        "Vera, Clara and Lucia save workflow events locally. Sending usage statistics "
-                        "to Mparanza LLC requires an explicit opt-in for this product on this installation. "
-                        "No answer or a refusal keeps delivery off. You can ask Vera to change the "
-                        "choice. Enabling it can send previously queued events. Events include the "
-                        "workflow, outcome, timestamps, app and version, and technical identifiers "
-                        "linking activity to an installation and device. This choice concerns usage "
-                        "statistics; fault recovery and signed receipts have separate delivery paths."
-                    ),
-                    (
-                        "After a result is delivered, you can rate it from 1 to 5 stars and "
-                        "add an optional comment to help improve the product. Without a response, "
-                        "the result remains unrated. Monitoring does not provide a guaranteed support response "
-                        "or change the professional review required for the result."
-                    ),
-                    (
-                        "The service operates in Finland. Its events, optional feedback and "
-                        "links to existing technical receipts remain until administrative "
-                        "deletion, without automatic expiry, as described in the Zero "
-                        "Retention Policy."
-                    ),
-                ],
-                "links": [
-                    {
-                        "label": "Data and retention for this service",
-                        "href": "/zero-retention#workflow-usage",
-                    },
-                    {
-                        "label": "Vera usage monitoring",
-                        "href": "/static/shared/vera-compliance/index.html#monitoraggio-utilizzo",
-                    },
+                    "Mparanza LLC no longer accepts workflow statistics, course completions or ratings from Vera, Clara or Lucia. Older installations may still prompt or queue events locally.",
+                    "Previously received records remain until administrative deletion. Technical incident reports, proposed fixes and signed privacy receipts use separate channels.",
                 ],
             },
             {
@@ -1221,32 +1152,10 @@ LEGAL_PAGES: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "workflow-usage",
-                "title": "Vera, Clara and Lucia monitoring and feedback",
+                "title": "Past usage records",
                 "paragraphs": [
-                    (
-                        "Vera, Clara and Lucia automatically report technical faults and track their "
-                        "recovery. Workflow events are recorded locally. Usage statistics are sent "
-                        "after explicit product-specific opt-in and can link activity to an "
-                        "installation and device. These technical events exclude client documents, "
-                        "prompts and professional outputs."
-                    ),
-                    (
-                        "After a result is delivered, you can rate it from 1 to 5 stars and "
-                        "add an optional comment to help improve the product. Periodic AI monitoring "
-                        "reviews outcomes and feedback to identify problems and improvements. "
-                        "This does not create a support obligation or a guaranteed response "
-                        "time."
-                    ),
-                ],
-                "links": [
-                    {
-                        "label": "Technical fault diagnosis and recovery",
-                        "href": "/static/shared/vera-compliance/index.html#diagnosi-errori",
-                    },
-                    {
-                        "label": "Usage, satisfaction and retained data",
-                        "href": "/zero-retention#workflow-usage",
-                    },
+                    "Mparanza LLC no longer accepts workflow statistics, course completions or ratings from Vera, Clara or Lucia. Older installations may still prompt or queue events locally.",
+                    "Previously received records remain until administrative deletion. Technical incident reports, proposed fixes and signed privacy receipts use separate channels.",
                 ],
             },
             {

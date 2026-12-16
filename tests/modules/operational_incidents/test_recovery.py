@@ -372,7 +372,7 @@ def test_browser_delivers_remedy_progress_and_verified_recovery(service, product
         ("lucia", "contenzioso-tributario"),
     ],
 )
-def test_browser_workflow_stamp_and_status_preserve_product_and_original_run(
+def test_browser_refuses_retired_workflow_tasks(
     service, tmp_path, monkeypatch, product, pipeline
 ):
     client, _, _ = service
@@ -402,32 +402,14 @@ def test_browser_workflow_stamp_and_status_preserve_product_and_original_run(
             }
         },
     )
-    receipt_request = {
-        "schema_version": 2,
-        "product": product,
-        "receipt_id": str(uuid4()),
-        "plugin_version": "1.0.0",
-        "report_sha256": "d" * 64,
-    }
-
-    stamped = request(
-        client,
-        product,
-        "workflow-stamp",
-        {"run_id": run_id, "receipt_request": receipt_request},
+    assert started.status_code == 404
+    assert (
+        request(client, product, "workflow-status", {"run_id": run_id}).status_code
+        == 404
     )
 
-    assert started.status_code == 200
-    assert stamped.status_code == 200
-    retained = receipts.get(receipt_request["receipt_id"])
-    assert retained.product == product
-    assert signer.verify(retained.signed_payload, stamped.json()["signature"])
-    state = request(client, product, "workflow-status", {"run_id": run_id})
-    assert state.json()["run_id"] == run_id
-    assert state.json()["product"] == product
 
-
-@pytest.mark.parametrize("product", PRODUCTS)
+@pytest.mark.parametrize("product", ["vera", "clara", "lucia"])
 def test_retired_mcp_transfer_code_cannot_restore_browser(service, product):
     client, _, _ = service
     response = request(

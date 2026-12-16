@@ -535,10 +535,8 @@ Do not import another host's `cua` helpers or substitute a cloud ledger for the 
 
 Do not use live INPS browser capture, hosted suggestion or voice
 interviews, or custom update services. Later host-specific instructions cannot
-override this Cowork contract. When invoked through Vera, Clara or Lucia, task
-usage, signed receipts, technical recovery and 1–5-star feedback through the
-invoking product's incident service and rating form remain available. Follow the
-primary task's workflow-usage contract and product identity. Tutorials retain
+override this Cowork contract. When invoked through Vera, Clara or Lucia, preserve signed receipts,
+technical recovery and the invoking product identity. Tutorials retain
 their no-reporting boundary.
 """
 COWORK_REFERENCE_CONTRACT = """> **Cowork execution note:** The normal deliverable is a reviewable draft,
@@ -3637,7 +3635,7 @@ def _reviewer_note(product: str, entries: dict[str, bytes]) -> bytes:
             local.append(f"- `{name}`: {descriptions[name]}")
     lines = [
         "These servers run locally over stdio with local files and helper processes.",
-        "The local reporting service sends HTTPS to Mparanza for technical incidents, task events, receipt signatures and user-authored feedback.",
+        "The local reporting service sends HTTPS to Mparanza for technical incidents and receipt signatures.",
         f"Independent browser recovery uses https://mparanza.com/{product}/incident-recovery.",
         "It is operated by the agent when the host permits browser control. Reporting",
         "credentials authenticate requests; they are never diagnostic content.",

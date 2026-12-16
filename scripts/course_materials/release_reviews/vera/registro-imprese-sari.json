@@ -189,7 +189,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "5ba413c9e2781b982933b8c0ec5637180e2def16d6a04c10b608bd11f2ed84be",
+  "course_sha256": "afdfceb4b635f68b998d92005ff797a815a941e04c011a996a91d5094e3ab29c",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "2a97743abec332598904968fe4f0911667895a81a7b0f71fa10b84f5126fc284",
@@ -1099,5 +1099,16 @@
     "course_sha256": "6aa8b35c5a42d8f28709bee18614d1373cbc2eab26fb531c4179c157b087be65",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/skills/registro-imprese-sari/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "afdfceb4b635f68b998d92005ff797a815a941e04c011a996a91d5094e3ab29c",
+    "previous_course_sha256": "5ba413c9e2781b982933b8c0ec5637180e2def16d6a04c10b608bd11f2ed84be",
+    "reviewed_at": "2026-12-16T18:04:06.046248+00:00",
+    "reviewer": "Codex"
   }
 }

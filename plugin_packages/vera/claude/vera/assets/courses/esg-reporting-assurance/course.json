@@ -53,11 +53,11 @@
     },
     {
       "path": "modules/esg-reporting-assurance/skills/mparanza-esg-reporting-assurance/SKILL.md",
-      "sha256": "d7ba5283b49ef5db9e6fa55f9e674557617ae4c238748f4f1de0c2ef9b48f68f"
+      "sha256": "309e700465e7dee88308449b72130ce8840dfa07754c96400d2c8e7885e104fb"
     },
     {
       "path": "skills/mparanza-esg-reporting-assurance/SKILL.md",
-      "sha256": "800f84d41aeb74bfb942d0a4c365cb717c1be470bdcb27de52d46e2c302e3efb"
+      "sha256": "e1eaa3418cfbdef639c00dc14de3c681cc3c6664656c0cd462191e85e901203a"
     },
     {
       "path": "skills/mparanza-vera/references/connected-studio-knowledge.md",
@@ -494,5 +494,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "36a3b06b16cbf2b992fc59dc20c56c0e89ba886b8cf6dbdf570a7f873387ede4"
+  "canonical_course_sha256": "7ed77c30f76c6737559e235d9e147f0b3def80764d3b01bb872bc5abddb6fb8d"
 }

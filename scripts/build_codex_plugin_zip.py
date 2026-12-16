@@ -98,10 +98,7 @@ TRANSMITTED_FEEDBACK_PLUGINS = frozenset({"vera"})
 SHARED_REPORTING_PLUGINS = frozenset({"clara", "lucia"})
 SHARED_REPORTING_SNIPPETS = (
     "<!-- MPARANZA_REPORTING_BEGIN -->",
-    "Start one primary task before preparation",
     "actual signed receipt",
-    "1–5 stars after delivery",
-    "Only user-authored feedback is submitted",
     "Never ask the user to relay logs or repeat consent",
     "original task and inputs, bound to the original report and current remedy",
     "Tutorials remain local-only",
@@ -765,13 +762,16 @@ def validate_plugin_source(plugin_dir: Path) -> list[str]:
                     *(
                         f"skills/{plugin_name}/references/{reference}.md"
                         for reference in (
-                            "workflow-usage",
                             "model-data-report-contract",
                             "incident-recovery",
                         )
                     ),
                 )
-                if any(snippet not in skill_text for snippet in required):
+                if (
+                    "1–5 stars after delivery" in skill_text
+                    or "Start one primary task before preparation" in skill_text
+                    or any(snippet not in skill_text for snippet in required)
+                ):
                     errors.append(
                         f"{plugin_name}: {skill_path.relative_to(plugin_dir)} must include task reporting and recovery contract"
                     )

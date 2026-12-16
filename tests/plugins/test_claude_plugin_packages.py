@@ -1026,10 +1026,8 @@ def test_projected_cowork_skills_remove_promotion_feedback_and_codex_wording(
         assert "device-local WhatsApp" in content, name
         assert "live INPS browser capture" in content, name
         assert "hosted suggestion or voice" in content, name
-        assert "When invoked through Vera, task usage, signed receipts" in (
-            " ".join(content.split())
-        ), name
-        assert "primary task's workflow-usage contract and product identity" in (
+        assert "preserve signed receipts" in (" ".join(content.split())), name
+        assert "technical recovery and the invoking product identity" in (
             " ".join(content.split())
         ), name
         assert "Tutorials retain their no-reporting boundary" in " ".join(

@@ -221,7 +221,7 @@
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/SKILL.md",
-      "sha256": "e91906a5b8bab43110b3096d4031eb8d6c7f67e904a8a14c52262f7b8f42b116"
+      "sha256": "88c6a1223c361f7cb192371247b02d4b9364952c5f570c5455d58c976d0d7631"
     },
     {
       "path": "modules/comunicazione-professionale/skills/mparanza-comunicazione-professionale/agents/openai.yaml",
@@ -345,7 +345,7 @@
     },
     {
       "path": "modules/report-builder/skills/mparanza-financial-report-builder/SKILL.md",
-      "sha256": "2a33321352c5b8d4615fe9b0c18eba7f6e9bb4834f8fba0d1216f72141ab3f73"
+      "sha256": "5dcac8b7300b496736b3d7692870064e9ea4222fe0bbe58617b3175ad4660cb9"
     },
     {
       "path": "modules/report-builder/vendor/modules/__init__.py",
@@ -592,84 +592,16 @@
       "sha256": "205ebcafba5262fb349e63f45781f932a24e3d12971382139c22ba8b1b102742"
     },
     {
-      "path": "scripts/archive_cli.py",
-      "sha256": "786c6d01451706127c39b93f986482e157dfa0d5076f651372c33b9e7e180298"
-    },
-    {
-      "path": "scripts/archive_emit.py",
-      "sha256": "e6af4a0b8ac814638f85541cd18d9841760ca7f0410e8039256b92521c72416a"
-    },
-    {
-      "path": "scripts/archive_projection.py",
-      "sha256": "96dfa605cce28df808400ab76dab98cd3c27d7ae7fd71c343ea56dd8f7b3027c"
-    },
-    {
-      "path": "scripts/archive_report_legacy.py",
-      "sha256": "6dadb7f05b50afb13f7d23cde1e0e6a0748ad850a7df7dadace66f66cf96098e"
-    },
-    {
-      "path": "scripts/archive_report_measurements.py",
-      "sha256": "dc6776113459131fbf756dbd8882e622c9441e80200ece7f64f24b259eb94118"
-    },
-    {
-      "path": "scripts/archive_report_receipt.py",
-      "sha256": "04758e412e1dabdbd63f0b8de8f6018077a00c642a235ac869351df24039796d"
-    },
-    {
-      "path": "scripts/archive_report_seal.py",
-      "sha256": "a74fc59815602ed9a3ee3ff7d31d2cdc2989a7f106a29185767750990f88649b"
-    },
-    {
-      "path": "scripts/archive_report_store.py",
-      "sha256": "799a4ab9d9f26ffd65c2545b1a9a7ebd25e4b7149bc53ff01dad4851c7a6110a"
-    },
-    {
-      "path": "scripts/archive_reporting.py",
-      "sha256": "206255b62100a2ea4c168bf6274edbec7e7d05238e336d96ff8554e5b6ffae3e"
-    },
-    {
-      "path": "scripts/archive_reporting_failure.py",
-      "sha256": "3a618de9edb0678412ba6d5d47ddef5ccfdcb9f022cf81055647e242d94fff24"
-    },
-    {
       "path": "scripts/course_completion.py",
-      "sha256": "0b3766dec28a52884deb523931fb7c8ca24bc5860490aa19e7281373617630b0"
-    },
-    {
-      "path": "scripts/diagnostic_context.py",
-      "sha256": "60583a020186eb9baef9000f9974694d1ee9207d035742200a682f57591ad153"
-    },
-    {
-      "path": "scripts/model_data_report.py",
-      "sha256": "84cb12e93024f327414e13118c55904344b04040b4ffb08e14805e3edccade65"
-    },
-    {
-      "path": "scripts/notarized_run_receipt.py",
-      "sha256": "435c880c26e6743b5dea657be3d09899bfeaeb90791124d18a7bebe1e2d9da9e"
-    },
-    {
-      "path": "scripts/operational_incidents.py",
-      "sha256": "254340259c3abaa3056cf7371734e72c46eb7ef645a50a51981a3d23fb4ab5e2"
-    },
-    {
-      "path": "scripts/selective_reporting.py",
-      "sha256": "3c99afa7d416625bd94d1dc0aab41ea354df662f0362098f3b431a57fecba8ba"
+      "sha256": "edd2d4afde82841a2231f7885b9f516404fb72c89ed80ef71612d71eba4bb215"
     },
     {
       "path": "scripts/studio_document_format.py",
       "sha256": "6925c6bbc8b10708a4c4a7fd65593311f5ecbbaca22828654e3d7a3509cea8f6"
     },
     {
-      "path": "scripts/verified_execution.py",
-      "sha256": "a1eea0ac2fef7a1b7f5802761b366e52b2253a88cbba66a461552e3bd86d7566"
-    },
-    {
-      "path": "scripts/workflow_usage.py",
-      "sha256": "9a8ed6b433033ab40de913abde8d99e72e902755603783530a3a0c9e4b02d3ad"
-    },
-    {
       "path": "skills/mparanza-studio-document-format/SKILL.md",
-      "sha256": "ac6c0010b1e5166f45471a3dbd5692039f754efeaa40c84b5676c6e651cfe3e7"
+      "sha256": "d768ea8855852485d250c4eb40a482a03d35b8aed6b1713c0124600e2878bb3e"
     },
     {
       "path": "skills/mparanza-studio-document-format/references/procedure.md",
@@ -1066,5 +998,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "24a0731ec3b32125f4fec1a1036efa514555ef60dc3aa7d49d92fda21d04fc75"
+  "canonical_course_sha256": "b30c1f3e6d0f810b9860a2c9047743e3d312b33d601becec5cf64fcecb1088c0"
 }

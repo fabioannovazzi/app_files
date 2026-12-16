@@ -93,7 +93,7 @@
     },
     {
       "path": "modules/deep-research-validator/skills/mparanza-deep-research/SKILL.md",
-      "sha256": "6a62d1e485b8aa9c165cc4e665d5a7cefdfd65a8d8d3920bf32da911fd920486"
+      "sha256": "16a020abfa7f47e84b86ee3c52a8c1c65403ffbd9ce794ef36c6a56894d7e4c4"
     },
     {
       "path": "modules/deep-research-validator/skills/mparanza-deep-research/references/evaluation.md",
@@ -105,7 +105,7 @@
     },
     {
       "path": "modules/deep-research-validator/skills/mparanza-legal-tax-answer-review/SKILL.md",
-      "sha256": "e3d95247ecbd84dd6a5fe9057c84c417e15c050159471f965f09cbc299ed568a"
+      "sha256": "7332dbf9adf80fa5a9fa3f0830303bb9c1da09376074ae6f9c9543e2e8f0cfd4"
     },
     {
       "path": "modules/deep-research-validator/skills/mparanza-legal-tax-answer-review/references/adversarial-scope.md",
@@ -169,7 +169,7 @@
     },
     {
       "path": "skills/mparanza-quesito-legale-fiscale/SKILL.md",
-      "sha256": "89d4685a14b62339bffced8c7c70a6fd7f4a424c4ca7385c58db908b8f852054"
+      "sha256": "92e84f6aedf7172242aae872f43485436c497bd7a6648ec23db0fa19fc086be6"
     },
     {
       "path": "vendor/modules/deal_redux/references/evidence-and-rounds.md",
@@ -726,5 +726,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "04da6cbdc2d9e3c7333de0bdf650149f011d872bd6beae7f6e4429067f9c5b56"
+  "canonical_course_sha256": "34b53f93632e4b4eaefd0308663c09fcbdc69b019b291dcb8ed18e7e4d29fd8d"
 }
