@@ -175,7 +175,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "b6b3c4bf0868f1abd9eced704c3dd4507acca043fcb2e1b24ea4564e0d200e15",
+  "course_sha256": "dfa8bc4040245ac561b6fa8e5a4e12cf081f1d11ef40eb77e8425b94e515c82a",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "48e7c7227e442d48df8bc8725f57b9883b1ac6514ae57b014c7bd240f895908f",
@@ -567,5 +567,16 @@
     "source_scope": "Shared Archive root and lowercase product folders, product-owned views and source access, shared Vera Archive UI and adapters, and the previously authorized Vera search and Clara UI/media releases. These source changes are reviewed in PR 1008; their regression and package evidence is separate from historical editorial judgments.",
     "execution_evidence": "GitHub Actions run 43949658512, job 133594447114 at 664990876e4d1e6bb7416d38f6507e395ddd0a6c: 1752 tests passed, 3 skipped, 85.05% coverage. Retained teaching-native.xml binds the actual localized demo/practice cases to the current compiled course digests.",
     "limits": "Preserves prior named editorial and output-artifact judgments. This source-binding comparison does not assert new human learner, visual, installed-host or professional acceptance. The unchanged release verifier must pass against the retained actual JUnit evidence and fresh CI."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/clara/skills/business-planning/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "dfa8bc4040245ac561b6fa8e5a4e12cf081f1d11ef40eb77e8425b94e515c82a",
+    "previous_course_sha256": "b6b3c4bf0868f1abd9eced704c3dd4507acca043fcb2e1b24ea4564e0d200e15",
+    "reviewed_at": "2026-12-16T18:04:06.764478+00:00",
+    "reviewer": "Codex"
   }
 }

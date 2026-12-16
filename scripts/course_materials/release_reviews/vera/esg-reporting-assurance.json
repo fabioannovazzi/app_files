@@ -66,7 +66,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "233f8a0875da534d2f80e1ed4ebf6c909ed8a9d67b43c161fe1e0dcff3443984",
+  "course_sha256": "8c4e3f28e37e970dbc13ed2f12ef74720eb64a9abb9974df0071df38c1043aa9",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "f9d91d202b5268e73cd6f36a6d29fd33ef47344dd436a6c35ea310ad5cf5b7e8",
@@ -788,5 +788,16 @@
     "course_sha256": "9726e85393c8c174d696c12f0a39479539eb90dcfa1761f85630661853e87dd8",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/skills/esg-reporting-assurance/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "8c4e3f28e37e970dbc13ed2f12ef74720eb64a9abb9974df0071df38c1043aa9",
+    "previous_course_sha256": "233f8a0875da534d2f80e1ed4ebf6c909ed8a9d67b43c161fe1e0dcff3443984",
+    "reviewed_at": "2026-12-16T18:04:05.848902+00:00",
+    "reviewer": "Codex"
   }
 }

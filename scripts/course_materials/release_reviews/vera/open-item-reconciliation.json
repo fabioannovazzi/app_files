@@ -260,7 +260,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e",
+  "course_sha256": "17bd4f1080f9e26317941a6d278bf4592cce766d210569a65a0427dfb27f6e4a",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "a7c5c3fce891ca11c69b50d929a02c09252c608d41f1b2f6170d815918d6796a",
@@ -1287,5 +1287,19 @@
     "course_sha256": "aeb77fe0de1c828612685f0bfcd7516734de9ffa559096fe00cb4f7581b5ef48",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "99087aacacf8a2992d2e2874d53a159502e4e721",
+    "changed_source_paths": [
+      "plugins/studio-archive/scripts/archive_core.py",
+      "plugins/studio-archive/scripts/deliverables.py",
+      "plugins/studio-archive/scripts/studio_archive.py",
+      "plugins/vera/skills/open-item-reconciliation/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "17bd4f1080f9e26317941a6d278bf4592cce766d210569a65a0427dfb27f6e4a",
+    "previous_course_sha256": "021beebd4f35a889af99805b07f13d992bfba8095bbe454850f6d8e57d3ec91e",
+    "reviewed_at": "2026-12-16T18:04:06.119267+00:00",
+    "reviewer": "Codex"
   }
 }

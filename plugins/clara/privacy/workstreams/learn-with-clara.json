@@ -77,7 +77,7 @@
     "basis": "external_boundary_review_of_workflow_source",
     "reviewed_at": "2026-12-01",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "f9044f67710af6140faf3afd1f018197ec8ed8f57a7cda61d6532c808523ccf6"
+    "source_fingerprint": "f3f8af82b2be0029f3e7eb14494ca0ca02bff099972973a26fc9f67a914b2155"
   },
   "role": "internal_engine",
   "runtime_profiles": [

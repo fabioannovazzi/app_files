@@ -142,7 +142,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "f751c20f40c982824267bc9a31a646fdc534e5b02cb0a8ee1cf7a7dea6981a10",
+  "course_sha256": "3f8ad7007da4fc707b5f4543d522a740b363f8d7d240783c8500aa2ec0e63f0f",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "78e2b0e6732268a5144bb26b5489e46b01fff4392c66cbf6db8d43741322deef",
@@ -745,5 +745,16 @@
     "course_sha256": "5cdcec4e2d08d662d23453b366a9f16fd35978a52e447c89a4ff0a3946e0dc51",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/skills/centrale-rischi-review/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "3f8ad7007da4fc707b5f4543d522a740b363f8d7d240783c8500aa2ec0e63f0f",
+    "previous_course_sha256": "f751c20f40c982824267bc9a31a646fdc534e5b02cb0a8ee1cf7a7dea6981a10",
+    "reviewed_at": "2026-12-16T18:04:06.251682+00:00",
+    "reviewer": "Codex"
   }
 }

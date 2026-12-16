@@ -341,7 +341,7 @@
     "reviewer": "Codex /root - bounded report output source review",
     "source_review": "Inspected report-builder Markdown omission repair, compact-table pagination and continuous audit appendix; numeric review, source capture and integrity validation unchanged. The component version advances to0.1.47. Shared studio-format preview code calls the same renderer. Full compiled course comparison shows only source inventory changes; original editorial judgments and outputs remain historical. Fresh current-digest localized execution remains required."
   },
-  "course_sha256": "1984092ce2f6e426c6bab08661c564f63e50f7819a1c17102a2b0e6cc8529910",
+  "course_sha256": "2c87eadcea8251f85d84765c61ab9cceabb5f7905c7155b048973d827aee73f4",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "e81595cc138fcea68e0681c56ccbfec5f965b2ecb1cfd9e5a7ce7fcce18d72cf",
@@ -1232,5 +1232,37 @@
     "course_sha256": "7b16ac51ef7054bc059a789e78ee44ec545f77e1af7cf23c40728b3b64bb7f6a",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "99087aacacf8a2992d2e2874d53a159502e4e721",
+    "changed_source_paths": [
+      "plugins/studio-archive/scripts/archive_core.py",
+      "plugins/studio-archive/scripts/deliverables.py",
+      "plugins/studio-archive/scripts/studio_archive.py",
+      "plugins/vera/scripts/archive_cli.py",
+      "plugins/vera/scripts/archive_emit.py",
+      "plugins/vera/scripts/archive_projection.py",
+      "plugins/vera/scripts/archive_report_legacy.py",
+      "plugins/vera/scripts/archive_report_measurements.py",
+      "plugins/vera/scripts/archive_report_receipt.py",
+      "plugins/vera/scripts/archive_report_seal.py",
+      "plugins/vera/scripts/archive_report_store.py",
+      "plugins/vera/scripts/archive_reporting.py",
+      "plugins/vera/scripts/archive_reporting_failure.py",
+      "plugins/vera/scripts/course_completion.py",
+      "plugins/vera/scripts/diagnostic_context.py",
+      "plugins/vera/scripts/model_data_report.py",
+      "plugins/vera/scripts/notarized_run_receipt.py",
+      "plugins/vera/scripts/operational_incidents.py",
+      "plugins/vera/scripts/selective_reporting.py",
+      "plugins/vera/scripts/verified_execution.py",
+      "plugins/vera/scripts/workflow_usage.py",
+      "plugins/vera/skills/studio-document-format/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "2c87eadcea8251f85d84765c61ab9cceabb5f7905c7155b048973d827aee73f4",
+    "previous_course_sha256": "1984092ce2f6e426c6bab08661c564f63e50f7819a1c17102a2b0e6cc8529910",
+    "reviewed_at": "2026-12-16T18:04:06.391839+00:00",
+    "reviewer": "Codex"
   }
 }

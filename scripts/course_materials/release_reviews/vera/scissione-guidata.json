@@ -80,7 +80,7 @@
     "reviewer": "Codex /root - bounded source compatibility review",
     "source_review": "docs/course-repairs/2026-11-06-clara-lucia.md"
   },
-  "course_sha256": "06d3bc9277a9ac6a2586c267a66aac24f4c1658152b78f2358c1cf407d469b81",
+  "course_sha256": "9505ec8f1d1d81819d214c899cf41b4750e21faefc984ad354c70263c1e0b517",
   "course_startup_source_binding_review_20261103": {
     "comparison": "Every complete compiled field except the source inventory is identical to the exact ancestor matching the historical accepted course digest. This includes all localized lessons, inputs, requests, checkpoints, practice and expected outputs.",
     "current_course_sha256": "743b8be9f6b06378514c2a7bf6e40700584a1a0c6d5b1d9a92e18ac1b6df15b6",
@@ -749,5 +749,16 @@
     "course_sha256": "fdd4e1a3c44bea946cd0ea02fb0bbc7a6b98db1e1114dd2bd7633c7580aedcce",
     "authored_content_unchanged": true,
     "judgment": "Complete course comparison against the exact previously reviewed ancestor changes only the source inventory. Current native demo/practice identities passed for this course hash. Preserve original editorial and historical artifact judgments; this is a bounded agent source-compatibility review, not new learner, visual or professional acceptance."
+  },
+  "usage_retirement_source_binding_review_20261216": {
+    "baseline_commit": "b394a23414f64b022585afc316706dc7d24aa4e2",
+    "changed_source_paths": [
+      "plugins/vera/skills/scissione-guidata/SKILL.md"
+    ],
+    "comparison": "Every field except sources matches the reviewed snapshot. Localized lessons, exercises, timing and execution contracts are unchanged. Native execution evidence comes from GitHub Actions run 49854201870. Historical editorial judgments are preserved.",
+    "current_course_sha256": "9505ec8f1d1d81819d214c899cf41b4750e21faefc984ad354c70263c1e0b517",
+    "previous_course_sha256": "06d3bc9277a9ac6a2586c267a66aac24f4c1658152b78f2358c1cf407d469b81",
+    "reviewed_at": "2026-12-16T18:04:06.413300+00:00",
+    "reviewer": "Codex"
   }
 }
