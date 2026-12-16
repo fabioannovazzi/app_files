@@ -498,6 +498,8 @@ def client(tmp_path, monkeypatch, product="vera"):
     (tmp_path / ".codex-plugin/plugin.json").write_bytes(
         (root / ".codex-plugin/plugin.json").read_bytes()
     )
+    # Managed helpers import the reporter by name. Keep them on the isolated transport.
+    monkeypatch.setitem(sys.modules, "operational_incidents", module)
     monkeypatch.setattr(module, "ROOT", root)
     monkeypatch.setitem(module._SETTINGS, "state_dir", str(tmp_path / "private"))
     store = IncidentStore(tmp_path / "server.sqlite3")
