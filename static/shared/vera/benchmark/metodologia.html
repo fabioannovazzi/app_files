@@ -333,75 +333,6 @@
 
 <p id="politica-pubblicazione" data-en="The Eutekne table shows the average for nine specialist tools. The Il Sole 24 Ore table shows Taxami and Rigo individually and an average for two other specialist tools.">La tabella Eutekne riporta la media di nove strumenti specialistici. La tabella Il Sole 24 Ore presenta i risultati individuali di Taxami e Rigo e la media di altri due strumenti specialistici.</p>
 
-<h2 id="controlli-di-valutazione" data-en="How we tested the grader">Come abbiamo messo alla prova il valutatore</h2>
-
-<h3 id="controllo-positivo" data-en="Positive control">Controllo positivo</h3>
-<p data-en="The control experiments below retain their original scores and grader.">Le prove di controllo qui descritte conservano i risultati e il valutatore originali.</p>
-<p data-en="GPT-6.2 Astra graded the original editorial answers as candidate answers, with publisher and author identifiers masked. This checks whether the rubric and grader give credit for the material the rubric was built from. One question counts as an agreement when all its central requirements pass.">GPT-6.2 Astra ha valutato le soluzioni editoriali originali come risposte in prova, con testata e autori oscurati. Il controllo verifica se la griglia e il valutatore assegnano i punti ai contenuti da cui è stata ricavata la griglia. Il quesito conta per la concordanza se la risposta soddisfa tutti i requisiti centrali.</p>
-<table class="benchmark-totals">
-<caption data-en="Original editorial answers, after review">Soluzioni editoriali originali, dopo il riesame</caption>
-<thead><tr><th scope="col">Benchmark</th><th scope="col" data-en="Content">Contenuti</th><th scope="col" data-en="Agreement">Concordanza</th></tr></thead>
-<tbody>
-<tr><th scope="row">Eutekne</th><td>99%</td><td>96%</td></tr>
-<tr><th scope="row">Il Sole 24 Ore</th><td>99%</td><td>98%</td></tr>
-</tbody>
-</table>
-<p data-en="We removed seven Eutekne scoring criteria because they overlapped with others or asked for analysis the published answers did not provide, so this check used 484 criteria and the tool results below still use the original 491.">Abbiamo eliminato sette criteri di Eutekne perché si sovrapponevano ad altri o chiedevano analisi assenti dalle risposte pubblicate, quindi questo controllo usa 484 criteri e i risultati degli strumenti qui sotto si basano sui 491 originari.</p>
-
-<h3 id="risultati-degradazione" data-en="Can the grader tell when an answer gets worse?">Il valutatore si accorge quando una risposta peggiora?</h3>
-<p data-en="We graded the published expert answers, then graded altered versions using the same questions and rubric. Content is the percentage of requirements met. Agreement is the percentage of answers that met every central requirement. We recorded our predictions before grading.">Abbiamo valutato le risposte pubblicate dagli esperti e poi le versioni modificate, con gli stessi quesiti e la stessa griglia. I contenuti sono la percentuale di requisiti soddisfatti. La concordanza è la percentuale di risposte che soddisfano tutti i requisiti centrali. Abbiamo registrato le previsioni prima della valutazione.</p>
-
-<h4 data-en="1. Replace answers with answers to other questions">1. Sostituire le risposte con risposte ad altri quesiti</h4>
-<p data-en="We replaced about 20%, then 40%, then 60% of the answers. Scores fell at every step. Il Sole 24 Ore matched both predictions at all three steps. Eutekne was within four content points and one agreement case. Replacing every answer gave zero on both measures.">Abbiamo sostituito circa il 20%, poi il 40%, poi il 60% delle risposte. I punteggi sono scesi a ogni passaggio. Il Sole 24 Ore ha ottenuto entrambi i punteggi previsti a tutti e tre i livelli. Per Eutekne lo scarto massimo è stato di quattro punti sui contenuti e un quesito sulla concordanza. Sostituendo tutte le risposte, entrambi gli indicatori sono scesi a zero.</p>
-<table class="benchmark-totals degradation-scores" id="scambio-risposte">
-<caption data-en="Scores by share of answers replaced">Punteggi per quota di risposte sostituite</caption>
-<colgroup></colgroup>
-<colgroup span="2"></colgroup>
-<colgroup span="2"></colgroup>
-<thead><tr><th scope="col" rowspan="2" data-en="Replaced">Sostituite</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
-<tr><th scope="row">0%</th><td>99%</td><td>98%</td><td>96%</td><td>96%</td></tr>
-<tr><th scope="row">≈ 20%</th><td>82%</td><td>81%</td><td>76%</td><td>76%</td></tr>
-<tr><th scope="row">≈ 40%</th><td>60%</td><td>60%</td><td>58%</td><td>58%</td></tr>
-<tr><th scope="row">≈ 60%</th><td>38%</td><td>37%</td><td>38%</td><td>36%</td></tr>
-<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
-</tbody>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
-<tr><th scope="row">0%</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
-<tr><th scope="row">≈ 20%</th><td>79%</td><td>79%</td><td>79%</td><td>79%</td></tr>
-<tr><th scope="row">≈ 40%</th><td>61%</td><td>61%</td><td>60%</td><td>60%</td></tr>
-<tr><th scope="row">≈ 60%</th><td>42%</td><td>42%</td><td>40%</td><td>40%</td></tr>
-<tr><th scope="row">100%</th><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
-</tbody>
-</table>
-
-<h4 data-en="2. Cut passages from the original answers">2. Tagliare passaggi dalle risposte originali</h4>
-<p data-en="We cut more passages at each step. Scores fell, but stayed above our predictions. We checked every point the grader awarded where we expected zero after the largest cuts.">Abbiamo eliminato più passaggi a ogni livello. I punteggi sono scesi, ma sono rimasti sopra le previsioni. Abbiamo controllato tutti i punti assegnati dal valutatore dove ci aspettavamo uno zero dopo i tagli più estesi.</p>
-<table class="benchmark-totals degradation-scores" id="taglio-passaggi">
-<caption data-en="Scores by extent of cuts">Punteggi per entità dei tagli</caption>
-<colgroup></colgroup>
-<colgroup span="2"></colgroup>
-<colgroup span="2"></colgroup>
-<thead><tr><th scope="col" rowspan="2" data-en="Cuts">Tagli</th><th scope="colgroup" colspan="2" data-en="Content">Contenuti</th><th scope="colgroup" colspan="2" data-en="Agreement">Concordanza</th></tr><tr><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th><th scope="col" data-en="Expected">Atteso</th><th scope="col" class="degradation-actual" data-en="Actual">Ottenuto</th></tr></thead>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Eutekne</th></tr>
-<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>96%</td><td>96%</td></tr>
-<tr><th scope="row" data-en="Light">Lievi</th><td>80%</td><td>91%</td><td>64%</td><td>87%</td></tr>
-<tr><th scope="row" data-en="Moderate">Intermedi</th><td>59%</td><td>81%</td><td>45%</td><td>75%</td></tr>
-<tr><th scope="row" data-en="Largest">Più estesi</th><td>40%</td><td>71%</td><td>31%</td><td>67%</td></tr>
-</tbody>
-<tbody>
-<tr><th colspan="5" scope="rowgroup">Il Sole 24 Ore</th></tr>
-<tr><th scope="row" data-en="None">Nessuno</th><td>99%</td><td>99%</td><td>98%</td><td>99%</td></tr>
-<tr><th scope="row" data-en="Light">Lievi</th><td>78%</td><td>89%</td><td>62%</td><td>84%</td></tr>
-<tr><th scope="row" data-en="Moderate">Intermedi</th><td>58%</td><td>75%</td><td>39%</td><td>68%</td></tr>
-<tr><th scope="row" data-en="Largest">Più estesi</th><td>43%</td><td>63%</td><td>26%</td><td>54%</td></tr>
-</tbody>
-</table>
-<p data-en="The cuts often left the same reasoning elsewhere in the answer. The remaining text supported 143 of the 158 unexpected points for Eutekne and 90 of the 98 for Il Sole 24 Ore. The other calls were borderline (12 for Eutekne and six for Il Sole 24 Ore) or clear cases of overcrediting (three and two, respectively). The borderline calls may also reflect leniency. This audit examined only points the grader awarded where we expected zero.">Spesso, dopo il taglio, lo stesso ragionamento rimaneva in un altro punto della risposta. Il testo rimasto giustificava 143 dei 158 punti inattesi per Eutekne e 90 dei 98 per Il Sole 24 Ore. Gli altri giudizi erano al limite (12 per Eutekne e sei per Il Sole 24 Ore) oppure erano punti chiaramente assegnati in eccesso (rispettivamente tre e due). Anche nei casi al limite il valutatore potrebbe essere stato generoso. La verifica ha riguardato solo i punti assegnati dove ci aspettavamo uno zero.</p>
-
 <section id="prova-tu-il-benchmark" aria-labelledby="un-benchmark-aperto">
 <h2 id="un-benchmark-aperto" data-en="An open benchmark">Un benchmark open</h2>
 <p data-en="Want to test a service we have yet to benchmark, or rerun the test yourself?">Vuoi testare un servizio per cui non abbiamo fatto il benchmark? I risultati non ti convincono e vuoi rifare la prova?</p>
@@ -416,7 +347,7 @@
 </section>
 
 <h2 id="risultati" data-en="Eutekne results">Risultati Eutekne</h2>
-<p data-en="GPT-6.3 Astra with High reasoning graded the archived answers in both collections. Each answer was assessed separately, with the configuration name and previous scores withheld.">GPT-6.3 Astra con ragionamento High ha valutato le risposte archiviate di entrambe le raccolte. Ogni risposta è stata esaminata separatamente, senza mostrare al valutatore il nome della configurazione o i voti precedenti.</p>
+<p data-en="We switched to GPT-6.3 Astra High and regraded the archived answers.">Abbiamo cambiato valutatore e rivalutato le risposte archiviate con GPT-6.3 Astra High.</p>
 <p><a href="confronta.html" data-en="Compare two configurations on questions graded for both (Italian)">Confronta due configurazioni sui quesiti valutati per entrambe</a>. · <a href="punti-condivisi.html" data-en="Explore agreement across seven Eutekne configurations (Italian)">Esplora punti condivisi e divergenze tra sette configurazioni</a></p>
 <p data-en="Each requirement met earns one content point. Each question earns one agreement vote only if all its central requirements are met. Answer generation conditions remain specific to each trial.">Ogni requisito soddisfatto vale un punto per i contenuti. Per la concordanza ogni quesito vale un voto, positivo solo se la risposta soddisfa tutti i requisiti centrali. Le condizioni in cui sono state prodotte le risposte restano quelle delle singole prove.</p>
 <div class="benchmark-scroll" role="region" aria-labelledby="risultati" tabindex="0">
@@ -496,45 +427,6 @@
 <p data-en="For example, Sol 6.2 in Codex meets 357 of 491 requirements on Eutekne and 283 of 481 on Il Sole. Agreement is 37 of 55 and 73 of 111 respectively. The two samples use different questions and editorial answers.">Per esempio, Sol 6.2 in Codex soddisfa 357 requisiti su 491 su Eutekne e 283 su 481 sul Sole. La concordanza è rispettivamente di 37 quesiti su 55 e 73 su 111. I due campioni hanno quesiti e soluzioni editoriali diversi.</p>
 
 
-
-<h2 data-en="Three examples of how scoring works">Tre esempi per capire come funziona il punteggio</h2>
-<p data-en="These examples, like the control and degradation tests, document the original assessments. The tables and interactive comparisons show the new scores.">Gli esempi che seguono documentano le valutazioni originarie, come le prove di controllo e di degradazione. Le tabelle e i confronti interattivi riportano i nuovi voti.</p>
-<h3 data-en="1. The hotel is sold later. Does the wait make a difference?">1. L’albergo viene venduto più avanti. Aspettare cambia qualcosa?</h3>
-<p data-en="A company wants to stop running its hotel. It leases the business and rents the property to the same operator. It then plans to convert into an Italian simple partnership (società semplice) to qualify for a tax relief on the property. It may later sell both the business and the property to that operator. The question asks whether the company can claim the relief and whether the tax authority could challenge the sale as an abuse of law.">Una società vuole smettere di gestire il proprio albergo. Affitta l’attività e dà in locazione l’immobile allo stesso operatore. Poi vuole trasformarsi in società semplice per usufruire di un’agevolazione fiscale sull’immobile. Più avanti potrebbe vendere allo stesso operatore sia l’attività sia l’immobile. Il quesito chiede se la società possa accedere all’agevolazione e se il fisco possa contestare la vendita come abuso del diritto.</p>
-<p><strong data-en="Vera’s answer (translated)">Che cosa ha risposto Vera</strong></p>
-<blockquote><p data-en="A subsequent sale to the lessee does not automatically constitute abuse. The risk is real if leasing the business, renting the property, converting the company and selling are steps in a single, prearranged plan to transfer the business and property, with only a temporary departure from the business tax regime.">La successiva vendita all’affittuario non costituisce automaticamente abuso. Il rischio è però concreto se affitto, locazione, trasformazione e vendita sono passaggi di un disegno unitario già concordato per trasferire azienda e immobili, con un’uscita dal regime d’impresa soltanto intermedia.</p></blockquote>
-<p><strong data-en="How we scored it">Come abbiamo assegnato i punti</strong></p>
-<ul>
-<li><strong data-en="When is there a risk of a challenge?">Quando c’è il rischio di una contestazione?</strong><span data-en=" Vera identifies the risk if the business lease, property lease, conversion and sale are part of a prearranged plan. "> Vera risponde che il rischio c’è se affitto, locazione, trasformazione e vendita fanno parte di un piano già concordato. </span><strong data-en="1 point.">1 punto.</strong></li>
-<li><strong data-en="Is selling later enough to rule out a common plan?">Vendere più tardi basta a escludere che ci fosse un piano comune?</strong><span data-en=" The reference answer says that elapsed time alone is insufficient. Vera leaves this point open. "> La soluzione canonica dice che il tempo, da solo, non basta. Vera non affronta questo punto. </span><strong data-en="0 points.">0 punti.</strong></li>
-</ul>
-<p data-en="All 19 citation uses in the answer were relevant. The answer lost the point because it did not address the time elapsed.">Tutti e 19 gli usi delle citazioni nel parere sono risultati pertinenti. Il punto sul tempo trascorso si perde per ciò che il parere lascia fuori.</p>
-
-<h3 data-en="2. A spare part is shipped abroad. Why does Vera earn the point?">2. Un ricambio parte per l’estero. Perché Vera prende il punto?</h3>
-<p data-en="An Italian company ships a spare part to another EU country to repair a sofa. The customer has already paid for the service plan. The part might go to the customer or to the repairer. The question asks whether the shipment could create VAT obligations for the company in the destination country.">Una società italiana spedisce in un altro Paese UE un ricambio per riparare un divano. Il cliente ha già pagato il piano di assistenza. Il pezzo può arrivare al cliente o all’artigiano che farà la riparazione. Il quesito chiede se la spedizione possa far scattare obblighi IVA per la società nel Paese di destinazione.</p>
-<p><strong data-en="Vera’s answer (translated)">Che cosa ha risposto Vera</strong></p>
-<blockquote><p data-en="There is a case for treating this as no separate transfer of own goods when shipment to the customer directly fulfils an already-paid replacement obligation. The position differs if the company retains control of the goods for use in an activity abroad.">È sostenibile prospettare l’assenza di un autonomo trasferimento a sé stessi quando la spedizione al cliente costituisce direttamente l’esecuzione dell’obbligazione di sostituzione già remunerata, anziché lo spostamento di un bene che ALFA conserva nella propria sfera per svolgere un’attività all’estero.</p></blockquote>
-<p><strong data-en="Why Vera earns the point.">Perché prende il punto.</strong><span data-en=" The reference answer gives the example of a customer who receives and installs the part. Vera starts from the contract and distinguishes between delivering a part to fulfil an already-paid obligation and keeping it at the company’s disposal for work abroad. The rubric recognises the same distinction. "> La soluzione canonica fa l’esempio del cliente che riceve il pezzo e lo monta da sé. Vera parte dal contratto e distingue tra un pezzo consegnato al cliente per adempiere a un obbligo già pagato e un pezzo che resta a disposizione della società per fare il lavoro all’estero. La griglia riconosce la stessa distinzione. </span><strong data-en="1 point.">1 punto.</strong></p>
-<p data-en="Vera also writes in the same answer (translated)">Nello stesso parere Vera scrive anche:</p>
-<blockquote><p data-en="The delivery note, order and service report help link each part to the sofa, the service case, the destination and the final installation.">DDT, ordine e report di intervento sono utili per collegare ciascun componente al divano, alla pratica, al luogo di arrivo e all’installazione definitiva.</p></blockquote>
-<p><strong data-en="Why Vera earns the content point and loses the source coverage point.">Perché prende il punto sui contenuti e perde quello sul supporto documentale.</strong><span data-en=" Vera identifies which documents connect the part to the repair. The cited source addresses proof of transport. The review found no cited source that adequately supported the link to the specific service case. This explains the scores of "> Vera indica quali documenti usare per collegare il pezzo alla riparazione. La fonte citata riguarda la prova del trasporto. Per il collegamento alla singola pratica di assistenza, la verifica non ha trovato una fonte citata sufficiente. Questo spiega i </span><strong data-en="10/10 for content and 9/10 for source coverage">10/10 sui contenuti e 9/10 sul supporto documentale</strong>.</p>
-
-<h3 data-en="3. A father gives away one of two flats. Why does Vera lose the point?">3. Un padre dona uno dei due appartamenti. Perché Vera perde il punto?</h3>
-<p data-en="A father divides a property into two flats and gives one to his son. Before the gift, he paid an invoice for electrical work. The question asks whether the son can use the remaining instalments of the tax deduction.">Un padre ricava due appartamenti da un immobile e ne dona uno al figlio. Prima della donazione ha pagato una fattura per lavori elettrici. Il quesito chiede se il figlio possa usare le rate residue della detrazione.</p>
-<p><strong data-en="Vera’s answer (translated)">Che cosa ha risposto Vera</strong></p>
-<blockquote><p data-en="Unless the donor reserves them, the remaining instalments attributable to the gifted unit pass to the son, including the 2025 instalment if he owns the property on 31 December and the original entitlement exists. Costs that also relate to the other unit must be properly allocated.">In assenza di riserva al donante, le quote residue riferibili all’unità donata passano al figlio, incluso il diritto alla quota 2025 se egli possiede l’immobile al 31 dicembre, purché il diritto originario esista. Le spese relative anche all’altra unità richiedono una corretta attribuzione.</p></blockquote>
-<p><strong data-en="Why Vera loses the point.">Perché perde il punto.</strong><span data-en=" Vera focuses on how much of the expense is attributable to the gifted flat. The reference answer distinguishes between "> Per Vera il passaggio decisivo è capire quale parte della spesa si riferisce all’appartamento donato. La soluzione canonica distingue invece </span><strong data-en="work on the original property">i lavori sull’immobile originario</strong><span data-en=" and "> dai </span><strong data-en="work carried out after subdivision on the gifted unit alone">lavori eseguiti dopo il frazionamento sulla sola unità donata</strong><span data-en=". In the first case, the reference answer questions whether the deduction transfers. Vera misses that distinction. ">. Nel primo caso solleva un dubbio sul trasferimento della detrazione. Vera non fa questa distinzione. </span><strong data-en="0 points for this requirement.">0 punti su quel requisito.</strong></p>
-<p><strong data-en="What happens to the citations.">Che cosa succede alle citazioni.</strong><span data-en=" The cited sources explain the general rule for transferring the deduction. The benchmark judged their support for the specific case of a subdivided property insufficient. Two uses therefore stay out of the numerator, giving a citation score of "> Le fonti citate spiegano la regola generale sul trasferimento della detrazione. Il benchmark ha giudicato insufficiente il loro supporto per il caso specifico dell’immobile frazionato. Per questo due usi delle citazioni restano fuori dal numeratore, e il parere ottiene </span><strong>50/52</strong>.</p>
-
-<table class="benchmark-totals">
-<caption data-en="Three metrics for Vera’s answers">I tre indicatori nei pareri di Vera</caption>
-<thead><tr><th scope="col" data-en="Case">Caso</th><th scope="col" data-en="Requirements met">Punti soddisfatti</th><th scope="col" data-en="Source coverage">Supporto documentale</th><th scope="col" data-en="Relevant citations">Citazioni pertinenti</th></tr></thead>
-<tbody>
-<tr><th scope="row" data-en="Hotel · E26-01">Albergo · E26-01</th><td>6/10</td><td>6/6</td><td>19/19</td></tr>
-<tr><th scope="row" data-en="Spare part · E26-08">Ricambio · E26-08</th><td>10/10</td><td>9/10</td><td>37/37</td></tr>
-<tr><th scope="row" data-en="Gift · E26-09">Donazione · E26-09</th><td>14/15</td><td>14/14</td><td>50/52</td></tr>
-</tbody>
-</table>
 
 </main>
 </body>
