@@ -177,7 +177,7 @@
     },
     {
       "path": "scripts/opinion_validation.py",
-      "sha256": "6a36b3d809afee373881891138df9ad6ef9f0b4d0042ca3f5b8c9885f878b894"
+      "sha256": "e9a8286caa7de7a3fb4efae3828928795d3ee999e3cf75e9f733ef8f3140fd42"
     },
     {
       "path": "skills/mparanza-quesito-legale-fiscale/SKILL.md",
@@ -882,5 +882,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "91c248ad79020be0bc7dd408bbd763e65b921f894c7234ccef43c448b766bb98"
+  "canonical_course_sha256": "0caae9f4395135780f3663079902bf8baac517e10825a4aa15d894bfc3b8df81"
 }

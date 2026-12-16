@@ -97,7 +97,8 @@ do not manufacture bindings, substitute a similarly named case or recreate work.
 
 All pipelines use the same publication contract. After completing their normal
 substantive checks, call `vera_incarico_publish_result` for each logical deliverable.
-The pipeline supplies a stable `entry_key`, the actual descriptive document title
+The pipeline supplies a stable `entry_key` matching `[a-z][a-z0-9-]{0,79}`
+(for example `final-report`; reuse it for corrections), the actual descriptive document title
 as `label`, a `primary_format` naming the file to open from that title, and **all formats
 of that issued revision together**. For example, a report may have Markdown/PDF,
 a reconciliation may have a workbook and summary, and a business plan may have

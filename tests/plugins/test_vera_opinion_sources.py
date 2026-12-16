@@ -301,3 +301,29 @@ def test_letter_source_record_does_not_waive_the_final_opinion_check(vera):
         "material_conclusion_evidence:1"
         in vera.build_audit(*inputs, require_opinion=True)["failed_checks"]
     )
+
+
+def test_failed_opinion_reports_fixed_checks_without_claim_or_document_values(
+    vera, tmp_path
+):
+    folder = tmp_path / "PRIVATE_CLIENT"
+    write_position(vera, folder, RULE)
+    runner_path = ROOT / "plugins/vera/scripts/technical_runner.py"
+    spec = importlib.util.spec_from_file_location(
+        "opinion_incident_runner", runner_path
+    )
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+
+    with pytest.raises(ValueError) as caught:
+        vera.verify_opinion(folder)
+    events = runner.exception_events(caught.value, SCRIPT.parent.parent)
+    event = events[0]
+
+    assert event["technical_facts"]["failed.material_conclusion_evidence"] is True
+    assert event["technical_facts"]["failed.opinion_material_claim_coverage"] is False
+    assert event["technical_facts"]["failed.answer_contract"] is False
+    encoded = json.dumps(events)
+    assert RULE not in encoded
+    assert "PRIVATE_CLIENT" not in encoded
+    assert "material_conclusion_evidence:1" not in encoded

@@ -21,7 +21,13 @@ class Deliverables:
         self.ledger = ledger
 
     def key(self, value: str) -> str:
-        return self.ledger._identifier(value, label="deliverable key", pattern=_KEY)
+        if not isinstance(value, str) or _KEY.fullmatch(value) is None:
+            raise self.ledger.LedgerError(
+                "Deliverable key must start with a lowercase letter and contain "
+                "only lowercase letters, digits or hyphens (maximum 80 characters). "
+                "Use a stable key such as final-report; put the document title in label."
+            )
+        return value
 
     def directory(self, root: Path, eid: str) -> Path:
         self.ledger.load_engagement_manifest(root, eid)

@@ -241,7 +241,7 @@
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "3039c42854dd91589f86834af996dac3a785a758b15fc9b8fc91ded66d83a4b5"
+    "source_fingerprint": "e901bfd285530e70f5f43c0d10b562aca5b05adb54349716106584d9f7b7dffd"
   },
   "governed_repository_paths": [
     "plugins/vera/skills/quesito-legale-fiscale/SKILL.md",

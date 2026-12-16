@@ -134,7 +134,7 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     subparsers.add_parser("status")
-    subparsers.add_parser("clients")
+    subparsers.add_parser("clients", aliases=["list-clients"])
     subparsers.add_parser("normalize-project-layout")
 
     rename = subparsers.add_parser("rename-project")
@@ -447,7 +447,7 @@ def _execute(args: argparse.Namespace, stack: ExitStack) -> int:
             result = normalize_studio_archive_layout()
         elif args.command == "rename-project":
             result = rename_studio_archive_project(args.client_id, args.name)
-        elif args.command == "clients":
+        elif args.command in {"clients", "list-clients"}:
             result = list_studio_clients()
         elif args.command == "resolve-client":
             result = resolve_studio_client_identity(

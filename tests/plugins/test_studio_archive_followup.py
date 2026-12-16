@@ -115,3 +115,13 @@ def test_changed_followup_preserves_previous_bytes_and_exact_retry_deduplicates(
         == b"Vera-derived note revision one.\n"
     )
     assert Path(current["imported_path"]).read_bytes() == working.read_bytes()
+
+
+def test_list_clients_alias_returns_the_same_existing_clients(tmp_path):
+    cid, _ = case(tmp_path)
+    expected = command(tmp_path, "first", "clients")
+
+    result = command(tmp_path, "first", "list-clients")
+
+    assert result == expected
+    assert cid in json.dumps(result)
