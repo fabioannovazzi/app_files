@@ -24,7 +24,7 @@
   const configs = sole ? data.configs.filter(({id}) => id !== "specialista-iota") : data.configs;
   const withoutOutcomes = new Set(configs.filter(({outcome}) => outcome === false).map(({id}) => id));
   const withoutOpinions = new Set(configs.filter(({opinion}) => opinion === false).map(({id}) => id));
-  const selectorConfigs = [...configs];
+  const selectorConfigs = configs.map(c => english && c.id === "codex-astra-63" ? {...c, label: c.label.replace("Solo fonti primarie", "Primary sources only")} : c);
   if (!sole) {
     selectorConfigs.sort((a, b) => a.label.localeCompare(b.label, "it", {numeric: true, sensitivity: "base"}));
   }
@@ -201,7 +201,7 @@
     });
     controls.totals.replaceChildren(...cards);
     const note = byId("astra63-method");
-    if (note) note.hidden = ![state.left, state.right].includes("codex-astra-63");
+    if (note) note.hidden = ![state.left, state.right].some(id => id === "codex-astra-63" || (sole && id === "studio-5ee71f26fbba"));
   }
 
   function renderFilters(cases) {
