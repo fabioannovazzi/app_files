@@ -82,7 +82,7 @@
     "basis": "external_boundary_review_of_shared_service_source",
     "reviewed_at": "2026-11-07",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "f9444aa19111ce2af778814a8d441a06572cdce23a74dd34ffd2f046ed007935"
+    "source_fingerprint": "7f4878cee995068b82f7513bbd96cb4250fe517f10cd5b41f7695e585b777d5e"
   },
   "runtime_profiles": [
     "openai-codex",

@@ -188,7 +188,7 @@
     },
     {
       "path": "scripts/managed_python_runtime.py",
-      "sha256": "4a3ea4f1ac4497e72a4fc9d9460f3572014e85af8dd62cd2d31d4811f0589611"
+      "sha256": "72ba450d49dcec28268d524b963a576f6b0dc6cb70b45ad8059d27e3f8f2e70d"
     },
     {
       "path": "scripts/model_data_report.py",
@@ -469,5 +469,5 @@
     }
   },
   "host": "cowork-written-single-conversation",
-  "canonical_course_sha256": "1278ce1bc4b2c2184714a6f64a9b3b8fa00200c5bc3704a596360e1e73723383"
+  "canonical_course_sha256": "0c1ad90d72b7614e6a6b2c46a6facab59fd1a9935121fc33715db9396b4d18e5"
 }

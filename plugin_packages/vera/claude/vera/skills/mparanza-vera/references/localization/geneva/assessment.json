@@ -264,7 +264,7 @@
     "scope": "Canonical version only; all skill entrypoint hashes and existing jurisdiction judgments unchanged. No new jurisdiction acceptance.",
     "version": "0.1.520"
   },
-  "catalogue_fingerprint": "db1b57d150000c350f2e2986f8d52aeb07d9a49b57c1ef59c6b3b88f9acbb18f",
+  "catalogue_fingerprint": "f3f021e3d07987f042be216a362d0f99b6c45970be1288521c4a9a2a1e13fc28",
   "catalogue_update": {
     "date": "2026-09-30",
     "scope": "Integrated upstream main f09267a16fc906f813de80675b2b8328f33c979d including the synthetic-only transformation prototype and assetti construction source. Existing Geneva dispositions and evidence limits are retained; business-valuation and transformation remain Unresolved. This is catalogue coverage, not new Swiss professional qualification.",

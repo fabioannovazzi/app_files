@@ -62,7 +62,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "6f69be61aa83a221b8e0d44168748e0e2123dcb780cfd1109dffd3fdce3d7ab7",
+      "sha256": "54c6bf15df3153f9d0c2fa5abdcf1b3f91ed219ca945d55afd0eaa59b9f9051a",
       "languages": [
         "it",
         "en",
@@ -87,7 +87,7 @@
         "de": "Mit den Akten beginnen, Schritte und Fristen prüfen, einen Entwurf vorbereiten und denselben Vorgang bei neuen Belegen aktualisieren lernen.",
         "es": "Aprender a partir de los documentos, verificar pasos y plazos, preparar un borrador y actualizar el mismo expediente al recibir nuevas pruebas."
       },
-      "source_sha256": "a540a065ddefc7c307c311224bf881a67445a87ce1ddc7cf9a6213516be7dd4f"
+      "source_sha256": "0b652a49753247feb253ebed04e4ec188bd52429ac72c4c14926c1d96e71ceb1"
     },
     "presenza-digitale-studio": {
       "path": "presenza-digitale-studio/course.json",

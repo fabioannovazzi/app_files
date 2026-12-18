@@ -4,7 +4,7 @@
   "courses": {
     "advisory-brief-planner": {
       "path": "advisory-brief-planner/course.json",
-      "sha256": "ebcc039857a08a671aafe179b3fd971a472dd1b5bc8f7e2b8a990b65f3db1e8c",
+      "sha256": "44455dfdcd2fdbe2975d8566c8f000540500c08f1ac481982a9167a727a97c1f",
       "languages": [
         "it",
         "en",
@@ -29,7 +29,7 @@
         "de": "Lernen, aus einer Anfrage einen klaren Auftrag mit Entscheidung, Quellen, Ergebnis und nächsten Arbeitsschritten zu machen.",
         "es": "Aprender a convertir una petición en un encargo claro: decisión, fuentes, entregable y trabajo siguiente."
       },
-      "source_sha256": "a32074dfa83800d458492cc7803e32259d341ab4ec954440236a71284e986ec7"
+      "source_sha256": "5c96ae0d8ae92e53a700ecb96542a876115cdc6477f2db723049f48266791f1f"
     },
     "advisory-case-director": {
       "path": "advisory-case-director/course.json",
@@ -62,7 +62,7 @@
     },
     "advisory-deliverable-validator": {
       "path": "advisory-deliverable-validator/course.json",
-      "sha256": "e4a58aa198458f48f3ed81864faf0e3e08cb4549f124f1c79d943492ca428e92",
+      "sha256": "bc56c169ad73b6c56be26c69218590c17ea9c89ceff6d359dca799bdf459a580",
       "languages": [
         "it",
         "en",
@@ -87,11 +87,11 @@
         "de": "Lernen, ob ein Dokument seinen Auftrag erfüllt und seine Empfehlung aus den vorhandenen Quellen folgt.",
         "es": "Aprender a comprobar si un documento responde al encargo y si su recomendación se deriva de las fuentes disponibles."
       },
-      "source_sha256": "07ddb244e6fcce7de1ff887f735aa3f6c5c286cec0cad450b6fd4d26f361279f"
+      "source_sha256": "cf1ba7f6cb308eba4e25cfe188a14187a8453f7eeb7a3e97f392126fe2b548e1"
     },
     "attribute-reporting": {
       "path": "attribute-reporting/course.json",
-      "sha256": "c78b6751b162a7a095f2938a717f03ced2b0aa3060ca5a8bb4e505eed3523321",
+      "sha256": "642060fecc951b84ffb5f79849f3d27f2f50847e14cbaf3092a7af6739dac4e9",
       "languages": [
         "it",
         "en",
@@ -116,7 +116,7 @@
         "de": "Lernen, ein vorhandenes Handelsdatenpaket bereitzustellen, eine Analyse anzufordern und den geprüften HTML-Bericht zu verwenden.",
         "es": "Aprender a aportar un paquete de datos comerciales existente, solicitar un análisis y utilizar el informe HTML verificado."
       },
-      "source_sha256": "944034afacc4171cda66746e86cc9287a36bad4617dedac733e0901e09bf256c"
+      "source_sha256": "9c98bce4dbdd2fd040d9e492d4cda22dd621d908cd61beab68e9af3842c00f65"
     },
     "business-planning": {
       "path": "business-planning/course.json",
@@ -140,7 +140,7 @@
     },
     "html-deck": {
       "path": "html-deck/course.json",
-      "sha256": "dc522ea1cdf355a336c397f7b294b8d7e0f1b55804cf647344f727bd31cc6e1e",
+      "sha256": "168c4936e40db8198263a7d18ea4aa2d58a9f035b5243df7416cb3ba109f3a8e",
       "languages": [
         "it",
         "en",
@@ -165,11 +165,11 @@
         "de": "Lernen Sie, aus Dokumenten und einer klaren Anfrage brauchbare Folien zu erstellen, Aussagen zu prüfen und im Browser zu präsentieren.",
         "es": "Aprender a transformar documentos y una petición clara en diapositivas útiles, comprobar sus mensajes y presentarlas en el navegador."
       },
-      "source_sha256": "020a36d9191f58f1b836b6949ca7c3a9b143fec7908ae5d39c223358673220ad"
+      "source_sha256": "1b47eaf76ff53120b585d772b7cef869279c846954c8a899ad6b7ab5e315b008"
     },
     "reporting-engine": {
       "path": "reporting-engine/course.json",
-      "sha256": "a66ad607b4c92f0d3cf7811cb89928b9ec00e94ec798d8a83245f1da26b42708",
+      "sha256": "23faf23a804a1f5a2957846b4e7782f50e60da6cf36c94e25123ef2e903db1bb",
       "languages": [
         "it",
         "en",
@@ -194,7 +194,7 @@
         "de": "Lernen Sie, Ist und Budget zu vergleichen, die Berichtserstellung zu verfolgen und die Abweichungen bei der Monatsbesprechung zu nutzen.",
         "es": "Aprende a comparar resultados y presupuesto, seguir la preparación del informe y utilizar las diferencias en la revisión mensual."
       },
-      "source_sha256": "6923de5a89daf999eb8d9c158caf49436f264c08083ff506da9c8efe47e03755"
+      "source_sha256": "ac45486dbbee9e2da9a1fe018a276b33a75e87606ce1e9e66bb0653bd938c4bb"
     }
   }
 }

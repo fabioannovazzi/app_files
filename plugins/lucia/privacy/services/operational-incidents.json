@@ -180,13 +180,21 @@
         "repository:static/shared/incident-recovery.js"
       ],
       "on_violation": "Reject invalid or unauthorized submissions without disclosing the diff or replacing an accepted submission."
+    },
+    {
+      "id": "termination-signal-facts",
+      "control": "Report only the POSIX termination signal from negative subprocess status. Sender and cause remain unknown; no paths or client content added.",
+      "implemented_by": [
+        "scripts/managed_python_runtime.py"
+      ],
+      "on_violation": "Keep missing evidence explicit; do not infer memory exhaustion or a timeout."
     }
   ],
   "review": {
     "reviewed_at": "2026-11-20",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_shared_service_source",
-    "source_fingerprint": "6cd32f5c7fda4833fbde82dceba6f6e2b694fb5b4aa3be348ef60b07f158baeb"
+    "source_fingerprint": "a8257eb0534fad485ecf7c3b93eae3675307966b2db6723a3432be6b9c39aa0a"
   },
   "service_details": {
     "trigger": "Technical failure reporting and privacy receipt verification. Tutorials remain local.",
