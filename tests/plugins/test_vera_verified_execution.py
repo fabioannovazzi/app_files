@@ -556,8 +556,31 @@ def test_symlinked_installation_ancestor_is_rejected(tmp_path):
         recovery.prepare_execution_root(alias, "journal-bank-reconciliation")
 
 
+@pytest.mark.parametrize(
+    ("returncode", "expected_code", "expected_facts"),
+    [
+        (17, "reporting.evidence-missing", {}),
+        pytest.param(
+            -9,
+            "execution.signal",
+            {"termination_signal": 9},
+            marks=pytest.mark.skipif(
+                sys.platform == "win32", reason="POSIX subprocess signal status"
+            ),
+        ),
+        pytest.param(
+            -15,
+            "execution.signal",
+            {"termination_signal": 15},
+            marks=pytest.mark.skipif(
+                sys.platform == "win32", reason="POSIX subprocess signal status"
+            ),
+        ),
+        (137, "reporting.evidence-missing", {}),
+    ],
+)
 def test_managed_cli_delegates_to_private_root_and_keeps_helper_arguments(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, returncode, expected_code, expected_facts
 ):
     recovery = load_recovery()
     root = installation(tmp_path)
@@ -601,7 +624,7 @@ def test_managed_cli_delegates_to_private_root_and_keeps_helper_arguments(
 
     def run(prepared, arguments, **kwargs):
         delegated.append((prepared, arguments))
-        return 17
+        return returncode
 
     monkeypatch.setattr(launcher._IMPLEMENTATION, "main", run)
     arguments = [
@@ -623,17 +646,18 @@ def test_managed_cli_delegates_to_private_root_and_keeps_helper_arguments(
         )
         details = reports[0][2]
         assert details["error_type"] == "HelperExit"
-        assert details["exit_code"] == 17
+        assert details["exit_code"] == returncode
         assert details["measurements"] == {
             "diagnostic_review_pending": True,
             "stderr_bytes": 0,
         }
         assert details["capture_state"] == "unavailable"
+        assert details["technical_diagnostics"][0]["error_code"] == expected_code
         assert (
-            details["technical_diagnostics"][0]["error_code"]
-            == "reporting.evidence-missing"
+            details["technical_diagnostics"][0].get("technical_facts", {})
+            == expected_facts
         )
-        assert result == 17
+        assert result == returncode
         assert len(delegated) == 1
         assert delegated[0][0] != root
         assert delegated[0][1] == arguments

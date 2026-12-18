@@ -4,7 +4,7 @@
   "courses": {
     "advisory-brief-planner": {
       "path": "advisory-brief-planner/course.json",
-      "sha256": "a32074dfa83800d458492cc7803e32259d341ab4ec954440236a71284e986ec7",
+      "sha256": "5c96ae0d8ae92e53a700ecb96542a876115cdc6477f2db723049f48266791f1f",
       "languages": [
         "it",
         "en",
@@ -60,7 +60,7 @@
     },
     "advisory-deliverable-validator": {
       "path": "advisory-deliverable-validator/course.json",
-      "sha256": "07ddb244e6fcce7de1ff887f735aa3f6c5c286cec0cad450b6fd4d26f361279f",
+      "sha256": "cf1ba7f6cb308eba4e25cfe188a14187a8453f7eeb7a3e97f392126fe2b548e1",
       "languages": [
         "it",
         "en",
@@ -88,7 +88,7 @@
     },
     "attribute-reporting": {
       "path": "attribute-reporting/course.json",
-      "sha256": "944034afacc4171cda66746e86cc9287a36bad4617dedac733e0901e09bf256c",
+      "sha256": "9c98bce4dbdd2fd040d9e492d4cda22dd621d908cd61beab68e9af3842c00f65",
       "languages": [
         "it",
         "en",
@@ -135,7 +135,7 @@
     },
     "deck-correction": {
       "path": "deck-correction/course.json",
-      "sha256": "0e7adde575cb0193bae1fca5464636b510ce5e9bfb80bb4644d986684953fe33",
+      "sha256": "d7de4976626cfaf459739b8bac8cb3942810e8a576c26663835dac05cd8a6bfb",
       "languages": [
         "it",
         "en",
@@ -163,7 +163,7 @@
     },
     "html-deck": {
       "path": "html-deck/course.json",
-      "sha256": "020a36d9191f58f1b836b6949ca7c3a9b143fec7908ae5d39c223358673220ad",
+      "sha256": "1b47eaf76ff53120b585d772b7cef869279c846954c8a899ad6b7ab5e315b008",
       "languages": [
         "it",
         "en",
@@ -191,7 +191,7 @@
     },
     "reporting-engine": {
       "path": "reporting-engine/course.json",
-      "sha256": "6923de5a89daf999eb8d9c158caf49436f264c08083ff506da9c8efe47e03755",
+      "sha256": "ac45486dbbee9e2da9a1fe018a276b33a75e87606ce1e9e66bb0653bd938c4bb",
       "languages": [
         "it",
         "en",
@@ -219,7 +219,7 @@
     },
     "transcribe": {
       "path": "transcribe/course.json",
-      "sha256": "c567a5b7effc87c1b41e1b53cf39c137396eeb836e9b19b8dc56623f043d8aa3",
+      "sha256": "7f30b170b92e73880294aec3254a42b58ff6ca46f36e98e6e8de2f14821d9bb5",
       "languages": [
         "it",
         "en",

@@ -258,6 +258,30 @@ def _technical_events(
                 )
         except (OSError, ValueError, KeyError, TypeError):
             pass  # Preserve stderr and explicitly report that collection failed.
+    # POSIX subprocess return codes encode the terminating signal exactly.
+    # They do not identify its sender or prove memory exhaustion or a timeout.
+    if os.name == "posix" and result < 0:
+        return (
+            [
+                {
+                    "component": product_name(Path(__file__).resolve().parents[1])
+                    + "-runtime",
+                    "stage": stage,
+                    "error_type": "ProcessTerminated",
+                    "error_code": "execution.signal",
+                    "exit_code": result,
+                    "message": (
+                        f"Worker terminated by signal {-result}. "
+                        "The signal sender and underlying cause are unknown; "
+                        "host execution evidence is needed."
+                    ),
+                    "evidence_source": "runtime-exception",
+                    "technical_facts": {"termination_signal": -result},
+                }
+            ],
+            "unavailable",
+            {},
+        )
     return (
         [
             {

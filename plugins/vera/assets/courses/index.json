@@ -160,7 +160,7 @@
     },
     "bilancio-oic": {
       "path": "bilancio-oic/course.json",
-      "sha256": "3c4b9b966d0f48d023f7231c50038807bc1dc4db8083ec7da71e9d3a0c14d38e",
+      "sha256": "ce266cd8e30c6db1f07606df72d51e19d36f670e1b31d7bcc322ce587b9b711a",
       "languages": [
         "it",
         "en"
@@ -342,7 +342,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "f15c20129b7cba214cfb46360d1ffe27cc992ecd2fb07988f41fcb345b186672",
+      "sha256": "a6f4c99acf97702ee5dd9600b884e35b3a66ec8efa48cb32b8f9f1edba716404",
       "languages": [
         "it",
         "en",
@@ -741,7 +741,7 @@
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
-      "sha256": "1881049a10f216d0e5ac3af9d93a82f36e9a9f95c76d4cd50a8ec96eb2892968",
+      "sha256": "14cf15d533a85e6b255a186372f938427f8cd9fd76e8cd0af945b447ae6e176c",
       "languages": [
         "it",
         "en",
@@ -1049,7 +1049,7 @@
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
-      "sha256": "3dedb86d0cd7d31027a526dbbc46629ba9d341a6469c6ebaa2c4271f53c937b7",
+      "sha256": "9a0cc03eed6eadc9a941d4c297c395e646f0ae9e23ca311b60ed122766a8188a",
       "languages": [
         "it",
         "en",
@@ -1093,7 +1093,7 @@
     },
     "variance-analysis": {
       "path": "variance-analysis/course.json",
-      "sha256": "d08d32d79b27c3919d3b1a086c6cfb1aac0ee646b0ac559e69914e2a4a439e96",
+      "sha256": "60b095ec742425acb9476d1816bf75a735b88039c31395a5e2de93a8b6b42e92",
       "languages": [
         "it",
         "en",

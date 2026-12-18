@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "clara",
-  "version": "0.1.441",
+  "version": "0.1.442",
   "services": [
     {
       "name": "claraIncidentHost",
