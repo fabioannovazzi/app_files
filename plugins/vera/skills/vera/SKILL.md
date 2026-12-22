@@ -3,6 +3,11 @@ name: vera
 description: Use for commercialista and accounting-studio requests to answer fiscal or legal questions through the reviewed-report workflow, prepare bilanci OIC/XBRL and financial analysis, download bank CSVs through computer use and 1Password, or support auditing through bank and open-item reconciliations, journal sampling, invoice checks and accounting-export review, even when the user does not name Vera. For opinions, show the question and planned sources in chat before opening an authority. Also use whenever Vera or @vera is explicitly invoked and to reopen a Vera privacy report. Select the narrowest supported specialist; clarify an ambiguous outcome. Explicit invocation does not add unsupported services.
 ---
 
+## Accounting Studio · TeamSystem
+
+For Accounting Studio, Mese titoli, monthly securities journals and corrections to those workflows, follow [Accounting Studio](references/accounting-studio.md). Use the selected local profile and only the graphical interface of TeamSystem Contabilità in Cloud. Never trade or move money.
+
+
 ## Course reporting precedence
 
 For every course, follow the **Course privacy reporting takes precedence**

@@ -8,11 +8,12 @@ import re
 
 __all__ = ["retire_browser_interfaces"]
 
-# These are the five advertised app shells. Reports are generated at run time,
+# These are the advertised app shells. Reports are generated at run time,
 # not packaged editor templates. Independent sibling plugins are not changed.
 APP_HTML = frozenset(
     {
         "ui/workspace.html",
+        "ui/accounting.html",
         "modules/studio-archive/assets/archive.html",
         "ui/studio-work.html",
         "ui/research-sources.html",
