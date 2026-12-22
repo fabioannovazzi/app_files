@@ -8,11 +8,12 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="confronta.css?v=10">
-<script defer src="confronta-dati.js?v=astra63-20261216"></script>
+<link rel="stylesheet" href="confronta.css?v=fonti-1223">
+<script defer src="confronta-dati.js?v=fonti-1223"></script>
 <script defer src="confronta-registri.js?v=30"></script>
-<script defer src="confronta-concordanza.js?v=astra63-20261216"></script>
-<script defer src="confronta.js?v=astra63-20261216"></script>
+<script defer src="confronta-concordanza.js?v=fonti-1223"></script>
+<script defer src="copertura.js?v=fonti-1223"></script>
+<script defer src="confronta.js?v=fonti-1223"></script>
 </head>
 <body>
 <main>
@@ -37,7 +38,9 @@
 <div id="measure" class="measure" role="group" aria-label="Indicatore da confrontare">
 <button type="button" data-measure="content" aria-pressed="true">Contenuti</button>
 <button type="button" data-measure="outcome" aria-pressed="false">Concordanza</button>
+<button type="button" data-measure="coverage" aria-pressed="false" data-en="Source coverage">Copertura delle fonti</button>
 </div>
+<p id="coverage-note" class="muted" hidden data-en="Supported points divided by earned points. A dash means no check is available or no points were earned. Only questions with two rates count towards leads and ties.">Punti sostenuti da fonti citate sul totale dei punti ottenuti. Il trattino indica una verifica non disponibile o nessun punto ottenuto. Per i vantaggi e i pareggi si confrontano solo i quesiti con due percentuali disponibili.</p>
 <div id="totals" class="totals" aria-live="polite"></div>
 <p id="cohort-note" class="muted" hidden></p>
 <p id="outcome-note" class="muted" hidden>Il confronto comprende soltanto i quesiti valutati per entrambe le configurazioni.</p>

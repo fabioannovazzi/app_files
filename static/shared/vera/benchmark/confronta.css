@@ -39,7 +39,7 @@ label { display: block; font-size: .85rem; font-weight: 500; }
 .right, .right-card { color: var(--right); }
 .total strong { display: block; font-size: clamp(1rem, 2vw, 1.28rem); font-weight: 500; font-variant-numeric: tabular-nums; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
-.measure { display: inline-flex; gap: 4px; margin-top: 14px; }
+.measure { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
 .measure button { padding: 6px 12px; font-size: .9rem; }
 .measure button[aria-pressed="true"] { background: var(--left-tint); border-color: #819bab; font-weight: 600; }
 .outcome-score { text-align: right; }

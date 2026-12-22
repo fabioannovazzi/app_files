@@ -35,9 +35,20 @@
   const metrics = [
     ["content", t("Contenuti", "Content")],
     ["outcome", t("Concordanza", "Agreement")],
-    ["coverage", "Copertura delle fonti"],
-    ["citations", "Citazioni pertinenti"]
-  ].slice(0, 2);
+    ["coverage", t("Copertura delle fonti", "Source coverage")]
+  ];
+  const coverage = window.fiscalSourceCoverage?.[sole ? "Sole I" : "Eutekne I"] || {};
+
+  function coverageScore(item, id) {
+    const score = coverage[id]?.[item.id];
+    return score && score[1] === item.scores[id]?.content[0] ? score : undefined;
+  }
+
+  function coverageGap(item) {
+    const a = coverageScore(item, state.left);
+    const b = coverageScore(item, state.right);
+    return a?.[1] && b?.[1] ? a[0] / a[1] - b[0] / b[1] : null;
+  }
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -75,7 +86,7 @@
     const selected = params.get("caso");
     return {
       left, right,
-      measure: params.get("indicatore") === "concordanza" ? "outcome" : "content",
+      measure: params.get("indicatore") === "copertura" ? "coverage" : params.get("indicatore") === "concordanza" ? "outcome" : "content",
       query: params.get("cerca") || "",
       sort: params.get("ordine") === "codice" ? "code" : "gap",
       filter: validFilters.includes(filter) ? filter : "all",
@@ -101,6 +112,7 @@
     url.search = "";
     url.searchParams.set("a", state.left);
     url.searchParams.set("b", state.right);
+    if (state.measure === "coverage") url.searchParams.set("indicatore", "copertura");
     if (state.measure === "outcome") url.searchParams.set("indicatore", "concordanza");
     if (state.query) url.searchParams.set("cerca", state.query);
     if (state.sort === "code") url.searchParams.set("ordine", "codice");
@@ -131,6 +143,7 @@
   const outcomeLabels = [t("Non concorda", "Disagrees"), t("Esito variabile", "Mixed results"), t("Concorda", "Agrees"), t("Concordanza non accertata", "Agreement not established")];
 
   function caseScore(item, id, metric) {
+    if (metric === "coverage") return coverageScore(item, id);
     if (metric !== "outcome") return item.scores[id]?.[metric];
     const records = outcomes[item.id].results[id];
     if (!records?.length) return undefined;
@@ -155,7 +168,7 @@
 
   function scoredCases() {
     return data.cases.filter((item) => item.scores[state.left] && item.scores[state.right]).map((item) => {
-      const gap = state.measure === "outcome"
+      const gap = state.measure === "coverage" ? coverageGap(item) : state.measure === "outcome"
         ? outcomeRate(item, state.left) - outcomeRate(item, state.right)
         : item.scores[state.left].content[0] - item.scores[state.right].content[0];
       const different = gap === 0 && showsDifferentPoints() && item.astra62.veraOnly > 0;
@@ -183,6 +196,10 @@
       const card = node("div", undefined, `total ${side}-card`);
       card.append(node("strong", configNames.get(id)));
       for (const [key, title] of metrics) {
+        if (key === "coverage" && !cases.every(item => coverageScore(item, id))) {
+          card.append(node("span", title + " · —"));
+          continue;
+        }
         const total = cases.reduce(([n, d, minimum], item) => {
           const score = caseScore(item, id, key);
           if (!score) return [n, d, minimum];
@@ -207,7 +224,7 @@
   function renderFilters(cases) {
     const counts = {all: cases.length, left: 0, tie: 0, right: 0, different: 0};
     for (const {gap, different} of cases) {
-      counts[resultType(gap)]++;
+      if (gap !== null) counts[resultType(gap)]++;
       if (different) counts.different++;
     }
     const labels = {
@@ -238,12 +255,12 @@
     const query = normalized(state.query.trim());
     const visible = cases.filter(({item, gap, different}) => {
       const match = state.filter === "all" ||
-        (state.filter === "different" ? different : resultType(gap) === state.filter);
+        (state.filter === "different" ? different : gap !== null && resultType(gap) === state.filter);
       const searchable = `${item.id} ${item.title} ${titleForCase(item)} ${examples[item.id]?.summary || ""} ${outcomes[item.id].question}`;
       return match && normalized(searchable).includes(query);
     });
     if (state.sort === "gap") visible.sort((a,b) =>
-      Math.abs(b.gap) - Math.abs(a.gap) || Number(b.different) - Number(a.different));
+      Number(a.gap === null) - Number(b.gap === null) || Math.abs(b.gap) - Math.abs(a.gap) || Number(b.different) - Number(a.different));
 
     controls.count.textContent = t(`${visible.length} di ${cases.length} quesiti`, `${visible.length} of ${cases.length} questions`);
     controls.cases.replaceChildren(...visible.map(({item, gap, different}) => {
@@ -255,7 +272,7 @@
         const id = state[side];
         const agreement = state.measure === "outcome";
         const outcome = agreement ? outcomeLevel(item, id) : null;
-        const score = agreement ? ["No", t("Varia", "Mixed"), t("Sì", "Yes"), t("Non acc.", "Unclear")][outcome] : formatScore(item.scores[id].content);
+        const score = agreement ? ["No", t("Varia", "Mixed"), t("Sì", "Yes"), t("Non acc.", "Unclear")][outcome] : formatScore(caseScore(item, id, state.measure));
         const badge = node("span", score, `score ${side}${agreement ? " outcome-score" : ""}`);
         const label = agreement ? outcomeLabels[outcome] : score;
         badge.setAttribute("aria-label", `${configNames.get(id)} · ${label}`);
@@ -807,6 +824,7 @@
       note.push(`Concordanza non disponibile per ${names.join(" e ")}.`);
     }
     cohort.textContent = note.join(" ");
+    byId("coverage-note").hidden = state.measure !== "coverage";
     byId("outcome-note").hidden = state.measure !== "outcome";
     updateSelectors();
     renderTotals(cases.map(({item}) => item));
