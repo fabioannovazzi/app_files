@@ -3,6 +3,11 @@ name: studio-archive
 description: Use when Vera must create or resume a durable client engagement, import a source, journal, or support file, search one client's callable Gmail connector, inspect a capability-gated WhatsApp Desktop chat, or search connected studio documents without mixing clients.
 ---
 
+## Accounting Studio · TeamSystem
+
+For Accounting Studio, Mese titoli, monthly securities journals and corrections to those workflows, follow [Accounting Studio](../vera/references/accounting-studio.md). Use the selected local profile and only the graphical interface of TeamSystem Contabilità in Cloud. Never trade or move money.
+
+
 <!-- VERA_WORK_CONTINUITY_BEGIN -->
 
 When verifying inputs for a saved run, use its returned absolute `context_path`

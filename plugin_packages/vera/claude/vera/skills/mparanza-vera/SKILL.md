@@ -184,6 +184,11 @@ override this Cowork contract. When invoked through Vera, Clara or Lucia, preser
 technical recovery and the invoking product identity. Tutorials retain
 their no-reporting boundary.
 
+## Accounting Studio · TeamSystem
+
+For Accounting Studio, Mese titoli, monthly securities journals and corrections to those workflows, follow [Accounting Studio](references/accounting-studio.md). Use the selected local profile and only the graphical interface of TeamSystem Contabilità in Cloud. Never trade or move money.
+
+
 ## Course reporting precedence
 
 For every course, follow the **Course privacy reporting takes precedence**

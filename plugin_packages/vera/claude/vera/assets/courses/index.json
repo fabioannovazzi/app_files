@@ -1031,7 +1031,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "337b8c258e8e9f731048456ea044ffbcbe3f4b85429a84ff3a957915c5b8fa79",
+      "sha256": "5a08b9ab1324fa03a821c142610732acbf2ba6626f4c5c85e056c872909ba9f8",
       "languages": [
         "it",
         "en",
@@ -1056,7 +1056,7 @@
         "de": "Lernen, einen Kanzleiordner anzubinden, beim richtigen Kunden zu suchen und eine Antwort mit Quellenverweisen zu erhalten.",
         "es": "Aprender a conectar una carpeta del despacho, buscar en el cliente correcto y obtener una respuesta vinculada a sus documentos."
       },
-      "source_sha256": "4e5f70a9a7d32a168f8dfc4359705f060479bed0fa4e7ca399645724ecae73ce"
+      "source_sha256": "e8c1a2f2e6a1ba430c496ef351d4678bdb84c2cb56d4cd19fb2892b7f3b0ae9d"
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",

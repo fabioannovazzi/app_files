@@ -3,6 +3,10 @@
   "service_id": "plugin-feedback",
   "display_name": "Plugin improvement feedback",
   "governed_paths": [
+    "scripts/accounting_studio.py",
+    "ui/accounting.js",
+    "ui/accounting.html",
+    "skills/vera/references/accounting-studio.md",
     "scripts/check_for_update.py",
     "scripts/change_requests.py",
     "skills/vera/SKILL.md"
@@ -51,7 +55,7 @@
         "openai-codex"
       ],
       "controls": [
-        "Vera shows the exact prepared content and uses explicit transmission authorization for that content and Mparanza destination; it reuses existing applicable consent, without bypassing host action-time approval.",
+        "Accounting Studio sends manually entered corrections through this service only after preview and confirmation. It does not attach the ledger or portfolio automatically. Vera shows the exact prepared content and uses explicit transmission authorization for that content and Mparanza destination; it reuses existing applicable consent, without bypassing host action-time approval.",
         "Vera's workflow instructs Codex to exclude client or customer material, source documents, run or case details, credentials, secrets, personal data, and identifying details; the client does not verify that semantic condition.",
         "The initial request URL is restricted to Mparanza HTTPS, local request and wire sizes are capped, and the receipt is stored in a mode-0600 local state file."
       ]
@@ -126,6 +130,6 @@
     "reviewed_at": "2026-10-27",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_shared_service_source",
-    "source_fingerprint": "0d014ad15d1170feb47c68b641936ec457ed4b87cdc0be627d85597a5d780adf"
+    "source_fingerprint": "bc81e7692d86423d87ef8a520d8b58eaf724ed54cbf73f14876bf94ac84193f1"
   }
 }

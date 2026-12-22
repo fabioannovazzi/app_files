@@ -1,10 +1,10 @@
 {
   "schema": "vera.localization.catalogue.v1",
-  "root": "/private/tmp/app-files-incident-1218/plugins/vera",
-  "version": "0.1.688",
-  "captured_at": "2026-12-18T07:46:34.186494+00:00",
-  "catalogue_fingerprint": "f3f021e3d07987f042be216a362d0f99b6c45970be1288521c4a9a2a1e13fc28",
-  "manifest_sha256": "7aaea3315e897e7cc9f6b4748b34745cd14b0657d7f6b47c5ba9ac07be261f81",
+  "root": "plugins/vera",
+  "version": "0.1.689",
+  "captured_at": "2026-12-22T17:45:53.355228+00:00",
+  "catalogue_fingerprint": "db9717a4b979bc5926e848873c783c08c3f73cd603af98803f03f23359b371d4",
+  "manifest_sha256": "a48226665697c5d891b93c5b18bd2987e1c2cb1349c6a5f3bd55921e713ddd60",
   "entries": [
     {
       "function_id": "adeguati-assetti",
@@ -249,7 +249,7 @@
     {
       "function_id": "studio-archive",
       "skill_path": "skills/studio-archive/SKILL.md",
-      "sha256": "3c24d92bd473dbb10578150db192a3abf599050cbece818e8519b9b4386f0cc9"
+      "sha256": "2d3e3d935413623775b1ec11b7b856d64f755499362b3d7f26f17d71fd9ab6bf"
     },
     {
       "function_id": "studio-document-format",
@@ -274,7 +274,7 @@
     {
       "function_id": "vera",
       "skill_path": "skills/vera/SKILL.md",
-      "sha256": "79d5413f475b766b5764c6e805abfb5c0b3bd8fc3e57dee42a86d56f8bcdb59b"
+      "sha256": "4622a380754cad3f8f822bf668a7ffafc083523135dc2bda8b683c8b8a1b714c"
     },
     {
       "function_id": "vouching",

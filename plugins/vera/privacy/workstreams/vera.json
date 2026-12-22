@@ -23,6 +23,10 @@
     }
   ],
   "governed_paths": [
+    "scripts/accounting_studio.py",
+    "ui/accounting.js",
+    "ui/accounting.html",
+    "skills/vera/references/accounting-studio.md",
     "skills/vera",
     "scripts/native_execution.py",
     "scripts/native_execution_mcp.cjs",
@@ -46,7 +50,7 @@
   "model_context": {
     "classes": [
       {
-        "content": "User task, selected files and tool responses, routing decisions and professional outputs may enter the selected host model context. Read only the authorized task scope. Each specialist has its own record; this router does not promise local inference or anonymization. Optional connections and their selected inputs follow the registered services and integration instructions. Published helper execution may use the native execution service. Its returned job status and exact helper stdout/stderr enter this same host model context; diagnostic text can contain case data and is not automatically anonymized. Requests and outputs remain in private local job storage for recovery. They are not transmitted to the incident service. Source-specific boundaries remain those of the selected specialist. Native status includes the technical indexed-package hash. Native calculation jobs retain their bound package. Component reviews and product MCP services verify and use the installed release without a persistent update gateway or routing to an older release. An update during use may require reopening the chat; interrupted mutations are not automatically replayed. This changes local code lifetime, not model payloads or external recipients. Opening a saved review sends the launch status and, when supplied, an opaque work reference to the host model. The registered panel receives case data in app-only metadata. A user-selected discussion passes the selection reference to the current chat and can retrieve the workflow’s bounded evidence. Opening a directory or review alone does not send the whole table to chat.",
+        "content": "Accounting Studio calculates locally. Files or screens shared with the assistant may expose account balances, trades and security identifiers to the model. Posting uses the authorized TeamSystem interface. User task, selected files and tool responses, routing decisions and professional outputs may enter the selected host model context. Read only the authorized task scope. Each specialist has its own record; this router does not promise local inference or anonymization. Optional connections and their selected inputs follow the registered services and integration instructions. Published helper execution may use the native execution service. Its returned job status and exact helper stdout/stderr enter this same host model context; diagnostic text can contain case data and is not automatically anonymized. Requests and outputs remain in private local job storage for recovery. They are not transmitted to the incident service. Source-specific boundaries remain those of the selected specialist. Native status includes the technical indexed-package hash. Native calculation jobs retain their bound package. Component reviews and product MCP services verify and use the installed release without a persistent update gateway or routing to an older release. An update during use may require reopening the chat; interrupted mutations are not automatically replayed. This changes local code lifetime, not model payloads or external recipients. Opening a saved review sends the launch status and, when supplied, an opaque work reference to the host model. The registered panel receives case data in app-only metadata. A user-selected discussion passes the selection reference to the current chat and can retrieve the workflow’s bounded evidence. Opening a directory or review alone does not send the whole table to chat.",
         "id": "selected-task-evidence",
         "purpose": "Carry out vera using the selected evidence and user instructions",
         "runtime_profiles": [
@@ -145,7 +149,7 @@
     "basis": "external_boundary_review_of_workflow_source",
     "reviewed_at": "2026-12-01",
     "reviewed_by": "privacy-surface-review",
-    "source_fingerprint": "80efbbe9e356af561eb5202be64763dea1706473b9a24df2e828fabd8ede862c"
+    "source_fingerprint": "c0ddc7450672239a7f9d52c485f0231cd40dc80ac078be993cd6c3309748cff1"
   },
   "role": "internal_engine",
   "runtime_profiles": [
