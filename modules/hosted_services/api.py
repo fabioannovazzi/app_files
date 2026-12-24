@@ -29,7 +29,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.auth.api import router as auth_router
-from modules.hosted_services.orbita import router as orbita_router
 from modules.auth.api import site_router as auth_site_router
 from modules.auth.config import get_auth_config
 from modules.auth.dependencies import (
@@ -1671,7 +1670,6 @@ def create_app() -> FastAPI:
     )
     app.mount("/static", StaticFiles(directory="static"), name="static")
     app.include_router(auth_router)
-    app.include_router(orbita_router)
     app.include_router(auth_site_router)
     app.include_router(site_router)
     app.include_router(hosted_interviews_site_router)
