@@ -2,37 +2,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="/static/css/orbita.css?v=1">
+<link rel="stylesheet" href="/static/css/orbita.css?v=2">
 <body class="ledger">
 <header><div class="brand"><a href="/?lang=it"><img src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a><strong>Orbita</strong></div><small>USER_LABEL</small>ADMIN_LINK<select id=year aria-label=Esercizio></select></header>
 <nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
-<div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
+<p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
+<script src="/static/js/orbita-books.js?v=1"></script>
 <script>
+let books=BOOKS_DATA
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
-const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>(x/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>((x||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
 const readonly=READ_ONLY,workspace=WORKSPACE_ID
 let local=STATE,revision=REVISION,view=0,account='',output=[]
-const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze']
+const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze','Mastrino','Vendite','Acquisti','Scadenze','IVA','Banca','Bilancio','Esercizi']
 for(let y=2032;y>=2026;y--)$('year').add(new Option(y,y))
 for(let i=1;i<=12;i++)$('month').add(new Option(new Date(2026,i-1).toLocaleString('it',{month:'long'}),String(i).padStart(2,'0')))
 $('list').innerHTML=Object.entries(postable).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('')
 const btn=(v,fn)=>'<button class=link onclick="'+fn+'">'+esc(v)+'</button>',amount=v=>v?money(v):'—',both=v=>[amount(Math.max(0,v)),amount(Math.max(0,-v))],link=c=>btn(c,"ledger('"+c+"')"),voucher=r=>btn(r[1],"detail("+r[6]+")")
 function table(h,b,n=0){return '<table><thead><tr>'+h.map((x,i)=>'<th class="'+(i>=h.length-n?'num':'')+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+b.map(row=>'<tr>'+row.map((x,i)=>'<td class="'+(i>=h.length-n?'num':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(b.length?'':'<p style="padding:16px">Nessun risultato per questa selezione.</p>')}
 function all(){return seed.concat(local.filter(r=>r[10])).sort((a,b)=>a[0].localeCompare(b[0])||a[6]-b[6])}
-function go(i){view=i;account='';$('q').value='';$('month').value='';render()}
+function go(i){$('notice').textContent='';view=i;account='';$('q').value='';if(i===14)$('month').value='';render()}
 function ledger(c){box.close();account=c;view=7;$('q').value='';render()}
 function render(){
+syncYears()
 $('create').hidden=$('reset').hidden=readonly
-let y=$('year').value,m=$('month').value,s=$('q').value.toLowerCase(),match=x=>x.join(' ').toLowerCase().includes(s),annual=all().filter(r=>r[0].startsWith(y)),period=r=>!m||r[0].slice(5,7)==m,rs=annual.filter(period),opening=y=='2032'?{...carry}:{},h,b,n=0
-if(y=='2032')for(let r of local)if(r[10]&&r[0].startsWith('2031')){let c=income.includes(r[2])?'Risultato 2031':r[2];opening[c]=(opening[c]||0)+r[4]}
+let y=$('year').value,m=$('month').value,s=$('q').value.toLowerCase(),match=x=>x.join(' ').toLowerCase().includes(s),annual=all().filter(r=>r[0].startsWith(y)),period=r=>!m||r[0].slice(5,7)==m,rs=annual.filter(period),opening=openingFor(y),h,b,n=0
 if(m)for(let r of annual)if(r[0].slice(5,7)<m)opening[r[2]]=(opening[r[2]]||0)+r[4]
-$('menu').innerHTML=tabs.map((x,i)=>'<button class="'+(view==i?'active':'')+'" onclick="go('+i+')">'+x+(i==6?' · '+new Set(local.filter(r=>!r[10]).map(key)).size:'')+'</button>').join('')
+$('menu').innerHTML=[0,6,8,9,10,11,12,1,2,13,3,4,5,14].map(i=>'<button class="'+(view==i?'active':'')+'" onclick="go('+i+')">'+tabs[i]+(i==6?' · '+new Set(local.filter(r=>!r[10]).map(key)).size:'')+'</button>').join('')
 $('title').textContent=view==7?'Mastrino · '+account+' '+accounts[account]:tabs[view]
-$('create').disabled=+y<2031
+setupAction(y)
 let cards=[['Righe del periodo',rs.length],['Dare · €',money(sum(rs,r=>Math.max(r[4],0)))],['Avere · €',money(sum(rs,r=>Math.max(-r[4],0)))],['Banca c/c · saldo €',money((opening['3205001']||0)+sum(rs,r=>r[2]=='3205001'?r[4]:0))]]
 const matches=r=>match([...r,accounts[r[2]],people.Cliente[r[8]],people.Fornitore[r[9]]])
-if(view==0||view==6){
+if(view>=8){
+ const report=bookReport(y,m,rs,opening,match)
+ h=report.h;b=report.b;n=report.n||0;cards=report.cards
+ $('hint').textContent=report.hint||''
+}else if(view==0||view==6){
 let g=new Map;for(let r of view==6?local.filter(r=>!r[10]&&r[0].startsWith(y)&&period(r)):rs){if(!g.has(key(r)))g.set(key(r),[]);g.get(key(r)).push(r)}
 h=['Data','Protocollo','Tipo','Annotazioni','Righe','Dare €','Avere €'];n=3;b=[...g.values()].reverse().filter(a=>a.some(matches)).map(a=>{let r=a[0],v=sum(a,r=>Math.max(0,r[4]));return [date(r[0]),voucher(r),esc(r[7]),esc(r[3]),a.length,money(v),money(v)]})
 }else if(view==1||view==7){
@@ -44,16 +50,17 @@ let totals={};for(let r of rs){let z=totals[r[2]]??=[0,0];z[+(r[4]<0)]+=Math.abs
 h=['Conto','Descrizione','Iniziale €','Dare €','Avere €','Saldo €'];n=4;b=[]
 for(let [c,name] of Object.entries(accounts)){let [d,a]=totals[c]||[0,0],v=opening[c]||0;if((view==3||d||a||v)&&match([c,name]))b.push([link(c),esc(name),amount(v),amount(d),amount(a),money(v+d-a)])}
 }else{
-h=['Codice','Anagrafica','Movimenti','Dare €','Avere €'];n=3;b=Object.entries(view==4?people.Cliente:people.Fornitore).filter(match).map(([c,name])=>{let a=rs.filter(r=>r[view==4?8:9]==c);return [c,esc(name),a.length,money(sum(a,r=>Math.max(0,r[4]))),money(sum(a,r=>Math.max(0,-r[4])))]})}
+h=['Codice','Anagrafica','Movimenti','Dare €','Avere €'];n=3;b=Object.entries(view==4?people.Cliente:people.Fornitore).filter(match).map(([c,name])=>{let a=rs.filter(r=>r[view==4?8:9]==c);return [c,btn(name,'partyLedger('+view+','+Number(c)+')'),a.length,money(sum(a,r=>Math.max(0,r[4]))),money(sum(a,r=>Math.max(0,-r[4])))]})}
 $('cards').innerHTML=cards.map(([l,v])=>'<article><small>'+l+'</small><b>'+v+'</b></article>').join('')
 $('grid').innerHTML=table(h,b,n);$('grid').scrollTop=0
-$('note').textContent=b.length+(b.length===1?' riga visualizzata':' righe visualizzate')+' · Indicatori sull’intero periodo · '+(y=='2032'?'Riporto 2031 calcolato, separato dalle scritture. Dati originali fino al 29/02/2032.':+y<2031?'Esercizio chiuso.':'Esercizio aperto.')
+$('note').textContent=b.length+(b.length===1?' riga visualizzata':' righe visualizzate')+' · '+(locked(y)?'Esercizio chiuso':'Esercizio aperto')+' · Dati originali fino al 29/02/2032 · Simulazione'
 }
 const box=$('box'),closeBtn='<button onclick="box.close()">Chiudi</button>'
 function detail(id){
 let pool=seed.concat(local),r=pool.find(x=>x[6]==id),a=pool.filter(x=>key(x)==key(r))
 box.innerHTML='<h2>'+esc(r[1])+' · '+date(r[0])+'</h2><p>'+esc([r[7],people.Cliente[a.find(x=>x[8])?.[8]],people.Fornitore[a.find(x=>x[9])?.[9]]].filter(Boolean).join(' · '))+'</p>'+table(['Conto','Nome','Annotazioni','IVA','Dare','Avere'],a.map(x=>[link(x[2]),esc(accounts[x[2]]),esc(x[3]),esc(x[5]),...both(x[4])]),2)+'<p class=bar>'+closeBtn+(r[10]===false&&!readonly?'<button class=primary id=post>Contabilizza</button>':'')+'</p>'
 box.oninput=null;box.showModal()
+detailActions(r,a)
 if($('post'))$('post').onclick=()=>{persist('post',r[1],0)}
 }
 let saving=false
@@ -62,10 +69,17 @@ async function persist(action,data,target){
  saving=true
  try{
  const response=await fetch('/orbita/state',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({workspace,revision,action,data})})
+ if(response.status===422)throw Error((await response.json()).detail)
  if(!response.ok)throw Error(response.status===409?'Dati modificati in un’altra scheda. Ricarica la pagina.':'Salvataggio non confermato. Ricarica per verificare la sessione.')
  const result=await response.json()
- local=result.rows;revision=result.revision;box.close();go(target)
- }catch(e){alert(e.message)}finally{saving=false}
+ local=result.rows;revision=result.revision;books=result.books;box.close();syncYears()
+ if(action==='invoice'||action==='draft'){
+  const d=local.at(-1)[0];$('year').value=d.slice(0,4)
+  if($('month').value)$('month').value=d.slice(5,7)
+ }
+ if(action==='reset'||action==='import')$('month').value=''
+ go(target);$('notice').textContent=receipt(action)
+ }catch(e){showError(e.message)}finally{saving=false}
 }
 function add(){ $('rows').insertAdjacentHTML('beforeend','<tr><td><input aria-label="Conto" list=list></td><td><input aria-label="Annotazioni"></td><td><input inputmode=decimal aria-label="Dare"></td><td><input inputmode=decimal aria-label="Avere"></td><td><button onclick="this.closest(\'tr\').remove();validate()">×</button></td></tr>');validate()}
 function validate(){
@@ -74,12 +88,12 @@ for(let tr of $('rows').children){
 let [c,t,d,a]=Array.from(tr.querySelectorAll('input'),x=>x.value.trim()),parse=x=>!x?0:/^\d{1,10}([.,]\d{1,2})?$/.test(x)?Math.round(Number(x.replace(',','.'))*100):NaN
 d=parse(d);a=parse(a);valid=valid&&Object.hasOwn(postable,c)&&t&&((d>0&&a===0)||(a>0&&d===0));diff+=d-a;vals.push([c,t,d-a])}
 $('diff').textContent='Differenza € '+(isNaN(diff)?'—':money(diff));$('save').disabled=!valid||diff!==0||vals.length<2;return vals}
-$('create').onclick=()=>{
+function journalForm(){
 box.innerHTML='<h2>Nuova registrazione · Prima nota</h2><label>Data<input type=date id=day value="'+$('year').value+'-'+($('month').value||($('year').value=='2032'?'02':'12'))+'-01"></label><p>Indica il codice conto e una nota per riga. Importi senza separatori delle migliaia.</p><table><thead><tr><th>Conto</th><th>Annotazioni</th><th>Dare</th><th>Avere</th><th></th></tr></thead><tbody id=rows></tbody></table><p><button onclick="add()">＋ Riga</button></p><div class=bar><b id=diff></b>'+closeBtn+'<button class="push primary" id=save>Salva bozza</button></div>'
 add();add();box.oninput=validate;box.showModal()
 $('save').onclick=()=>{let vals=validate();if($('save').disabled)return;persist('draft',[$('day').value,vals],6)}
 }
-$('csv').onclick=()=>{let content=Array.from($('grid').querySelectorAll('tr'),r=>Array.from(r.cells,c=>'"'+c.innerText.replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv'}));a.download='Orbita-'+$('year').value+'-'+view+'.csv';a.click();URL.revokeObjectURL(a.href)}
-$('reset').onclick=()=>{box.innerHTML='<h2>Ripristina prova</h2><p>Eliminare le bozze e le registrazioni di prova della tua copia di tutti gli esercizi? Le altre copie e i dati originali resteranno invariati.</p>'+closeBtn+' <button id=restore class=primary>Conferma ripristino</button>';box.showModal();$('restore').onclick=()=>{persist('reset',null,0)}}
-$('year').onchange=$('month').onchange=$('q').oninput=render;$('clear').onclick=()=>go(view===7?1:view);render()
+$('csv').onclick=()=>{let content=Array.from($('grid').querySelectorAll('tr'),r=>Array.from(r.cells,c=>'"'+safeCell(c.innerText).replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv'}));a.download='Orbita-'+$('year').value+'-'+view+'.csv';a.click();URL.revokeObjectURL(a.href)}
+$('reset').onclick=()=>{box.innerHTML='<h2>Ripristina prova</h2><p>Eliminare bozze, scritture, estratti conto, abbinamenti e chiusure di tutti gli esercizi della tua copia? Le altre copie e i dati originali resteranno invariati.</p>'+closeBtn+' <button id=restore class=primary>Conferma ripristino</button>';box.showModal();$('restore').onclick=()=>{persist('reset',null,0)}}
+$('year').onchange=$('month').onchange=$('q').oninput=render;$('clear').onclick=()=>{$('month').value='';go(view===7?1:view)};render()
 </script></html>

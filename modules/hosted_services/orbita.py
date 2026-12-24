@@ -17,6 +17,7 @@ from modules.auth.dependencies import (
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
+from modules.hosted_services.orbita_books import operate, writable
 from modules.notifications.resend_client import send_email
 
 router = APIRouter(include_in_schema=False)
@@ -76,8 +77,16 @@ def connect():
         "INSERT OR IGNORE INTO members(id,email,role,active) VALUES(1,?,'admin',1)",
         (ADMIN,),
     )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, metadata TEXT NOT NULL)"
+    )
     db.commit()
     return db
+
+
+def read_books(db, uid):
+    record = db.execute("SELECT metadata FROM books WHERE id=?", (uid,)).fetchone()
+    return json.loads(record[0]) if record else {}
 
 
 def encode(data):
@@ -96,6 +105,7 @@ def page(user=Depends(require_authenticated_user_for_site)):
         revision, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
+        metadata = read_books(db, uid)
     template = Path(__file__).with_suffix(".html").read_text()
     before, after = template.split("PAYLOAD")
     before = before.replace(
@@ -108,6 +118,7 @@ def page(user=Depends(require_authenticated_user_for_site)):
     after = after.replace("REVISION", str(revision)).replace(
         "STATE", encode(json.loads(payload))
     )
+    before = before.replace("BOOKS_DATA", encode(metadata), 1)
     return HTMLResponse(
         before + encode(json.loads((ROOT / "galactic.json").read_text())) + after,
         headers=HEADERS,
@@ -118,13 +129,13 @@ def append_draft(rows, data):
     try:
         day, lines = data
         if (
-            date.fromisoformat(day).year not in (2031, 2032)
+            date.fromisoformat(day).year not in (2031, 2032, 2033)
             or len(day) != 10
             or not 2 <= len(lines) <= 100
         ):
             raise ValueError
         accounts = json.loads((ROOT / "galactic.json").read_text())[3]
-        serial = 900000 + len(rows)
+        serial = max([899999] + [r[6] for r in rows]) + 1
         if len(rows) + len(lines) > 10000:
             raise ValueError
         if sum(v for c, note, v in lines) != 0:
@@ -172,25 +183,41 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
         ).fetchone()
         if body.get("revision") != rev:
             raise HTTPException(409)
+        metadata = read_books(db, uid)
         rows = json.loads(payload)
         action, data = body.get("action"), body.get("data")
         if action == "draft":
             append_draft(rows, data)
-        elif action == "post":
+            writable(metadata, rows[-1][0])
+        elif action in ("post", "discard"):
             draft = [r for r in rows if r[1] == data and not r[10]]
             if not draft:
                 raise HTTPException(409)
-            for row in draft:
-                row[10] = True
+            writable(metadata, draft[0][0])
+            if action == "discard":
+                rows = [r for r in rows if r[1] != data]
+            else:
+                for row in draft:
+                    row[10] = True
         elif action == "reset":
             rows = []
+            metadata = {}
         else:
-            raise HTTPException(422)
+            operate(
+                json.loads((ROOT / "galactic.json").read_text()),
+                rows,
+                metadata,
+                action,
+                data,
+            )
+        db.execute("INSERT OR REPLACE INTO books VALUES (?,?)", (uid, encode(metadata)))
         db.execute(
             "UPDATE state SET revision=?,payload=? WHERE id=?",
             (rev + 1, encode(rows), uid),
         )
-    return JSONResponse({"revision": rev + 1, "rows": rows}, headers=HEADERS)
+    return JSONResponse(
+        {"revision": rev + 1, "rows": rows, "books": metadata}, headers=HEADERS
+    )
 
 
 @router.get("/orbita/users")
