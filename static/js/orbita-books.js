@@ -1,0 +1,229 @@
+// The journal is the single source for reports. Links are explicit, never inferred.
+const locked=y=>Number(y)<2031||(books.closed||[]).includes(Number(y))
+const yearNow=()=>$('year').value
+const selectedDay=()=>yearNow()+'-'+($('month').value||(yearNow()==='2032'?'03':'01'))+'-01'
+const safeCell=s=>/^[\s]*[=+@-]/.test(s)&&!/^-[\d.,]+$/.test(s)?"'"+s:s
+const val=id=>$(id).value.trim()
+const cents=s=>/^\d{1,10}([.,]\d{1,2})?$/.test(s)?Number(s.split(/[.,]/)[0])*100+Number(((s.split(/[.,]/)[1]||'')+'00').slice(0,2)):NaN
+const opts=obj=>Object.entries(obj).map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('')
+const act=(label,fn)=>'<button type=button class=link onclick="'+fn+'">'+esc(label)+'</button>'
+const groupByVoucher=rs=>{
+ const groups=new Map()
+ for(const r of rs){if(!groups.has(key(r)))groups.set(key(r),[]);groups.get(key(r)).push(r)}
+ return [...groups.values()]
+}
+const reversed=r=>local.some(x=>x[11]?.reverses===r[1])
+const partyName=r=>people.Cliente[r[8]]||people.Fornitore[r[9]]||''
+const isInvoice=r=>r[7].startsWith('Fattura')&&['2310','4510'].includes(r[2])
+const paidFor=r=>Object.values(books.links||{}).filter(v=>v[0]===String(r[6])).reduce((a,v)=>a+v[1],0)
+const residual=r=>Math.abs(r[4])-paidFor(r)
+const receipt=a=>({invoice:'Fattura salvata in Bozze. Apri il protocollo per contabilizzarla.',draft:'Bozza salvata.',post:'Registrazione contabilizzata.',pay:'Pagamento contabilizzato e collegato.',reverse:'Storno contabilizzato.',reset:'Copia ripristinata.',import:'Estratto conto importato.'}[a]||'Modifica salvata.')
+function showError(s){
+ const root=box.open?box:$('notice')
+ let out=root.querySelector('.error')
+ if(!out){out=document.createElement('p');out.className='error';out.setAttribute('role','alert');root.append(out)}
+ out.textContent=s;out.scrollIntoView({block:'nearest'})
+}
+function modal(title,html,submit,fn){
+ box.oninput=null
+ box.innerHTML='<h2>'+esc(title)+'</h2>'+html+'<div class="bar controls">'+closeBtn+(submit?'<button class="primary push" id=commit>'+esc(submit)+'</button>':'')+'</div>'
+ if(submit)$('commit').onclick=fn
+ if(!box.open)box.showModal()
+ box.scrollTop=0
+}
+function syncYears(){
+ const has33=!!$('year').querySelector('option[value="2033"]')
+ if(!has33&&locked(2032))$('year').add(new Option('2033','2033'),0)
+ if(has33&&!locked(2032)){$('year').querySelector('option[value="2033"]').remove();if(!$('year').value)$('year').value='2032'}
+}
+function openingFor(y){
+ if(+y<2032)return {}
+ const out={...carry}
+ for(const r of local)if(r[10]&&r[0].startsWith('2031')){
+  const c=income.includes(r[2])?'Risultato 2031':r[2];out[c]=(out[c]||0)+r[4]
+ }
+ if(+y===2033){
+  out['3545090']=(out['3545090']||0)+(out['Risultato 2031']||0);delete out['Risultato 2031']
+  for(const r of all())if(r[0].startsWith('2032')){
+   const c=income.includes(r[2])?'3545090':r[2];out[c]=(out[c]||0)+r[4]
+  }
+ }
+ return out
+}
+function setupAction(y){
+ $('hint').textContent=''
+ $('notice').textContent=''
+ const invoice=[8,9].includes(view)
+ $('create').textContent=invoice?'＋ Nuova fattura':view===12?'Importa estratto':'＋ Nuova registrazione'
+ $('create').hidden=readonly||[10,11,13,14].includes(view)
+ $('create').disabled=locked(y)
+ $('create').onclick=invoice?()=>invoiceForm(view===8):view===12?bankForm:journalForm
+ $('month').disabled=view===14
+}
+function invoiceForm(sale){
+ const side=sale?'sale':'purchase'
+ const day=selectedDay()
+ modal(sale?'Fattura di vendita':'Fattura di acquisto',
+ '<div class=fields><label>Data documento<input id=issued type=date value="'+day+'"></label><label>Numero documento<input id=numberDoc maxlength=40></label><label>Scadenza<input type=date id=due value="'+day+'"></label><label>'+(sale?'Cliente':'Fornitore')+'<select id=party><option value="">Scegli…</option>'+opts(sale?people.Cliente:people.Fornitore)+'</select></label><label>Descrizione<input id=memo maxlength=150></label></div><div id=items></div><button id=addItem>＋ Riga</button><p id=preview></p><p>Simulazione in euro. Nessun invio allo SDI. IVA arrotondata per riga.</p>',
+ 'Salva bozza',()=>{
+ const data={date:val('issued'),due:val('due'),side,party:val('party'),number:val('numberDoc'),note:val('memo'),items:items()}
+ if(!data.date.startsWith(yearNow())||data.due<data.date||!data.number||!data.note||!data.party||!data.items.length||data.items.some(x=>!Object.hasOwn(postable,x.code)||!(x.base>0)))return showError('Controlla esercizio, scadenza, numero, anagrafica, descrizione, conti e importi.')
+ persist('invoice',data,6)
+ })
+ function items(){return Array.from($('items').children,row=>({code:row.querySelector('.code').value.trim(),base:cents(row.querySelector('.base').value.trim()),rate:row.querySelector('select').value}))}
+ function preview(){
+ let base=0,vat=0,gross=0
+ for(const r of items()){
+  if(!r.base)continue
+  const tax=Math.floor((r.base*Number(r.rate.replace('UE',''))+50)/100)
+  base+=r.base;vat+=tax;gross+=r.base+(r.rate==='UE22'?0:tax)
+ }
+ $('preview').textContent='Imponibile € '+money(base)+' · IVA € '+money(vat)+' · Totale da '+(sale?'incassare':'pagare')+' € '+money(gross)
+ }
+ $('issued').onchange=()=>{$('due').value=val('issued')}
+ $('addItem').onclick=()=>{
+ const row=document.createElement('div');row.className='fields item'
+ row.innerHTML='<label>Conto<input class=code list=list value="'+(sale?'5805005':'6605005')+'"></label><label>Imponibile €<input class=base inputmode=decimal></label><label>IVA<select>'+opts({'0':'0% · simulazione','4':'4%','5':'5%','10':'10%','22':'22%',...(!sale?{UE22:'Intra UE · 22%'}:{})})+'</select></label><button aria-label="Elimina riga">×</button>'
+ row.querySelector('select').value=sale?'10':'22'
+ row.querySelector('button').onclick=()=>{row.remove();preview()}
+ $('items').append(row);preview()
+ }
+ $('items').oninput=preview;$('addItem').click()
+}
+function detailActions(r,group){
+ const info=r[11]||{},bar=box.querySelector('.bar')
+ if(info.number)bar.insertAdjacentHTML('beforebegin','<p>Documento '+esc(info.number)+' · Scadenza '+date(info.due)+'</p>')
+ if(readonly||locked(r[0].slice(0,4))){$('post')?.remove();return}
+ if(r[10]===false){
+  bar.insertAdjacentHTML('beforeend','<button id=discard>Elimina bozza</button>')
+  $('discard').onclick=()=>modal('Eliminare la bozza '+r[1]+'?','<p>La bozza non ha generato movimenti.</p>','Elimina',()=>persist('discard',r[1],6))
+ }
+ if(r[10]===true&&!info.reverses&&!reversed(r)){
+  bar.insertAdjacentHTML('beforeend','<button id=reverse>Storna</button>')
+  $('reverse').onclick=()=>modal('Storno '+r[1],'<p>Viene aggiunta una scrittura di segno opposto. L’originale resta nel giornale.</p><label>Data storno<input id=reverseDay type=date value="'+r[0]+'"></label>','Registra storno',()=>persist('reverse',{target:r[1],date:val('reverseDay')},0))
+ }
+ const inv=group.find(isInvoice)
+ if(inv&&inv[10]!==false&&!reversed(inv)&&residual(inv)>0){
+  bar.insertAdjacentHTML('beforeend','<button id=settle>Regola partita</button>')
+  $('settle').onclick=()=>settleInvoice(inv[6])
+ }
+}
+function partyLedger(mode,id){
+ const slot=mode===4?8:9
+ const rs=all().filter(r=>r[slot]===String(id)&&r[0].startsWith(yearNow())&&(!$('month').value||r[0].slice(5,7)===$('month').value))
+ let total=0
+ modal((mode===4?people.Cliente:people.Fornitore)[id],table(['Data','Protocollo','Annotazioni','Dare','Avere','Progressivo periodo'],rs.map(r=>{total+=r[4];return [date(r[0]),voucher(r),esc(r[3]),...both(r[4]),money(total)]}),3))
+}
+function settleInvoice(id){
+ const rs=all(),inv=rs.find(r=>r[6]==id),remain=residual(inv),sale=inv[2]==='2310'
+ const options=rs.filter(r=>r[7].startsWith('Pagamento')&&r[6]<900000&&r[2]===inv[2]&&r[8]===inv[8]&&r[9]===inv[9]&&r[0]>=inv[0]&&!books.links?.[r[6]]&&r[4]*inv[4]<0&&Math.abs(r[4])<=remain)
+ const attached=rs.filter(r=>books.links?.[r[6]]?.[0]===String(id))
+ modal(inv[1]+' · '+partyName(inv),'<p>Documento del '+date(inv[0])+' · Residuo € '+money(remain)+'</p>'+
+ (attached.length?table(['Data','Regolamento','Importo',''],attached.map(r=>[date(r[0]),voucher(r),money(Math.abs(r[4])),r[6]<900000&&!readonly&&!locked(r[0].slice(0,4))?act('Scollega',"persist('unlink',{payment:'"+r[6]+"'},10)"):''])):'')+
+ (readonly||!remain||locked(yearNow())?'':'<h3>Nuovo movimento su Banca c/c</h3><div class=fields><label>Data<input id=paidDay type=date value="'+[selectedDay(),inv[0]].sort().pop()+'"></label><label>Importo €<input id=paidValue value="'+(remain/100).toFixed(2).replace('.',',')+'"></label><button class=primary id=payNow>'+(sale?'Registra incasso':'Registra pagamento')+'</button></div>'+
+ (options.length?'<h3>Oppure collega un pagamento esistente</h3><p>Stessa anagrafica e importo compatibile. Controlla i riferimenti prima di abbinare.</p>'+table(['Data','Protocollo','Riferimento','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(Math.abs(r[4])),act('Collega',"persist('allocate',{invoice:'"+id+"',payment:'"+r[6]+"'},10)")])):'')))
+ if($('payNow'))$('payNow').onclick=()=>persist('pay',{invoice:String(id),date:val('paidDay'),value:cents(val('paidValue'))},10)
+}
+function bankForm(){
+ modal('Importa estratto conto','<p>Banca c/c · 3205001. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p>','Importa',()=>{
+ const lines=parse()
+ if(lines.length&&lines.every(r=>r[0].startsWith(yearNow())&&r[1]&&r[2]))persist('import',{lines},12)
+ else showError('Verifica date, esercizio e importi. Nessuna riga importata.')
+ })
+ function parse(){
+ return val('statement').split(/\r?\n/).filter(s=>s.trim()&&!/^data;/i.test(s)).map(s=>{
+ const fields=s.split(';').map(v=>v.trim().replace(/^"|"$/g,''))
+ if(fields.length!==3)return ['', '',0]
+ const [day,note,value]=fields
+ return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,''))]
+ })
+ }
+ $('statement').oninput=()=>{const a=parse();$('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))}
+ $('fileBank').onchange=async()=>{const file=$('fileBank').files[0];if(file){$('statement').value=await file.text();$('statement').oninput()}}
+}
+function bankChoice(pos){
+ const [day,note,value]=books.bank[pos]
+ const options=all().filter(r=>r[0].startsWith(day.slice(0,4))&&r[2]==='3205001'&&r[4]===value&&!Object.values(books.matches||{}).includes(String(r[6])))
+ options.sort((a,b)=>Math.abs(Date.parse(a[0])-Date.parse(day))-Math.abs(Date.parse(b[0])-Date.parse(day)))
+ modal('Abbinamento bancario','<p>'+date(day)+' · '+esc(note)+' · € '+money(value)+'</p><p>Movimenti liberi di pari importo e segno, ordinati per vicinanza di data.</p>'+
+ table(['Data','Protocollo','Descrizione','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(r[4]),act('Conferma',"persist('match',{pos:"+pos+",ref:'"+r[6]+"'},12)")])) )
+}
+function closeYear(year,undo){
+ modal((undo?'Riapri ':'Chiudi ')+year,'<p>'+(undo?'Rende nuovamente modificabile l’esercizio.':'Blocca le registrazioni e riporta i saldi patrimoniali e il risultato nell’esercizio successivo. Controlla prima le partite e gli abbinamenti.')+'</p><p>Simulazione gestionale. Nessuna stampa definitiva o trasmissione fiscale.</p>',undo?'Conferma riapertura':'Conferma chiusura',()=>persist(undo?'reopen':'close',{year},14))
+}
+function bookReport(y,m,rs,opening,match){
+ const groups=groupByVoucher(rs)
+ const filtered=groups.filter(g=>match(g.flat().concat(g.map(partyName),g[0][11]?.number||'')))
+ const salesVat=r=>['5205045','5205046','5205047','5205048'].includes(r[2])
+ const purchaseVat=r=>['2720005','2720006','2720007','2720008'].includes(r[2])
+ const isTax=r=>salesVat(r)||purchaseVat(r)
+ const tax=(g,fn)=>sum(g,r=>fn(r)?r[4]:0)
+ const summary=(label,value)=>[label+' · €',money(value)]
+ if(view===8||view===9||view===10){
+  const sale=view===8
+  const docs=filtered.map(g=>g.find(isInvoice)).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
+  const active=docs.filter(r=>!reversed(r))
+  const pending=active.filter(r=>r[6]>=900000)
+  const open=side=>sum(pending.filter(r=>r[2]===side),residual)
+  const cards=[['Documenti',docs.length],summary('Totale attivo',sum(active,r=>Math.abs(r[4]))),summary('Da incassare · prova',open('2310')),summary('Da pagare · prova',open('4510'))]
+  const hint='Periodo per data documento. Le fatture importate non hanno legami di pagamento certi. “Da verificare” non significa insoluto. I residui di prova includono solo i nuovi documenti.'
+  if(view===10){
+   const list=docs.filter(r=>!reversed(r)).sort((a,b)=>(a[11]?.due||'9999').localeCompare(b[11]?.due||'9999'))
+   return {cards,hint,h:['Scadenza','Protocollo','Anagrafica','Totale €','Abbinato €','Residuo €','Stato'],b:list.map(r=>{
+    const due=r[11]?.due,rest=residual(r)
+    return [due?date(due):'—',voucher(r),esc(partyName(r)),money(Math.abs(r[4])),money(paidFor(r)),r[6]<900000&&rest?'Da verificare':money(rest),act(rest?(r[6]<900000?'Verifica':paidFor(r)?'Parziale':'Aperta'):'Saldata','settleInvoice('+r[6]+')')]
+   })}
+  }
+  const byKey=new Map(groups.map(g=>[key(g[0]),g]))
+  return {cards,hint,h:['Data','Protocollo','Numero',sale?'Cliente':'Fornitore','Descrizione','Stato','IVA €','Totale €'],n:2,b:docs.reverse().map(r=>{
+   const g=byKey.get(key(r)),v=tax(g,sale?salesVat:purchaseVat)*(sale?-1:1)
+   return [date(r[0]),voucher(r),esc(r[11]?.number||'—'),esc(partyName(r)),esc(r[3]),reversed(r)?'Stornata':!residual(r)?'Saldata':r[6]<900000?'Da verificare':paidFor(r)?'Parziale':'Aperta',money(v),money(Math.abs(r[4]))]
+  })}
+ }
+ if(view===11){
+  const entries=filtered.filter(g=>g[0][7].includes('Fattura'))
+  const debit=-sum(entries,g=>tax(g,salesVat)),credit=sum(entries,g=>tax(g,purchaseVat))
+  const total=debit-credit
+  return {cards:[['Documenti e storni',entries.length],summary('IVA a debito',debit),summary('IVA a credito',credit),summary(total>=0?'Debito periodo':'Credito periodo',Math.abs(total))],
+   hint:'Registro ricostruito dalle scritture fattura. IVA netta delle rettifiche, compreso il reverse charge su entrambi i lati. Nessun credito pregresso o invio fiscale. La ricerca filtra anche i totali.',
+   h:['Data','Registro','Protocollo','Anagrafica','Codici IVA','Base contabile €','Debito €','Credito €'],n:3,
+   b:entries.map(g=>{
+    const sale=g.some(r=>r[2]==='2310')
+    return [date(g[0][0]),sale?'Vendite':'Acquisti',voucher(g[0]),esc(g.map(partyName).find(Boolean)||''),esc([...new Set(g.map(r=>r[5]).filter(Boolean))].join(', ')),money((sale?-1:1)*sum(g,r=>isTax(r)||['2310','4510'].includes(r[2])?0:r[4])),amount(-tax(g,salesVat)),amount(tax(g,purchaseVat))]
+   })}
+ }
+ if(view===12){
+  const links=books.matches||{},bankRows=rs.filter(r=>r[2]==='3205001')
+  const matched=new Set(Object.values(links))
+  const list=(books.bank||[]).map((r,i)=>[...r,i]).filter(r=>r[0].startsWith(y+(m?'-'+m:'')))
+  const unpaired=bankRows.filter(r=>!matched.has(String(r[6])))
+  const lookup=new Map(all().map(r=>[String(r[6]),r]))
+  const diff=sum(list,r=>r[2])-sum(bankRows,r=>r[4])
+  const b=list.filter(match).map(([d,t,v,i])=>{
+   const entry=lookup.get(links[i])
+   return [date(d),'Estratto',esc(t),entry?voucher(entry):'—',entry?'Abbinato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')'),money(v)]
+  })
+  for(const r of unpaired.filter(match))b.push([date(r[0]),'Contabilità',esc(r[3]),voucher(r),'Senza estratto','',money(r[4])])
+  return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Gli abbinamenti richiedono conferma e non generano scritture.'}
+ }
+ if(view===13){
+  const balances={...opening}
+  for(const r of rs)balances[r[2]]=(balances[r[2]]||0)+r[4]
+  const rows=Object.entries(balances).filter(([,v])=>v)
+  const economic=rows.filter(([c])=>income.includes(c)),capital=rows.filter(([c])=>!income.includes(c))
+  const assets=sum(capital,r=>Math.max(r[1],0)),liabilities=sum(capital,r=>Math.max(-r[1],0)),result=-sum(economic,r=>r[1])
+  const b=[]
+  for(const [label,entries] of [['Stato patrimoniale',capital],['Conto economico',economic]]){
+   for(const [c,v] of entries)if(match([c,accounts[c],label]))b.push([label,link(c),esc(accounts[c]),...both(v)])
+  }
+  return {cards:[summary('SP · saldi dare',assets),summary('SP · saldi avere',liabilities),summary('Risultato',result),summary('Squadratura',assets-liabilities-result)],h:['Sezione','Conto','Descrizione','Dare €','Avere €'],b,n:2,hint:'Saldi progressivi a fine periodo. Classificazione gestionale per natura del conto, senza riclassificazione civilistica. Seleziona un conto per aprire il mastrino.'}
+ }
+ const closed=books.closed||[]
+ const years=Array.from($('year').options,o=>Number(o.value))
+ return {cards:[['Esercizi',years.length],['Aperti',years.filter(x=>!locked(x)).length],['Bozze',new Set(local.filter(r=>!r[10]).map(key)).size],['Ultimo chiuso',closed.at(-1)||2030]],h:['Esercizio','Stato','Righe','Dare €','Avere €','Risultato €','Operazione'],hint:'Le aperture fino al 2031 sono nel giornale originale. Dal 2032 il riporto è calcolato e non duplica le scritture. Chiusura e riapertura riguardano solo la tua copia.',
+ b:years.filter(x=>match([x])).map(x=>{
+  const lines=all().filter(r=>r[0].startsWith(String(x)))
+  const dr=sum(lines,r=>Math.max(0,r[4])),cr=sum(lines,r=>Math.max(0,-r[4]))
+  return [x,locked(x)?'Chiuso':'Aperto',lines.length,money(dr),money(cr),money(-sum(lines,r=>income.includes(r[2])?r[4]:0)),readonly?'':closed.at(-1)===x?act('Riapri','closeYear('+x+',true)'):x===2031+closed.length&&x<=2032?act('Chiudi esercizio','closeYear('+x+',false)'):'—']
+ })}
+}
