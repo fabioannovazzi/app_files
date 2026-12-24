@@ -1,0 +1,91 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utenti · Orbita</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#162c43;font:15px/1.5 system-ui}
+header{background:#102942;color:white;padding:20px 6%;display:flex;align-items:center;justify-content:space-between}
+strong{font-size:23px}strong:first-letter{color:#55e3be}a{color:inherit;text-underline-offset:4px}
+main{max-width:1080px;margin:40px auto;padding:0 20px}h1{letter-spacing:-1px;margin-bottom:0}
+p,small{color:#536a80}section{background:white;border:1px solid #dce5eb;border-radius:14px;padding:22px;margin:20px 0}
+form,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}label,.info{display:grid;gap:5px;flex:1;min-width:190px;overflow-wrap:anywhere}
+form{align-items:end}button,input,select{padding:11px 13px;font:inherit;border-radius:8px;border:1px solid #cedbe4;background:white;color:inherit;min-width:0}
+button{cursor:pointer;font-weight:600}button:hover{background:#def4ef}button[type=submit]{background:#08776b;color:white}
+button:disabled{opacity:.55;cursor:wait}.row{padding:18px 0;border-top:1px solid #e4ebef}
+#status{color:#006855;font-weight:600}#status.error,.danger{color:#a03921}
+h2{font-size:19px;margin-top:0}small{font-size:13px}
+</style>
+<header><strong>◉ Orbita</strong><a href="/orbita">← Torna a Galactic</a></header>
+<main><h1>Gestisci utenti</h1>
+<p>Amministratore · fabio@mparanza.com</p>
+<section><h2>Invita una persona</h2>
+<p>Ogni utente riceve una copia personale di Galactic Apple Factory. Le tue registrazioni di prova non vengono copiate.</p>
+<form id="invite"><label>Indirizzo email<input type="email" required maxlength="254" id="email" placeholder="nome@studio.it"></label>
+<label>Ruolo<select id="role"><option value="accountant">Contabile</option><option value="reviewer">Revisore</option></select></label>
+<button type="submit">Invia invito</button></form>
+<p>Il contabile può registrare operazioni e ripristinare la propria copia. Il revisore può solo consultare ed esportare i dati.</p>
+<small>Link di accesso · <a href="/orbita">https://mparanza.com/orbita</a> · È necessario accedere con l’indirizzo invitato.</small></section>
+<div role="status" id="status"></div>
+<section><h2>Accessi <span id="count"></span></h2>
+<div id="members">Caricamento…</div>
+<small>La sospensione blocca i nuovi accessi e i salvataggi. I dati già aperti restano visibili fino alla chiusura della pagina. La riattivazione conserva la stessa copia.</small></section></main>
+<script>
+const el=id=>document.getElementById(id), endpoint='/orbita/members'
+function message(text,error=false){
+ el('status').textContent=text
+ el('status').className=error?'error':''
+}
+function node(tag,text,cls=''){
+ const item=document.createElement(tag)
+ item.textContent=text
+ item.className=cls
+ return item
+}
+let busy=false
+async function update(action,email,role){
+ if(busy)return
+ busy=true
+ document.querySelectorAll('button,select').forEach(b=>b.disabled=true)
+ message('Operazione in corso…')
+ try{
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({action,email,role})})
+  const data=await res.json()
+  message(email+' · '+(data.message||data.detail||'Operazione non riuscita'),!res.ok)
+  if(action==='invite'&&(res.ok||res.status===502))el('invite').reset()
+ }catch{message('Esito non confermato. Verifica la lista prima di riprovare.',true)}
+ finally{
+  await load()
+  busy=false
+  document.querySelectorAll('button,select').forEach(b=>b.disabled=false)
+ }
+}
+async function load(){
+ const list=el('members')
+ try{
+  const res=await fetch(endpoint,{cache:'no-store'})
+  if(!res.ok)throw Error()
+  const people=await res.json()
+  el('count').textContent='· '+people.length
+  list.textContent=people.length?'':'Nessun invito. Solo tu puoi accedere a Orbita.'
+  for(const person of people){
+   const {email,role,active,first_visit}=person
+   const row=node('div','','row'),info=node('div','','info')
+   info.append(node('b',email),node('small',!active?'Sospeso':first_visit?'Primo accesso · '+first_visit+' UTC':'In attesa del primo accesso'))
+   const choice=el('role').cloneNode(true)
+   choice.removeAttribute('id')
+   choice.setAttribute('aria-label','Ruolo di '+email)
+   choice.value=role
+   choice.onchange=()=>update('role',email,choice.value)
+   row.append(info,choice)
+   function button(label,action,style){
+    const b=node('button',label,style)
+    b.onclick=()=>update(action,email)
+    row.append(b)
+   }
+   if(active){button('Reinvia','resend');button('Sospendi','revoke','danger')}
+   else button('Riattiva','restore')
+   list.append(row)
+  }
+ }catch{list.textContent='Elenco non disponibile. Ricarica la pagina e verifica la sessione.'}
+}
+el('invite').onsubmit=e=>{e.preventDefault();update('invite',el('email').value.trim(),el('role').value)}
+load()
+</script></html>
