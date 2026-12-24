@@ -1,18 +1,23 @@
-"""Owner-only accounting simulator. The original dataset stays outside the site."""
+"""Invitation-only accounting simulator. The original dataset stays outside the site."""
 
 import json
+import re
 import sqlite3
 from contextlib import closing
 from datetime import date
+from html import escape
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from modules.auth.api import _enforce_email_policy, _validate_email_address
+from modules.auth.config import get_auth_config
 from modules.auth.dependencies import (
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
+from modules.notifications.resend_client import send_email
 
 router = APIRouter(include_in_schema=False)
 ROOT = Path.home() / ".local" / "share" / "orbita"
@@ -25,8 +30,35 @@ HEADERS = {
 }
 
 
-def authorize(user):
-    if not user or user.email.casefold() != "fabio@mparanza.com":
+ADMIN = "fabio@mparanza.com"
+ROLES = {"admin": "Amministratore", "accountant": "Contabile", "reviewer": "Revisore"}
+
+
+def identity(user):
+    if not user:
+        raise HTTPException(403)
+    return user.email.strip().lower()
+
+
+def admin(user):
+    if identity(user) != ADMIN:
+        raise HTTPException(403)
+
+
+def member(db, email):
+    row = db.execute(
+        "SELECT id,role FROM members WHERE email=? AND active=1", (email,)
+    ).fetchone()
+    if not row:
+        raise HTTPException(403, "Accesso a Orbita non attivo per questo indirizzo.")
+    return row
+
+
+def same_site(request):
+    if (
+        request.headers.get("x-orbita") != "1"
+        or request.headers.get("origin") != "https://mparanza.com"
+    ):
         raise HTTPException(403)
 
 
@@ -36,6 +68,14 @@ def connect():
         "CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, revision INTEGER, payload TEXT)"
     )
     db.execute("INSERT OR IGNORE INTO state VALUES (1,0,'[]')")
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS members (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, role TEXT NOT NULL, active INTEGER NOT NULL, first_visit TEXT)"
+    )
+    # Existing installations store the administrator's transactions at id 1.
+    db.execute(
+        "INSERT OR IGNORE INTO members(id,email,role,active) VALUES(1,?,'admin',1)",
+        (ADMIN,),
+    )
     db.commit()
     return db
 
@@ -46,13 +86,25 @@ def encode(data):
 
 @router.get("/orbita")
 def page(user=Depends(require_authenticated_user_for_site)):
-    authorize(user)
-    with closing(connect()) as db:
+    email = identity(user)
+    with closing(connect()) as db, db:
+        uid, role = member(db, email)
+        db.execute(
+            "UPDATE members SET first_visit=CURRENT_TIMESTAMP WHERE id=? AND first_visit IS NULL",
+            (uid,),
+        )
         revision, payload = db.execute(
-            "SELECT revision,payload FROM state WHERE id=1"
+            "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
     template = Path(__file__).with_suffix(".html").read_text()
     before, after = template.split("PAYLOAD")
+    before = before.replace(
+        "ADMIN_LINK",
+        '<a href="/orbita/users">Gestisci utenti</a>' if email == ADMIN else "",
+    ).replace("USER_LABEL", escape(email) + " · " + ROLES[role])
+    after = after.replace("READ_ONLY", encode(role == "reviewer")).replace(
+        "WORKSPACE_ID", str(uid)
+    )
     after = after.replace("REVISION", str(revision)).replace(
         "STATE", encode(json.loads(payload))
     )
@@ -108,16 +160,15 @@ def append_draft(rows, data):
 
 @router.post("/orbita/state")
 def update(request: Request, body: dict, user=Depends(require_authenticated_user)):
-    authorize(user)
-    if (
-        request.headers.get("x-orbita") != "1"
-        or request.headers.get("origin") != "https://mparanza.com"
-    ):
-        raise HTTPException(403)
+    email = identity(user)
+    same_site(request)
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        uid, role = member(db, email)
+        if role not in ("admin", "accountant") or body.get("workspace") != uid:
+            raise HTTPException(403)
         rev, payload = db.execute(
-            "SELECT revision,payload FROM state WHERE id=1"
+            "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
         if body.get("revision") != rev:
             raise HTTPException(409)
@@ -136,6 +187,96 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
         else:
             raise HTTPException(422)
         db.execute(
-            "UPDATE state SET revision=?,payload=? WHERE id=1", (rev + 1, encode(rows))
+            "UPDATE state SET revision=?,payload=? WHERE id=?",
+            (rev + 1, encode(rows), uid),
         )
     return JSONResponse({"revision": rev + 1, "rows": rows}, headers=HEADERS)
+
+
+@router.get("/orbita/users")
+def users(user=Depends(require_authenticated_user_for_site)):
+    admin(user)
+    return HTMLResponse(
+        Path(__file__).with_name("orbita_users.html").read_text(), headers=HEADERS
+    )
+
+
+@router.get("/orbita/members")
+def members(user=Depends(require_authenticated_user)):
+    admin(user)
+    with closing(connect()) as db:
+        db.row_factory = sqlite3.Row
+        rows = db.execute(
+            "SELECT email,role,active,first_visit FROM members WHERE id<>1 ORDER BY id DESC"
+        )
+        return JSONResponse([dict(row) for row in rows], headers=HEADERS)
+
+
+@router.post("/orbita/members")
+def manage(request: Request, body: dict, user=Depends(require_authenticated_user)):
+    admin(user)
+    same_site(request)
+    action, role, email = body.get("action"), body.get("role"), body.get("email")
+    if not isinstance(email, str) or len(email) > 254:
+        raise HTTPException(422, "Indirizzo non valido")
+    email = _validate_email_address(email)
+    if email == ADMIN or not re.fullmatch(r"[a-z0-9._%+'-]+@[a-z0-9.-]+", email):
+        raise HTTPException(422, "Indirizzo non valido o riservato")
+    if action in ("invite", "resend", "restore"):
+        config = get_auth_config()
+        _enforce_email_policy(email, config.allowed_domains, config.allowed_emails)
+    if action in ("invite", "role") and role not in ("accountant", "reviewer"):
+        raise HTTPException(422, "Ruolo non valido")
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute(
+            "SELECT id,active FROM members WHERE email=?", (email,)
+        ).fetchone()
+        if action == "invite":
+            if row:
+                raise HTTPException(
+                    409, "Indirizzo già presente. Usa Reinvia o Riattiva."
+                )
+            uid = db.execute(
+                "INSERT INTO members(email,role,active) VALUES(?,?,1)", (email, role)
+            ).lastrowid
+            db.execute("INSERT INTO state VALUES(?,0,'[]')", (uid,))
+        elif not row:
+            raise HTTPException(404)
+        elif action == "role":
+            db.execute("UPDATE members SET role=? WHERE id=?", (role, row[0]))
+        elif action in ("revoke", "restore"):
+            db.execute(
+                "UPDATE members SET active=? WHERE id=?", (action == "restore", row[0])
+            )
+        elif action != "resend" or not row[1]:
+            raise HTTPException(422)
+    if action in ("invite", "resend"):
+        try:
+            sent = send_email(
+                email,
+                "Invito a Orbita · Galactic Apple Factory",
+                "Fabio ti ha invitato a Orbita. Apri https://mparanza.com/orbita e accedi con questo indirizzo email. Troverai una copia personale di Galactic Apple Factory per le tue prove. Le tue operazioni restano separate da quelle degli altri utenti.",
+                cta_label="Apri Orbita",
+                cta_url="https://mparanza.com/orbita",
+            )
+        except Exception:
+            sent = False
+        if not sent:
+            return JSONResponse(
+                {
+                    "message": "Accesso attivo. Invio email non confermato. Usa Reinvia o condividi il link."
+                },
+                status_code=502,
+                headers=HEADERS,
+            )
+    return JSONResponse(
+        {
+            "message": (
+                "Invito inviato."
+                if action in ("invite", "resend")
+                else "Accesso aggiornato."
+            )
+        },
+        headers=HEADERS,
+    )

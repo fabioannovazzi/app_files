@@ -1,14 +1,15 @@
 <!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Orbita · Galactic Apple Factory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#162c43;font:14px system-ui;font-variant-numeric:tabular-nums}header,nav,section,.bar{display:flex;align-items:center;gap:14px}header{background:#102942;color:white;padding:19px 4%}strong{font-size:23px;letter-spacing:-1px}strong:first-letter{color:#55e3be}small{font-size:12px;color:#587086}header small{color:#80e6cb}nav{padding:8px 4%;background:white;border-bottom:1px solid #dde6ec;overflow:auto}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d6e0e6;border-radius:7px;padding:10px 13px}button{cursor:pointer;font-weight:550;white-space:nowrap}button:hover,.active{background:#def4ef;color:#006855}nav button,.link{border:none}.link{padding:3px;color:#057873;text-align:left;background:transparent}.primary{background:#08776b;color:white;border:none}main{width:92%;margin:26px auto}h1{letter-spacing:-1px;font-size:27px;margin:0}section{margin:20px 0}article,.sheet,dialog{background:white;border:1px solid #dce5eb;border-radius:12px;overflow:auto}article{padding:17px;flex:1}article b{display:block;font-size:21px;margin-top:5px}.bar{flex-wrap:wrap}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 14px;text-align:left;border-bottom:1px solid #e8eef2}th{background:#edf2f6;color:#47607a;position:sticky;top:0;z-index:1}tr:hover{background:#f5fbfa}.num{text-align:right;white-space:nowrap}.sheet{max-height:60vh;margin-top:14px}dialog{width:min(1050px,96%);padding:25px;color:inherit}dialog::backdrop{background:#10294280}dialog input{max-width:100%}label{display:grid;gap:6px}footer{padding:12px 0;color:#577187}.push{margin-left:auto}.warn{color:#af4b19}#rows input{width:100%}#rows td{padding:5px}button:disabled{opacity:.45;cursor:default}@media(max-width:800px){section,header{flex-wrap:wrap}article{min-width:180px}}
-</style>
-<header><strong>◉ Orbita</strong> &nbsp; │ &nbsp; Galactic Apple Factory <small class=push>PRIVATO · DATI SUL SERVER</small><select style="color:#102942" id=year aria-label=Esercizio></select></header>
+header{flex-wrap:wrap}header a{color:white;text-underline-offset:4px}</style>
+<header><strong>◉ Orbita</strong> &nbsp; │ &nbsp; Galactic Apple Factory <small class=push>USER_LABEL</small>ADMIN_LINK<select style="color:#102942" id=year aria-label=Esercizio></select></header>
 <nav id=menu></nav><main><div class=bar><h1 id=title></h1><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class=bar><input id=q type=search placeholder="Conto, protocollo o testo…" style="width:290px"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
 <script>
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>(x/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
+const readonly=READ_ONLY,workspace=WORKSPACE_ID
 let local=STATE,revision=REVISION,view=0,account='',output=[]
 const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze']
 for(let y=2032;y>=2026;y--)$('year').add(new Option(y,y))
@@ -20,6 +21,7 @@ function all(){return seed.concat(local.filter(r=>r[10])).sort((a,b)=>a[0].local
 function go(i){view=i;account='';$('q').value='';$('month').value='';render()}
 function ledger(c){box.close();account=c;view=7;$('q').value='';render()}
 function render(){
+$('create').hidden=$('reset').hidden=readonly
 let y=$('year').value,m=$('month').value,s=$('q').value.toLowerCase(),match=x=>x.join(' ').toLowerCase().includes(s),annual=all().filter(r=>r[0].startsWith(y)),period=r=>!m||r[0].slice(5,7)==m,rs=annual.filter(period),opening=y=='2032'?{...carry}:{},h,b,n=0
 if(y=='2032')for(let r of local)if(r[10]&&r[0].startsWith('2031')){let c=income.includes(r[2])?'Risultato 2031':r[2];opening[c]=(opening[c]||0)+r[4]}
 if(m)for(let r of annual)if(r[0].slice(5,7)<m)opening[r[2]]=(opening[r[2]]||0)+r[4]
@@ -48,7 +50,7 @@ $('note').textContent=b.length+(b.length===1?' riga visualizzata':' righe visual
 const box=$('box'),closeBtn='<button onclick="box.close()">Chiudi</button>'
 function detail(id){
 let pool=seed.concat(local),r=pool.find(x=>x[6]==id),a=pool.filter(x=>key(x)==key(r))
-box.innerHTML='<h2>'+esc(r[1])+' · '+date(r[0])+'</h2><p>'+esc([r[7],people.Cliente[a.find(x=>x[8])?.[8]],people.Fornitore[a.find(x=>x[9])?.[9]]].filter(Boolean).join(' · '))+'</p>'+table(['Conto','Nome','Annotazioni','IVA','Dare','Avere'],a.map(x=>[link(x[2]),esc(accounts[x[2]]),esc(x[3]),esc(x[5]),...both(x[4])]),2)+'<p class=bar>'+closeBtn+(r[10]===false?'<button class=primary id=post>Contabilizza</button>':'')+'</p>'
+box.innerHTML='<h2>'+esc(r[1])+' · '+date(r[0])+'</h2><p>'+esc([r[7],people.Cliente[a.find(x=>x[8])?.[8]],people.Fornitore[a.find(x=>x[9])?.[9]]].filter(Boolean).join(' · '))+'</p>'+table(['Conto','Nome','Annotazioni','IVA','Dare','Avere'],a.map(x=>[link(x[2]),esc(accounts[x[2]]),esc(x[3]),esc(x[5]),...both(x[4])]),2)+'<p class=bar>'+closeBtn+(r[10]===false&&!readonly?'<button class=primary id=post>Contabilizza</button>':'')+'</p>'
 box.oninput=null;box.showModal()
 if($('post'))$('post').onclick=()=>{persist('post',r[1],0)}
 }
@@ -57,7 +59,7 @@ async function persist(action,data,target){
  if(saving)return
  saving=true
  try{
- const response=await fetch('/orbita/state',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({revision,action,data})})
+ const response=await fetch('/orbita/state',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({workspace,revision,action,data})})
  if(!response.ok)throw Error(response.status===409?'Dati modificati in un’altra scheda. Ricarica la pagina.':'Salvataggio non confermato. Ricarica per verificare la sessione.')
  const result=await response.json()
  local=result.rows;revision=result.revision;box.close();go(target)
@@ -76,6 +78,6 @@ add();add();box.oninput=validate;box.showModal()
 $('save').onclick=()=>{let vals=validate();if($('save').disabled)return;persist('draft',[$('day').value,vals],6)}
 }
 $('csv').onclick=()=>{let content=Array.from($('grid').querySelectorAll('tr'),r=>Array.from(r.cells,c=>'"'+c.innerText.replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv'}));a.download='Orbita-'+$('year').value+'-'+view+'.csv';a.click();URL.revokeObjectURL(a.href)}
-$('reset').onclick=()=>{box.innerHTML='<h2>Ripristina prova</h2><p>Eliminare le bozze e le registrazioni di prova sul server di tutti gli esercizi? I dati originali resteranno invariati.</p>'+closeBtn+' <button id=restore class=primary>Conferma ripristino</button>';box.showModal();$('restore').onclick=()=>{persist('reset',null,0)}}
+$('reset').onclick=()=>{box.innerHTML='<h2>Ripristina prova</h2><p>Eliminare le bozze e le registrazioni di prova della tua copia di tutti gli esercizi? Le altre copie e i dati originali resteranno invariati.</p>'+closeBtn+' <button id=restore class=primary>Conferma ripristino</button>';box.showModal();$('restore').onclick=()=>{persist('reset',null,0)}}
 $('year').onchange=$('month').onchange=$('q').oninput=render;$('clear').onclick=()=>go(view===7?1:view);render()
 </script></html>
