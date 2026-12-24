@@ -32,7 +32,7 @@ def test_books(tmp_path, monkeypatch):
                         "receipt",
                         -100,
                         "",
-                        2,
+                        "2",
                         "Pagamento",
                         "1",
                         "",

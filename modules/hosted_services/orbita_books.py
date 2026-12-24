@@ -182,7 +182,8 @@ def operate(seed, rows, meta, action, data):
             payment = index.get(ref)
             require(
                 payment
-                and payment[6] < 900000
+                and ref.isdecimal()
+                and int(ref) < 900000
                 and payment[7].startswith("Pagamento")
                 and payment[2] == inv[2]
                 and payment[8:10] == inv[8:10]
