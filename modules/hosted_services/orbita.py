@@ -15,7 +15,7 @@ from modules.auth.dependencies import (
 )
 
 router = APIRouter(include_in_schema=False)
-ROOT = Path("/var/lib/mparanza-orbita")
+ROOT = Path.home() / ".local" / "share" / "orbita"
 HEADERS = {
     "Cache-Control": "private, no-store",
     "Vary": "Cookie",
