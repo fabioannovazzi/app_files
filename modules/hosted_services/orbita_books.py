@@ -382,6 +382,13 @@ def reconcile(history, rows, meta, year):
         p["difference"] = p["balance"] - p["open"] - p["unapplied"]
         if p["difference"]:
             flag("party", [p["account"], p["party"]], p["difference"])
+    for case in meta.get("xml_cases", []):
+        if not case["selected"] and int(case["identity"][2]) <= year:
+            flag(
+                "xml_conflict",
+                [*case["identity"], *case["versions"], *case["vouchers"]],
+                0,
+            )
     vat = tax_register(active, flag)
     assets = {}
     for r in active:
@@ -413,6 +420,20 @@ def locked_exceptions(history, rows, meta):
         for issue in reconcile(history, rows, meta, year)["exceptions"]
         if issue["blocks"]
     ]
+
+
+def xml_identity(source):
+    return (
+        source["seller"].upper(),
+        source["buyer"].upper(),
+        source["date"][:4],
+        source["number"].strip().casefold(),
+    )
+
+
+def statement_key(line):
+    # Only for suggesting candidates. IDs still bind to the exact accepted record.
+    return (line[0], " ".join(line[1].lower().split()), line[2])
 
 
 def staging(meta, when):
@@ -519,7 +540,23 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         require(isinstance(data.get("items"), list) and 1 <= len(data["items"]) <= 20)
         sign = 1 if sale else -1
         account = SALES if sale else PURCHASES
-        for r in rows:
+        # A reviewed replacement keeps the original voucher and its reversal.
+        source = data.get("xml")
+        replaced = {
+            voucher
+            for c in meta.get("xml_cases", [])
+            if c["selected"]
+            and isinstance(source, dict)
+            and all(
+                isinstance(source.get(field), str)
+                for field in ("seller", "buyer", "date", "number")
+            )
+            and c["identity"] == list(xml_identity(source))
+            for voucher, entry in c["vouchers"].items()
+            if entry["reversed"] and voucher in reversed_ids
+        }
+        previous = [r for r in rows if r[1] not in replaced]
+        for r in previous:
             if (
                 r[2] == account
                 and r[0][:4] == when[:4]
@@ -572,7 +609,9 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         require(total < 10**12)
         origin = {}
         if "xml" in data:
-            origin = xml_origin(data["xml"], data["items"], total, number, when, rows)
+            origin = xml_origin(
+                data["xml"], data["items"], total, number, when, previous
+            )
             origin["tax_offsets"] = offsets
             origin["posting_lines"] = {ref: i for i, ref in enumerate(offsets)}
             if origin.get("source", {}).get("terms", {}).get("basis") in (
@@ -967,16 +1006,18 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 "Storna prima le note successive della stessa riga",
             )
         ids = {str(r[6]) for r in group}
+        when = day(data.get("date"))
+        # A dependent is effective on [posting, reversal). A same-day
+        # cancellation has an empty interval even if both dates are later.
         require(
             not any(
                 len(r) > 11
-                and r[1] not in reversed_ids
                 and (r[11].get("asset") in ids or r[11].get("release") == target)
+                and (r[1] not in reversed_ids or reversed_ids[r[1]] > max(when, r[0]))
                 for r in rows
             ),
             "Storna prima i movimenti collegati",
         )
-        when = day(data.get("date"))
         check_date(group[0], when)
         writable(meta, group[0][0])
         require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
@@ -1018,26 +1059,31 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         tagged = set(positions.values())
         known = {}
         for pos, line in enumerate(bank):
-            known.setdefault(tuple(line), []).append(pos)
+            known.setdefault(statement_key(line), []).append(pos)
         for i, line in enumerate(incoming):
             require(isinstance(line, list) and len(line) == 3 and type(line[2]) is int)
             if not staging(meta, day(line[0])):
                 writable(meta, line[0])
-            checked = (line[0], text(line[1], 300), line[2])
+            text(line[1], 300)
+            require(len(line[1]) <= 300)
+            checked = tuple(line)
             amount(abs(line[2]))
             identity = None
             if identifiers is not None:
                 identity = text(identifiers[i], 128)
                 positions = meta.setdefault("bank_ids", {})
                 if identity in positions:
+                    accepted = meta.get("bank_id_lines", {}).get(
+                        identity, bank[positions[identity]]
+                    )
                     require(
-                        tuple(bank[positions[identity]]) == checked,
+                        tuple(accepted) == checked,
                         "Riferimento bancario in conflitto",
                     )
                     continue
             candidates = [
                 pos
-                for pos in known.get(checked, [])
+                for pos in known.get(statement_key(checked), [])
                 if not identity or pos not in tagged
             ]
             target = len(bank)
@@ -1063,11 +1109,13 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                     )
                 )
             if identity:
+                if target < len(bank) and tuple(bank[target]) != checked:
+                    meta.setdefault("bank_id_lines", {})[identity] = list(checked)
                 positions[identity] = target
                 tagged.add(target)
             if target < len(bank):
                 continue
-            known.setdefault(checked, []).append(target)
+            known.setdefault(statement_key(checked), []).append(target)
             require(len(bank) < 10000)
             bank.append(list(checked))
     elif action in ("match", "unmatch"):
@@ -1132,6 +1180,10 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             )
             report = reconcile(history, rows, meta, year)
             if report["blocked"]:
+                require(
+                    not any(x["type"] == "xml_conflict" for x in report["exceptions"]),
+                    "Chiusura sospesa: versioni XML in conflitto",
+                )
                 require(
                     not any(
                         e["type"]

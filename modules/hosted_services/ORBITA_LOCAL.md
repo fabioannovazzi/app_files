@@ -80,3 +80,42 @@ orbita_books.locked_exceptions(history, rows, metadata) on a copy. Investigate
 cash, statement and VAT differences against source evidence. Legacy opening
 VAT without base details is marked unverified. No historical amounts, dates
 or links are automatically repaired.
+
+## Conflicting originals and earlier postings
+
+Registration preserves both originals locally. Review groups documents by
+seller, buyer, issue year and invoice number. Different declarations for the
+same identity suspend XML posting and the affected year-end close, including
+when a pre-upgrade voucher contains the conflicting version. Reconciliation
+reports xml_conflict. A matching total alone cannot resolve the discrepancy.
+
+1. Inspect `orbita_local.xml_cases(root, actor)` and compare the listed versions
+   against the documents and supplier correspondence. Entries prefixed
+   `legacy-` identify declarations without a registered original. Register the
+   actual file before selecting that version.
+2. If the selected document contradicts an existing entry, discard the
+   incompatible draft or explicitly reverse the posted voucher first. Follow
+   normal reopening and settlement rules. Keep the original rows.
+3. Only after operator review, use the local adapter with the current revision,
+   a fresh event ID and the full version list just reviewed. Record the
+   supporting reference. The selected digest is the SHA-256 of the exact
+   original bytes. Do not choose by file order.
+
+```python
+from hashlib import sha256
+
+result = orbita_local.execute(root, actor, {
+    "workspace": workspace, "revision": revision, "event_id": event_id,
+    "action": "resolve_xml",
+    "data": {"versions": case["versions"], "selected": sha256(chosen_bytes).hexdigest(),
+             "reason": review_reference},
+})
+```
+
+4. Verify xml_decisions and the listed vouchers. Post the selected version if
+   a replacement is needed, then recheck VAT and reconciliation before close.
+   A new contradictory version reopens review. No original is sent over HTTP.
+
+For statements, case and whitespace differences only suggest candidates.
+Review earlier lines of the same CSV as well. Changing an earlier decision
+resets subsequent choices because the resulting row numbers can change.
