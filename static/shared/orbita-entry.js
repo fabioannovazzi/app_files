@@ -35,7 +35,8 @@
       }
     } catch { /* Keep public functions usable when the membership check is unavailable. */ }
   }
-  window.addEventListener('pageshow',refresh);
+  refresh();
+  window.addEventListener('pageshow',event=>{ if (event.persisted) refresh(); });
   window.addEventListener('pagehide',()=>{version++;document.getElementById('vera-accounting-access')?.remove()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh()});
   new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
