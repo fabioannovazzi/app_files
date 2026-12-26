@@ -22,7 +22,7 @@
       const link = document.createElement('a');
       link.id = 'vera-accounting-access';
       link.href = access.allowed ? '/vera/automazione-contabile' : '/auth/page?redirect=' + encodeURIComponent(location.pathname+location.search);
-      const label = (labels[lang] || labels.en)[access.allowed ? 0 : 1];
+      const label = (labels[lang] || labels.en)[access.allowed ? 0 : 1] + (access.allowed ? ' · Orbita' : '');
       if (directory) {
         link.className = 'module-row';
         const heading = document.createElement('h4');

@@ -35,7 +35,7 @@ def test_guide_isolation(tmp_path, monkeypatch):
         assert c.get(route).status_code == 403
     user.email = o.ADMIN
     assert access()["allowed"]
-    assert "Prova Vera" in c.get("/orbita").text
+    assert "Orbita è il simulatore" in c.get("/orbita").text
     assert "Prova Vera su Galactic" in c.get("/vera/automazione-contabile").text
 
     def send(url, uid):

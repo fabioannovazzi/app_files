@@ -125,11 +125,7 @@ def landing(user=Depends(require_authenticated_user_for_site)):
     return HTMLResponse(
         html.replace(
             "ADMIN_LINK",
-            (
-                '<a href="/vera/automazione-contabile/users">Gestisci utenti</a>'
-                if email == ADMIN
-                else ""
-            ),
+            ('<a href="/orbita/users">Gestisci utenti</a>' if email == ADMIN else ""),
         )
         .replace("READ_ONLY", encode(role == "reviewer"))
         .replace("GUIDE_CODE", guide_code())
@@ -170,11 +166,7 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
     )
     before = before.replace(
         "ADMIN_LINK",
-        (
-            '<a href="/vera/automazione-contabile/users">Gestisci utenti</a>'
-            if email == ADMIN
-            else ""
-        ),
+        ('<a href="/orbita/users">Gestisci utenti</a>' if email == ADMIN else ""),
     ).replace("USER_LABEL", escape(email) + " · " + ROLES[role])
     after = after.replace("READ_ONLY", encode(role == "reviewer")).replace(
         "WORKSPACE_ID", str(uid)
@@ -351,10 +343,10 @@ def manage(request: Request, body: dict, user=Depends(require_authenticated_user
         try:
             sent = send_email(
                 email,
-                "Vera · Automazione contabile · Galactic Apple Factory",
-                "Fabio ti ha invitato a provare l’automazione contabile con Vera. Apri https://mparanza.com/vera/automazione-contabile e accedi con questo indirizzo email. Troverai una copia personale di Galactic Apple Factory per le tue prove. Le tue operazioni restano separate da quelle degli altri utenti.",
-                cta_label="Apri Vera · Automazione contabile",
-                cta_url="https://mparanza.com/vera/automazione-contabile",
+                "Invito a Orbita · Automazione contabile con Vera",
+                "Fabio ti ha invitato a provare Vera nel simulatore contabile Orbita. Apri https://mparanza.com/orbita e accedi con questo indirizzo email. Troverai una copia personale di Galactic Apple Factory per le tue prove. Le tue operazioni restano separate da quelle degli altri utenti.",
+                cta_label="Apri Orbita",
+                cta_url="https://mparanza.com/orbita",
             )
         except Exception:
             sent = False

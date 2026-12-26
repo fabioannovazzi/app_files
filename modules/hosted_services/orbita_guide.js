@@ -19,12 +19,12 @@
  const get=id=>document.getElementById(id)
  if(get('lessons')){
   if(readonly)get('directions').textContent='Profilo revisore · Puoi svolgere il controllo IVA e consultare i passaggi successivi. Le registrazioni richiedono il ruolo Contabile.'
-  get('lessons').innerHTML=lessons.map(([title,desc],i)=>'<a href="/vera/automazione-contabile/lab#'+(i+1)+'"><span>0'+(i+1)+'</span><span>'+title+'<small>'+desc+'</small></span><span>→</span></a>').join('')
+  get('lessons').innerHTML=lessons.map(([title,desc],i)=>'<a href="/orbita/lab#'+(i+1)+'"><span>0'+(i+1)+'</span><span>'+title+'<small>'+desc+'</small></span><span>→</span></a>').join('')
   return
  }
  const panel=get('training')
  if(!panel)return
- document.title='Vera · Laboratorio di automazione contabile'
+ document.title='Orbita · Laboratorio di Vera'
  get('reset').textContent='Ripristina laboratorio'
  const reset=get('reset').onclick
  get('reset').onclick=()=>{reset();box.querySelector('h2').textContent='Ripristinare il laboratorio?';box.querySelector('p').textContent='Elimini tutte le prove del laboratorio. La tua Galactic personale resta invariata.'}
@@ -56,12 +56,12 @@
  const ask=n===1||n===5
  panel.innerHTML='<p class=eyebrow>Laboratorio separato · '+n+' / 5'+(readonly?' · Sola lettura':'')+'</p><h2>'+title+'</h2><p>'+steps+'</p>'+
  (n===4?'<p><code>02/03/2032;VERA-INC;150,00</code></p>':'')+
- '<div class=lab-controls><button class=primary id=copyPrompt>Copia per Vera</button><button id=focusLesson>Apri sezione</button><a href="/vera/automazione-contabile">Indice</a>'+(n>1?'<a href="#'+(n-1)+'">← Indietro</a>':'')+(n<5?'<a href="#'+(n+1)+'">Avanti →</a>':'')+'</div>'+
+ '<div class=lab-controls><button class=primary id=copyPrompt>Copia per Vera</button><button id=focusLesson>Apri sezione</button><a href="/orbita">Indice</a>'+(n>1?'<a href="#'+(n-1)+'">← Indietro</a>':'')+(n<5?'<a href="#'+(n+1)+'">Avanti →</a>':'')+'</div>'+
  '<details><summary>Leggi la richiesta per Vera</summary><textarea id=promptText readonly></textarea></details><div class=lab-controls>'+
  (ask?'<label>'+(n===1?'IVA netta':'Residuo')+' € <input id=answer inputmode=decimal placeholder="0,00"></label>':'')+
  (n===5?'<label>Risultato € <input id=profit inputmode=decimal></label>':'')+
  '<button id=verify>Verifica</button><output id=feedback aria-live=polite></output></div>'
- get('promptText').value='@Vera usa solo la scheda Chrome del laboratorio di Vera su https://mparanza.com/vera/automazione-contabile/lab#'+n+' per Galactic Apple Factory. Non usare la copia personale, altri gestionali o API. Non ripristinare dati. Se non hai accesso al browser, fermati. '+(readonly&&n>1?'Descrivi i passaggi di questo esercizio senza scrivere nulla. '+title:prompt)
+ get('promptText').value='@Vera usa solo la scheda Chrome del laboratorio di Orbita su https://mparanza.com/orbita/lab#'+n+' per Galactic Apple Factory. Non usare la copia personale, altri gestionali o API. Non ripristinare dati. Se non hai accesso al browser, fermati. '+(readonly&&n>1?'Descrivi i passaggi di questo esercizio senza scrivere nulla. '+title:prompt)
  get('copyPrompt').onclick=async()=>{
  try{await navigator.clipboard.writeText(get('promptText').value);get('copyPrompt').textContent='Copiato · Incolla in Vera'}
  catch{panel.querySelector('details').open=true;get('promptText').select();get('copyPrompt').textContent='Selezionato · Copia manualmente'}
