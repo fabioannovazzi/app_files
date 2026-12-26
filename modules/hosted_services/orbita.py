@@ -1,5 +1,6 @@
 """Invitation-only accounting simulator. The original dataset stays outside the site."""
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -18,7 +19,13 @@ from modules.auth.dependencies import (
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
-from modules.hosted_services.orbita_books import operate, writable
+from modules.hosted_services.orbita_books import (
+    FUNDS,
+    VAT,
+    operate,
+    reconcile,
+    writable,
+)
 from modules.notifications.resend_client import send_email
 
 router = APIRouter(include_in_schema=False)
@@ -66,8 +73,8 @@ def same_site(request):
         raise HTTPException(403)
 
 
-def connect():
-    db = sqlite3.connect(ROOT / "state.sqlite3")
+def connect(root=None):
+    db = sqlite3.connect((root or ROOT) / "state.sqlite3")
     db.execute(
         "CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, revision INTEGER, payload TEXT)"
     )
@@ -83,8 +90,29 @@ def connect():
     db.execute(
         "CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, metadata TEXT NOT NULL)"
     )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS workspace_events (
+        workspace INTEGER, revision INTEGER, event_id TEXT, intent TEXT,
+        action TEXT, actor TEXT, reason TEXT, seed TEXT, highwater INTEGER,
+        recorded TEXT DEFAULT CURRENT_TIMESTAMP, command TEXT,
+        PRIMARY KEY(workspace, revision), UNIQUE(workspace, event_id))"""
+    )
     db.commit()
     return db
+
+
+def workspace_seed(db, uid, root=None):
+    raw = ((root or ROOT) / "galactic.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    previous = db.execute(
+        "SELECT seed,highwater FROM workspace_events WHERE workspace=? ORDER BY revision DESC LIMIT 1",
+        (uid,),
+    ).fetchone()
+    if previous and previous[0] != digest:
+        raise HTTPException(
+            409, "Archivio di origine cambiato. Ripristina la versione associata."
+        )
+    return json.loads(raw), digest, previous[1] if previous else 899999
 
 
 def read_books(db, uid):
@@ -156,6 +184,7 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
         metadata = read_books(db, uid)
+        seed, _, _ = workspace_seed(db, uid)
     template = Path(__file__).with_suffix(".html").read_text()
     before, after = template.split("PAYLOAD")
     before = before.replace(
@@ -176,12 +205,12 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
     )
     before = before.replace("BOOKS_DATA", encode(metadata), 1)
     return HTMLResponse(
-        before + encode(json.loads((ROOT / "galactic.json").read_text())) + after,
+        before + encode(seed[:6]) + after,
         headers=HEADERS,
     )
 
 
-def append_draft(rows, data):
+def append_draft(rows, data, accounts=None, floor=899999):
     try:
         day, lines = data
         if (
@@ -190,15 +219,18 @@ def append_draft(rows, data):
             or not 2 <= len(lines) <= 100
         ):
             raise ValueError
-        accounts = json.loads((ROOT / "galactic.json").read_text())[3]
-        serial = max([899999] + [r[6] for r in rows]) + 1
+        if accounts is None:
+            accounts = json.loads((ROOT / "galactic.json").read_text())[3]
+        serial = max([floor] + [r[6] for r in rows]) + 1
         if len(rows) + len(lines) > 10000:
             raise ValueError
         if sum(v for c, note, v in lines) != 0:
             raise ValueError
         for i, (c, note, v) in enumerate(lines):
             if (
-                c not in accounts
+                c in VAT
+                or c in FUNDS
+                or c not in accounts
                 or not isinstance(note, str)
                 or not note.strip()
                 or len(note) > 500
@@ -225,15 +257,32 @@ def append_draft(rows, data):
         raise HTTPException(422, "Registrazione non valida") from exc
 
 
+@router.get("/orbita/reconciliation/{year}")
+def checks(year: int, user=Depends(require_authenticated_user)):
+    with closing(connect()) as db, db:
+        db.execute("BEGIN")
+        uid, _ = member(db, identity(user))
+        seed, _, _ = workspace_seed(db, uid)
+        revision, payload = db.execute(
+            "SELECT revision,payload FROM state WHERE id=?", (uid,)
+        ).fetchone()
+        report = reconcile(seed[0], json.loads(payload), read_books(db, uid), year)
+        return JSONResponse(dict(revision=revision, **report), headers=HEADERS)
+
+
 @router.post("/orbita/lab/state")
 @router.post("/orbita/state")
 def update(request: Request, body: dict, user=Depends(require_authenticated_user)):
     email = identity(user)
     same_site(request)
-    with closing(connect()) as db, db:
+    return apply_command(ROOT, email, body, request.url.path == "/orbita/lab/state")
+
+
+def apply_command(root, email, body, practice=False):
+    with closing(connect(root)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         uid, role = member(db, email)
-        if request.url.path == "/orbita/lab/state":
+        if practice:
             uid = -uid
             db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
         if role not in ("admin", "accountant") or body.get("workspace") != uid:
@@ -241,13 +290,72 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
         rev, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
-        if body.get("revision") != rev:
-            raise HTTPException(409)
+        seed, digest, floor = workspace_seed(db, uid, root)
+        retained = uid > 0 and len(seed) > 6 and seed[6].get("retained") is True
         metadata = read_books(db, uid)
         rows = json.loads(payload)
         action, data = body.get("action"), body.get("data")
+        if retained and (
+            action == "reset"
+            or (action == "close" and isinstance(data, dict) and data.get("exercise"))
+        ):
+            raise HTTPException(
+                422, "Archivio conservato: operazione di prova non disponibile"
+            )
+        params = data if isinstance(data, dict) else {}
+        key = body.get("event_id", params.get("event_id"))
+        if retained and action == "split":
+            instruction = params.get("instruction")
+            if (
+                not isinstance(instruction, dict)
+                or not instruction.get("reference")
+                or instruction.get("parts") != params.get("parts")
+            ):
+                raise HTTPException(422, "Controlla le istruzioni di pagamento")
+        intent = None
+        if key is not None:
+            if (
+                not isinstance(key, str)
+                or not 1 <= len(key.strip()) <= 128
+                or params.get("event_id", key) != key
+            ):
+                raise HTTPException(422)
+            key = key.strip()
+            values = (
+                {k: v for k, v in params.items() if k != "event_id"}
+                if isinstance(data, dict)
+                else data
+            )
+            intent = hashlib.sha256(
+                json.dumps([action, values], sort_keys=True).encode()
+            ).hexdigest()
+            previous = db.execute(
+                "SELECT intent, revision FROM workspace_events WHERE workspace=? AND event_id=?",
+                (uid, key),
+            ).fetchone()
+            if previous:
+                if previous[0] != intent:
+                    raise HTTPException(
+                        409, "Identificativo già usato per un’altra operazione"
+                    )
+                return JSONResponse(
+                    dict(revision=rev, rows=rows, books=metadata),
+                    headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+                )
+        if body.get("revision") != rev:
+            raise HTTPException(409)
+        reason = params.get("reason", "")
+        if not isinstance(reason, str) or len(reason) > 500:
+            raise HTTPException(422)
+        if (
+            uid > 0
+            and (action == "reopen" or (action == "reset" and metadata.get("closed")))
+            and not reason.strip()
+        ):
+            raise HTTPException(422, "Specifica il motivo della modifica")
+        floor = max([floor] + [r[6] for r in rows])
         if action == "draft":
-            append_draft(rows, data)
+            append_draft(rows, data, seed[3], floor)
             writable(metadata, rows[-1][0])
         elif action in ("post", "discard"):
             draft = [r for r in rows if r[1] == data and not r[10]]
@@ -257,6 +365,13 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
             if action == "discard":
                 rows = [r for r in rows if r[1] != data]
             else:
+                if any(
+                    len(r) > 11 and "xml" in r[11] and not r[11].get("source")
+                    for r in draft
+                ):
+                    raise HTTPException(
+                        422, "Reimporta XML con dettaglio e identificativi"
+                    )
                 for row in draft:
                     row[10] = True
         elif action == "reset":
@@ -264,12 +379,30 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
             metadata = {}
         else:
             operate(
-                json.loads((ROOT / "galactic.json").read_text()),
+                seed[:6] if practice else seed,
                 rows,
                 metadata,
                 action,
                 data,
+                floor=floor,
             )
+        db.execute(
+            """INSERT INTO workspace_events
+            (workspace,revision,event_id,intent,action,actor,reason,seed,highwater,command)
+            VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            (
+                uid,
+                rev + 1,
+                key,
+                intent,
+                action,
+                email,
+                reason.strip(),
+                digest,
+                max([floor] + [r[6] for r in rows]),
+                encode(data) if retained else None,
+            ),
+        )
         db.execute("INSERT OR REPLACE INTO books VALUES (?,?)", (uid, encode(metadata)))
         db.execute(
             "UPDATE state SET revision=?,payload=? WHERE id=?",

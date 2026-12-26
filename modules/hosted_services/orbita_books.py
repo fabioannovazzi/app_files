@@ -1,5 +1,6 @@
 """Simulation-only double entry, settlement and bank workflow. Amounts are cents."""
 
+from copy import deepcopy
 from datetime import date
 
 from fastapi import HTTPException
@@ -50,8 +51,299 @@ def writable(meta, when):
     )
 
 
-def operate(seed, rows, meta, action, data):
-    history, _, _, chart, people, _ = seed
+def xml_origin(xml, items, total, number, when, rows):
+    require(isinstance(xml, dict) and xml.get("type") in ("TD01", "TD24"))
+    require(amount(xml.get("total")) == total, "Totale XML non coincidente")
+    origin = {"xml": text(xml.get("party"), 180), "type": xml["type"]}
+    if set(xml) == {"party", "type", "total"}:
+        # Existing simulator callers can still preview incomplete drafts.
+        return dict(origin, validation="incomplete")
+    require(
+        set(xml)
+        <= {
+            "seller",
+            "buyer",
+            "party",
+            "type",
+            "total",
+            "number",
+            "date",
+            "due",
+            "items",
+            "detail",
+            "terms",
+        }
+    )
+    require(xml.get("date") == when and xml.get("number") == number)
+    require(day(xml.get("due")) >= when)
+    seller, buyer = (text(xml.get(k), 40).upper() for k in ("seller", "buyer"))
+    require(seller != buyer and seller.isalnum() and buyer.isalnum())
+    detail, groups = xml.get("detail"), xml.get("items")
+    require(isinstance(detail, list) and 1 <= len(detail) <= 500)
+    require(isinstance(groups, list) and 1 <= len(groups) <= 20)
+    totals = {}
+    seen = set()
+    for line in detail:
+        require(
+            isinstance(line, dict)
+            and set(line) == {"rate", "base", "description", "line"}
+        )
+        key = text(line.get("line"), 20)
+        require(key not in seen)
+        seen.add(key)
+        text(line.get("description"), 1000)
+        rate = line.get("rate")
+        require(rate in ("4", "5", "10", "22"))
+        totals[rate] = totals.get(rate, 0) + amount(line.get("base"))
+    rates = set()
+    for group in groups:
+        require(isinstance(group, dict) and set(group) == {"rate", "base", "tax"})
+        rate = group.get("rate")
+        base = amount(group.get("base"))
+        require(isinstance(rate, str) and rate in totals and rate not in rates)
+        rates.add(rate)
+        require(group.get("tax") == (base * int(rate) + 50) // 100)
+        totals[rate] -= base
+    booked = [(i["rate"], i["base"]) for i in items]
+    require(
+        any(
+            booked == [(i["rate"], i["base"]) for i in source_lines]
+            for source_lines in (detail, groups)
+        ),
+        "Riepilogo XML modificato",
+    )
+    require(not any(totals.values()), "Dettaglio XML non coincidente")
+    terms = xml.get("terms")
+    if terms is not None:
+        require(isinstance(terms, dict) and set(terms) == {"basis", "days", "start"})
+        require(terms["basis"] in ("explicit", "relative", "proposed"))
+        require(type(terms["days"]) is int and 0 <= terms["days"] <= 9999)
+        start = date.fromisoformat(day(terms["start"]))
+        if terms["basis"] == "relative":
+            require((date.fromisoformat(xml["due"]) - start).days == terms["days"])
+    source = dict(xml, seller=seller, buyer=buyer)
+    for row in rows:
+        if len(row) <= 11:
+            continue
+        old = row[11].get("source")
+        if (
+            old
+            and old["seller"] == seller
+            and old["date"][:4] == when[:4]
+            and old["number"].casefold() == number.casefold()
+        ):
+            raise HTTPException(
+                422,
+                ("XML già acquisito" if old == source else "Documento XML in conflitto")
+                + " · "
+                + row[1],
+            )
+    return dict(origin, source=deepcopy(source), validation="client-declared")
+
+
+VAT = {prefix + str(i) for prefix in ("272000", "520504") for i in range(5, 9)}
+FUNDS = {"16" + code[2:] for code in ASSETS}
+
+
+def reconcile(history, rows, meta, year):
+    """Read-only cut-off controls. All signed differences are ledger cents."""
+    cutoff = f"{year}-12-31"
+    journal = [r for r in history + rows if r[0] <= cutoff and (len(r) <= 10 or r[10])]
+
+    def info(r):
+        return r[11] if len(r) > 11 else {}
+
+    cancelled = {info(r)["reverses"] for r in journal if "reverses" in info(r)}
+    active = [
+        r for r in journal if r[1] not in cancelled and not info(r).get("reverses")
+    ]
+    index = {str(r[6]): r for r in active}
+    matches = meta.get("matches", {})
+    links = dict(meta.get("links", {}))
+    for row in rows:
+        if row[0] > cutoff:
+            links.update(info(row).get("removed", {}))
+    bank = meta.get("bank", [])
+    exceptions, parties, sources = [], {}, {}
+    released = {info(r).get("release") for r in active}
+    matched = set()
+    applied = {}
+    for payment, (target, value) in links.items():
+        if payment not in index and not any(
+            str(r[6]) == payment and r[0] > cutoff for r in history + rows
+        ):
+            flag_refs = [payment, target]
+            exceptions.append(
+                dict(
+                    type="allocation",
+                    period=year,
+                    references=flag_refs,
+                    difference=value,
+                    resolution="open",
+                    blocks=True,
+                )
+            )
+
+    def flag(kind, refs, diff, status="open"):
+        exceptions.append(
+            dict(
+                type=kind,
+                period=year,
+                references=refs,
+                difference=diff,
+                resolution=status,
+                blocks=status == "open",
+            )
+        )
+
+    for i, (when, _, value) in enumerate(bank):
+        ref = matches.get(str(i))
+        line = index.get(ref)
+        if when > cutoff:
+            if line and line[2] == BANK and line[4] == value and ref not in matched:
+                flag("timing", [i, ref], -value, "timing")
+                matched.add(ref)
+            continue
+        if not line or line[2] != BANK or ref in matched:
+            flag("statement", [i, ref], value)
+        else:
+            matched.add(ref)
+            if line[4] != value:
+                flag("bank_amount", [i, ref], value - line[4])
+    for r in active:
+        day_, voucher, code, _, value = r[:5]
+        ref = str(r[6])
+        detail = info(r)
+        if code == BANK:
+            if ref not in matched and day_.startswith(str(year)):
+                flag("cash", [ref], -value)
+            if "statement" in detail:
+                pos = str(detail["statement"])
+                sources.setdefault(pos, []).append(ref)
+                if matches.get(pos) not in (None, ref):
+                    flag("source_mismatch", [pos, ref], value)
+        if code in (SALES, PURCHASES):
+            party = r[8 if code == SALES else 9]
+            if not party:
+                flag("unattributed", [ref], value)
+                continue
+            key = (code, party)
+            p = parties.setdefault(
+                key,
+                dict(
+                    account=code,
+                    party=party,
+                    balance=0,
+                    invoices=0,
+                    applied=0,
+                    unapplied=0,
+                ),
+            )
+            p["balance"] += value
+            if r[7].startswith("Fattura"):
+                p["invoices"] += value
+            elif ref in links:
+                target, amount_ = links[ref]
+                inv = index.get(target)
+                evidence = (
+                    detail.get("invoice")
+                    or detail.get("credit")
+                    or detail.get("allocations", {}).get(ref)
+                )
+                if (
+                    (evidence and evidence != target)
+                    or not inv
+                    or inv[2] != code
+                    or inv[8:10] != r[8:10]
+                    or not inv[7].startswith("Fattura")
+                    or amount_ != abs(value)
+                ):
+                    flag("allocation", [ref, target], value)
+                else:
+                    p["applied"] += amount_
+                    applied[target] = applied.get(target, 0) + amount_
+                    if applied[target] > abs(inv[4]):
+                        flag("allocation", [ref, target], applied[target] - abs(inv[4]))
+            elif (
+                r[7].startswith("Pagamento")
+                and not detail.get("invoice")
+                and "statement" not in detail
+            ):
+                p["unapplied"] += value
+            else:
+                flag("missing_link", [ref], value)
+        if code in VAT and not r[7].startswith(("Fattura", "Nota di credito")):
+            flag("vat", [ref, code], value)
+        if code in FUNDS and (
+            not detail.get("asset")
+            or detail["asset"] not in index
+            or index[detail["asset"]][2] != "15" + code[2:]
+        ):
+            flag("asset", [ref, code], value)
+        if code in ASSETS and (len(r) <= 10 or value < 0):
+            flag("asset_opening", [ref, code], value)
+        if (
+            detail.get("kind")
+            and code in ACCRUALS.values()
+            and day_[:4] < str(year)
+            and voucher not in released
+        ):
+            flag("release", [voucher], value)
+    for pos, refs in sources.items():
+        if not pos.isdecimal() or int(pos) >= len(bank):
+            flag("source_mismatch", [pos, *refs], sum(index[k][4] for k in refs))
+        elif len(refs) > 1:
+            flag(
+                "duplicate_cash",
+                [pos, *refs],
+                sum(index[k][4] for k in refs) - bank[int(pos)][2],
+            )
+    for p in parties.values():
+        p["open"] = p["invoices"] + (-1 if p["account"] == SALES else 1) * p["applied"]
+        p["difference"] = p["balance"] - p["open"] - p["unapplied"]
+        if p["difference"]:
+            flag("party", [p["account"], p["party"]], p["difference"])
+    vat = {}
+    assets = {}
+    for r in active:
+        code, value = r[2], r[4]
+        if code in VAT:
+            v = vat.setdefault(code, dict(ledger=0, register=0))
+            v["ledger"] += value
+            if r[7].startswith(("Fattura", "Nota di credito")):
+                v["register"] += value
+            v["difference"] = v["ledger"] - v["register"]
+        if code in ASSETS or code in FUNDS:
+            a = assets.setdefault(
+                "15" + code[2:], dict(cost=0, accumulated=0, linked=0)
+            )
+            a["cost" if code in ASSETS else "accumulated"] += value
+            if code in FUNDS and info(r).get("asset") in index:
+                a["linked"] += value
+            a["net"] = a["cost"] + a["accumulated"]
+            a["difference"] = a["accumulated"] - a["linked"]
+    return dict(
+        period=year,
+        vat=vat,
+        assets=assets,
+        parties=list(parties.values()),
+        exceptions=exceptions,
+        blocked=any(e["blocks"] for e in exceptions),
+    )
+
+
+def operate(seed, rows, meta, action, data, *, floor=899999):
+    # Ledger rows are append-only. Publish staged changes only after validation.
+    staged = rows.copy()
+    state = deepcopy(meta)
+    _operate(seed, staged, state, action, data, floor=floor)
+    rows[:] = staged
+    meta.clear()
+    meta.update(state)
+
+
+def _operate(seed, rows, meta, action, data, *, floor=899999):
+    history, _, _, chart, people, _ = seed[:6]
     closed = meta.setdefault("closed", [])
     bank = meta.setdefault("bank", [])
     links = meta.setdefault("links", {})
@@ -60,14 +352,29 @@ def operate(seed, rows, meta, action, data):
     active = history + [r for r in rows if r[10]]
     index = {str(r[6]): r for r in active}
     reversed_ids = {
-        r[11]["reverses"] for r in rows if len(r) > 11 and "reverses" in r[11]
+        r[11]["reverses"]: r[0] for r in rows if len(r) > 11 and "reverses" in r[11]
     }
-    serial = max([899999] + [r[6] for r in rows]) + 1
+    serial = max([floor] + [r[6] for r in rows]) + 1
+
+    def check_date(invoice, when):
+        # Current links reserve all later live amounts. Do not spend capacity
+        # released by a cancellation that is still in the future.
+        for r in rows:
+            if len(r) <= 11 or reversed_ids.get(r[1], "") <= when:
+                continue
+            info = r[11]
+            dependent = (
+                str(invoice[6]) in (info.get("invoice"), info.get("credit"))
+                or str(invoice[6]) in info.get("allocations", {}).values()
+                or ("statement" in info and r[3].startswith(invoice[1] + " · "))
+            )
+            require(not dependent, "Operazione precedente allo storno collegato")
 
     def write(when, prefix, title, lines, info, posted=True):
         writable(meta, when)
         require(
-            len(rows) + len(lines) <= 10000 and sum(x[1] for x in lines) == 0,
+            (action == "reverse" or len(rows) + len(lines) <= 10000)
+            and sum(x[1] for x in lines) == 0,
             "Scrittura non bilanciata o limite raggiunto",
         )
         for i, (code, value, note, vat, customer, supplier) in enumerate(lines):
@@ -118,6 +425,8 @@ def operate(seed, rows, meta, action, data):
                 require(not sale and r[9] != party, "Numero documento già utilizzato")
         lines = []
         total = 0
+        offsets = {}
+        prefixes = {}
         for item in data["items"]:
             require(isinstance(item, dict))
             code = text(item.get("code"))
@@ -141,6 +450,13 @@ def operate(seed, rows, meta, action, data):
             reverse = rate == "UE22"
             require(not reverse or not sale)
             tax = (base * (22 if reverse else int(rate)) + 50) // 100
+            if "xml" in data and not reverse:
+                offset = prefixes.get(rate, 0)
+                offsets[str(serial + 1 + len(lines))] = offset
+                tax = ((offset + base) * int(rate) + 50) // 100 - (
+                    offset * int(rate) + 50
+                ) // 100
+                prefixes[rate] = offset + base
             vat = "A612" if reverse else ("V" if sale else "A") + rate.zfill(3)
             total += base + (0 if reverse else tax)
             lines.append((code, -sign * base, note, vat, "", ""))
@@ -160,14 +476,29 @@ def operate(seed, rows, meta, action, data):
         require(total < 10**12)
         origin = {}
         if "xml" in data:
-            xml = data["xml"]
-            require(
-                isinstance(xml, dict)
-                and xml.get("type") in ("TD01", "TD24")
-                and amount(xml.get("total")) == total,
-                "Totale XML non coincidente",
-            )
-            origin = {"xml": text(xml.get("party"), 180), "type": xml["type"]}
+            origin = xml_origin(data["xml"], data["items"], total, number, when, rows)
+            origin["tax_offsets"] = offsets
+            origin["posting_lines"] = {ref: i for i, ref in enumerate(offsets)}
+            if origin.get("source", {}).get("terms", {}).get("basis") in (
+                "explicit",
+                "relative",
+            ):
+                require(
+                    due == origin["source"]["due"],
+                    "Scadenza diversa da quella del documento",
+                )
+            if len(seed) > 6 and seed[6].get("retained"):
+                profile = seed[6]
+                source = origin.get("source", {})
+                own, other = ("seller", "buyer") if sale else ("buyer", "seller")
+                mapping = profile.get("customers" if sale else "suppliers", {})
+                require(
+                    source.get(own)
+                    and source[own] == profile.get("company")
+                    and source.get(other) == mapping.get(party),
+                    "Identità XML non verificata per questa azienda e anagrafica",
+                )
+                origin["validation"] = "mapping-checked"
         lines.insert(
             0,
             (
@@ -226,6 +557,7 @@ def operate(seed, rows, meta, action, data):
                 ],
                 {"invoice": ident},
             )
+        check_date(inv, payment[0] if action == "allocate" else when)
         require(value <= outstanding, "Importo superiore al residuo")
         links[ref] = [ident, value]
     elif action == "credit":
@@ -267,6 +599,7 @@ def operate(seed, rows, meta, action, data):
             ),
             "Numero documento già utilizzato",
         )
+        check_date(inv, when)
         used = sum(
             abs(r[4])
             for r in rows
@@ -278,6 +611,7 @@ def operate(seed, rows, meta, action, data):
         base = amount(data.get("base"))
         require(base + used <= abs(line[4]), "Imponibile superiore alla riga residua")
         rate = int(line[5][1:])
+        used += inv[11].get("tax_offsets", {}).get(source, 0)
         tax = ((used + base) * rate + 50) // 100 - (used * rate + 50) // 100
         gross = base + tax
         require(
@@ -315,8 +649,23 @@ def operate(seed, rows, meta, action, data):
             "Movimento già abbinato o mancante",
         )
         when, note, bank_value = bank[pos]
+        writable(meta, when)
+        for row in active:
+            if row[2] == BANK and len(row) > 11 and row[11].get("statement") == pos:
+                if row[1] not in reversed_ids:
+                    raise HTTPException(409, f"Movimento già registrato in {row[1]}")
+                # Reallocation cannot precede the cancellation of the original cash.
+                when = max(when, reversed_ids[row[1]])
         parts = data.get("parts")
         require(isinstance(parts, list) and 1 <= len(parts) <= 50)
+        if "instruction" in data:
+            instruction = data["instruction"]
+            require(
+                isinstance(instruction, dict)
+                and text(instruction.get("reference"))
+                and instruction.get("parts") == parts,
+                "Ripartizione diversa dalle istruzioni",
+            )
         account = SALES if bank_value > 0 else PURCHASES
         sign = 1 if bank_value > 0 else -1
         lines = [(BANK, bank_value, note, "", "", "")]
@@ -337,7 +686,10 @@ def operate(seed, rows, meta, action, data):
             )
             seen.add(ident)
             require(
-                party is None or party == inv[8:10], "Seleziona una sola anagrafica"
+                party is None
+                or party == inv[8:10]
+                or (bank_value < 0 and data.get("batch") is True),
+                "Seleziona una sola anagrafica",
             )
             party = inv[8:10]
             value = amount(part.get("value"))
@@ -346,6 +698,7 @@ def operate(seed, rows, meta, action, data):
                 <= sign * inv[4] - sum(v[1] for v in links.values() if v[0] == ident),
                 "Importo superiore al residuo",
             )
+            check_date(inv, when)
             links[str(serial + len(lines))] = [ident, value]
             lines.append(
                 (account, -sign * value, inv[1] + " · " + note, "", inv[8], inv[9])
@@ -354,7 +707,20 @@ def operate(seed, rows, meta, action, data):
             sum(r[1] for r in lines) == 0,
             "La somma deve coincidere con il movimento bancario",
         )
-        write(when, "REG", "Pagamento da estratto", lines, {"statement": pos})
+        write(
+            when,
+            "REG",
+            "Pagamento da estratto",
+            lines,
+            {
+                "statement": pos,
+                "instruction": deepcopy(data.get("instruction")),
+                "allocations": {
+                    str(serial + i): part["invoice"].strip()
+                    for i, part in enumerate(parts, 1)
+                },
+            },
+        )
         matches[str(pos)] = str(serial)
     elif action == "depreciate":
         source = text(data.get("source"))
@@ -500,9 +866,11 @@ def operate(seed, rows, meta, action, data):
             "Storna prima i movimenti collegati",
         )
         when = day(data.get("date"))
+        check_date(group[0], when)
         writable(meta, group[0][0])
         require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
         require(when >= group[0][0])
+        removed = {ref: links[ref] for ref in ids if ref in links}
         for r in group:
             require(
                 str(r[6]) not in matches.values(),
@@ -521,26 +889,40 @@ def operate(seed, rows, meta, action, data):
                 (r[2], -r[4], "Storno " + target + " · " + r[3], r[5], r[8], r[9])
                 for r in group
             ],
-            {"reverses": target},
+            {"reverses": target, "removed": removed},
         )
     elif action == "import":
         incoming = data.get("lines")
+        require(isinstance(incoming, list) and 1 <= len(incoming) <= 2000)
+        require(data.get("account", BANK) == BANK)
+        identifiers = data.get("ids")
         require(
-            isinstance(incoming, list)
-            and 1 <= len(incoming) <= 2000
-            and len(bank) + len(incoming) <= 10000
+            identifiers is None
+            or isinstance(identifiers, list)
+            and len(identifiers) == len(incoming)
         )
         known = {tuple(line) for line in bank}
-        for line in incoming:
+        for i, line in enumerate(incoming):
             require(isinstance(line, list) and len(line) == 3 and type(line[2]) is int)
             writable(meta, line[0])
             checked = (line[0], text(line[1], 300), line[2])
             amount(abs(line[2]))
+            if identifiers is not None:
+                identity = text(identifiers[i], 128)
+                positions = meta.setdefault("bank_ids", {})
+                if identity in positions:
+                    require(
+                        tuple(bank[positions[identity]]) == checked,
+                        "Riferimento bancario in conflitto",
+                    )
+                    continue
+                positions[identity] = len(bank)
             require(
-                checked not in known,
+                identifiers is not None or checked not in known,
                 "Movimento duplicato. Specifica un riferimento univoco.",
             )
             known.add(checked)
+            require(len(bank) < 10000)
             bank.append(list(checked))
     elif action in ("match", "unmatch"):
         pos = data.get("pos")
@@ -554,7 +936,25 @@ def operate(seed, rows, meta, action, data):
                 r
                 and r[2] == BANK
                 and r[4] == value
-                and r[0][:4] == when[:4]
+                and (
+                    r[0][:4] == when[:4]
+                    or (
+                        r[0][5:7] == "12"
+                        and when[5:7] == "01"
+                        and int(when[:4]) == int(r[0][:4]) + 1
+                    )
+                )
+                and r[1] not in reversed_ids
+                and "reverses" not in (r[11] if len(r) > 11 else {})
+                and (len(r) <= 11 or r[11].get("statement", pos) == pos)
+                and not any(
+                    x[2] == BANK
+                    and len(x) > 11
+                    and x[11].get("statement") == pos
+                    and x[1] not in reversed_ids
+                    and str(x[6]) != ref
+                    for x in active
+                )
                 and ref not in matches.values()
                 and str(pos) not in matches,
                 "Movimenti incompatibili o già abbinati",
@@ -576,6 +976,31 @@ def operate(seed, rows, meta, action, data):
                 not sum(r[4] for r in active if r[0].startswith(str(year))),
                 "Esercizio non bilanciato",
             )
+            report = reconcile(history, rows, meta, year)
+            if report["blocked"]:
+                require(
+                    not any(
+                        e["type"]
+                        in (
+                            "duplicate_cash",
+                            "allocation",
+                            "source_mismatch",
+                            "bank_amount",
+                        )
+                        for e in report["exceptions"]
+                    ),
+                    "Risolvi prima le incongruenze nei collegamenti",
+                )
+                require(
+                    data.get("exercise") is True and text(data.get("reason"), 500),
+                    "Chiusura sospesa: "
+                    + ", ".join(
+                        sorted({e["type"] for e in report["exceptions"] if e["blocks"]})
+                    ),
+                )
+                meta.setdefault("exercise_closes", []).append(
+                    dict(report=report, reason=data["reason"])
+                )
             closed.append(year)
         else:
             require(
