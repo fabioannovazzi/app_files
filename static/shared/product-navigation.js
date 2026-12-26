@@ -56,3 +56,10 @@
     }
   });
 })();
+
+// Only Vera's accounting directory offers the private training area.
+if (document.querySelector("#area-accounting .module-directory")) {
+  const entry = document.createElement("script");
+  entry.src = new URL("orbita-entry.js?v=1", document.currentScript.src).href;
+  document.head.append(entry);
+}
