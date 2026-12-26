@@ -139,6 +139,29 @@ function settleInvoice(id){
 function stagedJanuary(day){
  return yearNow()==='2032'&&locked(2031)&&!locked(2032)&&day.startsWith('2033-01-')
 }
+// Project prior decisions in CSV order so later candidate indices match the engine.
+function statementReviews(state,lines,review){
+ const known=new Map(Object.entries(state.bank_ids||{}))
+ const tagged=new Map([...known].map(([id,pos])=>[pos,id]))
+ const byKey=new Map()
+ const key=([d,n,v])=>JSON.stringify([d,n.trim().toLowerCase().replace(/\s+/gu,' '),v])
+ let next=0
+ function append(row){
+  const k=key(row)
+  if(!byKey.has(k))byKey.set(k,[])
+  byKey.get(k).push([next++,row[1]])
+ }
+ ;(state.bank||[]).forEach(append)
+ lines.forEach((row,i)=>{
+  const [,note,value,id]=row
+  if(id&&known.has(id))return
+  const options=(byKey.get(key(row))||[]).filter(([pos])=>!id||!tagged.has(pos)).map(([pos,n])=>[pos,n,tagged.get(pos)])
+  const same=options.length?review(i,note,value,options):undefined
+  const target=same??next
+  if(target===next)append(row)
+  if(id){known.set(id,target);tagged.set(target,id)}
+ })
+}
 function bankForm(){
  modal('Importa estratto conto','<p>Banca c/c · 3205001. Dopo la chiusura 2031 puoi importare gennaio 2033 nel 2032 per abbinare dicembre. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p><div id=overlaps></div>','Importa',()=>{
  const lines=parse()
@@ -155,19 +178,31 @@ function bankForm(){
  })
  function parse(){
  return val('statement').split(/\r?\n/).filter(s=>s.trim()&&!/^data;/i.test(s)).map(s=>{
- const fields=s.split(';').map(v=>v.trim().replace(/^"|"$/g,''))
+ const fields=s.split(';').map((v,i)=>(i===1?v:v.trim()).replace(/^"|"$/g,''))
  if(![3,4].includes(fields.length))return ['', '',0]
  const [day,note,value]=fields
  return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,'')),fields[3]]
  })
  }
- $('statement').oninput=()=>{const a=parse();$('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))
- const known=books.bank_ids||{}
- $('overlaps').innerHTML=a.map(([day,note,value,id],i)=>{
- if(id&&Object.hasOwn(known,id))return ''
- const candidates=(books.bank||[]).flatMap(([d,n,v],j)=>d===day&&n===note&&v===value&&(!id||!Object.values(known).includes(j))?['<option value="'+j+'">'+j+' · '+esc(Object.keys(known).find(k=>known[k]===j)||'senza ID')+'</option>']:[])
- return candidates.length?'<fieldset data-row="'+i+'"><legend>Riga '+(i+1)+' · '+esc(note)+' · '+money(value)+'</legend><select aria-label="Decisione"><option value="">Verifica</option><option value="same">Stesso movimento</option><option value="distinct">Movimento distinto</option></select><select class=candidate aria-label="Movimento precedente">'+candidates.join('')+'</select><label>Riferimento verifica<input></label></fieldset>':''
- }).join('')
+ function reviewRows(start=0){
+  const container=$('overlaps')
+  for(const field of [...container.children])if(+field.dataset.row>=start)field.remove()
+  statementReviews(books,parse(),(i,note,value,options)=>{
+    const candidates=options.map(([pos,n,id])=>'<option value="'+pos+'">'+pos+' · '+esc(n)+' · '+esc(id||'senza ID')+'</option>')
+    if(i>=start){
+     container.insertAdjacentHTML('beforeend','<fieldset data-row="'+i+'"><legend>Riga '+(i+1)+' · '+esc(note)+' · '+money(value)+'</legend><select aria-label="Decisione"><option value="">Verifica</option><option value="same">Stesso movimento</option><option value="distinct">Movimento distinto</option></select><select class=candidate aria-label="Movimento precedente">'+candidates.join('')+'</select><label>Riferimento verifica<input></label></fieldset>')
+    }
+    const field=container.querySelector('[data-row="'+i+'"]')
+    if(field.querySelector('select').value==='same')return Number(field.querySelector('.candidate').value)
+  })
+ }
+ $('overlaps').onchange=e=>{
+  if(e.target.tagName==='SELECT')reviewRows(Number(e.target.closest('fieldset').dataset.row)+1)
+ }
+ $('statement').oninput=()=>{
+  const a=parse()
+  $('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))
+  reviewRows()
  }
  $('fileBank').onchange=async()=>{const file=$('fileBank').files[0];if(file){$('statement').value=await file.text();$('statement').oninput()}}
 }

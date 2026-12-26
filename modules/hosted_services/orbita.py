@@ -126,7 +126,15 @@ def workspace_seed(db, uid, root=None):
 
 def read_books(db, uid):
     record = db.execute("SELECT metadata FROM books WHERE id=?", (uid,)).fetchone()
-    return json.loads(record[0]) if record else {}
+    metadata = json.loads(record[0]) if record else {}
+    state = db.execute("SELECT payload FROM state WHERE id=?", (uid,)).fetchone()
+    cases = orbita_xml.review_cases(
+        db, uid, json.loads(state[0]) if state else [], metadata
+    )
+    metadata.pop("xml_cases", None)
+    if cases:
+        metadata["xml_cases"] = cases
+    return metadata
 
 
 def encode(data):
@@ -334,6 +342,7 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 evidence = orbita_xml.verify(
                     db, uid, params["xml"], params.get("side") == "sale", offline
                 )
+                orbita_xml.check_choice(metadata, evidence)
             if action == "post" and isinstance(data, str):
                 lines = [r for r in rows if r[1] == data]
                 review = db.execute(
@@ -346,6 +355,7 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                         "Verifica di nuovo la bozza XML",
                     )
                     info = lines[0][11]
+                    orbita_xml.check_choice(metadata, info["evidence"])
                     orbita_xml.require(
                         info["evidence"]
                         == orbita_xml.verify(
@@ -394,7 +404,11 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         ):
             raise HTTPException(422, "Specifica il motivo della modifica")
         floor = max([floor] + [r[6] for r in rows])
-        if action == "draft":
+        if action == "resolve_xml":
+            if not offline:
+                raise HTTPException(403, "Decisione XML solo nella copia locale")
+            orbita_xml.adjudicate(db, uid, metadata, params, email)
+        elif action == "draft":
             append_draft(rows, data, seed[3], floor)
             writable(metadata, rows[-1][0])
         elif action in ("post", "discard"):
@@ -456,7 +470,12 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 encode(data) if retained else None,
             ),
         )
-        db.execute("INSERT OR REPLACE INTO books VALUES (?,?)", (uid, encode(metadata)))
+        if metadata.get("xml_cases"):
+            metadata["xml_cases"] = orbita_xml.review_cases(db, uid, rows, metadata)
+        db.execute(
+            "INSERT OR REPLACE INTO books VALUES (?,?)",
+            (uid, encode({k: v for k, v in metadata.items() if k != "xml_cases"})),
+        )
         db.execute(
             "UPDATE state SET revision=?,payload=? WHERE id=?",
             (rev + 1, encode(rows), uid),

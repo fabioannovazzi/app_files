@@ -9,7 +9,7 @@ from decimal import Decimal
 from defusedxml import ElementTree as ET
 from fastapi import HTTPException
 
-from .orbita_books import day, require, xml_origin
+from .orbita_books import day, require, xml_identity, xml_origin
 
 
 def digest(value):
@@ -165,3 +165,99 @@ def verify(db, uid, source, sale, offline):
 def fingerprint(lines):
     # The posted bit is the only allowed change after review.
     return digest(canonical([r[:10] + r[11:] for r in lines]).encode())
+
+
+def review_cases(db, uid, rows, metadata):
+    """Rebuild from originals and journal, including pre-registry entries."""
+    groups = {}
+    for declaration, sha in db.execute(
+        "SELECT declaration,digest FROM xml_registry WHERE workspace=?", (uid,)
+    ):
+        source = json.loads(declaration)
+        groups.setdefault(xml_identity(source), {})[canonical(source)] = sha
+    if not groups:
+        return []
+    reversed_ids = {
+        r[11]["reverses"] for r in rows if len(r) > 11 and "reverses" in r[11]
+    }
+    entries = {}
+    for row in rows:
+        if (
+            len(row) <= 11
+            or row[2] not in ("2310", "4510")
+            or not row[11].get("source")
+        ):
+            continue
+        source = row[11]["source"]
+        key = xml_identity(source)
+        if key not in groups:
+            continue
+        declaration = canonical(source)
+        sha = groups[key].setdefault(
+            declaration, "legacy-" + digest(declaration.encode())
+        )
+        entries.setdefault(key, {})[row[1]] = dict(
+            version=sha, reversed=row[1] in reversed_ids
+        )
+    cases = []
+    for key, versions in groups.items():
+        if len(versions) < 2:
+            continue
+        refs = sorted(versions.values())
+        vouchers = entries.get(key, {})
+        selected = None
+        for decision in reversed(metadata.get("xml_decisions", [])):
+            if decision["identity"] == list(key):
+                if decision["versions"] == refs:
+                    selected = decision["selected"]
+                break
+        if any(
+            not v["reversed"] and v["version"] != selected for v in vouchers.values()
+        ):
+            selected = None
+        cases.append(
+            dict(
+                identity=list(key), versions=refs, vouchers=vouchers, selected=selected
+            )
+        )
+    return cases
+
+
+def check_choice(metadata, sha):
+    for case in metadata.get("xml_cases", []):
+        if sha in case["versions"]:
+            require(
+                case["selected"] == sha,
+                "Versioni XML in conflitto: verifica gli originali",
+            )
+
+
+def adjudicate(db, uid, metadata, data, actor):
+    selected = data.get("selected")
+    case = next(
+        (c for c in metadata.get("xml_cases", []) if selected in c["versions"]), None
+    )
+    require(
+        case
+        and case["versions"] == data.get("versions")
+        and data.get("reason", "").strip(),
+        "Indica tutte le versioni XML e il motivo della scelta",
+    )
+    row = db.execute(
+        "SELECT declaration,sale FROM xml_registry WHERE workspace=? AND digest=?",
+        (uid, selected),
+    ).fetchone()
+    require(
+        row and verify(db, uid, json.loads(row[0]), row[1], True) == selected,
+        "Seleziona un originale XML registrato",
+    )
+    require(
+        all(
+            v["reversed"] or v["version"] == selected for v in case["vouchers"].values()
+        ),
+        "Elimina la bozza o storna prima la registrazione XML incompatibile",
+    )
+    case["selected"] = selected
+    metadata.setdefault("xml_decisions", []).append(
+        dict(**case, actor=actor, reason=data["reason"].strip())
+    )

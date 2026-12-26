@@ -80,3 +80,11 @@ def register_xml(root, actor, original, sale=False):
             "Originale diverso già registrato",
         )
     return source
+
+
+def xml_cases(root, actor):
+    """List the current version sets for a trusted operator, without original bytes."""
+    with closing(orbita.connect(Path(root))) as db, db:
+        db.execute("BEGIN")
+        uid, _ = orbita.member(db, actor.strip().lower())
+        return orbita.read_books(db, uid).get("xml_cases", [])
