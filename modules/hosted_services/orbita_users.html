@@ -1,12 +1,12 @@
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Utenti · Orbita</title>
+<title>Utenti · Vera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/static/css/orbita.css?v=1">
 <body class="users">
-<header><div class="brand"><a href="/?lang=it"><img src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a><strong>Orbita</strong></div><a href="/orbita">← Torna a Galactic</a></header>
-<main><p class="eyebrow">Orbita · Amministrazione</p><h1>Gestisci utenti</h1>
+<header><div class="brand"><a href="/?lang=it"><img src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a><strong>Vera</strong></div><a href="/vera/automazione-contabile">← Automazione contabile</a></header>
+<main><p class="eyebrow">Vera · Amministrazione</p><h1>Gestisci utenti</h1>
 <p>Amministratore · fabio@mparanza.com</p>
 <section><h2>Invita una persona</h2>
 <p>Ogni utente riceve una copia personale di Galactic Apple Factory. Le tue registrazioni di prova non vengono copiate.</p>
@@ -14,7 +14,7 @@
 <label>Ruolo<select id="role"><option value="accountant">Contabile</option><option value="reviewer">Revisore</option></select></label>
 <button type="submit">Invia invito</button></form>
 <p>Il contabile può registrare operazioni e ripristinare la propria copia. Il revisore può solo consultare ed esportare i dati.</p>
-<small>Link di accesso · <a href="/orbita">https://mparanza.com/orbita</a> · È necessario accedere con l’indirizzo invitato.</small></section>
+<small>Link di accesso · <a href="/vera/automazione-contabile">https://mparanza.com/vera/automazione-contabile</a> · È necessario accedere con l’indirizzo invitato.</small></section>
 <div role="status" id="status"></div>
 <section><h2>Accessi <span id="count"></span></h2>
 <div id="members">Caricamento…</div>
@@ -56,7 +56,7 @@ async function load(){
   if(!res.ok)throw Error()
   const people=await res.json()
   el('count').textContent='· '+people.length
-  list.textContent=people.length?'':'Nessun invito. Solo tu puoi accedere a Orbita.'
+  list.textContent=people.length?'':'Nessun invito. Solo tu puoi accedere a Vera.'
   for(const person of people){
    const {email,role,active,first_visit}=person
    const row=node('div','','row'),info=node('div','','info')

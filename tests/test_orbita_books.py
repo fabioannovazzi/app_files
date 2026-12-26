@@ -56,7 +56,7 @@ def test_books(tmp_path, monkeypatch):
         orbita.require_authenticated_user,
     ):
         app.dependency_overrides[dep] = lambda: None
-    assert client.get("/orbita").status_code == 403
+    assert client.get("/orbita/galactic").status_code == 403
     user = SimpleNamespace(email="other@example.org")
     for dep in list(app.dependency_overrides):
         app.dependency_overrides[dep] = lambda: user
@@ -70,7 +70,7 @@ def test_books(tmp_path, monkeypatch):
         )
 
     user.email = orbita.ADMIN
-    assert "BOOKS_DATA" not in client.get("/orbita").text
+    assert "BOOKS_DATA" not in client.get("/orbita/galactic").text
     rev = 0
 
     def step(action, status=200, **data):

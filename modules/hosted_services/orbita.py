@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from modules.auth.api import _enforce_email_policy, _validate_email_address
 from modules.auth.config import get_auth_config
 from modules.auth.dependencies import (
+    maybe_current_user,
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
@@ -51,7 +52,9 @@ def member(db, email):
         "SELECT id,role FROM members WHERE email=? AND active=1", (email,)
     ).fetchone()
     if not row:
-        raise HTTPException(403, "Accesso a Orbita non attivo per questo indirizzo.")
+        raise HTTPException(
+            403, "Accesso ad Automazione contabile non attivo per questo indirizzo."
+        )
     return row
 
 
@@ -93,8 +96,24 @@ def encode(data):
     return json.dumps(data, ensure_ascii=True).replace("<", r"\u003c")
 
 
+@router.get("/orbita/access")
+def access(user=Depends(maybe_current_user)):
+    if not user:
+        return JSONResponse({"signedIn": False, "allowed": False}, headers=HEADERS)
+    with closing(connect()) as db:
+        active = db.execute(
+            "SELECT 1 FROM members WHERE email=? AND active=1", (identity(user),)
+        ).fetchone()
+    return JSONResponse({"signedIn": True, "allowed": bool(active)}, headers=HEADERS)
+
+
+def guide_code():
+    return Path(__file__).with_name("orbita_guide.js").read_text()
+
+
+@router.get("/vera/automazione-contabile")
 @router.get("/orbita")
-def page(user=Depends(require_authenticated_user_for_site)):
+def landing(user=Depends(require_authenticated_user_for_site)):
     email = identity(user)
     with closing(connect()) as db, db:
         uid, role = member(db, email)
@@ -102,6 +121,41 @@ def page(user=Depends(require_authenticated_user_for_site)):
             "UPDATE members SET first_visit=CURRENT_TIMESTAMP WHERE id=? AND first_visit IS NULL",
             (uid,),
         )
+    html = Path(__file__).with_name("orbita_start.html").read_text()
+    return HTMLResponse(
+        html.replace(
+            "ADMIN_LINK",
+            (
+                '<a href="/vera/automazione-contabile/users">Gestisci utenti</a>'
+                if email == ADMIN
+                else ""
+            ),
+        )
+        .replace("READ_ONLY", encode(role == "reviewer"))
+        .replace("GUIDE_CODE", guide_code())
+        .replace("USER_LABEL", escape(email) + " · " + ROLES[role]),
+        headers=HEADERS,
+    )
+
+
+@router.get("/vera/automazione-contabile/lab")
+@router.get("/orbita/lab")
+@router.get("/vera/automazione-contabile/galactic")
+@router.get("/orbita/galactic")
+def page(request: Request, user=Depends(require_authenticated_user_for_site)):
+    practice = request.url.path.endswith("/lab")
+
+    email = identity(user)
+    with closing(connect()) as db, db:
+        uid, role = member(db, email)
+        db.execute(
+            "UPDATE members SET first_visit=CURRENT_TIMESTAMP WHERE id=? AND first_visit IS NULL",
+            (uid,),
+        )
+        if practice:
+            # Member IDs are positive. Negative keys isolate the training ledger and metadata.
+            uid = -uid
+            db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
         revision, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
@@ -109,8 +163,18 @@ def page(user=Depends(require_authenticated_user_for_site)):
     template = Path(__file__).with_suffix(".html").read_text()
     before, after = template.split("PAYLOAD")
     before = before.replace(
+        "LAB_PANEL", '<section id="training"></section>' if practice else ""
+    )
+    after = after.replace("GUIDE_CODE", guide_code() if practice else "").replace(
+        "STATE_URL", "/orbita/lab/state" if practice else "/orbita/state"
+    )
+    before = before.replace(
         "ADMIN_LINK",
-        '<a href="/orbita/users">Gestisci utenti</a>' if email == ADMIN else "",
+        (
+            '<a href="/vera/automazione-contabile/users">Gestisci utenti</a>'
+            if email == ADMIN
+            else ""
+        ),
     ).replace("USER_LABEL", escape(email) + " · " + ROLES[role])
     after = after.replace("READ_ONLY", encode(role == "reviewer")).replace(
         "WORKSPACE_ID", str(uid)
@@ -169,6 +233,7 @@ def append_draft(rows, data):
         raise HTTPException(422, "Registrazione non valida") from exc
 
 
+@router.post("/orbita/lab/state")
 @router.post("/orbita/state")
 def update(request: Request, body: dict, user=Depends(require_authenticated_user)):
     email = identity(user)
@@ -176,6 +241,9 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
         uid, role = member(db, email)
+        if request.url.path == "/orbita/lab/state":
+            uid = -uid
+            db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
         if role not in ("admin", "accountant") or body.get("workspace") != uid:
             raise HTTPException(403)
         rev, payload = db.execute(
@@ -220,6 +288,7 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
     )
 
 
+@router.get("/vera/automazione-contabile/users")
 @router.get("/orbita/users")
 def users(user=Depends(require_authenticated_user_for_site)):
     admin(user)
@@ -282,10 +351,10 @@ def manage(request: Request, body: dict, user=Depends(require_authenticated_user
         try:
             sent = send_email(
                 email,
-                "Invito a Orbita · Galactic Apple Factory",
-                "Fabio ti ha invitato a Orbita. Apri https://mparanza.com/orbita e accedi con questo indirizzo email. Troverai una copia personale di Galactic Apple Factory per le tue prove. Le tue operazioni restano separate da quelle degli altri utenti.",
-                cta_label="Apri Orbita",
-                cta_url="https://mparanza.com/orbita",
+                "Vera · Automazione contabile · Galactic Apple Factory",
+                "Fabio ti ha invitato a provare l’automazione contabile con Vera. Apri https://mparanza.com/vera/automazione-contabile e accedi con questo indirizzo email. Troverai una copia personale di Galactic Apple Factory per le tue prove. Le tue operazioni restano separate da quelle degli altri utenti.",
+                cta_label="Apri Vera · Automazione contabile",
+                cta_url="https://mparanza.com/vera/automazione-contabile",
             )
         except Exception:
             sent = False

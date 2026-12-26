@@ -1,0 +1,31 @@
+.intro {max-width:1180px}
+.intro header {border-bottom:1px solid var(--rule);padding-bottom:24px}
+.welcome {display:grid;grid-template-columns:1.5fr 1fr;gap:7%;align-items:center;padding:4vw 0 5vw}
+.welcome h1 {font-size:clamp(42px,5vw,74px);max-width:15ch}
+.welcome h1+p {font-size:clamp(18px,1.5vw,22px);max-width:48ch;color:var(--muted)}
+.actions,.lab-controls {display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.actions {margin-top:28px;gap:22px}
+.actions a.primary {border-radius:7px;display:inline-block}
+.welcome aside {background:#f2f6fc;border-top:4px solid var(--blue);padding:clamp(20px,3vw,42px)}
+.welcome h2 {font-size:clamp(24px,2.2vw,30px)}
+.welcome dl {display:grid;grid-template-columns:1fr auto;gap:12px 8px;margin:26px 0 0}
+.welcome dd {margin:0;text-align:right}
+.welcome dl :nth-last-child(-n+2){border-top:1px solid var(--rule);padding-top:12px;font-weight:700;color:var(--blue)}
+.course {border-top:1px solid var(--rule);padding:36px 0}
+.course>p:not(.eyebrow){max-width:82ch;color:var(--muted);font-size:18px}
+#lessons a {display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;border-bottom:1px solid var(--rule);padding:20px 4px;font-size:19px}
+#lessons small {display:block;font-size:15px;color:var(--muted);font-weight:400;margin-top:4px}
+#lessons a:hover {background:var(--soft);text-decoration:none}
+#training {border-left:4px solid var(--blue);padding:18px 22px;background:var(--soft);margin-bottom:16px}
+#training h2 {font-size:25px}
+#training details {margin:12px 0}
+#training summary {cursor:pointer;color:var(--blue);font-weight:600}
+#training textarea {width:100%;min-height:120px;white-space:pre-wrap;font:inherit;padding:12px}
+#training output {font-weight:600;color:var(--blue)}
+#training .ok {color:#146342}
+#training input {max-width:155px}
+@media(max-width:760px){
+ .welcome {grid-template-columns:1fr;gap:30px;padding:18px 0 32px}
+ #lessons a {gap:12px}
+ #training {padding:14px}
+}

@@ -1,11 +1,12 @@
-<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Orbita · Galactic Apple Factory</title>
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vera · Galactic Apple Factory</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/static/css/orbita.css?v=2">
+<link rel="stylesheet" href="/static/css/orbita-guide.css?v=1">
 <body class="ledger">
-<header><div class="brand"><a href="/?lang=it"><img src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a><strong>Orbita</strong></div><small>USER_LABEL</small>ADMIN_LINK<select id=year aria-label=Esercizio></select></header>
-<nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button id=xml hidden>Importa XML</button><button class="push primary" id=create>＋ Nuova registrazione</button></div>
+<header><div class="brand"><a href="/?lang=it"><img src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a><strong>Vera</strong></div><small>USER_LABEL</small><a href="/vera/automazione-contabile">Automazione contabile</a>ADMIN_LINK<select id=year aria-label=Esercizio></select></header>
+LAB_PANEL<nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button id=xml hidden>Importa XML</button><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
 <script src="/static/js/orbita-books.js?v=3"></script>
@@ -53,7 +54,7 @@ for(let [c,name] of Object.entries(accounts)){let [d,a]=totals[c]||[0,0],v=openi
 }else{
 h=['Codice','Anagrafica','Movimenti','Dare €','Avere €'];n=3;b=Object.entries(view==4?people.Cliente:people.Fornitore).filter(match).map(([c,name])=>{let a=rs.filter(r=>r[view==4?8:9]==c);return [c,btn(name,'partyLedger('+view+','+Number(c)+')'),a.length,money(sum(a,r=>Math.max(0,r[4]))),money(sum(a,r=>Math.max(0,-r[4])))]})}
 $('cards').innerHTML=cards.map(([l,v])=>'<article><small>'+l+'</small><b>'+v+'</b></article>').join('')
-$('grid').innerHTML=table(h,b,n);$('grid').scrollTop=0
+$('grid').innerHTML=table(h,b,n);$('grid').scrollTop=0;window.refreshGuide?.()
 $('note').textContent=b.length+(b.length===1?' riga visualizzata':' righe visualizzate')+' · '+(locked(y)?'Esercizio chiuso':'Esercizio aperto')+' · Dati originali fino al 29/02/2032 · Simulazione'
 }
 const box=$('box'),closeBtn='<button onclick="box.close()">Chiudi</button>'
@@ -69,7 +70,7 @@ async function persist(action,data,target){
  if(saving)return
  saving=true
  try{
- const response=await fetch('/orbita/state',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({workspace,revision,action,data})})
+ const response=await fetch('STATE_URL',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({workspace,revision,action,data})})
  if(response.status===422)throw Error((await response.json()).detail)
  if(!response.ok)throw Error(response.status===409?'Dati modificati in un’altra scheda. Ricarica la pagina.':'Salvataggio non confermato. Ricarica per verificare la sessione.')
  const result=await response.json()
@@ -78,7 +79,7 @@ async function persist(action,data,target){
   const d=local.at(-1)[0];$('year').value=d.slice(0,4)
   if($('month').value)$('month').value=d.slice(5,7)
  }
- if(action==='reset'||action==='import')$('month').value=''
+ if(action==='reset'||(action==='import'&&workspace>0))$('month').value=''
  go(target);$('notice').textContent=receipt(action)
  }catch(e){showError(e.message)}finally{saving=false}
 }
@@ -94,7 +95,7 @@ box.innerHTML='<h2>Nuova registrazione · Prima nota</h2><label>Data<input type=
 add();add();box.oninput=validate;box.showModal()
 $('save').onclick=()=>{let vals=validate();if($('save').disabled)return;persist('draft',[$('day').value,vals],6)}
 }
-$('csv').onclick=()=>{let content=Array.from($('grid').querySelectorAll('tr'),r=>Array.from(r.cells,c=>'"'+safeCell(c.innerText).replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv'}));a.download='Orbita-'+$('year').value+'-'+view+'.csv';a.click();URL.revokeObjectURL(a.href)}
+$('csv').onclick=()=>{let content=Array.from($('grid').querySelectorAll('tr'),r=>Array.from(r.cells,c=>'"'+safeCell(c.innerText).replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv'}));a.download='Vera-'+$('year').value+'-'+view+'.csv';a.click();URL.revokeObjectURL(a.href)}
 $('reset').onclick=()=>{box.innerHTML='<h2>Ripristina prova</h2><p>Eliminare bozze, scritture, estratti conto, abbinamenti e chiusure di tutti gli esercizi della tua copia? Le altre copie e i dati originali resteranno invariati.</p>'+closeBtn+' <button id=restore class=primary>Conferma ripristino</button>';box.showModal();$('restore').onclick=()=>{persist('reset',null,0)}}
 $('year').onchange=$('month').onchange=$('q').oninput=render;$('clear').onclick=()=>{$('month').value='';go(view===7?1:view)};render()
-</script></html>
+</script><script>GUIDE_CODE</script></html>
