@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 from fastapi import HTTPException
 
-from modules.hosted_services.orbita_books import operate
+from modules.hosted_services.orbita_books import operate, reconcile
 
 DAY = "2032-03-01"
 APRIL = "2032-04-01"
@@ -296,6 +296,7 @@ def test_xml_group_rounding_and_split():
     assert rows[3][2] == "6605006"
     for r in rows:
         r[10] = True
+    assert reconcile([], rows, meta, int(DAY[:4]))["vat"]["2720005"]["register"] == 661
     for i in (1, 3, 5):
         operate(
             seed,
@@ -312,6 +313,7 @@ def test_xml_group_rounding_and_split():
             ),
         )
     assert sum(r[4] for r in rows if r[2] == "2720005") == 0
+    assert not reconcile([], rows, meta, int(DAY[:4]))["blocked"]
 
 
 def test_supplier_batch():

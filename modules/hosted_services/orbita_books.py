@@ -145,6 +145,85 @@ VAT = {prefix + str(i) for prefix in ("272000", "520504") for i in range(5, 9)}
 FUNDS = {"16" + code[2:] for code in ASSETS}
 
 
+def tax_register(active, flag):
+    """Compare each local voucher separately, retaining legacy opening balances."""
+    register, groups, offsets, credited = {}, {}, {}, {}
+    for r in active:
+        groups.setdefault((len(r) <= 10, r[1]), []).append(r)
+    for (_, voucher), lines in groups.items():
+        actual, expected, prefixes = {}, {}, {}
+        head = lines[0]
+        info = head[11] if len(head) > 11 else {}
+        booked = []
+        for row in lines:
+            code, value, tag, ref = row[2], row[4], row[5], str(row[6])
+            if code in VAT:
+                actual[code] = actual.get(code, 0) + value
+                if len(row) <= 10:
+                    flag("vat_opening", [voucher, ref], value, "unverified")
+                continue
+            if (
+                len(row) <= 10
+                or code in (SALES, PURCHASES)
+                or not row[7].startswith(("Fattura", "Nota di credito"))
+            ):
+                continue
+            reverse = tag == "A612"
+            sale = head[2] == SALES
+            if not (
+                reverse
+                and not sale
+                or tag
+                in [
+                    ("V" if sale else "A") + t
+                    for t in ("000", "004", "005", "010", "022")
+                ]
+            ):
+                flag("vat_mismatch", [voucher, ref], value)
+                continue
+            rate = 22 if reverse else int(tag[1:])
+            base = abs(value)
+            booked.append((str(rate), base))
+            start = 0
+            if "xml" in info:
+                start = prefixes.get(rate, 0)
+                prefixes[rate] = start + base
+                if info.get("tax_offsets", {}).get(ref) != start:
+                    flag("vat_offset", [voucher, ref], base)
+            if "credit" in info:
+                original = info["line"]
+                start = offsets.get(original, 0) + credited.get(original, 0)
+                credited[original] = credited.get(original, 0) + base
+            offsets[ref] = start
+            tax = ((start + base) * rate + 50) // 100 - (start * rate + 50) // 100
+            key = "2720007" if reverse else ("5205045" if sale else "2720005")
+            expected[key] = expected.get(key, 0) + (tax if value > 0 else -tax)
+            if reverse:
+                expected["5205047"] = expected.get("5205047", 0) - tax
+        source = info.get("source")
+        if source:
+            try:
+                xml_origin(
+                    source,
+                    [dict(rate=rate, base=base) for rate, base in booked],
+                    abs(head[4]),
+                    info.get("number"),
+                    head[0],
+                    [],
+                )
+            except (HTTPException, KeyError, TypeError, ValueError):
+                flag("vat_source", [voucher], head[4])
+        for code in sorted(actual.keys() | expected.keys()):
+            v = register.setdefault(code, dict(ledger=0, register=0))
+            v["ledger"] += actual.get(code, 0)
+            v["register"] += expected.get(code, 0)
+            v["difference"] = v["ledger"] - v["register"]
+            diff = actual.get(code, 0) - expected.get(code, 0)
+            if diff and len(head) > 10:
+                flag("vat_mismatch", [voucher, code], diff)
+    return register
+
+
 def reconcile(history, rows, meta, year):
     """Read-only cut-off controls. All signed differences are ledger cents."""
     cutoff = f"{year}-12-31"
@@ -303,16 +382,10 @@ def reconcile(history, rows, meta, year):
         p["difference"] = p["balance"] - p["open"] - p["unapplied"]
         if p["difference"]:
             flag("party", [p["account"], p["party"]], p["difference"])
-    vat = {}
+    vat = tax_register(active, flag)
     assets = {}
     for r in active:
         code, value = r[2], r[4]
-        if code in VAT:
-            v = vat.setdefault(code, dict(ledger=0, register=0))
-            v["ledger"] += value
-            if r[7].startswith(("Fattura", "Nota di credito")):
-                v["register"] += value
-            v["difference"] = v["ledger"] - v["register"]
         if code in ASSETS or code in FUNDS:
             a = assets.setdefault(
                 "15" + code[2:], dict(cost=0, accumulated=0, linked=0)
@@ -332,11 +405,42 @@ def reconcile(history, rows, meta, year):
     )
 
 
+def locked_exceptions(history, rows, meta):
+    """Inspect prior closes without editing links or choosing a correction."""
+    return [
+        issue
+        for year in meta.get("closed", [])
+        for issue in reconcile(history, rows, meta, year)["exceptions"]
+        if issue["blocks"]
+    ]
+
+
+def staging(meta, when):
+    return when.startswith("2033-01-") and meta.get("closed") == [2031]
+
+
 def operate(seed, rows, meta, action, data, *, floor=899999):
     # Ledger rows are append-only. Publish staged changes only after validation.
     staged = rows.copy()
     state = deepcopy(meta)
     _operate(seed, staged, state, action, data, floor=floor)
+    if meta.get("closed") and action != "reopen":
+        old = locked_exceptions(seed[0], rows, meta)
+        for issue in locked_exceptions(
+            seed[0], staged, {**state, "closed": meta.get("closed", [])}
+        ):
+            require(
+                issue in old
+                and (
+                    action != "close"
+                    or any(
+                        x["report"]["period"] == issue["period"]
+                        and issue in x["report"]["exceptions"]
+                        for x in meta.get("exercise_closes", [])
+                    )
+                ),
+                "Riconciliazione di esercizio chiuso da verificare",
+            )
     rows[:] = staged
     meta.clear()
     meta.update(state)
@@ -432,16 +536,8 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             code = text(item.get("code"))
             require(
                 code in chart
-                and code
-                not in (
-                    SALES,
-                    PURCHASES,
-                    BANK,
-                    "2720005",
-                    "5205045",
-                    "2720007",
-                    "5205047",
-                ),
+                and code not in VAT
+                and code not in (SALES, PURCHASES, BANK),
                 "Contropartita non valida",
             )
             base = amount(item.get("base"))
@@ -658,12 +754,18 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 when = max(when, reversed_ids[row[1]])
         parts = data.get("parts")
         require(isinstance(parts, list) and 1 <= len(parts) <= 50)
+        if len(seed) > 6 and seed[6].get("retained"):
+            require("instruction" in data, "Indica il riferimento dell’istruzione")
         if "instruction" in data:
             instruction = data["instruction"]
             require(
                 isinstance(instruction, dict)
                 and text(instruction.get("reference"))
-                and instruction.get("parts") == parts,
+                and instruction.get("parts") == parts
+                and all(
+                    isinstance(x, dict) and type(x.get("value")) is int
+                    for x in instruction["parts"]
+                ),
                 "Ripartizione diversa dalle istruzioni",
             )
         account = SALES if bank_value > 0 else PURCHASES
@@ -822,8 +924,17 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             ),
             "Assestamento non disponibile",
         )
+        effective = max(
+            [str(int(pair[0][0][:4]) + 1) + "-01-01"]
+            + [
+                reversed_ids[r[1]]
+                for r in rows
+                if len(r) > 11 and r[11].get("release") == ref and r[1] in reversed_ids
+            ]
+        )
+        require(data.get("date", effective) == effective, "Data di giroconto cambiata")
         write(
-            str(int(pair[0][0][:4]) + 1) + "-01-01",
+            effective,
             "GI",
             "Giroconto",
             [(r[2], -r[4], f"Giroconto {ref} · {r[3]}", "", "", "") for r in pair],
@@ -901,12 +1012,20 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             or isinstance(identifiers, list)
             and len(identifiers) == len(incoming)
         )
-        known = {tuple(line) for line in bank}
+        reviews = data.get("resolutions", {})
+        require(isinstance(reviews, dict))
+        positions = meta.get("bank_ids", {})
+        tagged = set(positions.values())
+        known = {}
+        for pos, line in enumerate(bank):
+            known.setdefault(tuple(line), []).append(pos)
         for i, line in enumerate(incoming):
             require(isinstance(line, list) and len(line) == 3 and type(line[2]) is int)
-            writable(meta, line[0])
+            if not staging(meta, day(line[0])):
+                writable(meta, line[0])
             checked = (line[0], text(line[1], 300), line[2])
             amount(abs(line[2]))
+            identity = None
             if identifiers is not None:
                 identity = text(identifiers[i], 128)
                 positions = meta.setdefault("bank_ids", {})
@@ -916,19 +1035,47 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                         "Riferimento bancario in conflitto",
                     )
                     continue
-                positions[identity] = len(bank)
-            require(
-                identifiers is not None or checked not in known,
-                "Movimento duplicato. Specifica un riferimento univoco.",
-            )
-            known.add(checked)
+            candidates = [
+                pos
+                for pos in known.get(checked, [])
+                if not identity or pos not in tagged
+            ]
+            target = len(bank)
+            if candidates:
+                decision = reviews.get(str(i))
+                require(
+                    isinstance(decision, dict)
+                    and type(decision.get("pos")) is int
+                    and decision["pos"] in candidates
+                    and decision.get("choice") in ("same", "distinct"),
+                    f"Riga {i+1} da verificare con i movimenti {candidates}",
+                )
+                if decision["choice"] == "same":
+                    target = decision["pos"]
+                meta.setdefault("bank_reviews", []).append(
+                    dict(
+                        pos=decision["pos"],
+                        choice=decision["choice"],
+                        reference=text(decision.get("reference"), 128),
+                        line=list(checked),
+                        bank_id=identity,
+                        target=target,
+                    )
+                )
+            if identity:
+                positions[identity] = target
+                tagged.add(target)
+            if target < len(bank):
+                continue
+            known.setdefault(checked, []).append(target)
             require(len(bank) < 10000)
             bank.append(list(checked))
     elif action in ("match", "unmatch"):
         pos = data.get("pos")
         require(type(pos) is int and 0 <= pos < len(bank))
         when, _, value = bank[pos]
-        writable(meta, when)
+        if not staging(meta, when):
+            writable(meta, when)
         if action == "match":
             ref = text(data.get("ref"))
             r = index.get(ref)
@@ -959,9 +1106,16 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 and str(pos) not in matches,
                 "Movimenti incompatibili o già abbinati",
             )
+            if staging(meta, when):
+                require(r[0].startswith("2032-12-"))
             matches[str(pos)] = ref
         else:
             require(str(pos) in matches)
+            linked = index.get(matches[str(pos)])
+            require(
+                linked and int(linked[0][:4]) not in closed,
+                "Riapri prima l’esercizio del pagamento",
+            )
             del matches[str(pos)]
     elif action in ("close", "reopen"):
         year = data.get("year")
@@ -1007,7 +1161,10 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 closed and closed[-1] == year, "Riapri prima l’ultimo esercizio chiuso"
             )
             require(
-                not any(int(r[0][:4]) > max(year, 2032) for r in rows + bank),
+                not any(
+                    int(r[0][:4]) > max(year, 2032)
+                    for r in rows + [b for b in bank if not b[0].startswith("2033-01-")]
+                ),
                 "Sono presenti dati nel nuovo esercizio",
             )
             closed.pop()

@@ -9,13 +9,13 @@
 LAB_PANEL<nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button id=xml hidden>Importa XML</button><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
-<script src="/static/js/orbita-books.js?v=4"></script>
-<script src="/static/js/orbita-documents.js?v=2"></script>
+<script src="/static/js/orbita-books.js?v=5"></script>
+<script src="/static/js/orbita-documents.js?v=3"></script>
 <script>
 let books=BOOKS_DATA
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>((x||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
-const readonly=READ_ONLY,workspace=WORKSPACE_ID
+const retainedBooks=IS_RETAINED,readonly=READ_ONLY,workspace=WORKSPACE_ID
 let local=STATE,revision=REVISION,view=0,account='',output=[]
 const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze','Mastrino','Vendite','Acquisti','Scadenze','IVA','Banca','Bilancio','Esercizi','Cespiti','Ratei e risconti','Analisi mensile']
 for(let y=2032;y>=2026;y--)$('year').add(new Option(y,y))

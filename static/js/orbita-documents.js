@@ -63,7 +63,8 @@ function readInvoiceXML(raw,sale){
  return {number,date,due,items,party,type,total,seller,buyer,terms,detail:lines}
 }
 function xmlForm(sale){
- modal('Importa XML · '+(sale?'Vendite':'Acquisti'),'<p>FatturaPA TD01 o TD24 in euro, IVA immediata 4, 5, 10 o 22%. Un documento per file, massimo 2 MB. Il file resta sul dispositivo.</p><label>File XML<input id=xmlFile type=file accept=".xml"></label><label>Oppure incolla XML<textarea id=xmlText rows=6 style="width:100%"></textarea></label>','Controlla documento',async()=>{
+ const registration=typeof retainedBooks!=='undefined'&&retainedBooks?'<p>Prima di salvare la bozza registra l’originale nella copia locale con orbita_local.register_xml.</p>':''
+ modal('Importa XML · '+(sale?'Vendite':'Acquisti'),registration+'<p>FatturaPA TD01 o TD24 in euro, IVA immediata 4, 5, 10 o 22%. Un documento per file, massimo 2 MB. Il file resta sul dispositivo.</p><label>File XML<input id=xmlFile type=file accept=".xml"></label><label>Oppure incolla XML<textarea id=xmlText rows=6 style="width:100%"></textarea></label>','Controlla documento',async()=>{
  try{
  const file=$('xmlFile').files[0]
  if(file&&file.size>2000000)throw Error('Limite di 2 MB')
@@ -118,24 +119,29 @@ function creditForm(id){
 }
 function splitForm(pos){
  const [day,note,value]=books.bank[pos],side=value>0?'2310':'4510'
+ let intended=[]
+ const required=typeof retainedBooks!=='undefined'&&retainedBooks
+ const reference=required?'<label>Riferimento istruzione<input id=remittance data-testid="remittance-reference" maxlength=128 required></label><p>Inserisci le quote indicate nella disposizione per ciascuna fattura.</p>':''
  const prior=new Set(local.filter(r=>r[11]?.statement===pos).map(r=>r[1]))
  const effective=local.filter(r=>prior.has(r[11]?.reverses)).reduce((d,r)=>d>r[0]?d:r[0],day)
  const docs=all().filter(r=>isInvoice(r)&&r[2]===side&&r[0]<=effective&&!reversed(r)&&residual(r)>0)
  const party=r=>r[value>0?8:9]
  const choices=Object.fromEntries(docs.map(r=>[party(r),partyName(r)]))
- modal('Ripartisci e contabilizza','<p>'+date(day)+(effective!==day?' · Contabilizzazione al '+date(effective):'')+' · '+esc(note)+' · € '+money(value)+'</p><p>Genera una nuova scrittura e abbina la banca. Se il pagamento è già in contabilità usa Abbina. Verifica le fatture storiche prima di procedere.</p><label>Anagrafica<select id=splitParty><option value="">Scegli…</option>'+opts(choices)+(value<0?'<option value="*">Bonifico cumulativo · più fornitori</option>':'')+'</select></label><div id=shares></div><p id=remaining></p>','Registra e abbina',()=>persist('split',{pos,parts:parts(),batch:val('splitParty')==='*'},12))
+ modal('Ripartisci e contabilizza','<p>'+date(day)+(effective!==day?' · Contabilizzazione al '+date(effective):'')+' · '+esc(note)+' · € '+money(value)+'</p><p>Genera una nuova scrittura e abbina la banca. Se il pagamento è già in contabilità usa Abbina. Verifica le fatture storiche prima di procedere.</p><label>Anagrafica<select id=splitParty><option value="">Scegli…</option>'+opts(choices)+(value<0?'<option value="*">Bonifico cumulativo · più fornitori</option>':'')+'</select></label>'+reference+'<div id=shares></div><p id=remaining></p>','Registra e abbina',()=>persist('split',{pos,parts:parts(),...(required?{instruction:{reference:val('remittance').trim(),parts:intended}}:{}),batch:val('splitParty')==='*'},12))
  const parts=()=>Array.from($('shares').querySelectorAll('input')).filter(x=>x.value.trim()).map(x=>({invoice:x.dataset.invoice,value:cents(x.value.trim())}))
  function preview(){
  const rows=parts(),left=Math.abs(value)-sum(rows,r=>r.value)
  $('remaining').textContent='Ancora da assegnare € '+money(left)
- $('commit').disabled=left!==0||rows.some(x=>!x.value||x.value>residual(docs.find(r=>String(r[6])===x.invoice)))
+ $('commit').disabled=(required&&!val('remittance').trim())||left!==0||rows.some(x=>!x.value||x.value>residual(docs.find(r=>String(r[6])===x.invoice)))
  }
  $('splitParty').onchange=()=>{
+ intended=[]
  const group=docs.filter(r=>val('splitParty')==='*'||party(r)===val('splitParty')).sort((a,b)=>Number(a[6]<900000)-Number(b[6]<900000)||a[0].localeCompare(b[0]))
  $('shares').innerHTML=table(['Data','Documento','Residuo €','Assegna €'],group.map(r=>[date(r[0]),esc(partyName(r))+' · '+esc(r[1])+' · '+esc(r[11]?.number||'storico da verificare'),money(residual(r)),'<input inputmode=decimal aria-label="Quota '+esc(r[1])+'" data-invoice="'+esc(r[6])+'">']))
  preview()
  }
- $('shares').oninput=preview;preview()
+ if(required)$('remittance').oninput=preview
+ $('shares').oninput=()=>{intended=parts();preview()};preview()
 }
 function monthlyReport(y,m,match,summary){
  const rows=all(),metrics=(year,month)=>{

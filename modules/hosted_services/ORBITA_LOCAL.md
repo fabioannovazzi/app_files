@@ -6,7 +6,7 @@ Use synthetic copies only. No filing, SDI, fiscal certification or automated cor
 
 Before opening an old copy, call `snapshot(root, destination)` from `modules.hosted_services.orbita_local` with a new private destination. The folder includes the SQLite backup, the exact galactic.json and a manifest of both SHA-256 values. Keep the backup immutable. Verify both hashes and make a fresh copy for use. To roll back, use the pre-upgrade snapshot with the old application. This discards subsequent work in that copy, so preserve newer events separately. Never combine snapshots or replace a live database.
 
-The first connection adds workspace_events. Older balances and ownership remain unchanged. The first successful write binds the seed hash, including mappings. Earlier identities, approvals and discarded IDs cannot be reconstructed. Inspect legacy source exceptions and confirm the seed before use. If the seed changes, restore its matching version. No automatic migration is provided.
+The first connection adds workspace_events, xml_registry and xml_reviews. Older balances and ownership remain unchanged. The first successful write binds the seed hash, including mappings. Earlier identities, approvals and discarded IDs cannot be reconstructed. Inspect legacy source exceptions and confirm the seed before use. If the seed changes, restore its matching version. No automatic migration is provided.
 
 ## Commands
 
@@ -33,3 +33,50 @@ Use the authenticated GET /orbita/reconciliation/2032 for a read-only report or 
 - XML imports accept one uncompressed EUR TD01 or TD24 with immediate VAT at 4, 5, 10 or 22 percent, one summary per rate, up to 20 detail lines and one payment. The browser parses the raw file locally. Review and posting transmit structured fields including descriptions and tax IDs. A matching configured identity is not evidence of authenticity. Missing due dates are proposed for review. Relative terms use reference date plus days. Unsupported regimes and contradictory terms require manual review.
 - Manual invoices round per line. XML assigns the difference of cumulative rounded tax within each rate to each line. Credits use the same offsets. Gross-only historical XML drafts must be reimported. Paid returns, asset credits and reverse-charge credits require a separate workflow. No automatic refund is generated.
 - Scadenze shows balances at the cutoff and current residuals. The month filters due dates. Historical Galactic items without reliable links remain unverified. Training, calendar and account conventions remain specific to this simulator.
+
+Local registration creates local_originals. Private SQLite snapshots then contain the original XML bytes.
+
+## Original documents
+
+From a trusted Mac session, read the operator-selected original file once.
+
+```python
+from pathlib import Path
+from modules.hosted_services import orbita_local
+
+source = orbita_local.register_xml(root, actor, Path(filename).read_bytes(), sale=False)
+```
+
+Use sale=True for an issued invoice. Supply the returned source as the
+invoice command's xml object and select the corresponding party and accounts.
+Use the detail or VAT summary lines in the original order. Use a unique
+event_id for each operation and reuse it unchanged for retries. The local
+adapter checks the original bytes again. The retained browser can use the
+same registered workspace and checks the structured record. There is no
+registration route. Never transfer the local database, original bytes or
+snapshots to a server. An unregistered XML draft needs operator review and
+reimport. Manual invoices remain available.
+
+Registration assumes a trusted original selected by the operator. It does
+not authenticate a supplier signature. Supported files are UTF-8 TD01 or
+TD24 in EUR with immediate VAT at 4, 5, 10 or 22 percent and at most one
+payment. Unsupported terms and special regimes require manual review.
+
+## Statements and prior periods
+
+When a statement with missing identifiers overlaps an earlier one, select
+the previous row and record the supporting reference. In an import command,
+resolutions maps the incoming zero-based row number as a string to an object
+with pos (existing zero-based index), choice (same or distinct) and reference.
+Use distinct only with evidence of separate transactions. Replaying an ID
+with different details is refused. For retained splits, enter the remittance
+reference and the intended invoice amounts before confirming.
+
+After closing 2031, use the 2032 bank screen to import January 2033
+statement rows. Match the December entry and close 2032 before entering
+ordinary 2033 transactions. Reopen the linked payment year before detaching
+its match. Review locked_exceptions in the reconciliation response, or call
+orbita_books.locked_exceptions(history, rows, metadata) on a copy. Investigate
+cash, statement and VAT differences against source evidence. Legacy opening
+VAT without base details is marked unverified. No historical amounts, dates
+or links are automatically repaired.
