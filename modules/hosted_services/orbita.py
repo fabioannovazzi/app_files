@@ -21,6 +21,7 @@ from modules.auth.dependencies import (
 )
 from modules.hosted_services import orbita_xml
 from modules.hosted_services.orbita_books import (
+    ACCRUALS,
     FUNDS,
     VAT,
     locked_exceptions,
@@ -124,12 +125,16 @@ def workspace_seed(db, uid, root=None):
     return json.loads(raw), digest, previous[1] if previous else 899999
 
 
-def read_books(db, uid):
+def read_books(db, uid, seed=None):
     record = db.execute("SELECT metadata FROM books WHERE id=?", (uid,)).fetchone()
     metadata = json.loads(record[0]) if record else {}
     state = db.execute("SELECT payload FROM state WHERE id=?", (uid,)).fetchone()
     cases = orbita_xml.review_cases(
-        db, uid, json.loads(state[0]) if state else [], metadata
+        db,
+        uid,
+        json.loads(state[0]) if state else [],
+        metadata,
+        seed[6] if seed and len(seed) > 6 else {},
     )
     metadata.pop("xml_cases", None)
     if cases:
@@ -200,8 +205,8 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
         revision, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
-        metadata = read_books(db, uid)
         seed, _, _ = workspace_seed(db, uid)
+        metadata = read_books(db, uid, seed)
     template = Path(__file__).with_suffix(".html").read_text()
     before, after = template.split("PAYLOAD")
     before = before.replace(
@@ -249,7 +254,8 @@ def append_draft(rows, data, accounts=None, floor=899999):
             raise ValueError
         for i, (c, note, v) in enumerate(lines):
             if (
-                c in VAT
+                c in ACCRUALS.values()
+                or c in VAT
                 or c in FUNDS
                 or c not in accounts
                 or not isinstance(note, str)
@@ -287,9 +293,11 @@ def checks(year: int, user=Depends(require_authenticated_user)):
         revision, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
-        report = reconcile(seed[0], json.loads(payload), read_books(db, uid), year)
+        report = reconcile(
+            seed[0], json.loads(payload), read_books(db, uid, seed), year
+        )
         report["locked_exceptions"] = locked_exceptions(
-            seed[0], json.loads(payload), read_books(db, uid)
+            seed[0], json.loads(payload), read_books(db, uid, seed)
         )
         return JSONResponse(dict(revision=revision, **report), headers=HEADERS)
 
@@ -316,7 +324,7 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         ).fetchone()
         seed, digest, floor = workspace_seed(db, uid, root)
         retained = uid > 0 and len(seed) > 6 and seed[6].get("retained") is True
-        metadata = read_books(db, uid)
+        metadata = read_books(db, uid, seed)
         rows = json.loads(payload)
         action, data = body.get("action"), body.get("data")
         if retained and (
@@ -470,8 +478,22 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 encode(data) if retained else None,
             ),
         )
-        if metadata.get("xml_cases"):
-            metadata["xml_cases"] = orbita_xml.review_cases(db, uid, rows, metadata)
+        if metadata.get("xml_cases") or action in ("post", "invoice"):
+            cases = orbita_xml.review_cases(
+                db, uid, rows, metadata, seed[6] if len(seed) > 6 else {}
+            )
+            if action in ("post", "invoice"):
+                ref = data if action == "post" else rows[-1][1]
+                for case in cases:
+                    if ref in case["vouchers"]:
+                        orbita_xml.require(
+                            case["selected"] and not case["excluded"],
+                            "Registrazione in conflitto con originale XML",
+                        )
+            if cases:
+                metadata["xml_cases"] = cases
+            else:
+                metadata.pop("xml_cases", None)
         db.execute(
             "INSERT OR REPLACE INTO books VALUES (?,?)",
             (uid, encode({k: v for k, v in metadata.items() if k != "xml_cases"})),

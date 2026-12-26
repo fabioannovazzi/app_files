@@ -9,7 +9,7 @@ from decimal import Decimal
 from defusedxml import ElementTree as ET
 from fastapi import HTTPException
 
-from .orbita_books import day, require, xml_identity, xml_origin
+from .orbita_books import VAT, day, require, xml_identity, xml_origin
 
 
 def digest(value):
@@ -167,13 +167,54 @@ def fingerprint(lines):
     return digest(canonical([r[:10] + r[11:] for r in lines]).encode())
 
 
-def review_cases(db, uid, rows, metadata):
+def manual_declaration(lines, profile, groups):
+    """Compare the mapped invoice to original economic figures, independent of ledger codes."""
+    head = lines[0]
+    sale = head[2] == "2310"
+    company = profile.get("company")
+    other = profile.get("customers" if sale else "suppliers", {}).get(
+        head[8 if sale else 9]
+    )
+    seller, buyer = (company, other) if sale else (other, company)
+    key = (seller, buyer, head[0][:4], head[11]["number"].strip().casefold())
+    if key not in groups:
+        return key, None
+    totals = {}
+    for row in lines[1:]:
+        rate = row[5][1:].lstrip("0") or "0"
+        bucket = totals.setdefault(rate, [0, 0])
+        bucket[int(row[2] in VAT)] += abs(row[4])
+    for declaration in groups[key]:
+        src = json.loads(declaration)
+        if (
+            "items" in src
+            and src["date"] == head[0]
+            and src["total"] == abs(head[4])
+            and (
+                src.get("terms", {}).get("basis") == "proposed"
+                or src["due"] == head[11]["due"]
+            )
+            and totals == {g["rate"]: [g["base"], g["tax"]] for g in src["items"]}
+        ):
+            return key, declaration
+    return key, canonical(
+        dict(manual=head[1], date=head[0], total=head[4], groups=totals)
+    )
+
+
+def review_cases(db, uid, rows, metadata, profile=None):
     """Rebuild from originals and journal, including pre-registry entries."""
     groups = {}
-    for declaration, sha in db.execute(
-        "SELECT declaration,digest FROM xml_registry WHERE workspace=?", (uid,)
+    profile = profile or {}
+    for declaration, sha, sale in db.execute(
+        "SELECT declaration,digest,sale FROM xml_registry WHERE workspace=?", (uid,)
     ):
         source = json.loads(declaration)
+        if (
+            profile.get("company")
+            and source["seller" if sale else "buyer"] != profile["company"]
+        ):
+            continue  # Quarantine foreign evidence without deleting the local file.
         groups.setdefault(xml_identity(source), {})[canonical(source)] = sha
     if not groups:
         return []
@@ -181,23 +222,25 @@ def review_cases(db, uid, rows, metadata):
         r[11]["reverses"] for r in rows if len(r) > 11 and "reverses" in r[11]
     }
     entries = {}
+    invoices = {}
     for row in rows:
-        if (
-            len(row) <= 11
-            or row[2] not in ("2310", "4510")
-            or not row[11].get("source")
-        ):
-            continue
-        source = row[11]["source"]
-        key = xml_identity(source)
+        if len(row) > 11 and row[7].startswith("Fattura"):
+            invoices.setdefault(row[1], []).append(row)
+    for lines in invoices.values():
+        row = lines[0]
+        source = row[11].get("source")
+        if source:
+            key = xml_identity(source)
+            declaration = canonical(source)
+        else:
+            key, declaration = manual_declaration(lines, profile, groups)
         if key not in groups:
             continue
-        declaration = canonical(source)
         sha = groups[key].setdefault(
             declaration, "legacy-" + digest(declaration.encode())
         )
         entries.setdefault(key, {})[row[1]] = dict(
-            version=sha, reversed=row[1] in reversed_ids
+            version=sha, reversed=row[1] in reversed_ids, posted=row[10]
         )
     cases = []
     for key, versions in groups.items():
@@ -206,18 +249,33 @@ def review_cases(db, uid, rows, metadata):
         refs = sorted(versions.values())
         vouchers = entries.get(key, {})
         selected = None
+        excluded = False
         for decision in reversed(metadata.get("xml_decisions", [])):
             if decision["identity"] == list(key):
                 if decision["versions"] == refs:
                     selected = decision["selected"]
+                    excluded = decision.get("excluded", False)
                 break
         if any(
             not v["reversed"] and v["version"] != selected for v in vouchers.values()
         ):
             selected = None
+        pending = bool(
+            selected
+            and not excluded
+            and not any(
+                v["posted"] and not v["reversed"] and v["version"] == selected
+                for v in vouchers.values()
+            )
+        )
         cases.append(
             dict(
-                identity=list(key), versions=refs, vouchers=vouchers, selected=selected
+                identity=list(key),
+                versions=refs,
+                vouchers=vouchers,
+                selected=selected,
+                pending=pending,
+                excluded=excluded,
             )
         )
     return cases
@@ -227,7 +285,7 @@ def check_choice(metadata, sha):
     for case in metadata.get("xml_cases", []):
         if sha in case["versions"]:
             require(
-                case["selected"] == sha,
+                case["selected"] == sha and not case.get("excluded"),
                 "Versioni XML in conflitto: verifica gli originali",
             )
 
@@ -257,6 +315,13 @@ def adjudicate(db, uid, metadata, data, actor):
         ),
         "Elimina la bozza o storna prima la registrazione XML incompatibile",
     )
+    exclude = data.get("exclude", False)
+    require(
+        type(exclude) is bool
+        and (not exclude or all(v["reversed"] for v in case["vouchers"].values())),
+        "Storna prima di escludere il documento XML",
+    )
+    case["excluded"] = exclude
     case["selected"] = selected
     metadata.setdefault("xml_decisions", []).append(
         dict(**case, actor=actor, reason=data["reason"].strip())

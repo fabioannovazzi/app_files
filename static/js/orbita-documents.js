@@ -104,6 +104,7 @@ function creditForm(id){
  const inv=local.find(x=>x[6]===id),lines=creditable(inv)
  modal('Nota di credito · '+inv[1],'<p>'+esc(partyName(inv))+' · Residuo € '+money(residual(inv))+'</p><label>Riga originale<select id=sourceLine>'+lines.map(({r,left},i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(accounts[r[2]])+' · '+esc(r[5])+' · € '+money(left)+'</option>').join('')+'</select></label><div class=fields><label>Data<input id=ncDate type=date value="'+[inv[0],selectedDay()].sort().pop()+'"></label><label>Numero nota<input id=ncNumber maxlength=40></label><label>Imponibile €<input id=ncBase inputmode=decimal></label><label>Motivo<input id=reason maxlength=150></label></div><p id=ncPlan></p>','Contabilizza nota',()=>{
  const {r}=lines[+val('sourceLine')]
+ if(!val('ncDate').startsWith(yearNow()+'-')||locked(yearNow())||val('ncDate')<inv[0])return showError('Scegli una data valida nell’esercizio aperto selezionato.')
  persist('credit',{invoice:String(id),line:String(r[6]),date:val('ncDate'),base:cents(val('ncBase')),number:val('ncNumber'),note:val('reason')},10)
  })
  function preview(){
@@ -122,7 +123,8 @@ function splitForm(pos){
  let intended=[]
  const required=typeof retainedBooks!=='undefined'&&retainedBooks
  const reference=required?'<label>Riferimento istruzione<input id=remittance data-testid="remittance-reference" maxlength=128 required></label><p>Inserisci le quote indicate nella disposizione per ciascuna fattura.</p>':''
- const prior=new Set(local.filter(r=>r[11]?.statement===pos).map(r=>r[1]))
+ const refs=books.statement_history?.[pos]||[]
+ const prior=new Set(local.filter(r=>r[11]?.statement===pos||refs.includes(String(r[6]))).map(r=>r[1]))
  const effective=local.filter(r=>prior.has(r[11]?.reverses)).reduce((d,r)=>d>r[0]?d:r[0],day)
  const docs=all().filter(r=>isInvoice(r)&&r[2]===side&&r[0]<=effective&&!reversed(r)&&residual(r)>0)
  const party=r=>r[value>0?8:9]
