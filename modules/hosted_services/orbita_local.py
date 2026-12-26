@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from . import orbita
+from . import orbita, orbita_xml
 
 
 def execute(root, actor, command):
@@ -14,7 +14,7 @@ def execute(root, actor, command):
     root = Path(root)
     if not (root / "state.sqlite3").is_file() or not command.get("event_id"):
         raise ValueError("Existing workspace and event_id required")
-    result = orbita.apply_command(root, actor.strip().lower(), command)
+    result = orbita.apply_command(root, actor.strip().lower(), command, offline=True)
     return json.loads(result.body)
 
 
@@ -55,3 +55,28 @@ def snapshot(root, destination):
             }
         )
     )
+
+
+def register_xml(root, actor, original, sale=False):
+    """Trusted operator input from a local file. No command accepts original bytes."""
+    source = orbita_xml.parse(original, sale)
+    digest = orbita_xml.digest(original)
+    with closing(orbita.connect(Path(root))) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        uid, role = orbita.member(db, actor.strip().lower())
+        orbita_xml.require(role in ("admin", "accountant"))
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS local_originals(digest TEXT PRIMARY KEY,original BLOB NOT NULL)"
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO local_originals VALUES(?,?)", (digest, original)
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO xml_registry VALUES(?,?,?,?)",
+            (uid, sale, orbita_xml.canonical(source), digest),
+        )
+        orbita_xml.require(
+            orbita_xml.verify(db, uid, source, sale, True) == digest,
+            "Originale diverso già registrato",
+        )
+    return source

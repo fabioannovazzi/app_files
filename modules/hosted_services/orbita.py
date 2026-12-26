@@ -19,11 +19,14 @@ from modules.auth.dependencies import (
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
+from modules.hosted_services import orbita_xml
 from modules.hosted_services.orbita_books import (
     FUNDS,
     VAT,
+    locked_exceptions,
     operate,
     reconcile,
+    tax_register,
     writable,
 )
 from modules.notifications.resend_client import send_email
@@ -96,6 +99,12 @@ def connect(root=None):
         action TEXT, actor TEXT, reason TEXT, seed TEXT, highwater INTEGER,
         recorded TEXT DEFAULT CURRENT_TIMESTAMP, command TEXT,
         PRIMARY KEY(workspace, revision), UNIQUE(workspace, event_id))"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS xml_registry(workspace INTEGER,sale INTEGER,declaration TEXT,digest TEXT,PRIMARY KEY(workspace,sale,declaration))"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS xml_reviews(workspace INTEGER,voucher TEXT,fingerprint TEXT,PRIMARY KEY(workspace,voucher))"""
     )
     db.commit()
     return db
@@ -200,6 +209,10 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
     after = after.replace("READ_ONLY", encode(role == "reviewer")).replace(
         "WORKSPACE_ID", str(uid)
     )
+    after = after.replace(
+        "IS_RETAINED",
+        encode(not practice and len(seed) > 6 and seed[6].get("retained") is True),
+    )
     after = after.replace("REVISION", str(revision)).replace(
         "STATE", encode(json.loads(payload))
     )
@@ -267,6 +280,9 @@ def checks(year: int, user=Depends(require_authenticated_user)):
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
         report = reconcile(seed[0], json.loads(payload), read_books(db, uid), year)
+        report["locked_exceptions"] = locked_exceptions(
+            seed[0], json.loads(payload), read_books(db, uid)
+        )
         return JSONResponse(dict(revision=revision, **report), headers=HEADERS)
 
 
@@ -278,7 +294,7 @@ def update(request: Request, body: dict, user=Depends(require_authenticated_user
     return apply_command(ROOT, email, body, request.url.path == "/orbita/lab/state")
 
 
-def apply_command(root, email, body, practice=False):
+def apply_command(root, email, body, practice=False, *, offline=False):
     with closing(connect(root)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         uid, role = member(db, email)
@@ -312,6 +328,30 @@ def apply_command(root, email, body, practice=False):
                 or instruction.get("parts") != params.get("parts")
             ):
                 raise HTTPException(422, "Controlla le istruzioni di pagamento")
+        evidence = None
+        if retained or offline:
+            if action == "invoice" and "xml" in params:
+                evidence = orbita_xml.verify(
+                    db, uid, params["xml"], params.get("side") == "sale", offline
+                )
+            if action == "post" and isinstance(data, str):
+                lines = [r for r in rows if r[1] == data]
+                review = db.execute(
+                    "SELECT fingerprint FROM xml_reviews WHERE workspace=? AND voucher=?",
+                    (uid, data),
+                ).fetchone()
+                if review or any(len(r) > 11 and "xml" in r[11] for r in lines):
+                    orbita_xml.require(
+                        review and review[0] == orbita_xml.fingerprint(lines),
+                        "Verifica di nuovo la bozza XML",
+                    )
+                    info = lines[0][11]
+                    orbita_xml.require(
+                        info["evidence"]
+                        == orbita_xml.verify(
+                            db, uid, info["source"], lines[0][2] == "2310", offline
+                        )
+                    )
         intent = None
         if key is not None:
             if (
@@ -372,6 +412,11 @@ def apply_command(root, email, body, practice=False):
                     raise HTTPException(
                         422, "Reimporta XML con dettaglio e identificativi"
                     )
+                if draft[0][7].startswith("Fattura"):
+                    errors = []
+                    tax_register(draft, lambda *issue: errors.append(issue))
+                    if errors:
+                        raise HTTPException(422, "Controlla i conti IVA della bozza")
                 for row in draft:
                     row[10] = True
         elif action == "reset":
@@ -385,6 +430,14 @@ def apply_command(root, email, body, practice=False):
                 action,
                 data,
                 floor=floor,
+            )
+        if evidence:
+            lines = [r for r in rows if r[1] == rows[-1][1]]
+            for line in lines:
+                line[11]["evidence"] = evidence
+            db.execute(
+                "INSERT INTO xml_reviews VALUES(?,?,?)",
+                (uid, lines[0][1], orbita_xml.fingerprint(lines)),
             )
         db.execute(
             """INSERT INTO workspace_events

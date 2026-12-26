@@ -71,7 +71,7 @@ function invoiceForm(sale,xml=null){
  '<div class=fields><label>Data documento<input id=issued type=date value="'+day+'"></label><label>Numero documento<input id=numberDoc maxlength=40></label><label>Scadenza<input type=date id=due value="'+day+'"></label><label>'+(sale?'Cliente':'Fornitore')+'<select id=party><option value="">Scegli…</option>'+opts(sale?people.Cliente:people.Fornitore)+'</select></label><label>Descrizione<input id=memo maxlength=150></label></div><div id=items></div><button id=addItem>＋ Riga</button><p id=preview></p><p>Simulazione in euro. Nessun invio allo SDI. IVA arrotondata per riga nelle fatture manuali, per aliquota negli XML.</p>',
  'Salva bozza',()=>{
  const data={date:val('issued'),due:val('due'),side,party:val('party'),number:val('numberDoc'),note:val('memo'),items:items()}
- if(!data.date.startsWith(yearNow())||data.due<data.date||!data.number||!data.note||!data.party||!data.items.length||data.items.some(x=>!Object.hasOwn(postable,x.code)||!(x.base>0)))return showError('Controlla esercizio, scadenza, numero, anagrafica, descrizione, conti e importi.')
+ if(!data.date.startsWith(yearNow())||data.due<data.date||!data.number||!data.note||!data.party||!data.items.length||data.items.some(x=>!Object.hasOwn(postable,x.code)||/^(272000|520504)[5-8]$/.test(x.code)||!(x.base>0)))return showError('Controlla esercizio, scadenza, numero, anagrafica, descrizione, conti e importi.')
  if(xml)data.xml=xml
  persist('invoice',data,6)
  })
@@ -136,10 +136,21 @@ function settleInvoice(id){
  (options.length?'<h3>Oppure collega un pagamento esistente</h3><p>Stessa anagrafica e importo compatibile. Controlla i riferimenti prima di abbinare.</p>'+table(['Data','Protocollo','Riferimento','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(Math.abs(r[4])),act('Collega',"persist('allocate',{invoice:'"+id+"',payment:'"+r[6]+"'},10)")])):'')))
  if($('payNow'))$('payNow').onclick=()=>persist('pay',{invoice:String(id),date:val('paidDay'),value:cents(val('paidValue'))},10)
 }
+function stagedJanuary(day){
+ return yearNow()==='2032'&&locked(2031)&&!locked(2032)&&day.startsWith('2033-01-')
+}
 function bankForm(){
- modal('Importa estratto conto','<p>Banca c/c · 3205001. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p>','Importa',()=>{
+ modal('Importa estratto conto','<p>Banca c/c · 3205001. Dopo la chiusura 2031 puoi importare gennaio 2033 nel 2032 per abbinare dicembre. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p><div id=overlaps></div>','Importa',()=>{
  const lines=parse()
- if(lines.length&&lines.every(r=>r[0].startsWith(yearNow())&&r[1]&&r[2]))persist('import',{lines:lines.map(r=>r.slice(0,3)),...(lines.some(r=>r[3])?{ids:lines.map(r=>r[3])}:{})},12)
+ const resolutions={}
+ for(const field of $('overlaps').querySelectorAll('fieldset')){
+  const choice=field.querySelector('select').value
+  const pos=Number(field.querySelector('.candidate').value)
+  const reference=field.querySelector('input').value.trim()
+  if(!choice||!reference)return showError('Indica la decisione e il riferimento della verifica.')
+  resolutions[field.dataset.row]={choice,pos,reference}
+ }
+ if(lines.length&&lines.every(r=>(r[0].startsWith(yearNow())||stagedJanuary(r[0]))&&r[1]&&r[2]))persist('import',{resolutions,lines:lines.map(r=>r.slice(0,3)),...(lines.some(r=>r[3])?{ids:lines.map(r=>r[3])}:{})},12)
  else showError('Verifica date, esercizio e importi. Nessuna riga importata.')
  })
  function parse(){
@@ -150,7 +161,14 @@ function bankForm(){
  return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,'')),fields[3]]
  })
  }
- $('statement').oninput=()=>{const a=parse();$('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))}
+ $('statement').oninput=()=>{const a=parse();$('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))
+ const known=books.bank_ids||{}
+ $('overlaps').innerHTML=a.map(([day,note,value,id],i)=>{
+ if(id&&Object.hasOwn(known,id))return ''
+ const candidates=(books.bank||[]).flatMap(([d,n,v],j)=>d===day&&n===note&&v===value&&(!id||!Object.values(known).includes(j))?['<option value="'+j+'">'+j+' · '+esc(Object.keys(known).find(k=>known[k]===j)||'senza ID')+'</option>']:[])
+ return candidates.length?'<fieldset data-row="'+i+'"><legend>Riga '+(i+1)+' · '+esc(note)+' · '+money(value)+'</legend><select aria-label="Decisione"><option value="">Verifica</option><option value="same">Stesso movimento</option><option value="distinct">Movimento distinto</option></select><select class=candidate aria-label="Movimento precedente">'+candidates.join('')+'</select><label>Riferimento verifica<input></label></fieldset>':''
+ }).join('')
+ }
  $('fileBank').onchange=async()=>{const file=$('fileBank').files[0];if(file){$('statement').value=await file.text();$('statement').oninput()}}
 }
 function bankChoice(pos){
@@ -231,14 +249,14 @@ function bookReport(y,m,rs,opening,match){
  if(view===12){
   const links=books.matches||{},bankRows=rs.filter(r=>r[2]==='3205001')
   const matched=new Set(Object.values(links))
-  const list=(books.bank||[]).map((r,i)=>[...r,i]).filter(r=>r[0].startsWith(y+(m?'-'+m:'')))
+  const list=(books.bank||[]).map((r,i)=>[...r,i]).filter(r=>r[0].startsWith(y+(m?'-'+m:''))||((!m||m==='12')&&stagedJanuary(r[0])))
   const unpaired=bankRows.filter(r=>!reversed(r)&&!r[11]?.reverses&&!matched.has(String(r[6])))
   const lookup=new Map(all().map(r=>[String(r[6]),r]))
-  const diff=sum(list,r=>r[2])-sum(bankRows,r=>r[4])
+  const diff=sum(list.filter(r=>!stagedJanuary(r[0])),r=>r[2])-sum(bankRows,r=>r[4])
   const b=list.filter(match).map(([d,t,v,i])=>{
    const entry=lookup.get(links[i])
    const source=local.find(r=>r[2]==='3205001'&&r[11]?.statement===i&&!reversed(r))
-   return [date(d),'Estratto',esc(t),entry?voucher(entry):source?voucher(source):'—',entry?'Abbinato':source?'Già registrato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+(source?'':' '+act('Ripartisci','splitForm('+i+')')),money(v)]
+   return [date(d),'Estratto',(stagedJanuary(d)?'Gennaio in attesa · ':'')+esc(t),entry?voucher(entry):source?voucher(source):'—',entry?'Abbinato':source?'Già registrato':'Da abbinare',readonly||locked(y)||(entry&&locked(entry[0].slice(0,4)))?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+(source||stagedJanuary(d)?'':' '+act('Ripartisci','splitForm('+i+')')),money(v)]
   })
   for(const r of unpaired.filter(match))b.push([date(r[0]),'Contabilità',esc(r[3]),voucher(r),'Senza estratto','',money(r[4])])
   return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Abbina collega una scrittura esistente. Ripartisci registra un nuovo pagamento per una o più fatture della stessa anagrafica.'}
@@ -306,13 +324,15 @@ function adjustmentReport(y,match,summary){
  return [voucher(r),a.kind,esc(r[3]),date(a.start)+' – '+date(a.end),a.days+' / '+a.span,action,money(a.total),money(Math.abs(r[4]))]
  })
  return {cards:Object.keys(adjustAccounts).map(k=>summary(k,sum(list.filter(r=>r[11].kind===k),r=>Math.abs(r[4])))),
- hint:'Assestamenti della prova al 31 dicembre. Dopo la chiusura torna su questo esercizio per registrare il giroconto al 1° gennaio. I protocolli aprono le scritture.',
+ hint:'Assestamenti della prova al 31 dicembre. Dopo la chiusura torna su questo esercizio per registrare il giroconto al 1° gennaio o, in caso di sostituzione, alla data dello storno. I protocolli aprono le scritture.',
  h:['Protocollo','Tipo','Descrizione','Periodo','Giorni','Anno seguente','Totale €','Quota €'],b,n:2}
 }
 const adjustAccounts={'Rateo attivo':'3305005','Rateo passivo':'5505005','Risconto attivo':'3310005','Risconto passivo':'5510005'}
 function releaseForm(id){
  const r=local.find(x=>x[6]===id)
- modal('Giroconto · '+r[1],'<p>'+esc(r[3])+' · Scrittura inversa di € '+money(Math.abs(r[4]))+' al 01/01/'+(+yearNow()+1)+'</p>','Registra giroconto',()=>persist('release',{target:r[1]},16))
+ const releases=new Set(local.filter(x=>x[11]?.release===r[1]).map(x=>x[1]))
+ const effective=local.filter(x=>releases.has(x[11]?.reverses)).reduce((d,x)=>d>x[0]?d:x[0],(+r[0].slice(0,4)+1)+'-01-01')
+ modal('Giroconto · '+r[1],'<p>'+esc(r[3])+' · Scrittura inversa di € '+money(Math.abs(r[4]))+' al '+date(effective)+'</p>','Registra giroconto',()=>persist('release',{target:r[1],date:effective},16))
 }
 function adjustForm(){
  const y=+yearNow()
