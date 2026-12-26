@@ -8,28 +8,28 @@
 <nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
-<script src="/static/js/orbita-books.js?v=1"></script>
+<script src="/static/js/orbita-books.js?v=2"></script>
 <script>
 let books=BOOKS_DATA
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>((x||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
 const readonly=READ_ONLY,workspace=WORKSPACE_ID
 let local=STATE,revision=REVISION,view=0,account='',output=[]
-const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze','Mastrino','Vendite','Acquisti','Scadenze','IVA','Banca','Bilancio','Esercizi']
+const tabs=['Prima nota','Libro giornale','Bilancio di verifica','Piano dei conti','Clienti','Fornitori','Bozze','Mastrino','Vendite','Acquisti','Scadenze','IVA','Banca','Bilancio','Esercizi','Cespiti','Ratei e risconti']
 for(let y=2032;y>=2026;y--)$('year').add(new Option(y,y))
 for(let i=1;i<=12;i++)$('month').add(new Option(new Date(2026,i-1).toLocaleString('it',{month:'long'}),String(i).padStart(2,'0')))
 $('list').innerHTML=Object.entries(postable).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('')
 const btn=(v,fn)=>'<button class=link onclick="'+fn+'">'+esc(v)+'</button>',amount=v=>v?money(v):'—',both=v=>[amount(Math.max(0,v)),amount(Math.max(0,-v))],link=c=>btn(c,"ledger('"+c+"')"),voucher=r=>btn(r[1],"detail("+r[6]+")")
 function table(h,b,n=0){return '<table><thead><tr>'+h.map((x,i)=>'<th class="'+(i>=h.length-n?'num':'')+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+b.map(row=>'<tr>'+row.map((x,i)=>'<td class="'+(i>=h.length-n?'num':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(b.length?'':'<p style="padding:16px">Nessun risultato per questa selezione.</p>')}
 function all(){return seed.concat(local.filter(r=>r[10])).sort((a,b)=>a[0].localeCompare(b[0])||a[6]-b[6])}
-function go(i){$('notice').textContent='';view=i;account='';$('q').value='';if(i===14)$('month').value='';render()}
+function go(i){$('notice').textContent='';view=i;account='';$('q').value='';if(i>=14)$('month').value='';render()}
 function ledger(c){box.close();account=c;view=7;$('q').value='';render()}
 function render(){
 syncYears()
 $('create').hidden=$('reset').hidden=readonly
 let y=$('year').value,m=$('month').value,s=$('q').value.toLowerCase(),match=x=>x.join(' ').toLowerCase().includes(s),annual=all().filter(r=>r[0].startsWith(y)),period=r=>!m||r[0].slice(5,7)==m,rs=annual.filter(period),opening=openingFor(y),h,b,n=0
 if(m)for(let r of annual)if(r[0].slice(5,7)<m)opening[r[2]]=(opening[r[2]]||0)+r[4]
-$('menu').innerHTML=[0,6,8,9,10,11,12,1,2,13,3,4,5,14].map(i=>'<button class="'+(view==i?'active':'')+'" onclick="go('+i+')">'+tabs[i]+(i==6?' · '+new Set(local.filter(r=>!r[10]).map(key)).size:'')+'</button>').join('')
+$('menu').innerHTML=[0,6,8,9,10,11,12,15,16,1,2,13,3,4,5,14].map(i=>'<button class="'+(view==i?'active':'')+'" onclick="go('+i+')">'+tabs[i]+(i==6?' · '+new Set(local.filter(r=>!r[10]).map(key)).size:'')+'</button>').join('')
 $('title').textContent=view==7?'Mastrino · '+account+' '+accounts[account]:tabs[view]
 setupAction(y)
 let cards=[['Righe del periodo',rs.length],['Dare · €',money(sum(rs,r=>Math.max(r[4],0)))],['Avere · €',money(sum(rs,r=>Math.max(-r[4],0)))],['Banca c/c · saldo €',money((opening['3205001']||0)+sum(rs,r=>r[2]=='3205001'?r[4]:0))]]

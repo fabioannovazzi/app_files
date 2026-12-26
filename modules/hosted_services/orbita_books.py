@@ -4,6 +4,13 @@ from datetime import date
 
 from fastapi import HTTPException
 
+ASSETS = "1510005 1510010 1510015 1515005 1520005 1520010".split()
+ACCRUALS = {
+    "Rateo attivo": "3305005",
+    "Rateo passivo": "5505005",
+    "Risconto attivo": "3310005",
+    "Risconto passivo": "5510005",
+}
 BANK = "3205001"
 SALES = "2310"
 PURCHASES = "4510"
@@ -211,6 +218,113 @@ def operate(seed, rows, meta, action, data):
             )
         require(value <= outstanding, "Importo superiore al residuo")
         links[ref] = [ident, value]
+    elif action == "depreciate":
+        source = text(data.get("source"))
+        asset = index.get(source)
+        require(
+            asset
+            and len(asset) > 10
+            and asset[4] > 0
+            and asset[2] in ASSETS
+            and asset[1] not in reversed_ids
+            and asset[7] in ("Prima nota di prova", "Fattura di acquisto"),
+            "Cespite non disponibile",
+        )
+        when = day(data.get("date"))
+        require(when >= asset[0] and when.endswith("-12-31"))
+        existing = [
+            r
+            for r in rows
+            if len(r) > 11
+            and r[11].get("asset") == source
+            and r[1] not in reversed_ids
+            and r[4] > 0
+        ]
+        require(
+            all(r[0] < when for r in existing),
+            "Quota già registrata o esercizio successivo già elaborato",
+        )
+        value = amount(data.get("value"))
+        require(
+            value <= asset[4] - sum(r[4] for r in existing),
+            "Quota superiore al valore residuo",
+        )
+        suffix = asset[2][2:]
+        note = f"Ammortamento {asset[1]} · {asset[3]}"
+        write(
+            when,
+            "AM",
+            "Ammortamento",
+            [
+                ("75" + suffix, value, note, "", "", ""),
+                ("16" + suffix, -value, note, "", "", ""),
+            ],
+            {"asset": source},
+        )
+    elif action == "adjust":
+        start, end = day(data.get("start")), day(data.get("end"))
+        cutoff = start[:4] + "-12-31"
+        require(
+            start <= cutoff < end
+            and int(end[:4]) == int(start[:4]) + 1
+            and int(start[:4]) <= 2032,
+            "Indica due esercizi consecutivi, con inizio nel 2031 o 2032",
+        )
+        kind = text(data.get("kind"))
+        require(kind in ACCRUALS)
+        code = text(data.get("code"))
+        require(code in seed[5], "Scegli un conto economico")
+        total = amount(data.get("total"))
+        note = text(data.get("note"))
+        require(
+            not any(
+                len(r) > 11
+                and r[11].get("kind") == kind
+                and r[11]["start"] == start
+                and r[11]["end"] == end
+                and r[2] == code
+                and r[3] == note
+                and r[1] not in reversed_ids
+                for r in rows
+            ),
+            "Assestamento già presente",
+        )
+        span = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+        tail = (date.fromisoformat(end) - date.fromisoformat(cutoff)).days
+        days = tail if kind.startswith("Risconto") else span - tail
+        value = amount((total * days + span // 2) // span)
+        balance = ACCRUALS[kind]
+        signed = value if kind.endswith("attivo") else -value
+        write(
+            cutoff,
+            "AS",
+            kind,
+            [(balance, signed, note, "", "", ""), (code, -signed, note, "", "", "")],
+            dict(kind=kind, start=start, end=end, total=total, days=days, span=span),
+        )
+    elif action == "release":
+        ref = text(data.get("target"))
+        pair = [
+            r
+            for r in rows
+            if r[1] == ref and r[10] and len(r) > 11 and r[11].get("kind")
+        ]
+        require(
+            len(pair) == 2
+            and ref not in reversed_ids
+            and not any(
+                len(r) > 11 and r[11].get("release") == ref and r[1] not in reversed_ids
+                for r in rows
+            ),
+            "Assestamento non disponibile",
+        )
+        write(
+            str(int(pair[0][0][:4]) + 1) + "-01-01",
+            "GI",
+            "Giroconto",
+            [(r[2], -r[4], f"Giroconto {ref} · {r[3]}", "", "", "") for r in pair],
+            {"release": ref},
+        )
     elif action == "unlink":
         ref = text(data.get("payment"))
         require(ref in links and int(ref) < 900000)
@@ -225,7 +339,19 @@ def operate(seed, rows, meta, action, data):
             "Registrazione già stornata",
         )
         require(not group[0][7].startswith("Storno"))
+        ids = {str(r[6]) for r in group}
+        require(
+            not any(
+                len(r) > 11
+                and r[1] not in reversed_ids
+                and (r[11].get("asset") in ids or r[11].get("release") == target)
+                for r in rows
+            ),
+            "Storna prima i movimenti collegati",
+        )
         when = day(data.get("date"))
+        writable(meta, group[0][0])
+        require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
         require(when >= group[0][0])
         for r in group:
             require(
