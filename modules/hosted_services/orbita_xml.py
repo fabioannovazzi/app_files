@@ -5,8 +5,8 @@ import json
 import re
 from datetime import date, timedelta
 from decimal import Decimal
-from xml.etree import ElementTree as ET
 
+from defusedxml import ElementTree as ET
 from fastapi import HTTPException
 
 from .orbita_books import day, require, xml_origin
@@ -25,7 +25,7 @@ def parse(raw, sale):
     try:
         content = raw.decode("utf-8-sig")
         require(not re.search(r"<!DOCTYPE|<!ENTITY|\x00", content, re.I))
-        root = ET.fromstring(content)
+        root = ET.fromstring(content, forbid_dtd=True)
         for node in root.iter():
             node.tag = node.tag.split("}")[-1]
         require(root.tag == "FatturaElettronica")
