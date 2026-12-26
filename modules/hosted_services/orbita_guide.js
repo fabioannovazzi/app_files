@@ -35,7 +35,12 @@
  const lines=r=>march.filter(x=>x[1]===r[1])
  const find=num=>march.find(r=>isInvoice(r)&&r[11]?.number===num&&r[0]==='2032-03-01'&&r[11].due===r[0]&&people.Cliente[r[8]]==='Cliente 1'&&r[4]===11000&&lines(r).some(x=>x[2]==='5805005'&&x[4]===-10000&&x[5]==='V010'))
  const a=find('VERA-01'),b=find('VERA-02')
- if(n===1)return answer('answer')===1118192?'Gennaio verificato · 40.365,00 − 29.183,08 = 11.181,92 €':null
+ if(n===1){
+ const january=groupByVoucher(all().filter(r=>r[0].startsWith('2032-01'))).filter(g=>/Fattura|Nota di credito/.test(g[0][7])).flat()
+ const debit=-sum(january.filter(r=>/^520504[5-8]$/.test(r[2])),r=>r[4])
+ const credit=sum(january.filter(r=>/^272000[5-8]$/.test(r[2])),r=>r[4])
+ return january.length&&answer('answer')===Math.abs(debit-credit)?'Gennaio verificato · '+money(debit)+' − '+money(credit)+' = '+money(debit-credit)+' €':null
+ }
  if(!a||!b)return null
  if(n===2)return 'Due fatture contabilizzate · 220 €'
  const nc=march.find(r=>r[11]?.credit===String(a[6])&&r[11].number==='NC-VERA'&&r[4]===-2200&&r[0]===a[0]&&lines(r).some(x=>x[2]==='5205045'&&x[4]===200))

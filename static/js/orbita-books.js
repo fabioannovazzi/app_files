@@ -68,11 +68,11 @@ function invoiceForm(sale,xml=null){
  const side=sale?'sale':'purchase'
  const day=selectedDay()
  modal(sale?'Fattura di vendita':'Fattura di acquisto',
- '<div class=fields><label>Data documento<input id=issued type=date value="'+day+'"></label><label>Numero documento<input id=numberDoc maxlength=40></label><label>Scadenza<input type=date id=due value="'+day+'"></label><label>'+(sale?'Cliente':'Fornitore')+'<select id=party><option value="">Scegli…</option>'+opts(sale?people.Cliente:people.Fornitore)+'</select></label><label>Descrizione<input id=memo maxlength=150></label></div><div id=items></div><button id=addItem>＋ Riga</button><p id=preview></p><p>Simulazione in euro. Nessun invio allo SDI. IVA arrotondata per riga.</p>',
+ '<div class=fields><label>Data documento<input id=issued type=date value="'+day+'"></label><label>Numero documento<input id=numberDoc maxlength=40></label><label>Scadenza<input type=date id=due value="'+day+'"></label><label>'+(sale?'Cliente':'Fornitore')+'<select id=party><option value="">Scegli…</option>'+opts(sale?people.Cliente:people.Fornitore)+'</select></label><label>Descrizione<input id=memo maxlength=150></label></div><div id=items></div><button id=addItem>＋ Riga</button><p id=preview></p><p>Simulazione in euro. Nessun invio allo SDI. IVA arrotondata per riga nelle fatture manuali, per aliquota negli XML.</p>',
  'Salva bozza',()=>{
  const data={date:val('issued'),due:val('due'),side,party:val('party'),number:val('numberDoc'),note:val('memo'),items:items()}
  if(!data.date.startsWith(yearNow())||data.due<data.date||!data.number||!data.note||!data.party||!data.items.length||data.items.some(x=>!Object.hasOwn(postable,x.code)||!(x.base>0)))return showError('Controlla esercizio, scadenza, numero, anagrafica, descrizione, conti e importi.')
- if(xml)data.xml={party:xml.party,type:xml.type,total:xml.total}
+ if(xml)data.xml=xml
  persist('invoice',data,6)
  })
  function items(){return Array.from($('items').children,row=>({code:row.querySelector('.code').value.trim(),base:cents(row.querySelector('.base').value.trim()),rate:row.querySelector('select').value}))}
@@ -83,6 +83,7 @@ function invoiceForm(sale,xml=null){
   const tax=Math.floor((r.base*Number(r.rate.replace('UE',''))+50)/100)
   base+=r.base;vat+=tax;gross+=r.base+(r.rate==='UE22'?0:tax)
  }
+ if(xml){vat=sum(xml.items,r=>r.tax);gross=xml.total}
  $('preview').textContent='Imponibile € '+money(base)+' · IVA € '+money(vat)+' · Totale da '+(sale?'incassare':'pagare')+' € '+money(gross)
  }
  $('issued').onchange=()=>{$('due').value=val('issued')}
@@ -136,17 +137,17 @@ function settleInvoice(id){
  if($('payNow'))$('payNow').onclick=()=>persist('pay',{invoice:String(id),date:val('paidDay'),value:cents(val('paidValue'))},10)
 }
 function bankForm(){
- modal('Importa estratto conto','<p>Banca c/c · 3205001. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p>','Importa',()=>{
+ modal('Importa estratto conto','<p>Banca c/c · 3205001. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p>','Importa',()=>{
  const lines=parse()
- if(lines.length&&lines.every(r=>r[0].startsWith(yearNow())&&r[1]&&r[2]))persist('import',{lines},12)
+ if(lines.length&&lines.every(r=>r[0].startsWith(yearNow())&&r[1]&&r[2]))persist('import',{lines:lines.map(r=>r.slice(0,3)),...(lines.some(r=>r[3])?{ids:lines.map(r=>r[3])}:{})},12)
  else showError('Verifica date, esercizio e importi. Nessuna riga importata.')
  })
  function parse(){
  return val('statement').split(/\r?\n/).filter(s=>s.trim()&&!/^data;/i.test(s)).map(s=>{
  const fields=s.split(';').map(v=>v.trim().replace(/^"|"$/g,''))
- if(fields.length!==3)return ['', '',0]
+ if(![3,4].includes(fields.length))return ['', '',0]
  const [day,note,value]=fields
- return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,''))]
+ return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,'')),fields[3]]
  })
  }
  $('statement').oninput=()=>{const a=parse();$('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))}
@@ -154,13 +155,30 @@ function bankForm(){
 }
 function bankChoice(pos){
  const [day,note,value]=books.bank[pos]
- const options=all().filter(r=>r[0].startsWith(day.slice(0,4))&&r[2]==='3205001'&&r[4]===value&&!Object.values(books.matches||{}).includes(String(r[6])))
+ const options=all().filter(r=>(r[0].startsWith(day.slice(0,4))||(day.slice(5,7)==='01'&&r[0].startsWith((+day.slice(0,4)-1)+'-12')))&&!reversed(r)&&!r[11]?.reverses&&r[2]==='3205001'&&r[4]===value&&!Object.values(books.matches||{}).includes(String(r[6])))
  options.sort((a,b)=>Math.abs(Date.parse(a[0])-Date.parse(day))-Math.abs(Date.parse(b[0])-Date.parse(day)))
  modal('Abbinamento bancario','<p>'+date(day)+' · '+esc(note)+' · € '+money(value)+'</p><p>Movimenti liberi di pari importo e segno, ordinati per vicinanza di data.</p>'+
  table(['Data','Protocollo','Descrizione','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(r[4]),act('Conferma',"persist('match',{pos:"+pos+",ref:'"+r[6]+"'},12)")])) )
 }
 function closeYear(year,undo){
- modal((undo?'Riapri ':'Chiudi ')+year,'<p>'+(undo?'Rende nuovamente modificabile l’esercizio.':'Blocca le registrazioni e riporta i saldi patrimoniali e il risultato nell’esercizio successivo. Controlla prima le partite e gli abbinamenti.')+'</p><p>Simulazione gestionale. Nessuna stampa definitiva o trasmissione fiscale.</p>',undo?'Conferma riapertura':'Conferma chiusura',()=>persist(undo?'reopen':'close',{year},14))
+ modal((undo?'Riapri ':'Chiudi ')+year,'<p>'+(undo?'Rende nuovamente modificabile l’esercizio.':'Blocca le registrazioni e riporta i saldi patrimoniali e il risultato nell’esercizio successivo. Controlla prima le partite e gli abbinamenti.')+'</p><p>Simulazione gestionale. Nessuna stampa definitiva o trasmissione fiscale.</p>'+(undo?'':'<label>Solo esercitazione · motivo per chiudere con eccezioni (facoltativo)<input id=exerciseReason maxlength=500></label>'),undo?'Conferma riapertura':'Conferma chiusura',()=>{const reason=undo?prompt('Motivo della riapertura'):val('exerciseReason');if(reason!==null)persist(undo?'reopen':'close',{year,reason,exercise:!undo&&!!reason},14)})
+}
+function atDate(cutoff){
+ const rows=all().filter(r=>r[0]<=cutoff)
+ const cancelled=new Set(rows.map(r=>r[11]?.reverses).filter(Boolean))
+ const reversed=r=>cancelled.has(r[1])
+ const paid=new Map()
+ const archived=new Map()
+ for(const row of local)if(row[0]>cutoff&&row[11]?.removed)
+  for(const [ref,allocation] of Object.entries(row[11].removed))archived.set(ref,allocation[0])
+ for(const r of rows){
+  if(reversed(r)||!['2310','4510'].includes(r[2]))continue
+  const info=r[11]||{}
+  const id=books.links?.[r[6]]?.[0]||archived.get(String(r[6]))||info.invoice||info.credit||info.allocations?.[r[6]]
+  if(id)paid.set(id,(paid.get(id)||0)+Math.abs(r[4]))
+ }
+ const paidFor=r=>paid.get(String(r[6]))||0
+ return {reversed,paidFor,residual:r=>Math.abs(r[4])-paidFor(r)}
 }
 function bookReport(y,m,rs,opening,match){
  const groups=groupByVoucher(rs)
@@ -175,23 +193,27 @@ function bookReport(y,m,rs,opening,match){
  if(view===16)return adjustmentReport(y,match,summary)
  if(view===8||view===9||view===10){
   const sale=view===8
-  const docs=filtered.map(g=>g.find(r=>isInvoice(r)||(view!==10&&r[11]?.credit&&['2310','4510'].includes(r[2])))).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
+  const cutoff=y+'-'+(m||'12')+'-31'
+  const {reversed,paidFor,residual}=atDate(cutoff)
+  const current=atDate('9999-12-31')
+  const source=view===10?groupByVoucher(all().filter(r=>r[0]<=cutoff)).filter(g=>match(g.flat().concat(g.map(partyName)))):filtered
+  const docs=source.map(g=>g.find(r=>isInvoice(r)||(view!==10&&(r[11]?.credit||/^Storno · (Fattura|Nota di credito)/.test(r[7]))&&['2310','4510'].includes(r[2])))).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
   const active=docs.filter(r=>!reversed(r))
   const pending=active.filter(r=>r[6]>=900000&&isInvoice(r))
   const open=side=>sum(pending.filter(r=>r[2]===side),residual)
-  const cards=[['Documenti',docs.length],summary('Totale netto',sum(active,r=>(r[11]?.credit?-1:1)*Math.abs(r[4]))),summary('Da incassare · prova',open('2310')),summary('Da pagare · prova',open('4510'))]
-  const hint='Periodo per data documento. Le fatture storiche Galactic non hanno legami di pagamento certi. “Da verificare” non significa insoluto. I residui di prova includono solo i nuovi documenti.'
+  const cards=[['Documenti',docs.length],summary('Totale netto',view===10?sum(active,r=>Math.abs(r[4])):sum(docs,r=>(sale?1:-1)*r[4])),summary('Da incassare · prova',open('2310')),summary('Da pagare · prova',open('4510'))]
+  const hint=(view===10?'Residui a fine periodo. Il mese filtra le righe per scadenza. ':'Periodo per data documento. ')+' Le fatture storiche Galactic non hanno legami di pagamento certi. “Da verificare” non significa insoluto. I residui di prova includono solo i nuovi documenti.'
   if(view===10){
-   const list=docs.filter(r=>!reversed(r)).sort((a,b)=>(a[11]?.due||'9999').localeCompare(b[11]?.due||'9999'))
-   return {cards,hint,h:['Scadenza','Protocollo','Anagrafica','Totale €','Abbinato €','Residuo €','Stato'],b:list.map(r=>{
+   const list=docs.filter(r=>!reversed(r)&&(!m||(r[11]?.due||r[0]).startsWith(y+'-'+m))).sort((a,b)=>(a[11]?.due||'9999').localeCompare(b[11]?.due||'9999'))
+   return {cards,hint,h:['Scadenza','Protocollo','Anagrafica','Totale €','Abbinato €','Residuo €','Stato a fine periodo','Residuo attuale €'],b:list.map(r=>{
     const due=r[11]?.due,rest=residual(r)
-    return [due?date(due):'—',voucher(r),esc(partyName(r)),money(Math.abs(r[4])),money(paidFor(r)),r[6]<900000&&rest?'Da verificare':money(rest),act(rest?(r[6]<900000?'Verifica':paidFor(r)?'Parziale':'Aperta'):'Saldata','settleInvoice('+r[6]+')')]
+    return [due?date(due):'—',voucher(r),esc(partyName(r)),money(Math.abs(r[4])),money(paidFor(r)),r[6]<900000&&rest?'Da verificare':money(rest),act(rest?(r[6]<900000?'Verifica':paidFor(r)?'Parziale':'Aperta'):'Saldata','settleInvoice('+r[6]+')'),current.reversed(r)?'Stornata':r[6]<900000?'Da verificare':money(current.residual(r))]
    })}
   }
   const byKey=new Map(groups.map(g=>[key(g[0]),g]))
   return {cards,hint,h:['Data','Protocollo','Numero',sale?'Cliente':'Fornitore','Descrizione','Stato','IVA €','Totale €'],n:2,b:docs.reverse().map(r=>{
    const g=byKey.get(key(r)),v=tax(g,sale?salesVat:purchaseVat)*(sale?-1:1)
-   return [date(r[0]),voucher(r),esc(r[11]?.number||'—'),esc(partyName(r)),esc(r[3]),reversed(r)?'Stornata':r[11]?.credit?'Nota di credito':!residual(r)?'Saldata':r[6]<900000?'Da verificare':paidFor(r)?'Parziale':'Aperta',money(v),money((r[11]?.credit?-1:1)*Math.abs(r[4]))]
+   return [date(r[0]),voucher(r),esc(r[11]?.number||'—'),esc(partyName(r)),esc(r[3]),r[11]?.reverses?'Storno '+esc(r[11].reverses):reversed(r)?'Stornata':r[11]?.credit?'Nota di credito':!residual(r)?'Saldata':r[6]<900000?'Da verificare':paidFor(r)?'Parziale':'Aperta',money(v),money((sale?1:-1)*r[4])]
   })}
  }
  if(view===11){
@@ -210,12 +232,13 @@ function bookReport(y,m,rs,opening,match){
   const links=books.matches||{},bankRows=rs.filter(r=>r[2]==='3205001')
   const matched=new Set(Object.values(links))
   const list=(books.bank||[]).map((r,i)=>[...r,i]).filter(r=>r[0].startsWith(y+(m?'-'+m:'')))
-  const unpaired=bankRows.filter(r=>!matched.has(String(r[6])))
+  const unpaired=bankRows.filter(r=>!reversed(r)&&!r[11]?.reverses&&!matched.has(String(r[6])))
   const lookup=new Map(all().map(r=>[String(r[6]),r]))
   const diff=sum(list,r=>r[2])-sum(bankRows,r=>r[4])
   const b=list.filter(match).map(([d,t,v,i])=>{
    const entry=lookup.get(links[i])
-   return [date(d),'Estratto',esc(t),entry?voucher(entry):'—',entry?'Abbinato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+' '+act('Ripartisci','splitForm('+i+')'),money(v)]
+   const source=local.find(r=>r[2]==='3205001'&&r[11]?.statement===i&&!reversed(r))
+   return [date(d),'Estratto',esc(t),entry?voucher(entry):source?voucher(source):'—',entry?'Abbinato':source?'Già registrato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+(source?'':' '+act('Ripartisci','splitForm('+i+')')),money(v)]
   })
   for(const r of unpaired.filter(match))b.push([date(r[0]),'Contabilità',esc(r[3]),voucher(r),'Senza estratto','',money(r[4])])
   return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Abbina collega una scrittura esistente. Ripartisci registra un nuovo pagamento per una o più fatture della stessa anagrafica.'}

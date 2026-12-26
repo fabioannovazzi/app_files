@@ -118,7 +118,9 @@ def test_books(tmp_path, monkeypatch):
     assert [r[4] for r in rows[-4:]] == [-10000, 10000, 2200, -2200]
     assert send(rev, "discard", rows[-1][1]).status_code == 200
     rev += 1
-    step("close", year=2032)
+    step("close", 422, year=2032)
+    step("close", year=2032, exercise=True, reason="unmatched exercise")
     step("invoice", 422, **doc)
-    step("reopen", year=2032)
-    assert step("reset")["books"] == {}
+    step("reopen", 422, year=2032)
+    step("reopen", year=2032, reason="test correction")
+    assert step("reset", reason="test reset")["books"] == {}

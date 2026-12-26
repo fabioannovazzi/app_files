@@ -12,6 +12,15 @@ function readInvoiceXML(raw,sale){
  const general=one(body,'DatiGeneraliDocumento'),type=field(general,'TipoDocumento')
  check(['TD01','TD24'].includes(type)&&field(general,'Divisa')==='EUR','Sono ammesse fatture TD01 e TD24 in euro')
  check(!['DatiRitenuta','DatiBollo','DatiCassaPrevidenziale','Arrotondamento','Natura','SpeseAccessorie'].some(k=>nodes(body,k).length)&&nodes(body,'EsigibilitaIVA').every(x=>x.textContent.trim()==='I'),'Regime IVA o rettifiche non gestiti. Inserisci manualmente.')
+ const identity=tag=>{
+ const role=nodes(header,tag)
+ if(!role.length)return ''
+ const id=nodes(one(header,tag),'IdFiscaleIVA')
+ if(!id.length)return ''
+ check(id.length===1)
+ return (field(id[0],'IdPaese')+field(id[0],'IdCodice')).toUpperCase()
+ }
+ const seller=identity('CedentePrestatore'),buyer=identity('CessionarioCommittente')
  const entity=one(one(header,sale?'CessionarioCommittente':'CedentePrestatore'),'Anagrafica')
  const party=nodes(entity,'Denominazione').length?field(entity,'Denominazione'):field(entity,'Nome')+' '+field(entity,'Cognome')
  const number=field(general,'Numero'),date=field(general,'Data'),total=euro(field(general,'ImportoTotaleDocumento'))
@@ -34,9 +43,24 @@ function readInvoiceXML(raw,sale){
  check([...totals.values()].every(n=>n===0),'Dettaglio e riepiloghi IVA non coincidono')
  const payments=nodes(body,'DettaglioPagamento')
  check(payments.length<=1&&(!payments.length||euro(field(payments[0],'ImportoPagamento'))===total),'Rate o pagamento non coincidente con il totale')
- const due=nodes(body,'DataScadenzaPagamento').length?field(body,'DataScadenzaPagamento'):date
+ let due=nodes(body,'DataScadenzaPagamento').length?field(body,'DataScadenzaPagamento'):date
+ const terms={basis:nodes(body,'DataScadenzaPagamento').length?'explicit':'proposed',days:0,start:date}
+ if(nodes(body,'GiorniTerminiPagamento').length){
+ const days=field(body,'GiorniTerminiPagamento')
+ check(/^\d{1,4}$/.test(days))
+ terms.start=field(body,'DataRiferimentoTerminiPagamento')
+ terms.days=Number(days)
+ const start=new Date(terms.start+'T00:00:00Z')
+ check(Number.isFinite(start.getTime())&&start.toISOString().slice(0,10)===terms.start,'Data di riferimento non valida')
+ start.setUTCDate(start.getUTCDate()+Number(days))
+ const calculated=start.toISOString().slice(0,10)
+ check(terms.basis!=='explicit'||due===calculated,'Scadenza e termini non coincidono')
+ due=calculated;terms.basis='relative'
+ }
  check(date.startsWith(yearNow()+'-')&&due>=date,'Seleziona l’esercizio della fattura e controlla la scadenza')
- return {number,date,due,items,party,type,total}
+ check(detail.length<=20,'Oltre 20 righe di dettaglio. Richiesta verifica manuale.')
+ const lines=detail.map(r=>({line:field(r,'NumeroLinea'),description:field(r,'Descrizione'),base:euro(field(r,'PrezzoTotale')),rate:String(Number(field(r,'AliquotaIVA')))}))
+ return {number,date,due,items,party,type,total,seller,buyer,terms,detail:lines}
 }
 function xmlForm(sale){
  modal('Importa XML · '+(sale?'Vendite':'Acquisti'),'<p>FatturaPA TD01 o TD24 in euro, IVA immediata 4, 5, 10 o 22%. Un documento per file, massimo 2 MB. Il file resta sul dispositivo.</p><label>File XML<input id=xmlFile type=file accept=".xml"></label><label>Oppure incolla XML<textarea id=xmlText rows=6 style="width:100%"></textarea></label>','Controlla documento',async()=>{
@@ -52,18 +76,21 @@ function xmlForm(sale){
 }
 function fillXML(xml,preview){
  $('issued').value=xml.date;$('numberDoc').value=xml.number;$('due').value=xml.due
+ $('due').readOnly=xml.terms.basis!=='proposed'
  $('memo').value=('XML '+xml.type+' · '+xml.number+' · '+xml.party).slice(0,150)
  for(const id of ['issued','numberDoc'])$(id).readOnly=true
  $('items').innerHTML=''
- for(const item of xml.items){
+ for(const item of xml.detail){
  $('addItem').click()
  const row=$('items').lastElementChild
+ row.insertAdjacentHTML('afterbegin','<span>'+esc(item.line)+' · '+esc(item.description)+'</span>')
  const input=row.querySelector('.base');input.value=(item.base/100).toFixed(2);input.readOnly=true
  const select=row.querySelector('select');select.value=item.rate;select.disabled=true
  row.querySelector('button').remove()
  }
  $('addItem').hidden=true
- box.querySelector('h2').insertAdjacentHTML('afterend','<p><b>'+esc(xml.party)+'</b> · '+xml.type+' · € '+money(xml.total)+'</p><p>Seleziona la corrispondente anagrafica Galactic e verifica i conti. Una riga per riepilogo IVA. Senza scadenza si propone la data documento.</p>')
+ box.querySelector('h2').insertAdjacentHTML('afterend','<p><b>'+esc(xml.party)+'</b> · '+esc(xml.seller)+' → '+esc(xml.buyer)+' · Identità non verificata · '+xml.type+' · € '+money(xml.total)+'</p><p>Seleziona la corrispondente anagrafica Galactic e verifica i conti. Un conto per riga. IVA arrotondata per aliquota. Senza scadenza si propone la data documento.</p>')
+ box.querySelector('h2').insertAdjacentHTML('afterend','<details><summary>Dettaglio XML</summary>'+xml.detail.map(r=>'<p>'+esc(r.line)+' · '+esc(r.description)+' · '+money(r.base)+' · IVA '+esc(r.rate)+'%</p>').join('')+'</details>')
  preview()
 }
 function creditable(inv){
@@ -80,7 +107,8 @@ function creditForm(id){
  })
  function preview(){
  const {r,used,left}=lines[+val('sourceLine')],base=cents(val('ncBase')),rate=Number(r[5].slice(1))
- const vat=Math.round((used+base)*rate/100)-Math.round(used*rate/100)
+ const offset=inv[11]?.tax_offsets?.[r[6]]||0
+ const vat=Math.round((offset+used+base)*rate/100)-Math.round((offset+used)*rate/100)
  const rest=residual(inv)-base-vat
  $('ncPlan').textContent='IVA € '+money(vat)+' · Totale nota € '+money(base+vat)+' · Nuovo residuo € '+money(rest)
  $('commit').disabled=!base||base>left||rest<0||!val('ncNumber')||!val('reason')
@@ -90,10 +118,12 @@ function creditForm(id){
 }
 function splitForm(pos){
  const [day,note,value]=books.bank[pos],side=value>0?'2310':'4510'
- const docs=all().filter(r=>isInvoice(r)&&r[2]===side&&r[0]<=day&&!reversed(r)&&residual(r)>0)
+ const prior=new Set(local.filter(r=>r[11]?.statement===pos).map(r=>r[1]))
+ const effective=local.filter(r=>prior.has(r[11]?.reverses)).reduce((d,r)=>d>r[0]?d:r[0],day)
+ const docs=all().filter(r=>isInvoice(r)&&r[2]===side&&r[0]<=effective&&!reversed(r)&&residual(r)>0)
  const party=r=>r[value>0?8:9]
  const choices=Object.fromEntries(docs.map(r=>[party(r),partyName(r)]))
- modal('Ripartisci e contabilizza','<p>'+date(day)+' · '+esc(note)+' · € '+money(value)+'</p><p>Genera una nuova scrittura e abbina la banca. Se il pagamento è già in contabilità usa Abbina. Verifica le fatture storiche prima di procedere.</p><label>Anagrafica<select id=splitParty><option value="">Scegli…</option>'+opts(choices)+'</select></label><div id=shares></div><p id=remaining></p>','Registra e abbina',()=>persist('split',{pos,parts:parts()},12))
+ modal('Ripartisci e contabilizza','<p>'+date(day)+(effective!==day?' · Contabilizzazione al '+date(effective):'')+' · '+esc(note)+' · € '+money(value)+'</p><p>Genera una nuova scrittura e abbina la banca. Se il pagamento è già in contabilità usa Abbina. Verifica le fatture storiche prima di procedere.</p><label>Anagrafica<select id=splitParty><option value="">Scegli…</option>'+opts(choices)+(value<0?'<option value="*">Bonifico cumulativo · più fornitori</option>':'')+'</select></label><div id=shares></div><p id=remaining></p>','Registra e abbina',()=>persist('split',{pos,parts:parts(),batch:val('splitParty')==='*'},12))
  const parts=()=>Array.from($('shares').querySelectorAll('input')).filter(x=>x.value.trim()).map(x=>({invoice:x.dataset.invoice,value:cents(x.value.trim())}))
  function preview(){
  const rows=parts(),left=Math.abs(value)-sum(rows,r=>r.value)
@@ -101,8 +131,8 @@ function splitForm(pos){
  $('commit').disabled=left!==0||rows.some(x=>!x.value||x.value>residual(docs.find(r=>String(r[6])===x.invoice)))
  }
  $('splitParty').onchange=()=>{
- const group=docs.filter(r=>party(r)===val('splitParty')).sort((a,b)=>Number(a[6]<900000)-Number(b[6]<900000)||a[0].localeCompare(b[0]))
- $('shares').innerHTML=table(['Data','Documento','Residuo €','Assegna €'],group.map(r=>[date(r[0]),esc(r[1])+' · '+esc(r[11]?.number||'storico da verificare'),money(residual(r)),'<input inputmode=decimal aria-label="Quota '+esc(r[1])+'" data-invoice="'+esc(r[6])+'">']))
+ const group=docs.filter(r=>val('splitParty')==='*'||party(r)===val('splitParty')).sort((a,b)=>Number(a[6]<900000)-Number(b[6]<900000)||a[0].localeCompare(b[0]))
+ $('shares').innerHTML=table(['Data','Documento','Residuo €','Assegna €'],group.map(r=>[date(r[0]),esc(partyName(r))+' · '+esc(r[1])+' · '+esc(r[11]?.number||'storico da verificare'),money(residual(r)),'<input inputmode=decimal aria-label="Quota '+esc(r[1])+'" data-invoice="'+esc(r[6])+'">']))
  preview()
  }
  $('shares').oninput=preview;preview()
