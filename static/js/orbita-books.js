@@ -58,7 +58,9 @@ function setupAction(y){
  $('create').hidden=readonly||[10,11,13,14].includes(view)
  $('create').disabled=locked(y)
  $('create').onclick=invoice?()=>invoiceForm(view===8):view===12?bankForm:journalForm
- $('month').disabled=view===14
+ $('month').disabled=view>=14
+ if(view===15){$("create").textContent="Nuovo acquisto";$("create").onclick=()=>{invoiceForm(false);box.querySelector(".code").value="1510015"}}
+ if(view===16){$("create").textContent="Nuovo assestamento";$("create").disabled=locked(y)||+y>2032;$("create").onclick=adjustForm}
 }
 function invoiceForm(sale){
  const side=sale?'sale':'purchase'
@@ -159,6 +161,8 @@ function bookReport(y,m,rs,opening,match){
  const isTax=r=>salesVat(r)||purchaseVat(r)
  const tax=(g,fn)=>sum(g,r=>fn(r)?r[4]:0)
  const summary=(label,value)=>[label+' · €',money(value)]
+ if(view===15)return assetReport(y,match,summary)
+ if(view===16)return adjustmentReport(y,match,summary)
  if(view===8||view===9||view===10){
   const sale=view===8
   const docs=filtered.map(g=>g.find(isInvoice)).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
@@ -226,4 +230,76 @@ function bookReport(y,m,rs,opening,match){
   const dr=sum(lines,r=>Math.max(0,r[4])),cr=sum(lines,r=>Math.max(0,-r[4]))
   return [x,locked(x)?'Chiuso':'Aperto',lines.length,money(dr),money(cr),money(-sum(lines,r=>income.includes(r[2])?r[4]:0)),readonly?'':closed.at(-1)===x?act('Riapri','closeYear('+x+',true)'):x===2031+closed.length&&x<=2032?act('Chiudi esercizio','closeYear('+x+',false)'):'—']
  })}
+}
+
+const assetCodes=['1510005','1510010','1510015','1515005','1520005','1520010']
+function assetReport(y,match,summary){
+ const entries=local.filter(r=>r[10]&&r[0].slice(0,4)<=y&&!reversed(r))
+ const assets=entries.filter(r=>assetCodes.includes(r[2])&&r[4]>0&&['Prima nota di prova','Fattura di acquisto'].includes(r[7])&&match([...r,accounts[r[2]]]))
+ let fund=0,current=0
+ const b=assets.map(r=>{
+  const charges=entries.filter(x=>x[11]?.asset===String(r[6])&&x[4]>0)
+  const used=sum(charges,x=>x[4]),rest=r[4]-used,annual=charges.find(x=>x[0].startsWith(y))
+  fund+=used;current+=annual?.[4]||0
+  const action=annual?voucher(annual):!rest?'Completato':locked(y)||readonly?'—':act('Ammortizza','depreciate('+r[6]+','+rest+')')
+  return [date(r[0]),voucher(r),esc(r[3]),link(r[2]),action,money(r[4]),money(annual?.[4]||0),money(used),money(rest)]
+ })
+ const cost=sum(assets,r=>r[4])
+ return {cards:[summary('Costo storico',cost),summary('Quota anno',current),summary('Fondo',fund),summary('Valore netto',cost-fund)],
+ hint:'Solo acquisti e righe di prima nota contabilizzati nella prova. Una riga per bene. Esclusi saldi storici aggregati e ammortamenti manuali. Conti disponibili · '+assetCodes.map(c=>c+' '+accounts[c]).join(' · '),
+ h:['Data','Origine','Bene','Conto','Quota','Costo €','Anno €','Fondo €','Netto €'],b,n:4}
+}
+function depreciate(id,rest){
+ const r=local.find(x=>x[6]===id),suffix=r[2].slice(2)
+ modal('Ammortamento · '+r[1],'<p>'+esc(r[3])+' · Residuo € '+money(rest)+'</p><div class=fields><label>Aliquota annua simulata %<input id=rate inputmode=decimal></label><label>Quota effettiva €<input id=charge inputmode=decimal></label></div><p id=plan></p><p>Al 31/12/'+yearNow()+' · Dare 75'+suffix+' · Avere 16'+suffix+'. Calcolo sul costo originario, limitato al residuo. Per frazioni di anno modifica la quota prima di registrare.</p>','Registra quota',()=>{
+ const value=cents(val('charge'))
+ if(!value||value>rest)return showError('Verifica la quota e il residuo.')
+ persist('depreciate',{source:String(id),value,date:yearNow()+'-12-31'},15)
+ })
+ const preview=()=>{$('plan').textContent='Nuovo valore netto € '+money(rest-(cents(val('charge'))||0))}
+ $('charge').oninput=()=>{$('rate').value='';preview()}
+ $('rate').oninput=()=>{
+ const rate=cents(val('rate'))
+ $('charge').value=rate&&rate<=10000?(Math.min(rest,Math.round(r[4]*rate/10000))/100).toFixed(2).replace('.',','):''
+ preview()
+ }
+}
+function adjustmentReport(y,match,summary){
+ const rows=local.filter(r=>r[10]&&!reversed(r))
+ const list=rows.filter(r=>r[11]?.kind&&r[2]===adjustAccounts[r[11].kind]&&r[0].startsWith(y)&&match(r))
+ const b=list.map(r=>{
+ const a=r[11],release=rows.find(x=>x[11]?.release===r[1]),next=+y+1
+ const action=release?voucher(release):readonly?'—':locked(next)||!$('year').querySelector('option[value="'+next+'"]')?'Apri '+next:act('Giroconto','releaseForm('+r[6]+')')
+ return [voucher(r),a.kind,esc(r[3]),date(a.start)+' – '+date(a.end),a.days+' / '+a.span,action,money(a.total),money(Math.abs(r[4]))]
+ })
+ return {cards:Object.keys(adjustAccounts).map(k=>summary(k,sum(list.filter(r=>r[11].kind===k),r=>Math.abs(r[4])))),
+ hint:'Assestamenti della prova al 31 dicembre. Dopo la chiusura torna su questo esercizio per registrare il giroconto al 1° gennaio. I protocolli aprono le scritture.',
+ h:['Protocollo','Tipo','Descrizione','Periodo','Giorni','Anno seguente','Totale €','Quota €'],b,n:2}
+}
+const adjustAccounts={'Rateo attivo':'3305005','Rateo passivo':'5505005','Risconto attivo':'3310005','Risconto passivo':'5510005'}
+function releaseForm(id){
+ const r=local.find(x=>x[6]===id)
+ modal('Giroconto · '+r[1],'<p>'+esc(r[3])+' · Scrittura inversa di € '+money(Math.abs(r[4]))+' al 01/01/'+(+yearNow()+1)+'</p>','Registra giroconto',()=>persist('release',{target:r[1]},16))
+}
+function adjustForm(){
+ const y=+yearNow()
+ modal('Assestamento al 31/12/'+y,'<div class=fields><label>Tipo<select id=kind>'+opts(Object.fromEntries(Object.keys(adjustAccounts).map(k=>[k,k])))+'</select></label><label>Dal<input type=date id=fromDay value="'+y+'-12-01"></label><label>Al<input type=date id=toDay value="'+(y+1)+'-01-31"></label><label>Totale periodo €<input id=totalPeriod inputmode=decimal></label><label>Conto economico<input id=economic list=list></label><label>Descrizione<input id=memo maxlength=150></label></div><p id=plan></p><p>Giorni effettivi, estremi inclusi. Rateo per la parte maturata, risconto per quella futura. Simulazione senza IVA.</p>','Registra assestamento',()=>{
+ const data=preview()
+ if(data&&data.note)persist('adjust',data,16)
+ else showError('Verifica periodo, importo, conto e descrizione.')
+ })
+ function preview(){
+ const start=val('fromDay'),end=val('toDay'),kind=val('kind'),code=val('economic'),total=cents(val('totalPeriod'))
+ const span=(Date.parse(end)-Date.parse(start))/86400000+1,tail=(Date.parse(end)-Date.parse(y+'-12-31'))/86400000
+ const days=kind.startsWith('Rateo')?span-tail:tail
+ const quota=Math.round(total*days/span)
+ if(!start.startsWith(y+'-')||!end.startsWith((y+1)+'-')||!quota||!income.includes(code)){
+ $('plan').textContent='Indica il periodo a cavallo dei due esercizi, il totale e un conto economico.';return
+ }
+ const pair=[adjustAccounts[kind],code]
+ if(kind.endsWith('passivo'))pair.reverse()
+ $('plan').textContent=days+' / '+span+' giorni · € '+money(quota)+' · Dare '+pair[0]+' '+accounts[pair[0]]+' · Avere '+pair[1]+' '+accounts[pair[1]]
+ return {start,end,kind,code,total,note:val('memo')}
+ }
+ box.oninput=preview;preview()
 }
