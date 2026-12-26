@@ -54,15 +54,17 @@ function setupAction(y){
  $('hint').textContent=''
  $('notice').textContent=''
  const invoice=[8,9].includes(view)
+ $('xml').hidden=!invoice||readonly||locked(y)
+ $('xml').onclick=()=>xmlForm(view===8)
  $('create').textContent=invoice?'＋ Nuova fattura':view===12?'Importa estratto':'＋ Nuova registrazione'
- $('create').hidden=readonly||[10,11,13,14].includes(view)
+ $('create').hidden=readonly||[10,11,13,14,17].includes(view)
  $('create').disabled=locked(y)
  $('create').onclick=invoice?()=>invoiceForm(view===8):view===12?bankForm:journalForm
- $('month').disabled=view>=14
+ $('month').disabled=view>=14&&view<=16
  if(view===15){$("create").textContent="Nuovo acquisto";$("create").onclick=()=>{invoiceForm(false);box.querySelector(".code").value="1510015"}}
  if(view===16){$("create").textContent="Nuovo assestamento";$("create").disabled=locked(y)||+y>2032;$("create").onclick=adjustForm}
 }
-function invoiceForm(sale){
+function invoiceForm(sale,xml=null){
  const side=sale?'sale':'purchase'
  const day=selectedDay()
  modal(sale?'Fattura di vendita':'Fattura di acquisto',
@@ -70,6 +72,7 @@ function invoiceForm(sale){
  'Salva bozza',()=>{
  const data={date:val('issued'),due:val('due'),side,party:val('party'),number:val('numberDoc'),note:val('memo'),items:items()}
  if(!data.date.startsWith(yearNow())||data.due<data.date||!data.number||!data.note||!data.party||!data.items.length||data.items.some(x=>!Object.hasOwn(postable,x.code)||!(x.base>0)))return showError('Controlla esercizio, scadenza, numero, anagrafica, descrizione, conti e importi.')
+ if(xml)data.xml={party:xml.party,type:xml.type,total:xml.total}
  persist('invoice',data,6)
  })
  function items(){return Array.from($('items').children,row=>({code:row.querySelector('.code').value.trim(),base:cents(row.querySelector('.base').value.trim()),rate:row.querySelector('select').value}))}
@@ -90,11 +93,13 @@ function invoiceForm(sale){
  row.querySelector('button').onclick=()=>{row.remove();preview()}
  $('items').append(row);preview()
  }
- $('items').oninput=preview;$('addItem').click()
+ $('items').oninput=preview;$('addItem').click();if(xml)fillXML(xml,preview)
 }
 function detailActions(r,group){
  const info=r[11]||{},bar=box.querySelector('.bar')
- if(info.number)bar.insertAdjacentHTML('beforebegin','<p>Documento '+esc(info.number)+' · Scadenza '+date(info.due)+'</p>')
+ if(info.credit)bar.insertAdjacentHTML('beforebegin','<p>Nota '+esc(info.number)+' · Fattura '+esc(info.original)+'</p>')
+ if(info.xml)bar.insertAdjacentHTML('beforebegin','<p>XML '+esc(info.type)+' · '+esc(info.xml)+'</p>')
+ if(info.number&&!info.credit)bar.insertAdjacentHTML('beforebegin','<p>Documento '+esc(info.number)+' · Scadenza '+date(info.due)+'</p>')
  if(readonly||locked(r[0].slice(0,4))){$('post')?.remove();return}
  if(r[10]===false){
   bar.insertAdjacentHTML('beforeend','<button id=discard>Elimina bozza</button>')
@@ -107,6 +112,10 @@ function detailActions(r,group){
  const inv=group.find(isInvoice)
  if(inv&&inv[10]!==false&&!reversed(inv)&&residual(inv)>0){
   bar.insertAdjacentHTML('beforeend','<button id=settle>Regola partita</button>')
+  if(inv[10]&&creditable(inv).length){
+   bar.insertAdjacentHTML('beforeend','<button id=credit>Nota di credito</button>')
+   $('credit').onclick=()=>creditForm(inv[6])
+  }
   $('settle').onclick=()=>settleInvoice(inv[6])
  }
 }
@@ -161,16 +170,17 @@ function bookReport(y,m,rs,opening,match){
  const isTax=r=>salesVat(r)||purchaseVat(r)
  const tax=(g,fn)=>sum(g,r=>fn(r)?r[4]:0)
  const summary=(label,value)=>[label+' · €',money(value)]
+ if(view===17)return monthlyReport(y,m,match,summary)
  if(view===15)return assetReport(y,match,summary)
  if(view===16)return adjustmentReport(y,match,summary)
  if(view===8||view===9||view===10){
   const sale=view===8
-  const docs=filtered.map(g=>g.find(isInvoice)).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
+  const docs=filtered.map(g=>g.find(r=>isInvoice(r)||(view!==10&&r[11]?.credit&&['2310','4510'].includes(r[2])))).filter(r=>r&&(view===10||r[2]===(sale?'2310':'4510')))
   const active=docs.filter(r=>!reversed(r))
-  const pending=active.filter(r=>r[6]>=900000)
+  const pending=active.filter(r=>r[6]>=900000&&isInvoice(r))
   const open=side=>sum(pending.filter(r=>r[2]===side),residual)
-  const cards=[['Documenti',docs.length],summary('Totale attivo',sum(active,r=>Math.abs(r[4]))),summary('Da incassare · prova',open('2310')),summary('Da pagare · prova',open('4510'))]
-  const hint='Periodo per data documento. Le fatture importate non hanno legami di pagamento certi. “Da verificare” non significa insoluto. I residui di prova includono solo i nuovi documenti.'
+  const cards=[['Documenti',docs.length],summary('Totale netto',sum(active,r=>(r[11]?.credit?-1:1)*Math.abs(r[4]))),summary('Da incassare · prova',open('2310')),summary('Da pagare · prova',open('4510'))]
+  const hint='Periodo per data documento. Le fatture storiche Galactic non hanno legami di pagamento certi. “Da verificare” non significa insoluto. I residui di prova includono solo i nuovi documenti.'
   if(view===10){
    const list=docs.filter(r=>!reversed(r)).sort((a,b)=>(a[11]?.due||'9999').localeCompare(b[11]?.due||'9999'))
    return {cards,hint,h:['Scadenza','Protocollo','Anagrafica','Totale €','Abbinato €','Residuo €','Stato'],b:list.map(r=>{
@@ -181,11 +191,11 @@ function bookReport(y,m,rs,opening,match){
   const byKey=new Map(groups.map(g=>[key(g[0]),g]))
   return {cards,hint,h:['Data','Protocollo','Numero',sale?'Cliente':'Fornitore','Descrizione','Stato','IVA €','Totale €'],n:2,b:docs.reverse().map(r=>{
    const g=byKey.get(key(r)),v=tax(g,sale?salesVat:purchaseVat)*(sale?-1:1)
-   return [date(r[0]),voucher(r),esc(r[11]?.number||'—'),esc(partyName(r)),esc(r[3]),reversed(r)?'Stornata':!residual(r)?'Saldata':r[6]<900000?'Da verificare':paidFor(r)?'Parziale':'Aperta',money(v),money(Math.abs(r[4]))]
+   return [date(r[0]),voucher(r),esc(r[11]?.number||'—'),esc(partyName(r)),esc(r[3]),reversed(r)?'Stornata':r[11]?.credit?'Nota di credito':!residual(r)?'Saldata':r[6]<900000?'Da verificare':paidFor(r)?'Parziale':'Aperta',money(v),money((r[11]?.credit?-1:1)*Math.abs(r[4]))]
   })}
  }
  if(view===11){
-  const entries=filtered.filter(g=>g[0][7].includes('Fattura'))
+  const entries=filtered.filter(g=>/Fattura|Nota di credito/.test(g[0][7]))
   const debit=-sum(entries,g=>tax(g,salesVat)),credit=sum(entries,g=>tax(g,purchaseVat))
   const total=debit-credit
   return {cards:[['Documenti e storni',entries.length],summary('IVA a debito',debit),summary('IVA a credito',credit),summary(total>=0?'Debito periodo':'Credito periodo',Math.abs(total))],
@@ -205,10 +215,10 @@ function bookReport(y,m,rs,opening,match){
   const diff=sum(list,r=>r[2])-sum(bankRows,r=>r[4])
   const b=list.filter(match).map(([d,t,v,i])=>{
    const entry=lookup.get(links[i])
-   return [date(d),'Estratto',esc(t),entry?voucher(entry):'—',entry?'Abbinato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')'),money(v)]
+   return [date(d),'Estratto',esc(t),entry?voucher(entry):'—',entry?'Abbinato':'Da abbinare',readonly||locked(y)?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+' '+act('Ripartisci','splitForm('+i+')'),money(v)]
   })
   for(const r of unpaired.filter(match))b.push([date(r[0]),'Contabilità',esc(r[3]),voucher(r),'Senza estratto','',money(r[4])])
-  return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Gli abbinamenti richiedono conferma e non generano scritture.'}
+  return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Abbina collega una scrittura esistente. Ripartisci registra un nuovo pagamento per una o più fatture della stessa anagrafica.'}
  }
  if(view===13){
   const balances={...opening}

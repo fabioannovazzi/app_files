@@ -158,6 +158,16 @@ def operate(seed, rows, meta, action, data):
                 if reverse:
                     lines.append(("5205047", -tax, note, vat, "", ""))
         require(total < 10**12)
+        origin = {}
+        if "xml" in data:
+            xml = data["xml"]
+            require(
+                isinstance(xml, dict)
+                and xml.get("type") in ("TD01", "TD24")
+                and amount(xml.get("total")) == total,
+                "Totale XML non coincidente",
+            )
+            origin = {"xml": text(xml.get("party"), 180), "type": xml["type"]}
         lines.insert(
             0,
             (
@@ -174,7 +184,7 @@ def operate(seed, rows, meta, action, data):
             "FV" if sale else "FA",
             "Fattura di vendita" if sale else "Fattura di acquisto",
             lines,
-            {"number": number, "due": due},
+            {"number": number, "due": due, **origin},
             False,
         )
     elif action in ("pay", "allocate"):
@@ -218,6 +228,134 @@ def operate(seed, rows, meta, action, data):
             )
         require(value <= outstanding, "Importo superiore al residuo")
         links[ref] = [ident, value]
+    elif action == "credit":
+        ident = text(data.get("invoice"))
+        inv = index.get(ident)
+        source = text(data.get("line"))
+        line = index.get(source)
+        require(
+            inv
+            and len(inv) > 11
+            and inv[7].startswith("Fattura")
+            and inv[2] in (SALES, PURCHASES)
+            and inv[1] not in reversed_ids
+        )
+        require(
+            line
+            and line[1] == inv[1]
+            and line[2] in seed[5]
+            and line[5]
+            in [
+                prefix + rate
+                for prefix in ("A", "V")
+                for rate in ("000", "004", "005", "010", "022")
+            ],
+            "Riga non rettificabile",
+        )
+        when = day(data.get("date"))
+        require(when >= inv[0])
+        number = text(data.get("number"), 40)
+        note = text(data.get("note"))
+        require(
+            not any(
+                len(r) > 11
+                and r[0][:4] == when[:4]
+                and r[2] == inv[2]
+                and (inv[2] == SALES or r[9] == inv[9])
+                and r[11].get("number", "").casefold() == number.casefold()
+                for r in rows
+            ),
+            "Numero documento già utilizzato",
+        )
+        used = sum(
+            abs(r[4])
+            for r in rows
+            if len(r) > 11
+            and r[11].get("line") == source
+            and r[2] == line[2]
+            and r[1] not in reversed_ids
+        )
+        base = amount(data.get("base"))
+        require(base + used <= abs(line[4]), "Imponibile superiore alla riga residua")
+        rate = int(line[5][1:])
+        tax = ((used + base) * rate + 50) // 100 - (used * rate + 50) // 100
+        gross = base + tax
+        require(
+            gross <= abs(inv[4]) - sum(v[1] for v in links.values() if v[0] == ident),
+            "Nota superiore al residuo della fattura",
+        )
+        sign = 1 if inv[2] == SALES else -1
+        lines = [
+            (inv[2], -sign * gross, note, "", inv[8], inv[9]),
+            (line[2], sign * base, note, line[5], "", ""),
+        ]
+        if tax:
+            lines.append(
+                (
+                    "5205045" if sign == 1 else "2720005",
+                    sign * tax,
+                    note,
+                    line[5],
+                    "",
+                    "",
+                )
+            )
+        write(
+            when,
+            "NC",
+            "Nota di credito",
+            lines,
+            dict(number=number, line=source, credit=ident, original=inv[1]),
+        )
+        links[str(serial)] = [ident, gross]
+    elif action == "split":
+        pos = data.get("pos")
+        require(
+            type(pos) is int and 0 <= pos < len(bank) and str(pos) not in matches,
+            "Movimento già abbinato o mancante",
+        )
+        when, note, bank_value = bank[pos]
+        parts = data.get("parts")
+        require(isinstance(parts, list) and 1 <= len(parts) <= 50)
+        account = SALES if bank_value > 0 else PURCHASES
+        sign = 1 if bank_value > 0 else -1
+        lines = [(BANK, bank_value, note, "", "", "")]
+        seen = set()
+        party = None
+        for part in parts:
+            require(isinstance(part, dict))
+            ident = text(part.get("invoice"))
+            inv = index.get(ident)
+            require(
+                inv
+                and inv[7].startswith("Fattura")
+                and inv[2] == account
+                and inv[0] <= when
+                and inv[1] not in reversed_ids
+                and ident not in seen,
+                "Fattura incompatibile",
+            )
+            seen.add(ident)
+            require(
+                party is None or party == inv[8:10], "Seleziona una sola anagrafica"
+            )
+            party = inv[8:10]
+            value = amount(part.get("value"))
+            require(
+                value
+                <= sign * inv[4] - sum(v[1] for v in links.values() if v[0] == ident),
+                "Importo superiore al residuo",
+            )
+            links[str(serial + len(lines))] = [ident, value]
+            lines.append(
+                (account, -sign * value, inv[1] + " · " + note, "", inv[8], inv[9])
+            )
+        require(
+            sum(r[1] for r in lines) == 0,
+            "La somma deve coincidere con il movimento bancario",
+        )
+        write(when, "REG", "Pagamento da estratto", lines, {"statement": pos})
+        matches[str(pos)] = str(serial)
     elif action == "depreciate":
         source = text(data.get("source"))
         asset = index.get(source)
@@ -339,6 +477,18 @@ def operate(seed, rows, meta, action, data):
             "Registrazione già stornata",
         )
         require(not group[0][7].startswith("Storno"))
+        if len(group[0]) > 11 and "line" in group[0][11]:
+            require(
+                not any(
+                    len(r) > 11
+                    and r[11].get("line") == group[0][11]["line"]
+                    and r[1] not in reversed_ids
+                    and r[1] != target
+                    and r[6] > group[0][6]
+                    for r in rows
+                ),
+                "Storna prima le note successive della stessa riga",
+            )
         ids = {str(r[6]) for r in group}
         require(
             not any(
