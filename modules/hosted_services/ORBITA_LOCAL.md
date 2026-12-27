@@ -135,3 +135,15 @@ To correct a locked year, request reopen for the latest closed year with a reaso
 - If a statement was reassigned too early, unmatch the replacement. Reverse its erroneous posting on the actual cancellation date. Reverse the original before reapplying the statement. If the evidence does not support those dates, leave the discrepancy open for review.
 - Supplier codes mapped to the same VAT ID share one document number per year in this company. Use the selected XML replacement after reversal, including when the local supplier code changes. A manual duplicate cannot bypass review. For legacy overlaps inspect the voucher references before correcting or reopening. No history is rewritten.
 - If an earlier credit would change VAT rounding, cancel the later credit on its original date only when that cancellation is supported and the period is open. Enter both credits chronologically with their original numbers. Reentry requires the same invoice, line, original date, number and taxable base. The replacement records the cancelled voucher IDs. A later effective cancellation or locked period still requires review.
+
+## Credit cancellation dates
+
+A credit can inherit a rounding cent from earlier credits on its invoice line.
+Cancelling the earlier credit while the later one remains effective can change
+the VAT due for that interval. Verify the actual cancellation dates against
+the originals. If supported by evidence, cancel the later credit first and
+use the same or a later effective date for the earlier cancellation.
+A saved credit_vat_interval exception identifies the surviving voucher, line
+and first affected date. The difference is recorded tax magnitude less expected
+tax magnitude in cents. Preserve the snapshot and refer these books for manual
+review before close. Never change dates just to pass the check.
