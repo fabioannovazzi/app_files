@@ -224,6 +224,60 @@ def tax_register(active, flag):
     return register
 
 
+def credit_interval_errors(journal, ends, only_line=None):
+    """Check surviving credits after each effective cancellation, including legacy books."""
+    offsets, heads = {}, {}
+    credits: dict[str, list[list]] = {}
+    for row in journal:
+        if len(row) <= 11:
+            continue
+        info = row[11]
+        source = info.get("line")
+        if not source or not info.get("credit"):
+            ref = str(row[6])
+            offsets[ref] = info.get("tax_offsets", {}).get(ref, 0)
+            continue
+        if only_line is not None and source != only_line:
+            continue
+        if row[2] in (SALES, PURCHASES):
+            heads[row[1]] = row
+        elif row[2] not in VAT:
+            credits.setdefault(source, []).append(row)
+
+    for source, notes in credits.items():
+        dates = {ends[r[1]] for r in notes if r[1] in ends}
+        if not dates:
+            continue
+        notes.sort(key=lambda row: (row[0], row[6]))
+        # A reversal can remove a rounding prefix from a still-effective note.
+        # New postings already check prefixes. Recheck at each change from
+        # the first removal, grouping same-day changes at end of day.
+        first = min(dates)
+        dates.update(r[0] for r in notes if r[0] > first)
+        for when in sorted(dates):
+            prefix = offsets.get(source, 0)
+            mismatch = False
+            for row in notes:
+                start, voucher, _, _, amount, tag = row[:6]
+                if start > when:
+                    break
+                if voucher in ends and ends[voucher] <= when:
+                    continue
+                if voucher not in heads:
+                    continue
+                rate = int(tag[1:])
+                before = (prefix * rate + 50) // 100
+                prefix += abs(amount)
+                expected = (prefix * rate + 50) // 100 - before
+                actual = abs(heads[voucher][4]) - abs(amount)
+                if actual != expected:
+                    yield [voucher, source, when], actual - expected
+                    mismatch = True
+                    break
+            if mismatch:
+                break
+
+
 def issuer(profile, code):
     """Exact mapped VAT identities survive changes of local supplier code."""
     vat = (profile or {}).get("suppliers", {}).get(code)
@@ -284,6 +338,8 @@ def reconcile(history, rows, meta, year, profile=None):
     # Check retained pre-upgrade rows too. At a year-end cutoff a reversal
     # can hide a nonempty overlap earlier in that same year.
     ends = {info(r)["reverses"]: r[0] for r in journal if "reverses" in info(r)}
+    for refs, diff in credit_interval_errors(journal, ends):
+        flag("credit_vat_interval", refs, diff)
     cash = {str(r[6]): r for r in journal if r[2] == BANK}
     for pos, refs in meta.get("statement_history", {}).items():
         # Treat each former posting as [posting, reversal). Include the
@@ -1200,6 +1256,14 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             ),
             "Storna prima i movimenti collegati",
         )
+        if len(group[0]) > 11 and group[0][11].get("credit"):
+            errors = credit_interval_errors(
+                active, {**reversed_ids, target: when}, group[0][11]["line"]
+            )
+            require(
+                next(errors, None) is None,
+                "Verifica IVA: storno precedente a una nota collegata ancora efficace",
+            )
         check_statement_reversal(ids, when, group[0][0])
         check_date(group[0], when)
         writable(meta, group[0][0])
@@ -1385,6 +1449,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                         e["type"]
                         in (
                             "duplicate_cash",
+                            "credit_vat_interval",
                             "duplicate_supplier_document",
                             "allocation",
                             "source_mismatch",
