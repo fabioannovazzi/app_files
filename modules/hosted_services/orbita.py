@@ -326,6 +326,42 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         metadata = read_books(db, uid, seed)
         rows = json.loads(payload)
         action, data = body.get("action"), body.get("data")
+        params = data if isinstance(data, dict) else {}
+        key = body.get("event_id", params.get("event_id"))
+        # A committed receipt describes a past write. A later XML dispute
+        # must appear in the current response, not invalidate that receipt.
+        intent = None
+        if key is not None:
+            if (
+                not isinstance(key, str)
+                or not 1 <= len(key.strip()) <= 128
+                or params.get("event_id", key) != key
+            ):
+                raise HTTPException(422)
+            key = key.strip()
+            values = (
+                {k: v for k, v in params.items() if k != "event_id"}
+                if isinstance(data, dict)
+                else data
+            )
+            intent = hashlib.sha256(
+                json.dumps([action, values], sort_keys=True).encode()
+            ).hexdigest()
+            previous = db.execute(
+                "SELECT intent, revision FROM workspace_events WHERE workspace=? AND event_id=?",
+                (uid, key),
+            ).fetchone()
+            if previous:
+                if previous[0] != intent:
+                    raise HTTPException(
+                        409, "Identificativo già usato per un’altra operazione"
+                    )
+                return JSONResponse(
+                    dict(revision=rev, rows=rows, books=metadata),
+                    headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+                )
+        if body.get("revision") != rev:
+            raise HTTPException(409)
         if retained and (
             action == "reset"
             or (action == "close" and isinstance(data, dict) and data.get("exercise"))
@@ -333,8 +369,6 @@ def apply_command(root, email, body, practice=False, *, offline=False):
             raise HTTPException(
                 422, "Archivio conservato: operazione di prova non disponibile"
             )
-        params = data if isinstance(data, dict) else {}
-        key = body.get("event_id", params.get("event_id"))
         if retained and action == "split":
             instruction = params.get("instruction")
             if (
@@ -369,38 +403,6 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                             db, uid, info["source"], lines[0][2] == "2310", offline
                         )
                     )
-        intent = None
-        if key is not None:
-            if (
-                not isinstance(key, str)
-                or not 1 <= len(key.strip()) <= 128
-                or params.get("event_id", key) != key
-            ):
-                raise HTTPException(422)
-            key = key.strip()
-            values = (
-                {k: v for k, v in params.items() if k != "event_id"}
-                if isinstance(data, dict)
-                else data
-            )
-            intent = hashlib.sha256(
-                json.dumps([action, values], sort_keys=True).encode()
-            ).hexdigest()
-            previous = db.execute(
-                "SELECT intent, revision FROM workspace_events WHERE workspace=? AND event_id=?",
-                (uid, key),
-            ).fetchone()
-            if previous:
-                if previous[0] != intent:
-                    raise HTTPException(
-                        409, "Identificativo già usato per un’altra operazione"
-                    )
-                return JSONResponse(
-                    dict(revision=rev, rows=rows, books=metadata),
-                    headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
-                )
-        if body.get("revision") != rev:
-            raise HTTPException(409)
         reason = params.get("reason", "")
         if not isinstance(reason, str) or len(reason) > 500:
             raise HTTPException(422)
