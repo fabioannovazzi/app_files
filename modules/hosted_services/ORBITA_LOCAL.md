@@ -147,3 +147,5 @@ A saved credit_vat_interval exception identifies the surviving voucher, line
 and first affected date. The difference is recorded tax magnitude less expected
 tax magnitude in cents. Preserve the snapshot and refer these books for manual
 review before close. Never change dates just to pass the check.
+
+Manual bank matches within a year that skip at least one calendar month require a reason (up to 500 characters). Reconciliation lists both dates and the interim difference as bank_timing. Unexplained legacy matches block ordinary close. Verify the source, unlink and rematch with evidence or correct the posting. Unlinking clears the reason.

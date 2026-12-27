@@ -281,6 +281,10 @@ def issuer(profile, code):
     return ("vat", vat.strip().upper()) if vat and vat.strip() else ("local", code)
 
 
+def distant_match(a, b):
+    return a[:4] == b[:4] and abs(int(a[5:7]) - int(b[5:7])) > 1
+
+
 def reconcile(history, rows, meta, year, profile=None):
     """Read-only cut-off controls. All signed differences are ledger cents."""
     cutoff = f"{year}-12-31"
@@ -389,6 +393,14 @@ def reconcile(history, rows, meta, year, profile=None):
             flag("statement", [i, ref], value)
         else:
             matched.add(ref)
+            if when.startswith(str(year)) and distant_match(line[0], when):
+                justified = meta.get("match_reasons", {}).get(str(i))
+                flag(
+                    "bank_timing",
+                    [i, ref, line[0], when],
+                    value if line[0] < when else -value,
+                    "timing" if justified else "open",
+                )
             if line[4] != value:
                 flag("bank_amount", [i, ref], value - line[4])
     for r in active:
@@ -1404,6 +1416,11 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             )
             if staging(meta, when):
                 require(r[0].startswith("2032-12-"))
+            if distant_match(r[0], when):
+                require(data.get("reason"), "Indica il motivo dello scarto tra le date")
+                meta.setdefault("match_reasons", {})[str(pos)] = text(
+                    data["reason"], 500
+                )
             matches[str(pos)] = ref
         else:
             require(str(pos) in matches)
@@ -1417,6 +1434,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             )
             if matches[str(pos)] not in history_refs:
                 history_refs.append(matches[str(pos)])
+            meta.get("match_reasons", {}).pop(str(pos), None)
             del matches[str(pos)]
     elif action in ("close", "reopen"):
         year = data.get("year")
@@ -1474,7 +1492,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             neutral = {r[1] for r in rows if reversed_ids.get(r[1]) == r[0]}
             require(
                 not any(
-                    int(r[0][:4]) > max(year, 2032)
+                    int(r[0][:4]) > year
                     and not (
                         len(r) > 10
                         and (
@@ -1483,7 +1501,12 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                             and r[11].get("reverses") in neutral
                         )
                     )
-                    for r in rows + [b for b in bank if not b[0].startswith("2033-01-")]
+                    for r in rows
+                    + [
+                        b
+                        for b in bank
+                        if year == 2032 and not b[0].startswith("2033-01-")
+                    ]
                 ),
                 "Sono presenti dati nel nuovo esercizio",
             )
