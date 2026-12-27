@@ -326,49 +326,11 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         metadata = read_books(db, uid, seed)
         rows = json.loads(payload)
         action, data = body.get("action"), body.get("data")
-        if retained and (
-            action == "reset"
-            or (action == "close" and isinstance(data, dict) and data.get("exercise"))
-        ):
-            raise HTTPException(
-                422, "Archivio conservato: operazione di prova non disponibile"
-            )
         params = data if isinstance(data, dict) else {}
         key = body.get("event_id", params.get("event_id"))
-        if retained and action == "split":
-            instruction = params.get("instruction")
-            if (
-                not isinstance(instruction, dict)
-                or not instruction.get("reference")
-                or instruction.get("parts") != params.get("parts")
-            ):
-                raise HTTPException(422, "Controlla le istruzioni di pagamento")
-        evidence = None
-        if retained or offline:
-            if action == "invoice" and "xml" in params:
-                evidence = orbita_xml.verify(
-                    db, uid, params["xml"], params.get("side") == "sale", offline
-                )
-                orbita_xml.check_choice(metadata, evidence)
-            if action == "post" and isinstance(data, str):
-                lines = [r for r in rows if r[1] == data]
-                review = db.execute(
-                    "SELECT fingerprint FROM xml_reviews WHERE workspace=? AND voucher=?",
-                    (uid, data),
-                ).fetchone()
-                if review or any(len(r) > 11 and "xml" in r[11] for r in lines):
-                    orbita_xml.require(
-                        review and review[0] == orbita_xml.fingerprint(lines),
-                        "Verifica di nuovo la bozza XML",
-                    )
-                    info = lines[0][11]
-                    orbita_xml.check_choice(metadata, info["evidence"])
-                    orbita_xml.require(
-                        info["evidence"]
-                        == orbita_xml.verify(
-                            db, uid, info["source"], lines[0][2] == "2310", offline
-                        )
-                    )
+        # A committed receipt describes a past write. A later XML dispute
+        # must appear in the current response, not invalidate that receipt.
+        previous = None
         intent = None
         if key is not None:
             if (
@@ -390,17 +352,61 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 "SELECT intent, revision FROM workspace_events WHERE workspace=? AND event_id=?",
                 (uid, key),
             ).fetchone()
-            if previous:
-                if previous[0] != intent:
-                    raise HTTPException(
-                        409, "Identificativo già usato per un’altra operazione"
-                    )
-                return JSONResponse(
-                    dict(revision=rev, rows=rows, books=metadata),
-                    headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+            if previous and previous[0] != intent:
+                raise HTTPException(
+                    409, "Identificativo già usato per un’altra operazione"
                 )
-        if body.get("revision") != rev:
+        if not previous and body.get("revision") != rev:
             raise HTTPException(409)
+        if retained and (
+            action == "reset"
+            or (action == "close" and isinstance(data, dict) and data.get("exercise"))
+        ):
+            raise HTTPException(
+                422, "Archivio conservato: operazione di prova non disponibile"
+            )
+        if retained and action == "split":
+            instruction = params.get("instruction")
+            if (
+                not isinstance(instruction, dict)
+                or not instruction.get("reference")
+                or instruction.get("parts") != params.get("parts")
+            ):
+                raise HTTPException(422, "Controlla le istruzioni di pagamento")
+        evidence = None
+        if retained or offline:
+            if action == "invoice" and "xml" in params:
+                evidence = orbita_xml.verify(
+                    db, uid, params["xml"], params.get("side") == "sale", offline
+                )
+                if not previous:
+                    orbita_xml.check_choice(metadata, evidence)
+            if action == "post" and isinstance(data, str):
+                lines = [r for r in rows if r[1] == data]
+                review = db.execute(
+                    "SELECT fingerprint FROM xml_reviews WHERE workspace=? AND voucher=?",
+                    (uid, data),
+                ).fetchone()
+                if review or any(len(r) > 11 and "xml" in r[11] for r in lines):
+                    orbita_xml.require(
+                        review and review[0] == orbita_xml.fingerprint(lines),
+                        "Verifica di nuovo la bozza XML",
+                    )
+                    info = lines[0][11]
+                    if not previous:
+                        orbita_xml.check_choice(metadata, info["evidence"])
+                    orbita_xml.require(
+                        info["evidence"]
+                        == orbita_xml.verify(
+                            db, uid, info["source"], lines[0][2] == "2310", offline
+                        )
+                    )
+        # Exact retries still require intact original bytes and voucher evidence.
+        if previous:
+            return JSONResponse(
+                dict(revision=rev, rows=rows, books=metadata),
+                headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+            )
         reason = params.get("reason", "")
         if not isinstance(reason, str) or len(reason) > 500:
             raise HTTPException(422)
