@@ -224,7 +224,13 @@ def tax_register(active, flag):
     return register
 
 
-def reconcile(history, rows, meta, year):
+def issuer(profile, code):
+    """Exact mapped VAT identities survive changes of local supplier code."""
+    vat = (profile or {}).get("suppliers", {}).get(code)
+    return ("vat", vat.strip().upper()) if vat and vat.strip() else ("local", code)
+
+
+def reconcile(history, rows, meta, year, profile=None):
     """Read-only cut-off controls. All signed differences are ledger cents."""
     cutoff = f"{year}-12-31"
     journal = [r for r in history + rows if r[0] <= cutoff and (len(r) <= 10 or r[10])]
@@ -274,6 +280,42 @@ def reconcile(history, rows, meta, year):
                 blocks=status == "open",
             )
         )
+
+    # Check retained pre-upgrade rows too. At a year-end cutoff a reversal
+    # can hide a nonempty overlap earlier in that same year.
+    ends = {info(r)["reverses"]: r[0] for r in journal if "reverses" in info(r)}
+    cash = {str(r[6]): r for r in journal if r[2] == BANK}
+    for pos, refs in meta.get("statement_history", {}).items():
+        current = cash.get(matches.get(pos))
+        if not current:
+            continue
+        for ref in refs:
+            old = cash.get(ref)
+            if (
+                old
+                and old[1] in ends
+                and max(old[0], current[0], str(year) + "-01-01") < ends[old[1]]
+            ):
+                flag("duplicate_cash", [pos, ref, str(current[6])], old[4])
+
+    until = {}
+    for r in sorted(
+        (r for r in journal if r[2] == PURCHASES and info(r).get("number")),
+        key=lambda r: r[0],
+    ):
+        detail = info(r)
+        key = (
+            issuer(profile, r[9]),
+            detail.get("document_date", r[0])[:4],
+            detail["number"].strip().casefold(),
+        )
+        start = max(r[0], str(year) + "-01-01")
+        end = ends.get(r[1], "9999-12-31")
+        if end <= start:
+            continue
+        if key in until and until[key][0] > start:
+            flag("duplicate_supplier_document", [until[key][1], r[1]], r[4])
+        until[key] = max(until.get(key, ("", "")), (end, r[1]))
 
     for i, (when, _, value) in enumerate(bank):
         ref = matches.get(str(i))
@@ -420,12 +462,12 @@ def reconcile(history, rows, meta, year):
     )
 
 
-def locked_exceptions(history, rows, meta):
+def locked_exceptions(history, rows, meta, profile=None):
     """Inspect prior closes without editing links or choosing a correction."""
     return [
         issue
         for year in meta.get("closed", [])
-        for issue in reconcile(history, rows, meta, year)["exceptions"]
+        for issue in reconcile(history, rows, meta, year, profile)["exceptions"]
         if issue["blocks"]
     ]
 
@@ -454,9 +496,10 @@ def operate(seed, rows, meta, action, data, *, floor=899999):
     state = deepcopy(meta)
     _operate(seed, staged, state, action, data, floor=floor)
     if meta.get("closed") and action != "reopen":
-        old = locked_exceptions(seed[0], rows, meta)
+        profile = seed[6] if len(seed) > 6 else {}
+        old = locked_exceptions(seed[0], rows, meta, profile)
         for issue in locked_exceptions(
-            seed[0], staged, {**state, "closed": meta.get("closed", [])}
+            seed[0], staged, {**state, "closed": meta.get("closed", [])}, profile
         ):
             require(
                 issue in old
@@ -488,6 +531,23 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         r[11]["reverses"]: r[0] for r in rows if len(r) > 11 and "reverses" in r[11]
     }
     serial = max([floor] + [r[6] for r in rows]) + 1
+
+    profile_data = seed[6] if len(seed) > 6 else {}
+
+    def check_statement_reversal(ids, when, start):
+        # An unmatch removes the association, not the original bank posting.
+        # Test the proposed interval against any reassignment already in force.
+        if start == when:
+            return
+        for pos, refs in meta.get("statement_history", {}).items():
+            if ids.isdisjoint(refs):
+                continue
+            other = index.get(matches.get(pos))
+            if other and str(other[6]) not in ids:
+                require(
+                    other[0] >= when,
+                    "Storno successivo al nuovo abbinamento bancario: rimuovi prima la riassegnazione",
+                )
 
     def available_from(pos):
         # Preserve the source across unmatching, including pay-then-match routes.
@@ -539,6 +599,9 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             if len(r) <= 11 or reversed_ids.get(r[1], "") <= when:
                 continue
             info = r[11]
+            if action == "credit" and info.get("credit") and reversed_ids[r[1]] == r[0]:
+                # A credit and its same-day cancellation occupy no dated capacity.
+                continue
             dependent = (
                 str(invoice[6]) in (info.get("invoice"), info.get("credit"))
                 or str(invoice[6]) in info.get("allocations", {}).values()
@@ -610,11 +673,15 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         for r in previous:
             if (
                 r[2] == account
-                and r[0][:4] == when[:4]
                 and len(r) > 11
+                and r[11].get("document_date", r[0])[:4] == when[:4]
                 and r[11].get("number", "").casefold() == number.casefold()
             ):
-                require(not sale and r[9] != party, "Numero documento già utilizzato")
+                require(
+                    not sale
+                    and issuer(profile_data, r[9]) != issuer(profile_data, party),
+                    "Numero documento già utilizzato",
+                )
         lines = []
         total = 0
         offsets = {}
@@ -778,17 +845,36 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         require(when >= inv[0])
         number = text(data.get("number"), 40)
         note = text(data.get("note"))
-        require(
-            not any(
-                len(r) > 11
-                and r[0][:4] == when[:4]
-                and r[2] == inv[2]
-                and (inv[2] == SALES or r[9] == inv[9])
-                and r[11].get("number", "").casefold() == number.casefold()
-                for r in rows
-            ),
-            "Numero documento già utilizzato",
-        )
+        base = amount(data.get("base"))
+        replay = []
+        for prior_head in rows:
+            if len(prior_head) <= 11 or prior_head[2] != inv[2]:
+                continue
+            info = prior_head[11]
+            if (
+                info.get("document_date", prior_head[0])[:4] != when[:4]
+                or (
+                    inv[2] == PURCHASES
+                    and issuer(profile_data, prior_head[9])
+                    != issuer(profile_data, inv[9])
+                )
+                or info.get("number", "").casefold() != number.casefold()
+            ):
+                continue
+            # Preserve the original identity and base. Only the rounded share
+            # of tax can change when the same credit is entered in date order.
+            require(
+                info.get("credit") == ident
+                and info.get("line") == source
+                and info["number"] == number
+                and prior_head[0] == when == reversed_ids.get(prior_head[1])
+                and any(
+                    r[1] == prior_head[1] and r[2] == line[2] and abs(r[4]) == base
+                    for r in rows
+                ),
+                "Numero documento già utilizzato",
+            )
+            replay.append(prior_head[1])
         check_date(inv, when)
         notes = sorted(
             (
@@ -802,7 +888,6 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             key=lambda r: (r[0], r[6]),
         )
         used = sum(abs(r[4]) for r in notes)
-        base = amount(data.get("base"))
         require(base + used <= abs(line[4]), "Imponibile superiore alla riga residua")
         rate = int(line[5][1:])
         offset = inv[11].get("tax_offsets", {}).get(source, 0)
@@ -850,7 +935,13 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             "NC",
             "Nota di credito",
             lines,
-            dict(number=number, line=source, credit=ident, original=inv[1]),
+            dict(
+                number=number,
+                line=source,
+                credit=ident,
+                original=inv[1],
+                **({"replaces": replay} if replay else {}),
+            ),
         )
         links[str(serial)] = [ident, gross]
     elif action == "split":
@@ -1095,6 +1186,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             ),
             "Storna prima i movimenti collegati",
         )
+        check_statement_reversal(ids, when, group[0][0])
         check_date(group[0], when)
         writable(meta, group[0][0])
         require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
@@ -1264,7 +1356,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 not sum(r[4] for r in active if r[0].startswith(str(year))),
                 "Esercizio non bilanciato",
             )
-            report = reconcile(history, rows, meta, year)
+            report = reconcile(history, rows, meta, year, profile_data)
             if report["blocked"]:
                 require(
                     not any(x["type"] == "xml_pending" for x in report["exceptions"]),
@@ -1279,6 +1371,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                         e["type"]
                         in (
                             "duplicate_cash",
+                            "duplicate_supplier_document",
                             "allocation",
                             "source_mismatch",
                             "bank_amount",

@@ -293,12 +293,11 @@ def checks(year: int, user=Depends(require_authenticated_user)):
         revision, payload = db.execute(
             "SELECT revision,payload FROM state WHERE id=?", (uid,)
         ).fetchone()
-        report = reconcile(
-            seed[0], json.loads(payload), read_books(db, uid, seed), year
-        )
-        report["locked_exceptions"] = locked_exceptions(
-            seed[0], json.loads(payload), read_books(db, uid, seed)
-        )
+        rows = json.loads(payload)
+        meta = read_books(db, uid, seed)
+        profile = seed[6] if len(seed) > 6 else {}
+        report = reconcile(seed[0], rows, meta, year, profile)
+        report["locked_exceptions"] = locked_exceptions(seed[0], rows, meta, profile)
         return JSONResponse(dict(revision=revision, **report), headers=HEADERS)
 
 
