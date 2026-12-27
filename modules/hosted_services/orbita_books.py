@@ -225,7 +225,7 @@ def tax_register(active, flag):
 
 
 def credit_interval_errors(journal, ends, only_line=None):
-    """Check surviving credits after each effective cancellation, including legacy books."""
+    """Check dated credit VAT, including intervals erased by later reversals."""
     offsets, heads = {}, {}
     credits: dict[str, list[list]] = {}
     for row in journal:
@@ -245,15 +245,12 @@ def credit_interval_errors(journal, ends, only_line=None):
             credits.setdefault(source, []).append(row)
 
     for source, notes in credits.items():
-        dates = {ends[r[1]] for r in notes if r[1] in ends}
-        if not dates:
-            continue
         notes.sort(key=lambda row: (row[0], row[6]))
-        # A reversal can remove a rounding prefix from a still-effective note.
-        # New postings already check prefixes. Recheck at each change from
-        # the first removal, grouping same-day changes at end of day.
-        first = min(dates)
-        dates.update(r[0] for r in notes if r[0] > first)
+        # Older books assigned rounding cents in entry order. Inspect the
+        # original posting dates as well as every cancellation, grouping
+        # same-day changes so an empty interval cannot trigger a hold.
+        dates = {r[0] for r in notes}
+        dates.update(ends[r[1]] for r in notes if r[1] in ends)
         for when in sorted(dates):
             prefix = offsets.get(source, 0)
             mismatch = False

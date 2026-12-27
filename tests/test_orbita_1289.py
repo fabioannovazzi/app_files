@@ -381,3 +381,45 @@ def test_reordered_stable_credits(book):
     assert book.balance("5205045", MAR) == -1760
     book.send("close", year=2031)
     book.send("close", year=2032)
+
+
+@pytest.mark.parametrize("backdated", [False, True])
+def test_legacy_credit_before_first_cancellation(book, seed, backdated):
+    """Older books assigned rounding cents by entry order even for late documents."""
+    from modules.hosted_services.orbita_books import operate
+
+    book.post(doc(date=JAN, base=10000))
+    first = book.credit(FEB, 1002)
+    second = book.credit(LEAP, 1002)
+    book.send("reverse", target=second, date=APR)
+    rows = book.send("reverse", target=first, date=APR)
+    meta = book.state["books"]
+    if backdated:
+        # Recreate the pre-1287 entry order. Both April reversals net to zero.
+        for row in rows:
+            if row[1] == second:
+                row[0] = "2032-02-27"
+    operate(seed, rows, meta, "close", {"year": 2031})
+    if not backdated:
+        operate(seed, rows, meta, "close", {"year": 2032})
+        assert meta["closed"] == [2031, 2032]
+        return
+    assert book.balance("2310", "2032-02-27") == 10977
+    assert book.balance("2310", APR) == 12200
+    report = reconcile([], rows, meta, 2032)
+    assert any(
+        issue["type"] == "credit_vat_interval"
+        and issue["references"] == [second, "900001", "2032-02-27"]
+        and issue["difference"] == 1
+        and issue["blocks"]
+        for issue in report["exceptions"]
+    )
+    with pytest.raises(HTTPException, match="incongruenze"):
+        operate(
+            seed,
+            rows,
+            meta,
+            "close",
+            {"year": 2032, "exercise": True, "reason": "review"},
+        )
+    assert meta["closed"] == [2031]
