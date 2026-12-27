@@ -330,6 +330,7 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         key = body.get("event_id", params.get("event_id"))
         # A committed receipt describes a past write. A later XML dispute
         # must appear in the current response, not invalidate that receipt.
+        previous = None
         intent = None
         if key is not None:
             if (
@@ -351,16 +352,11 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 "SELECT intent, revision FROM workspace_events WHERE workspace=? AND event_id=?",
                 (uid, key),
             ).fetchone()
-            if previous:
-                if previous[0] != intent:
-                    raise HTTPException(
-                        409, "Identificativo già usato per un’altra operazione"
-                    )
-                return JSONResponse(
-                    dict(revision=rev, rows=rows, books=metadata),
-                    headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+            if previous and previous[0] != intent:
+                raise HTTPException(
+                    409, "Identificativo già usato per un’altra operazione"
                 )
-        if body.get("revision") != rev:
+        if not previous and body.get("revision") != rev:
             raise HTTPException(409)
         if retained and (
             action == "reset"
@@ -383,7 +379,8 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 evidence = orbita_xml.verify(
                     db, uid, params["xml"], params.get("side") == "sale", offline
                 )
-                orbita_xml.check_choice(metadata, evidence)
+                if not previous:
+                    orbita_xml.check_choice(metadata, evidence)
             if action == "post" and isinstance(data, str):
                 lines = [r for r in rows if r[1] == data]
                 review = db.execute(
@@ -396,13 +393,20 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                         "Verifica di nuovo la bozza XML",
                     )
                     info = lines[0][11]
-                    orbita_xml.check_choice(metadata, info["evidence"])
+                    if not previous:
+                        orbita_xml.check_choice(metadata, info["evidence"])
                     orbita_xml.require(
                         info["evidence"]
                         == orbita_xml.verify(
                             db, uid, info["source"], lines[0][2] == "2310", offline
                         )
                     )
+        # Exact retries still require intact original bytes and voucher evidence.
+        if previous:
+            return JSONResponse(
+                dict(revision=rev, rows=rows, books=metadata),
+                headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
+            )
         reason = params.get("reason", "")
         if not isinstance(reason, str) or len(reason) > 500:
             raise HTTPException(422)

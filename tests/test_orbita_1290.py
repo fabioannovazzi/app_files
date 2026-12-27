@@ -275,3 +275,16 @@ def test_final_cent_and_changed_instruction(book):
     assert book.balance("2310") == 0 and book.balance("5205045") == -1
     book.send("close", year=2031)
     book.send("close", year=2032)
+
+
+@pytest.mark.parametrize("event", [0, 1])
+def test_dispute_never_hides_corrupt_original(book, event):
+    source = local.register_xml(book.root, orbita.ADMIN, original())
+    book.post(purchase(source))
+    local.register_xml(book.root, orbita.ADMIN, variant())
+    with orbita.connect(book.root) as db:
+        db.execute("UPDATE local_originals SET original=?", (b"corrupt",))
+    before = snapshot(book.root)
+    with pytest.raises(HTTPException, match="Originale non verificato"):
+        book.replay(event)
+    assert snapshot(book.root) == before
