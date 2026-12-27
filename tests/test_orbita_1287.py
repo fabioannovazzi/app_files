@@ -135,7 +135,12 @@ def test_two_historical_matches_cannot_overlap(ledger):
     assert (rows, meta) == before
     run("reverse", target=old[0], date=JAN)
     run("pay", invoice="900003", date="2032-04-14", value=12200)
-    run("match", pos=0, ref=str(rows[-2][6]))
+    run(
+        "match",
+        pos=0,
+        ref=str(rows[-2][6]),
+        reason="April correction of January transfer",
+    )
     run("close", year=2031)
     # A same-day cancellation is empty and adjacent effective intervals are valid.
     assert not reconcile([], rows, meta, 2032)["blocked"]

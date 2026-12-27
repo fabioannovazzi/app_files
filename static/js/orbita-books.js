@@ -232,12 +232,25 @@ function bankForm(){
  }
  $('fileBank').onchange=async()=>{const file=$('fileBank').files[0];if(file){$('statement').value=await file.text();$('statement').oninput()}}
 }
+function distantBankMatch(day,posted){
+ return day.slice(0,4)===posted.slice(0,4)&&Math.abs(Number(day.slice(5,7))-Number(posted.slice(5,7)))>1
+}
+function confirmBankMatch(pos,ref,posted){
+ const day=books.bank[pos][0]
+ const data={pos,ref}
+ if(distantBankMatch(day,posted)){
+  const reason=prompt('Date distanti: contabilità '+date(posted)+', estratto '+date(day)+'. Verifica i saldi intermedi e indica il motivo dello scarto.')
+  if(!reason?.trim())return
+  data.reason=reason.trim()
+ }
+ persist('match',data,12)
+}
 function bankChoice(pos){
  const [day,note,value]=books.bank[pos]
  const options=all().filter(r=>(r[0].startsWith(day.slice(0,4))||(day.slice(5,7)==='01'&&r[0].startsWith((+day.slice(0,4)-1)+'-12')))&&!reversed(r)&&!r[11]?.reverses&&r[2]==='3205001'&&r[4]===value&&!Object.values(books.matches||{}).includes(String(r[6])))
  options.sort((a,b)=>Math.abs(Date.parse(a[0])-Date.parse(day))-Math.abs(Date.parse(b[0])-Date.parse(day)))
  modal('Abbinamento bancario','<p>'+date(day)+' · '+esc(note)+' · € '+money(value)+'</p><p>Movimenti liberi di pari importo e segno, ordinati per vicinanza di data.</p>'+
- table(['Data','Protocollo','Descrizione','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(r[4]),act('Conferma',"persist('match',{pos:"+pos+",ref:'"+r[6]+"'},12)")])) )
+ table(['Data','Protocollo','Descrizione','Importo',''],options.map(r=>[date(r[0]),voucher(r),esc(r[3]),money(r[4]),act('Conferma',"confirmBankMatch("+pos+",'"+r[6]+"','"+r[0]+"')")])) )
 }
 function closeYear(year,undo){
  modal((undo?'Riapri ':'Chiudi ')+year,'<p>'+(undo?'Rende nuovamente modificabile l’esercizio.':'Blocca le registrazioni e riporta i saldi patrimoniali e il risultato nell’esercizio successivo. Controlla prima le partite e gli abbinamenti.')+'</p><p>Simulazione gestionale. Nessuna stampa definitiva o trasmissione fiscale.</p>'+(undo?'':'<label>Solo esercitazione · motivo per chiudere con eccezioni (facoltativo)<input id=exerciseReason maxlength=500></label>'),undo?'Conferma riapertura':'Conferma chiusura',()=>{const reason=undo?prompt('Motivo della riapertura'):val('exerciseReason');if(reason!==null)persist(undo?'reopen':'close',{year,reason,exercise:!undo&&!!reason},14)})
@@ -317,7 +330,7 @@ function bookReport(y,m,rs,opening,match){
   const b=list.filter(match).map(([d,t,v,i])=>{
    const entry=lookup.get(links[i])
    const source=local.find(r=>r[2]==='3205001'&&r[11]?.statement===i&&!reversed(r))
-   return [date(d),'Estratto',(stagedJanuary(d)?'Gennaio in attesa · ':'')+esc(t),entry?voucher(entry):source?voucher(source):'—',entry?'Abbinato':source?'Già registrato':'Da abbinare',readonly||locked(y)||(entry&&locked(entry[0].slice(0,4)))?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+(source||stagedJanuary(d)?'':' '+act('Ripartisci','splitForm('+i+')')),money(v)]
+   return [date(d),'Estratto',(stagedJanuary(d)?'Gennaio in attesa · ':'')+esc(t),entry?voucher(entry):source?voucher(source):'—',entry?'Abbinato'+(books.match_reasons?.[i]?' · '+esc(books.match_reasons[i]):distantBankMatch(d,entry[0])?' · Date distanti, verifica e riabbina':''):source?'Già registrato':'Da abbinare',readonly||locked(y)||(entry&&locked(entry[0].slice(0,4)))?'':entry?act('Scollega',"persist('unmatch',{pos:"+i+"},12)"):act('Abbina','bankChoice('+i+')')+(source||stagedJanuary(d)?'':' '+act('Ripartisci','splitForm('+i+')')),money(v)]
   })
   for(const r of unpaired.filter(match))b.push([date(r[0]),'Contabilità',esc(r[3]),voucher(r),'Senza estratto','',money(r[4])])
   return {cards:[['Righe estratto',list.length],['Abbinate',list.filter(r=>links[r[3]]).length],['Scritture libere',unpaired.length],summary('Differenza flussi',diff)],h:['Data','Origine','Descrizione','Protocollo','Stato','','Importo €'],b,n:1,hint:'Conto 3205001 · Differenza tra movimenti estratto e contabilità del periodo, esclusi i saldi iniziali. Abbina collega una scrittura esistente. Ripartisci registra un nuovo pagamento per una o più fatture della stessa anagrafica.'}
