@@ -286,17 +286,24 @@ def reconcile(history, rows, meta, year, profile=None):
     ends = {info(r)["reverses"]: r[0] for r in journal if "reverses" in info(r)}
     cash = {str(r[6]): r for r in journal if r[2] == BANK}
     for pos, refs in meta.get("statement_history", {}).items():
-        current = cash.get(matches.get(pos))
-        if not current:
-            continue
-        for ref in refs:
-            old = cash.get(ref)
-            if (
-                old
-                and old[1] in ends
-                and max(old[0], current[0], str(year) + "-01-01") < ends[old[1]]
-            ):
-                flag("duplicate_cash", [pos, ref, str(current[6])], old[4])
+        # Treat each former posting as [posting, reversal). Include the
+        # current assignment once, even after an unmatch and exact rematch.
+        spans = []
+        current = matches.get(pos)
+        for ref in set(refs) | {current}:
+            row = cash.get(ref)
+            if not row or (ref != current and row[1] not in ends):
+                continue
+            start = max(row[0], f"{year}-01-01")
+            end = ends.get(row[1], "9999-12-31")
+            if start < end:
+                spans.append((start, end, ref))
+        latest, earlier = "", ""
+        for start, end, ref in sorted(spans):
+            if start < latest:
+                flag("duplicate_cash", [pos, earlier, ref], cash[ref][4])
+            if end > latest:
+                latest, earlier = end, ref
 
     until = {}
     for r in sorted(
@@ -542,6 +549,13 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         for pos, refs in meta.get("statement_history", {}).items():
             if ids.isdisjoint(refs):
                 continue
+            for ref in refs:
+                prior = index.get(ref)
+                if prior and ref not in ids and prior[1] in reversed_ids:
+                    require(
+                        max(start, prior[0]) >= min(when, reversed_ids[prior[1]]),
+                        "Movimenti bancari sovrapposti per lo stesso estratto conto",
+                    )
             other = index.get(matches.get(pos))
             if other and str(other[6]) not in ids:
                 require(

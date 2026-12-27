@@ -115,3 +115,36 @@ def test_credit_later_cancellation_stays_reserved(ledger):
         run("credit", **data)
     with pytest.raises(HTTPException):
         run("credit", **dict(data, number="MAR", date="2032-03-01"))
+
+
+def test_two_historical_matches_cannot_overlap(ledger):
+    run, rows, meta = ledger
+    for number in ("A", "B"):
+        run("invoice", **dict(doc(), number=number))
+    run("import", lines=[[JAN, "one transfer", 12200]])
+    old = []
+    for invoice in ("900000", "900003"):
+        run("pay", invoice=invoice, date=JAN, value=12200)
+        old.append(rows[-1][1])
+        run("match", pos=0, ref=str(rows[-2][6]))
+        run("unmatch", pos=0)
+    run("reverse", target=old[1], date="2032-04-14")
+    before = deepcopy((rows, meta))
+    with pytest.raises(HTTPException, match="sovrapposti"):
+        run("reverse", target=old[0], date=APR)
+    assert (rows, meta) == before
+    run("reverse", target=old[0], date=JAN)
+    run("pay", invoice="900003", date="2032-04-14", value=12200)
+    run("match", pos=0, ref=str(rows[-2][6]))
+    run("close", year=2031)
+    # A same-day cancellation is empty and adjacent effective intervals are valid.
+    assert not reconcile([], rows, meta, 2032)["blocked"]
+    # Reconstruct a pre-upgrade overlap between two former matches.
+    for row in rows:
+        if row[11].get("reverses") == old[0]:
+            row[0] = "2032-04-14"
+    issues = reconcile([], rows, meta, 2032)["exceptions"]
+    assert any(e["type"] == "duplicate_cash" and e["blocks"] for e in issues)
+    with pytest.raises(HTTPException):
+        run("close", year=2032, exercise=True, reason="test")
+    assert meta["closed"] == [2031]
