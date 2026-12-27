@@ -87,4 +87,5 @@ def xml_cases(root, actor):
     with closing(orbita.connect(Path(root))) as db, db:
         db.execute("BEGIN")
         uid, _ = orbita.member(db, actor.strip().lower())
-        return orbita.read_books(db, uid).get("xml_cases", [])
+        seed, _, _ = orbita.workspace_seed(db, uid, Path(root))
+        return orbita.read_books(db, uid, seed).get("xml_cases", [])

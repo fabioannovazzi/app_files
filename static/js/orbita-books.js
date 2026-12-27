@@ -99,14 +99,17 @@ function invoiceForm(sale,xml=null){
 function detailActions(r,group){
  const info=r[11]||{},bar=box.querySelector('.bar')
  if(info.credit)bar.insertAdjacentHTML('beforebegin','<p>Nota '+esc(info.number)+' · Fattura '+esc(info.original)+'</p>')
+ if(info.document_date)bar.insertAdjacentHTML('beforebegin','<p>Data documento '+date(info.document_date)+' · Registrazione '+date(r[0])+'</p>')
  if(info.xml)bar.insertAdjacentHTML('beforebegin','<p>XML '+esc(info.type)+' · '+esc(info.xml)+'</p>')
  if(info.number&&!info.credit)bar.insertAdjacentHTML('beforebegin','<p>Documento '+esc(info.number)+' · Scadenza '+date(info.due)+'</p>')
- if(readonly||locked(r[0].slice(0,4))){$('post')?.remove();return}
- if(r[10]===false){
+ const frozen=locked(r[0].slice(0,4))
+ if(readonly||frozen)$('post')?.remove()
+ if(readonly||locked(yearNow()))return
+ if(!frozen&&r[10]===false){
   bar.insertAdjacentHTML('beforeend','<button id=discard>Elimina bozza</button>')
   $('discard').onclick=()=>modal('Eliminare la bozza '+r[1]+'?','<p>La bozza non ha generato movimenti.</p>','Elimina',()=>persist('discard',r[1],6))
  }
- if(r[10]===true&&!info.reverses&&!reversed(r)){
+ if(!frozen&&r[10]===true&&!info.reverses&&!reversed(r)){
   bar.insertAdjacentHTML('beforeend','<button id=reverse>Storna</button>')
   $('reverse').onclick=()=>modal('Storno '+r[1],'<p>Viene aggiunta una scrittura di segno opposto. L’originale resta nel giornale.</p><label>Data storno<input id=reverseDay type=date value="'+r[0]+'"></label>','Registra storno',()=>persist('reverse',{target:r[1],date:val('reverseDay')},0))
  }
@@ -162,8 +165,32 @@ function statementReviews(state,lines,review){
   if(id){known.set(id,target);tagged.set(target,id)}
  })
 }
+// Semicolon CSV. A quoted field may contain separators and escaped quotes.
+// Deliberately reject multiline records and incomplete quoting as a whole.
+function parseStatement(raw){
+ const rows=[]
+ raw.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).forEach((line,index)=>{
+  if(!line.trim())return
+  const invalid=()=>{throw Error('Riga '+(index+1)+': verifica virgolette, colonne, data e importo. Nessun movimento importato.')}
+  const fields=[],field=/(?:"((?:[^"]|"")*)"|([^";]*))(;|$)/y
+  for(;;){
+   const match=field.exec(line)
+   if(!match||fields.length===4)invalid()
+   fields.push(match[1]===undefined?match[2]:match[1].replace(/""/g,'"'))
+   if(!match[3])break
+  }
+  if(!index&&/^data$/i.test(fields[0]))return
+  const [day,note,amount,id]=fields
+  if(fields.length<3||!note.trim()||!/^[-+]?\d{1,10}([.,]\d{1,2})?$/.test(amount.trim()))invalid()
+  const date=day.trim().split('/').reverse().join('-')
+  const value=(amount.trim().startsWith('-')?-1:1)*cents(amount.trim().replace(/^[+-]/,''))
+  if(!value||!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)invalid()
+  rows.push([date,note,value,id?.trim()||null])
+ })
+ return rows
+}
 function bankForm(){
- modal('Importa estratto conto','<p>Banca c/c · 3205001. Dopo la chiusura 2031 puoi importare gennaio 2033 nel 2032 per abbinare dicembre. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p><div id=overlaps></div>','Importa',()=>{
+ modal('Importa estratto conto','<p>Banca c/c · 3205001. Dopo la chiusura 2031 puoi importare gennaio 2033 nel 2032 per abbinare dicembre. Incolla le righe oppure carica un CSV UTF-8 con tre colonne separate da punto e virgola e un quarto campo facoltativo per l’identificativo della banca. Importi in euro con segno, senza separatore delle migliaia.</p><input type=file id=fileBank accept=".csv,text/csv"><textarea id=statement aria-label="Estratto conto" rows=7 placeholder="Data;Descrizione;Importo&#10;02/03/2032;Incasso cliente;13475,00"></textarea><p id=summary></p><pre id=statementPreview style="max-height:12em;overflow:auto"></pre><div id=overlaps></div>','Importa',()=>{
  const lines=parse()
  const resolutions={}
  for(const field of $('overlaps').querySelectorAll('fieldset')){
@@ -177,12 +204,8 @@ function bankForm(){
  else showError('Verifica date, esercizio e importi. Nessuna riga importata.')
  })
  function parse(){
- return val('statement').split(/\r?\n/).filter(s=>s.trim()&&!/^data;/i.test(s)).map(s=>{
- const fields=s.split(';').map((v,i)=>(i===1?v:v.trim()).replace(/^"|"$/g,''))
- if(![3,4].includes(fields.length))return ['', '',0]
- const [day,note,value]=fields
- return [day.includes('/')?day.split('/').reverse().join('-'):day,note,(value.startsWith('-')?-1:1)*cents(value.replace(/^[+-]/,'')),fields[3]]
- })
+  try{return parseStatement($('statement').value)}
+  catch(error){showError(error.message);return []}
  }
  function reviewRows(start=0){
   const container=$('overlaps')
@@ -200,7 +223,10 @@ function bankForm(){
   if(e.target.tagName==='SELECT')reviewRows(Number(e.target.closest('fieldset').dataset.row)+1)
  }
  $('statement').oninput=()=>{
+  box.querySelector('.error')?.remove()
   const a=parse()
+  $('statementPreview').textContent=a.map(([d,n,v,id])=>[d,n,money(v),id||'—'].join(' · ')).join('\n')
+  $('commit').disabled=!a.length
   $('summary').textContent=a.length+' movimenti · Variazione € '+money(sum(a,r=>r[2]))
   reviewRows()
  }

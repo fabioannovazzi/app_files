@@ -208,7 +208,7 @@ def tax_register(active, flag):
                     [dict(rate=rate, base=base) for rate, base in booked],
                     abs(head[4]),
                     info.get("number"),
-                    head[0],
+                    info.get("document_date", head[0]),
                     [],
                 )
             except (HTTPException, KeyError, TypeError, ValueError):
@@ -351,6 +351,12 @@ def reconcile(history, rows, meta, year):
                 p["unapplied"] += value
             else:
                 flag("missing_link", [ref], value)
+        if (
+            code in ACCRUALS.values()
+            and len(r) > 10
+            and not (detail.get("kind") or detail.get("release"))
+        ):
+            flag("manual_adjustment", [ref, code], value)
         if code in VAT and not r[7].startswith(("Fattura", "Nota di credito")):
             flag("vat", [ref, code], value)
         if code in FUNDS and (
@@ -383,6 +389,8 @@ def reconcile(history, rows, meta, year):
         if p["difference"]:
             flag("party", [p["account"], p["party"]], p["difference"])
     for case in meta.get("xml_cases", []):
+        if case.get("pending") and int(case["identity"][2]) <= year:
+            flag("xml_pending", [*case["identity"], case["selected"]], 0)
         if not case["selected"] and int(case["identity"][2]) <= year:
             flag(
                 "xml_conflict",
@@ -481,6 +489,49 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
     }
     serial = max([floor] + [r[6] for r in rows]) + 1
 
+    def available_from(pos):
+        # Preserve the source across unmatching, including pay-then-match routes.
+        refs = meta.get("statement_history", {}).get(str(pos), [])
+        return max(
+            (
+                reversed_ids[r[1]]
+                for r in active
+                if r[2] == BANK
+                and r[1] in reversed_ids
+                and (str(r[6]) in refs or len(r) > 11 and r[11].get("statement") == pos)
+            ),
+            default="",
+        )
+
+    def check_capacity(invoice, when, value):
+        # Current links have no end date. Each reversal archives its removed
+        # links and ends their effect on the same day, independent of entry order.
+        events = {when: value}
+        ident = str(invoice[6])
+
+        def interval(ref, link, end=None):
+            if link[0] != ident or end and end <= when:
+                return
+            start = max(when, index[ref][0])
+            events[start] = events.get(start, 0) + link[1]
+            if end:
+                events[end] = events.get(end, 0) - link[1]
+
+        for ref, link in links.items():
+            interval(ref, link)
+        seen = set()
+        for row in rows:
+            if len(row) > 11 and row[1] not in seen and row[11].get("removed"):
+                seen.add(row[1])
+                for ref, link in row[11]["removed"].items():
+                    interval(ref, link, row[0])
+        applied = 0
+        for day_ in sorted(events):
+            applied += events[day_]
+            require(
+                applied <= abs(invoice[4]), "Importo superiore al residuo al " + day_
+            )
+
     def check_date(invoice, when):
         # Current links reserve all later live amounts. Do not spend capacity
         # released by a cancellation that is still in the future.
@@ -498,7 +549,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
     def write(when, prefix, title, lines, info, posted=True):
         writable(meta, when)
         require(
-            (action == "reverse" or len(rows) + len(lines) <= 10000)
+            (action in ("reverse", "release") or len(rows) + len(lines) <= 10000)
             and sum(x[1] for x in lines) == 0,
             "Scrittura non bilanciata o limite raggiunto",
         )
@@ -645,6 +696,10 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 "" if sale else party,
             ),
         )
+        if replaced:
+            origin["document_date"] = when
+            origin["replaces"] = sorted(replaced)
+            when = max(when, *(reversed_ids[v] for v in replaced))
         write(
             when,
             "FV" if sale else "FA",
@@ -692,7 +747,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 ],
                 {"invoice": ident},
             )
-        check_date(inv, payment[0] if action == "allocate" else when)
+        check_capacity(inv, payment[0] if action == "allocate" else when, value)
         require(value <= outstanding, "Importo superiore al residuo")
         links[ref] = [ident, value]
     elif action == "credit":
@@ -735,18 +790,39 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             "Numero documento già utilizzato",
         )
         check_date(inv, when)
-        used = sum(
-            abs(r[4])
-            for r in rows
-            if len(r) > 11
-            and r[11].get("line") == source
-            and r[2] == line[2]
-            and r[1] not in reversed_ids
+        notes = sorted(
+            (
+                r
+                for r in rows
+                if len(r) > 11
+                and r[11].get("line") == source
+                and r[2] == line[2]
+                and r[1] not in reversed_ids
+            ),
+            key=lambda r: (r[0], r[6]),
         )
+        used = sum(abs(r[4]) for r in notes)
         base = amount(data.get("base"))
         require(base + used <= abs(line[4]), "Imponibile superiore alla riga residua")
         rate = int(line[5][1:])
-        used += inv[11].get("tax_offsets", {}).get(source, 0)
+        offset = inv[11].get("tax_offsets", {}).get(source, 0)
+        # Only accept a late note if each already posted note keeps its
+        # chronological share of the rounded tax, including at interim cutoffs.
+        prefix = offset
+
+        def rounded(n):
+            return (n * rate + 50) // 100
+
+        for prior in notes:
+            end = prefix + abs(prior[4])
+            if prior[0] > when:
+                require(
+                    rounded(end + base) - rounded(prefix + base)
+                    == rounded(end) - rounded(prefix),
+                    "Verifica IVA: registra le note in ordine cronologico",
+                )
+            prefix = end
+        used += offset
         tax = ((used + base) * rate + 50) // 100 - (used * rate + 50) // 100
         gross = base + tax
         require(
@@ -785,6 +861,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         )
         when, note, bank_value = bank[pos]
         writable(meta, when)
+        when = max(when, available_from(pos))
         for row in active:
             if row[2] == BANK and len(row) > 11 and row[11].get("statement") == pos:
                 if row[1] not in reversed_ids:
@@ -839,7 +916,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 <= sign * inv[4] - sum(v[1] for v in links.values() if v[0] == ident),
                 "Importo superiore al residuo",
             )
-            check_date(inv, when)
+            check_capacity(inv, when, value)
             links[str(serial + len(lines))] = [ident, value]
             lines.append(
                 (account, -sign * value, inv[1] + " · " + note, "", inv[8], inv[9])
@@ -1069,7 +1146,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             checked = tuple(line)
             amount(abs(line[2]))
             identity = None
-            if identifiers is not None:
+            if identifiers is not None and identifiers[i] is not None:
                 identity = text(identifiers[i], 128)
                 positions = meta.setdefault("bank_ids", {})
                 if identity in positions:
@@ -1154,6 +1231,10 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 and str(pos) not in matches,
                 "Movimenti incompatibili o già abbinati",
             )
+            require(
+                r[0] >= available_from(pos),
+                "Pagamento precedente allo storno del movimento bancario",
+            )
             if staging(meta, when):
                 require(r[0].startswith("2032-12-"))
             matches[str(pos)] = ref
@@ -1164,6 +1245,11 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 linked and int(linked[0][:4]) not in closed,
                 "Riapri prima l’esercizio del pagamento",
             )
+            history_refs = meta.setdefault("statement_history", {}).setdefault(
+                str(pos), []
+            )
+            if matches[str(pos)] not in history_refs:
+                history_refs.append(matches[str(pos)])
             del matches[str(pos)]
     elif action in ("close", "reopen"):
         year = data.get("year")
@@ -1180,6 +1266,10 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             )
             report = reconcile(history, rows, meta, year)
             if report["blocked"]:
+                require(
+                    not any(x["type"] == "xml_pending" for x in report["exceptions"]),
+                    "Chiusura sospesa: registrazione XML da completare o escludere",
+                )
                 require(
                     not any(x["type"] == "xml_conflict" for x in report["exceptions"]),
                     "Chiusura sospesa: versioni XML in conflitto",
@@ -1212,9 +1302,18 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             require(
                 closed and closed[-1] == year, "Riapri prima l’ultimo esercizio chiuso"
             )
+            neutral = {r[1] for r in rows if reversed_ids.get(r[1]) == r[0]}
             require(
                 not any(
                     int(r[0][:4]) > max(year, 2032)
+                    and not (
+                        len(r) > 10
+                        and (
+                            r[1] in neutral
+                            or len(r) > 11
+                            and r[11].get("reverses") in neutral
+                        )
+                    )
                     for r in rows + [b for b in bank if not b[0].startswith("2033-01-")]
                 ),
                 "Sono presenti dati nel nuovo esercizio",

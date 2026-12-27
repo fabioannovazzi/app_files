@@ -9,8 +9,8 @@
 LAB_PANEL<nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button id=xml hidden>Importa XML</button><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
-<script src="/static/js/orbita-books.js?v=6"></script>
-<script src="/static/js/orbita-documents.js?v=3"></script>
+<script src="/static/js/orbita-books.js?v=7"></script>
+<script src="/static/js/orbita-documents.js?v=4"></script>
 <script>
 let books=BOOKS_DATA
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
@@ -52,7 +52,7 @@ let totals={};for(let r of rs){let z=totals[r[2]]??=[0,0];z[+(r[4]<0)]+=Math.abs
 h=['Conto','Descrizione','Iniziale €','Dare €','Avere €','Saldo €'];n=4;b=[]
 for(let [c,name] of Object.entries({...Object.fromEntries(Object.keys(opening).map(k=>[k,k])),...accounts})){let [d,a]=totals[c]||[0,0],v=opening[c]||0;if((view==3||d||a||v)&&match([c,name]))b.push([link(c),esc(name),amount(v),amount(d),amount(a),money(v+d-a)])}
 }else{
-h=['Codice','Anagrafica','Movimenti','Dare €','Avere €'];n=3;b=Object.entries(view==4?people.Cliente:people.Fornitore).filter(match).map(([c,name])=>{let a=rs.filter(r=>r[view==4?8:9]==c);return [c,btn(name,'partyLedger('+view+','+Number(c)+')'),a.length,money(sum(a,r=>Math.max(0,r[4]))),money(sum(a,r=>Math.max(0,-r[4])))]})}
+h=['Codice','Anagrafica','Movimenti','Dare €','Avere €'];n=3;b=Object.entries(view==4?people.Cliente:people.Fornitore).filter(match).map(([c,name])=>{let a=rs.filter(r=>r[view==4?8:9]==c);return [c,btn(name,'partyLedger('+view+','+esc(JSON.stringify(c))+')'),a.length,money(sum(a,r=>Math.max(0,r[4]))),money(sum(a,r=>Math.max(0,-r[4])))]})}
 $('cards').innerHTML=cards.map(([l,v])=>'<article><small>'+l+'</small><b>'+v+'</b></article>').join('')
 $('grid').innerHTML=table(h,b,n);$('grid').scrollTop=0;window.refreshGuide?.()
 $('note').textContent=b.length+(b.length===1?' riga visualizzata':' righe visualizzate')+' · '+(locked(y)?'Esercizio chiuso':'Esercizio aperto')+' · Dati originali fino al 29/02/2032 · Simulazione'

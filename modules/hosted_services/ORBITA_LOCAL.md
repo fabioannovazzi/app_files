@@ -119,3 +119,13 @@ result = orbita_local.execute(root, actor, {
 For statements, case and whitespace differences only suggest candidates.
 Review earlier lines of the same CSV as well. Changing an earlier decision
 resets subsequent choices because the resulting row numbers can change.
+
+## Correction and review after PR 1286
+
+Compare preview and original before importing. Use a single physical line per movement, semicolon separators and optional IDs per row. Double embedded quotes in quoted fields. Correct malformed files before retrying the whole import.
+
+Dates, string IDs and signed integer cents can be checked exactly. Similar transfers and conflicting documents require operator evidence. After unmatching, reverse an erroneous settlement before reassigning its statement. A replacement split waits until the reversal date. For direct matching, use a payment effective on or after that date. Review backdated credits that would redistribute VAT and enter the corrections in chronological order.
+
+Reconcile manual entries with registered originals. Originals for other companies remain outside this company's close. After reversing a conflicting voucher, select the correct version and post it to clear pending review. Its effective date cannot precede the reversal. To deliberately omit a document, use resolve_xml with exclude=true and a reason after reversing outstanding vouchers. Preserve the original document date.
+
+To correct a locked year, request reopen for the latest closed year with a reason. Later journals must be neutralized by same-day reversals. If their actual effective dates differ, retain the lock and escalate for review. Never invent reversal dates. For credits on older invoices use an open posting date. Use the linked release command for accruals and deferrals. Required releases and reversals can exceed the ordinary 10,000-row limit.
