@@ -594,7 +594,7 @@
     },
     "journal-bank-reconciliation": {
       "path": "journal-bank-reconciliation/course.json",
-      "sha256": "da342b5f8c434da313aa6a02290d68123cdc7bfdbed368ac8c6ffc2ffe7f3299",
+      "sha256": "a5bbd9b8bc2afe0d9b671ca37a9f1f9d18fd72ffab48323730265dfa2a8f204b",
       "languages": [
         "it",
         "en",

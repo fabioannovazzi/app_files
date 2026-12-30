@@ -69,7 +69,7 @@
     {
       "path": "modules/journal-bank-reconciliation/scripts/bank_first.py",
       "repository_path": "plugins/journal-bank-reconciliation/scripts/bank_first.py",
-      "sha256": "510b7cb60f9d9bc916b62ca742c1e13a6de50711785ee84a12b1a7a4d855f326"
+      "sha256": "e0f5fdff6e14fadc865db777ee9c45cb692eea244c93085fde3c40e582691694"
     },
     {
       "path": "modules/journal-bank-reconciliation/scripts/bank_first_policy.json",

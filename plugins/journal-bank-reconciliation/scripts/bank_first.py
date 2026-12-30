@@ -18,9 +18,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+
 # Standalone runs, nested product bundles and source checkouts use the same core.
 def _load_reconciliation_core():
     import sys
+
     root = Path(__file__).resolve().parents[1]
     for base in (root, root.parent.parent, root.parent / "_shared"):
         vendor = base / "vendor" / "modules"
@@ -30,6 +32,7 @@ def _load_reconciliation_core():
             break
     from vera_assurance.money import cents, format_cents
     from vera_assurance.relationships import build_balance_bridge
+
     return cents, format_cents, build_balance_bridge
 
 
