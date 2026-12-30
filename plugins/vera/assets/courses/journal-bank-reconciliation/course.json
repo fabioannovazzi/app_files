@@ -64,12 +64,12 @@
     {
       "path": "modules/journal-bank-reconciliation/scripts/balance_bridge.py",
       "repository_path": "plugins/journal-bank-reconciliation/scripts/balance_bridge.py",
-      "sha256": "c0047f21a29836706939b1e1c13b9a019e9208f8430e933d89e3c5d5efe97b85"
+      "sha256": "bd2a69e40e4e667e4e21e01c9c2f8b9a8a1981cb79d8f42a91359a6e120455c5"
     },
     {
       "path": "modules/journal-bank-reconciliation/scripts/bank_first.py",
       "repository_path": "plugins/journal-bank-reconciliation/scripts/bank_first.py",
-      "sha256": "95e17752f04b7ed4f8feb9c5ec51479178e90fc21fd04ffaeb8b4aacf63966b6"
+      "sha256": "e0f5fdff6e14fadc865db777ee9c45cb692eea244c93085fde3c40e582691694"
     },
     {
       "path": "modules/journal-bank-reconciliation/scripts/bank_first_policy.json",
@@ -214,7 +214,7 @@
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/__init__.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/__init__.py",
-      "sha256": "e7c525a93ec80ec01a6134527f33a17d07f61cccafd90b33d26bdb96d8e1281f"
+      "sha256": "1961372900c8715538036b5f4f23ce292ed21c427788e0b409008069720010c2"
     },
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/archive_paths.py",
@@ -244,7 +244,7 @@
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/money.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/money.py",
-      "sha256": "a2064acd368ae921fc37156e88711ed9afef4c7b8de7a374be552fa644a52431"
+      "sha256": "01bac1ef850dfc57c70d6d17ba9e269e302101306755ef64ae2005dfe94b288a"
     },
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/recovery.py",
@@ -254,7 +254,7 @@
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/relationships.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/relationships.py",
-      "sha256": "bfadd997d33e764f414e55d967933a7745ba0a9032df21addf8fed076400a085"
+      "sha256": "ab5bfc0f214c8734a3efa5a2aa3e74d36ee7de1894f31fbb6012e6eab9950ebc"
     },
     {
       "path": "modules/journal-bank-reconciliation/vendor/modules/vera_assurance/review_output_transaction.cjs",
@@ -539,7 +539,7 @@
     {
       "path": "vendor/modules/vera_assurance/__init__.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/__init__.py",
-      "sha256": "e7c525a93ec80ec01a6134527f33a17d07f61cccafd90b33d26bdb96d8e1281f"
+      "sha256": "1961372900c8715538036b5f4f23ce292ed21c427788e0b409008069720010c2"
     },
     {
       "path": "vendor/modules/vera_assurance/archive_paths.py",
@@ -569,7 +569,7 @@
     {
       "path": "vendor/modules/vera_assurance/money.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/money.py",
-      "sha256": "a2064acd368ae921fc37156e88711ed9afef4c7b8de7a374be552fa644a52431"
+      "sha256": "01bac1ef850dfc57c70d6d17ba9e269e302101306755ef64ae2005dfe94b288a"
     },
     {
       "path": "vendor/modules/vera_assurance/recovery.py",
@@ -579,7 +579,7 @@
     {
       "path": "vendor/modules/vera_assurance/relationships.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/relationships.py",
-      "sha256": "bfadd997d33e764f414e55d967933a7745ba0a9032df21addf8fed076400a085"
+      "sha256": "ab5bfc0f214c8734a3efa5a2aa3e74d36ee7de1894f31fbb6012e6eab9950ebc"
     },
     {
       "path": "vendor/modules/vera_assurance/review_output_transaction.cjs",

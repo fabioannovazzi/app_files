@@ -133,7 +133,7 @@
     "reviewed_at": "2026-10-27",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "3647b828e9940f702fa015bdcba4989aeb0422da282412cfa186f893156f352c"
+    "source_fingerprint": "c122d4d88736f21ba15491d795fe678b46c777066e2d696149dcf7f7dfe72eb2"
   },
   "governed_repository_paths": [
     "plugins/clara/scripts/public_http.py",

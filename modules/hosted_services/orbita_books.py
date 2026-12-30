@@ -5,6 +5,8 @@ from datetime import date
 
 from fastapi import HTTPException
 
+from .orbita_allocation import covers_payment
+
 ASSETS = "1510005 1510010 1510015 1515005 1520005 1520010".split()
 ACCRUALS = {
     "Rateo attivo": "3305005",
@@ -1057,6 +1059,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         account = SALES if bank_value > 0 else PURCHASES
         sign = 1 if bank_value > 0 else -1
         lines = [(BANK, bank_value, note, "", "", "")]
+        payment_parts = []
         seen = set()
         party = None
         for part in parts:
@@ -1081,9 +1084,12 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             )
             party = inv[8:10]
             value = amount(part.get("value"))
+            remaining = sign * inv[4] - sum(
+                v[1] for v in links.values() if v[0] == ident
+            )
+            payment_parts.append((remaining, value))
             require(
-                value
-                <= sign * inv[4] - sum(v[1] for v in links.values() if v[0] == ident),
+                value <= remaining,
                 "Importo superiore al residuo",
             )
             check_capacity(inv, when, value)
@@ -1092,7 +1098,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 (account, -sign * value, inv[1] + " · " + note, "", inv[8], inv[9])
             )
         require(
-            sum(r[1] for r in lines) == 0,
+            covers_payment(bank_value, payment_parts),
             "La somma deve coincidere con il movimento bancario",
         )
         write(

@@ -682,7 +682,7 @@
     {
       "path": "vendor/modules/vera_assurance/__init__.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/__init__.py",
-      "sha256": "e7c525a93ec80ec01a6134527f33a17d07f61cccafd90b33d26bdb96d8e1281f"
+      "sha256": "1961372900c8715538036b5f4f23ce292ed21c427788e0b409008069720010c2"
     },
     {
       "path": "vendor/modules/vera_assurance/archive_paths.py",
@@ -712,7 +712,7 @@
     {
       "path": "vendor/modules/vera_assurance/money.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/money.py",
-      "sha256": "a2064acd368ae921fc37156e88711ed9afef4c7b8de7a374be552fa644a52431"
+      "sha256": "01bac1ef850dfc57c70d6d17ba9e269e302101306755ef64ae2005dfe94b288a"
     },
     {
       "path": "vendor/modules/vera_assurance/recovery.py",
@@ -722,7 +722,7 @@
     {
       "path": "vendor/modules/vera_assurance/relationships.py",
       "repository_path": "plugins/_shared/vendor/modules/vera_assurance/relationships.py",
-      "sha256": "bfadd997d33e764f414e55d967933a7745ba0a9032df21addf8fed076400a085"
+      "sha256": "ab5bfc0f214c8734a3efa5a2aa3e74d36ee7de1894f31fbb6012e6eab9950ebc"
     },
     {
       "path": "vendor/modules/vera_assurance/review_output_transaction.cjs",

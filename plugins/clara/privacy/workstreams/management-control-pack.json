@@ -73,7 +73,7 @@
     "reviewed_at": "2026-11-04",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_workflow_source",
-    "source_fingerprint": "f9acbf56dbcf60bdb8a202ebd46f846de57030d23aa68c066fea0f7efb42f0a5"
+    "source_fingerprint": "f1c63803000340691f213d79177ffb202d2e9d3e9ff771043b52f33587612b16"
   },
   "governed_repository_paths": [
     "plugins/clara/skills/reporting-engine/SKILL.md"

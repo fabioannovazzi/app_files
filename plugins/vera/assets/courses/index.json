@@ -4,7 +4,7 @@
   "courses": {
     "adeguati-assetti": {
       "path": "adeguati-assetti/course.json",
-      "sha256": "d2047b1ca32145f5dceace9726dce675c4bac51de30d57769461ade777ecb3ac",
+      "sha256": "77a3416910b717b19b71db09f2b3f266c14d0b6249f5d0594c032d486ccb2b24",
       "languages": [
         "it",
         "en",
@@ -32,7 +32,7 @@
     },
     "agenzia-acquisition": {
       "path": "agenzia-acquisition/course.json",
-      "sha256": "efdbe51b0bdd463d9f95b31d76366052a4e64d3337720242737edb25a07e0b16",
+      "sha256": "d1ea7b798ef4848f041dbc5107ef8454487c7396936d1349b103e71545b26958",
       "languages": [
         "it"
       ],
@@ -48,7 +48,7 @@
     },
     "aml-review": {
       "path": "aml-review/course.json",
-      "sha256": "1db7f44e26d14ab37d550a072e51c57740914204b7bbfc1b0994233ffd635015",
+      "sha256": "3048a10bb7f06ff57bb411cefad846d5dc665cb484466a864a3f5b8ff6043640",
       "languages": [
         "it",
         "en",
@@ -76,7 +76,7 @@
     },
     "archive-organization": {
       "path": "archive-organization/course.json",
-      "sha256": "8e4fdfee536863c27f31ba6c39fceb11b40b795fb4c521c4c67aeca0dc577188",
+      "sha256": "1695004a99fded799ad5da1527d742c466f2046320b349ee6c71809a22541176",
       "languages": [
         "it",
         "en",
@@ -104,7 +104,7 @@
     },
     "avviso-intake": {
       "path": "avviso-intake/course.json",
-      "sha256": "daf664cafb709374a2e558a822a1113a2942d5e48d5813c6b9161db60cd80c8e",
+      "sha256": "4c84563b20432ced77b30ebb71e6e5f46450adf72fae85e7918787b75b1c8494",
       "languages": [
         "it",
         "en",
@@ -132,7 +132,7 @@
     },
     "bandi-agevolazioni": {
       "path": "bandi-agevolazioni/course.json",
-      "sha256": "244c87b85ec6d71d9f947a9738c45a753879148a80f6612bc2ec3c74f18626b5",
+      "sha256": "8f5351729bec72907d40bd353ec6dd16c8f65219f87e6d877f5f4534bb1b36e2",
       "languages": [
         "it",
         "en",
@@ -160,7 +160,7 @@
     },
     "bilancio-oic": {
       "path": "bilancio-oic/course.json",
-      "sha256": "ce266cd8e30c6db1f07606df72d51e19d36f670e1b31d7bcc322ce587b9b711a",
+      "sha256": "41ea12f8a34e2a516ad2a214d3747a8e61d0b71db70a27f59db8c79d73cb049b",
       "languages": [
         "it",
         "en"
@@ -179,7 +179,7 @@
     },
     "browser-automation": {
       "path": "browser-automation/course.json",
-      "sha256": "0ce89bbcd0b40a640258688a11f10b2ac266f1ab51cb261e80b20b530283f2e6",
+      "sha256": "c798969f06082910fa2adf70ed010cbbc53132738103b165eb567fe0391a0c4a",
       "languages": [
         "it",
         "en",
@@ -207,7 +207,7 @@
     },
     "business-planning": {
       "path": "business-planning/course.json",
-      "sha256": "e4594d928fc0fe9373ac2b8727f1444055ed7cf5b83b6405d7560cb3b6f296e5",
+      "sha256": "93330ad9ee589394153e842732be02d152ed8a3b70395b70ac6847fab4d3f17b",
       "languages": [
         "it",
         "en"
@@ -226,7 +226,7 @@
     },
     "business-valuation": {
       "path": "business-valuation/course.json",
-      "sha256": "dff4f218226a058a9e10a4eb578a1fedba471d5e32aa6f1cb3fbfa53eb0aed7a",
+      "sha256": "fd6933f1afb7b7791dfcfa2f897977caf9c6f96dc0ebde2fd8fbcdcfb16d96a1",
       "languages": [
         "it"
       ],
@@ -242,7 +242,7 @@
     },
     "centrale-rischi-review": {
       "path": "centrale-rischi-review/course.json",
-      "sha256": "3f8ad7007da4fc707b5f4543d522a740b363f8d7d240783c8500aa2ec0e63f0f",
+      "sha256": "a4bd829248c3cf16b33af11cd5e2f67f92c0bfe15514f18583cf25cbc0ccf2ff",
       "languages": [
         "it"
       ],
@@ -258,7 +258,7 @@
     },
     "composizione-negoziata": {
       "path": "composizione-negoziata/course.json",
-      "sha256": "e6ab3f8d5c24c7638ab0dfad5b999740af388b156865b4a27e8a7f466ccf8b78",
+      "sha256": "392b2cccfcd23f5a26916f14fa4669cb3e3efabc4852365d2ff9c9d06686c735",
       "languages": [
         "it",
         "en",
@@ -286,7 +286,7 @@
     },
     "comunicazione-professionale": {
       "path": "comunicazione-professionale/course.json",
-      "sha256": "954324ba29c5746f130fd3860425daa9293a72922a890b5c0e798effe4dbbd72",
+      "sha256": "294e5b3a13b22d5ce1910b2c51b7eb935e318e3d15e7c8b95e4b5169989b5a06",
       "languages": [
         "it",
         "en",
@@ -314,7 +314,7 @@
     },
     "concordato-plan-review": {
       "path": "concordato-plan-review/course.json",
-      "sha256": "276429da223849f757a9714e5b550be218813a54346406ded688f806c473ef0c",
+      "sha256": "d55e71acd3ecadf64e6fcdb7ab2d8c21a917458a45fec3251931f2b0111c7af8",
       "languages": [
         "it",
         "en",
@@ -342,7 +342,7 @@
     },
     "contenzioso-tributario": {
       "path": "contenzioso-tributario/course.json",
-      "sha256": "a6f4c99acf97702ee5dd9600b884e35b3a66ec8efa48cb32b8f9f1edba716404",
+      "sha256": "70cc5fbfe036308d08e148fdcf288aa34f1b16295a20c14968b221ef7b319fad",
       "languages": [
         "it",
         "en",
@@ -370,7 +370,7 @@
     },
     "dati-fiscali-strutturati": {
       "path": "dati-fiscali-strutturati/course.json",
-      "sha256": "a0b9e8ce0defa295ab1cf7001aeee6bb6e4f3b839a6833ff2cd0cc540014b78f",
+      "sha256": "0e431bc985adb4aaddc3637b323d3057ba1a7eed1544d474216180b54dcca5ea",
       "languages": [
         "it",
         "en",
@@ -398,7 +398,7 @@
     },
     "email-cliente": {
       "path": "email-cliente/course.json",
-      "sha256": "49eb21d5d821f080c97beab35603a1a7dcbf82989e0d23562eca4c3a535c96b0",
+      "sha256": "4fcc132c99fb77138d8a347004c0853e2c980c746a09ba00981c98dca0da1527",
       "languages": [
         "it",
         "en",
@@ -426,7 +426,7 @@
     },
     "esg-reporting-assurance": {
       "path": "esg-reporting-assurance/course.json",
-      "sha256": "8c4e3f28e37e970dbc13ed2f12ef74720eb64a9abb9974df0071df38c1043aa9",
+      "sha256": "f9e1769a3b6f23a7fe9f0cf75720752f5b0375083d5e1217a5b5a4bc6f8ddb32",
       "languages": [
         "it",
         "en",
@@ -454,7 +454,7 @@
     },
     "fatture-xml-check": {
       "path": "fatture-xml-check/course.json",
-      "sha256": "c636d46cc6c29bbf1fac090b13ae6e5f16b098cf916e3bb004da01d96c18b6c3",
+      "sha256": "f79321dfa09f25dac28a5c4fccfae75f0c1a3de9be522d86cc941bb6446cf22d",
       "languages": [
         "it",
         "en",
@@ -482,7 +482,7 @@
     },
     "financial-analysis": {
       "path": "financial-analysis/course.json",
-      "sha256": "5697e2511190ac5757909bcf2d39c38943bd4df825d65e8ede471958ac730570",
+      "sha256": "107dce00717d89a9a569a8d5e9cbf857d5d8207eb925cdd842542d3759f3ee2d",
       "languages": [
         "it",
         "en",
@@ -510,7 +510,7 @@
     },
     "financial-report-builder": {
       "path": "financial-report-builder/course.json",
-      "sha256": "d72e18065fc9e3aae611da7a179b222aaee2e85b5601d2a143a748a9ae7942eb",
+      "sha256": "b45425af449ae820934c2db5ffabd911e6fe95ba0e5c9655f036279f3205fc51",
       "languages": [
         "it",
         "en",
@@ -538,7 +538,7 @@
     },
     "fusione-guidata": {
       "path": "fusione-guidata/course.json",
-      "sha256": "fab7deda09e0839a8ecfda4a421c4c879cca8c466fbe66ec64b7f8b3d534f2fa",
+      "sha256": "0cf7cf4d2e96b1b13425a4321e42c331e0aceb8ee8ba0fed6f0def39a1ab7502",
       "languages": [
         "it",
         "en",
@@ -566,7 +566,7 @@
     },
     "invoice-xml": {
       "path": "invoice-xml/course.json",
-      "sha256": "36ba6d0a9077240da72d4fbb7459c4f1fd3cfc4af3dd782cc9db28f16d631e1a",
+      "sha256": "c4fd6205c317d39644f656d7fa717ff254d12b462e2baa0a239de10ea9cfbe75",
       "languages": [
         "it",
         "en",
@@ -594,7 +594,7 @@
     },
     "journal-bank-reconciliation": {
       "path": "journal-bank-reconciliation/course.json",
-      "sha256": "03fecb7a9509e9419abfcc1071f376d8914c6ba182d4679a1f240169ec2b505a",
+      "sha256": "a5bbd9b8bc2afe0d9b671ca37a9f1f9d18fd72ffab48323730265dfa2a8f204b",
       "languages": [
         "it",
         "en",
@@ -622,7 +622,7 @@
     },
     "journal-sampling": {
       "path": "journal-sampling/course.json",
-      "sha256": "229a3931dafcf8d17573dbf805d168f3ab698df0fc7439cbb8dea983bb0022da",
+      "sha256": "ccbdb689a70e7fb754d0d96c954f11aabd26c5ba1f51184af55af08ca24d2695",
       "languages": [
         "it",
         "en",
@@ -650,7 +650,7 @@
     },
     "lipe": {
       "path": "lipe/course.json",
-      "sha256": "a49bc30deb92a7819eab189db5c21d7044e6c28305a95455339f705e834c05e9",
+      "sha256": "d365d75ed95329b87e7244c6b306e87d90b6baba8c334b14183675585934d110",
       "languages": [
         "it"
       ],
@@ -666,7 +666,7 @@
     },
     "management-control-pack": {
       "path": "management-control-pack/course.json",
-      "sha256": "fd796c697af1c92c31df0ad664e6b0f99493f8b9767010bc1050e0eee912b894",
+      "sha256": "9a0bcaf0d063d9fd5356a4578c7b3bf2d7ab19fa94753ef92428660e9c4999e0",
       "languages": [
         "it",
         "en"
@@ -685,7 +685,7 @@
     },
     "new-client": {
       "path": "new-client/course.json",
-      "sha256": "77470db19adb8ec04993ed445251c825cf9979ef2f5e047af77d0afa1b6e7c7f",
+      "sha256": "a4f8cc8a43b16a6047e3cafcf1f5993687a8dd49b020582a4e1f5c9ed6cd055c",
       "languages": [
         "it",
         "en",
@@ -713,7 +713,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "17bd4f1080f9e26317941a6d278bf4592cce766d210569a65a0427dfb27f6e4a",
+      "sha256": "f87901c22bdbea6347eaf26e0946dc4078cb79de253d0ea6e4eea16a8d3cb5e5",
       "languages": [
         "it",
         "en",
@@ -741,7 +741,7 @@
     },
     "organizzazione-lavoro": {
       "path": "organizzazione-lavoro/course.json",
-      "sha256": "14cf15d533a85e6b255a186372f938427f8cd9fd76e8cd0af945b447ae6e176c",
+      "sha256": "0bb833c1daffbe40cde3f7c5bd34428cea5d3a144fad758afba31a612338dd93",
       "languages": [
         "it",
         "en",
@@ -769,7 +769,7 @@
     },
     "patent-box-review": {
       "path": "patent-box-review/course.json",
-      "sha256": "b2753e3b36b2c0c828de94835a63cde9a8140ace323dc2a09f54b2d39f1cad6a",
+      "sha256": "f973c4bf15a2588d18b70435d2834e75827c4a43b18ebf615b635dca8e9b4532",
       "languages": [
         "it",
         "en",
@@ -797,7 +797,7 @@
     },
     "presenza-digitale-studio": {
       "path": "presenza-digitale-studio/course.json",
-      "sha256": "64088ec51efbc0a5309e6e23bc4b37370cec7779732a05a9194ec4eea55da650",
+      "sha256": "1a3c69edcf3aa2f1cd3c2b26fe1c4fbe45b356d2afce4a79decbf0406815ef18",
       "languages": [
         "it",
         "en",
@@ -825,7 +825,7 @@
     },
     "previdenza-inps": {
       "path": "previdenza-inps/course.json",
-      "sha256": "929eee6d517547a6c60398da0b7d6a8c40022d7d75d3a0e9ca1246ea0a491295",
+      "sha256": "b5cca7099390168b2fc5e220cbfe113625782dc15d7d2d0b60d63984acecbaa2",
       "languages": [
         "it",
         "en",
@@ -853,7 +853,7 @@
     },
     "purchase-invoice-review": {
       "path": "purchase-invoice-review/course.json",
-      "sha256": "a150a5242d96293b00f60f55b76f564e913b504a89219fe94611b8a74e17eee9",
+      "sha256": "5262d026031da941e8b0b1521f044daa9c272158053fe6c007f919c17f464daf",
       "languages": [
         "it",
         "en",
@@ -881,7 +881,7 @@
     },
     "quesito-legale-fiscale": {
       "path": "quesito-legale-fiscale/course.json",
-      "sha256": "22753de88d75acac001ec7d400b1df733e9eb335757efb6227c241af017b88bd",
+      "sha256": "e00f2d7937adf9231337e6b46f2910c2daa9375f10fa1d926c92839a7948314e",
       "languages": [
         "it",
         "en",
@@ -909,7 +909,7 @@
     },
     "registro-imprese-sari": {
       "path": "registro-imprese-sari/course.json",
-      "sha256": "afdfceb4b635f68b998d92005ff797a815a941e04c011a996a91d5094e3ab29c",
+      "sha256": "1d1fd62118d5f076cd35d51094653521e23f1d578fa78b6882570a335154a3ef",
       "languages": [
         "it",
         "en",
@@ -937,7 +937,7 @@
     },
     "sales-plan": {
       "path": "sales-plan/course.json",
-      "sha256": "1d9ff814bb28e6a8c0e8f93f87664c11e231addf261f96057af8f00992c30dc0",
+      "sha256": "8291d55b34ede595b40f15b888b96830a8c805d537ef1cb4bdf2d534dd9c7438",
       "languages": [
         "it",
         "en",
@@ -965,7 +965,7 @@
     },
     "scissione-guidata": {
       "path": "scissione-guidata/course.json",
-      "sha256": "9505ec8f1d1d81819d214c899cf41b4750e21faefc984ad354c70263c1e0b517",
+      "sha256": "7cbb01061c4f6f3491e6fb7618460b754965204a293e4f1749ba8a473f9d932a",
       "languages": [
         "it",
         "en",
@@ -993,7 +993,7 @@
     },
     "studio-archive": {
       "path": "studio-archive/course.json",
-      "sha256": "e8c1a2f2e6a1ba430c496ef351d4678bdb84c2cb56d4cd19fb2892b7f3b0ae9d",
+      "sha256": "e1b67538dda620eb7a30b298606621c96c001a06d8f4f662017ee4e860065ee4",
       "languages": [
         "it",
         "en",
@@ -1021,7 +1021,7 @@
     },
     "studio-document-format": {
       "path": "studio-document-format/course.json",
-      "sha256": "2c87eadcea8251f85d84765c61ab9cceabb5f7905c7155b048973d827aee73f4",
+      "sha256": "a3c311b6bb8c41cb74ad1b4b4746981581ec4ff8708db25d6111f13a3ca64044",
       "languages": [
         "it",
         "en",
@@ -1049,7 +1049,7 @@
     },
     "trasformazione": {
       "path": "trasformazione/course.json",
-      "sha256": "9a0cc03eed6eadc9a941d4c297c395e646f0ae9e23ca311b60ed122766a8188a",
+      "sha256": "ba6d528233715cb6f9b4e406bde63d77da6a843b3e437400fb276b56dd706add",
       "languages": [
         "it",
         "en",
@@ -1077,7 +1077,7 @@
     },
     "treasury-forecast": {
       "path": "treasury-forecast/course.json",
-      "sha256": "df3d417806efdb97a6bae66aca7c6611348e290082e6392b117b78a72295864f",
+      "sha256": "f414e0a38e91502fbded187f909faada60e10406a33d7946cd9cceab2893969a",
       "languages": [
         "it"
       ],
@@ -1093,7 +1093,7 @@
     },
     "variance-analysis": {
       "path": "variance-analysis/course.json",
-      "sha256": "60b095ec742425acb9476d1816bf75a735b88039c31395a5e2de93a8b6b42e92",
+      "sha256": "1b6d70e771b13a67fd40f13f8a4d2537de576884ee74f640d7a8267fa1138b01",
       "languages": [
         "it",
         "en",
@@ -1121,7 +1121,7 @@
     },
     "vouching": {
       "path": "vouching/course.json",
-      "sha256": "637fb0b2203ae16bb2aca50ade376e76f84c47017fd1714cda41f6b03bcbeb16",
+      "sha256": "57164789905594ee37b1bc0f41c0761ae2b8b79b0d2daf44a14a5ec75c168b5b",
       "languages": [
         "it",
         "en",

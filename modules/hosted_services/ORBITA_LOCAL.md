@@ -149,3 +149,20 @@ tax magnitude in cents. Preserve the snapshot and refer these books for manual
 review before close. Never change dates just to pass the check.
 
 Manual bank matches within a year that skip at least one calendar month require a reason (up to 500 characters). Reconciliation lists both dates and the interim difference as bank_timing. Unexplained legacy matches block ordinary close. Verify the source, unlink and rematch with evidence or correct the posting. Unlinking clears the reason.
+
+## Shared bank reconciliation
+
+Orbita uses the shared allocation ledger for split payments. A statement line must
+be fully allocated. An invoice may retain a balance. Orbita checks the party,
+posting date, reversals and payment instructions before recording the entry.
+
+The source checkout resolves the calculation modules through modules/recon_core.
+For a standalone distribution run the following from the repository root with
+the project environment active. Use the staging directory as the destination.
+
+    python scripts/build_orbita_reconciliation.py /path/to/staging
+    python scripts/build_orbita_reconciliation.py /path/to/staging --check
+
+Edit money.py, relationships.py and serialization.py in
+plugins/_shared/vendor/modules/vera_assurance. Rebuild both distributions after
+a change. The installed products require no access to each other.
