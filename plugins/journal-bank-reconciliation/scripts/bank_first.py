@@ -14,9 +14,26 @@ import json
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
+
+# Standalone runs, nested product bundles and source checkouts use the same core.
+def _load_reconciliation_core():
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    for base in (root, root.parent.parent, root.parent / "_shared"):
+        vendor = base / "vendor" / "modules"
+        if (vendor / "vera_assurance" / "money.py").is_file():
+            if str(vendor) not in sys.path:
+                sys.path.insert(0, str(vendor))
+            break
+    from vera_assurance.money import cents, format_cents
+    from vera_assurance.relationships import build_balance_bridge
+    return cents, format_cents, build_balance_bridge
+
+
+cents, _money, build_balance_bridge = _load_reconciliation_core()
 
 __all__ = [
     "admission",
@@ -91,22 +108,6 @@ def policy(*, local_first: bool = False) -> dict[str, Any]:
             deterministic_evidence="Source-replayed local matcher results under the reviewed matching policy, with exact source amounts and any admitted difference preserved. A shared name or code is not an additional universal gate. Local cash matching does not certify accounting treatment or invoice closure.",
         )
     return result
-
-
-def cents(value: Any) -> int:
-    if isinstance(value, (bool, float)):
-        raise ValueError("Exact decimal source amounts are required")
-    try:
-        amount = Decimal(str(value))
-        if not amount.is_finite() or amount * 100 != (amount * 100).to_integral_value():
-            raise ValueError("Source amounts require exact cents")
-        return int(amount * 100)
-    except InvalidOperation as error:
-        raise ValueError("Invalid exact source amount") from error
-
-
-def _money(value: int) -> str:
-    return format(Decimal(value) / 100, ".2f")
 
 
 def _text(value: Any) -> str:

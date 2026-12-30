@@ -194,7 +194,7 @@
     "reviewed_at": "2026-11-20",
     "reviewed_by": "privacy-surface-review",
     "basis": "external_boundary_review_of_shared_service_source",
-    "source_fingerprint": "a8257eb0534fad485ecf7c3b93eae3675307966b2db6723a3432be6b9c39aa0a"
+    "source_fingerprint": "18e71ea6e89f7d888991cb0dc3f66d59c8059cf8f1681cc00b86ebba87d8c705"
   },
   "service_details": {
     "trigger": "Technical failure reporting and privacy receipt verification. Tutorials remain local.",

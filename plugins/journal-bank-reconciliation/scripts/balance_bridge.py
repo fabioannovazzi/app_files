@@ -5,10 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+
+from bank_first import build_balance_bridge
 
 __all__ = ["read_balance_evidence", "build_balance_bridge"]
 
@@ -127,107 +129,3 @@ def read_balance_evidence(
             "evidence": dict(item),
         }
     return result
-
-
-def build_balance_bridge(
-    bank: Sequence[Mapping[str, Any]],
-    journal: Sequence[Mapping[str, Any]],
-    relations: Sequence[Mapping[str, Any]],
-    evidence: Mapping[str, Any],
-    policy: Mapping[str, Any],
-) -> dict[str, Any]:
-    """Bridge cash balances without closing any open item or reusing an allocation."""
-    from bank_first import _money, cents
-
-    missing = list(evidence.get("missing", []))
-    snapshots = {s: evidence.get(s) for s in ("bank", "journal")}
-    for side, snapshot in snapshots.items():
-        if not snapshot:
-            missing.append(f"{side}: saldo di chiusura datato mancante.")
-    cutoff = snapshots["bank"]["date"] if snapshots["bank"] else None
-    if cutoff:
-        date.fromisoformat(cutoff)
-    if snapshots["journal"] and snapshots["journal"]["date"] != cutoff:
-        missing.append(
-            "Saldo partitario alla data di chiusura dell'estratto conto mancante."
-        )
-    comparable_scope = True
-    for field in ("currency", "entity_ref"):
-        values = {
-            r.get(field) or policy.get("default_" + field) for r in [*bank, *journal]
-        }
-        values.update(s[field] for s in snapshots.values() if s)
-        if len(values) != 1 or not all(values):
-            comparable_scope = False
-            missing.append(f"Perimetro comparabile non accertato: {field}.")
-    if policy.get("direction_policy", "same_sign") != "same_sign":
-        comparable_scope = False
-        missing.append(
-            "Saldi e movimenti con la stessa convenzione di segno di cassa non accertati."
-        )
-    output: dict[str, Any] = {
-        "cutoff": cutoff,
-        "missing": list(dict.fromkeys(missing)),
-        "status": "unavailable" if missing else "available",
-        "balance_evidence": dict(evidence),
-        "subsequent_journal_ids": [],
-    }
-    if comparable_scope:
-        for side, snapshot in snapshots.items():
-            if snapshot and snapshot["date"] == cutoff:
-                output[side + "_closing"] = _money(cents(snapshot["amount"]))
-    if not cutoff:
-        return output
-    records = {
-        "bank": {r["transaction_id"]: r for r in bank},
-        "journal": {r["transaction_id"]: r for r in journal},
-    }
-    before = {
-        side: {i for i, r in items.items() if r["transaction_date"] <= cutoff}
-        for side, items in records.items()
-    }
-    subsequent = [r for r in journal if r["transaction_date"] > cutoff]
-    output.update(
-        subsequent_journal_ids=[r["transaction_id"] for r in subsequent],
-        subsequent_journal_net=_money(
-            sum(cents(r["amount_signed"]) for r in subsequent)
-        ),
-    )
-    closed: dict[str, set[str]] = {"bank": set(), "journal": set()}
-    differences = 0
-    for group in relations:
-        # A cross-cutoff link is subsequent evidence, not a cutoff posting.
-        ids = {s: set(group[s + "_ids"]) for s in records}
-        supported = (
-            group.get("allocation_state") == "reserved"
-            and group.get("bank_resolution", {}).get("status") == "resolved"
-        )
-        if supported and all(ids[s] and ids[s] <= before[s] for s in records):
-            if any(ids[s] & closed[s] for s in records):
-                raise ValueError("Balance bridge cannot reuse source rows")
-            for side in records:
-                closed[side].update(ids[side])
-            differences += sum(
-                cents(records["bank"][i]["amount_signed"]) for i in ids["bank"]
-            ) - sum(
-                cents(records["journal"][i]["amount_signed"]) for i in ids["journal"]
-            )
-    nets = {}
-    for side in records:
-        opened = [i for i in records[side] if i in before[side] - closed[side]]
-        nets[side] = sum(cents(records[side][i]["amount_signed"]) for i in opened)
-        output[side + "_open_ids"] = opened
-        output[side + "_open_net"] = _money(nets[side])
-    output["supported_difference"] = _money(differences)
-    if not missing:
-        b, j = (cents(snapshots[s]["amount"]) for s in ("bank", "journal"))
-        output.update(
-            bank_closing=_money(b),
-            journal_closing=_money(j),
-            balance_gap=_money(b - j),
-            explained_difference=_money(nets["bank"] - nets["journal"] + differences),
-            unexplained_difference=_money(
-                b - j - nets["bank"] + nets["journal"] - differences
-            ),
-        )
-    return output

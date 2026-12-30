@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+ALLOCATION_SCHEMA = "vera.allocation_ledger.v1"
+
 from .contracts import (
     JOURNAL_SAMPLING_CHECK_ENTRIES_HANDOFF,
     VERA_CLIENT_WORKFLOW_IDS,

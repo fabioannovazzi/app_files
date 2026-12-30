@@ -15,6 +15,8 @@ from typing import Any
 
 __all__ = [
     "MoneyValidationError",
+    "cents",
+    "format_cents",
     "decimal_text",
     "difference_within_tolerance",
     "parse_canonical_decimal",
@@ -308,3 +310,21 @@ def difference_within_tolerance(
         raise MoneyValidationError("tolerance must not be negative")
     difference = actual - expected
     return difference, abs(difference) <= tolerance
+
+
+def cents(value: Any) -> int:
+    """Convert exact major units to signed integer cents."""
+    if isinstance(value, (bool, float)):
+        raise ValueError("Exact decimal source amounts are required")
+    try:
+        amount = Decimal(str(value))
+        if not amount.is_finite() or amount * 100 != (amount * 100).to_integral_value():
+            raise ValueError("Source amounts require exact cents")
+        return int(amount * 100)
+    except InvalidOperation as error:
+        raise ValueError("Invalid exact source amount") from error
+
+
+def format_cents(value: int) -> str:
+    """Render integer cents in the balance report format."""
+    return format(Decimal(value) / 100, ".2f")
