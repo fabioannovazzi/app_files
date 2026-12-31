@@ -70,7 +70,7 @@ header small{display:none}
 <p>Per testare l’idea, abbiamo inventato due aziende, ne abbiamo ricostruito la storia e abbiamo chiesto all’intelligenza artificiale di tenerne la contabilità.</p>
 {% macro links(key,slug,name) %}
 <div class="links"><a href="/static/shared/vera/{{ slug }}/index.html" aria-label="Leggi la storia di {{ name }}">Leggi la storia</a>
-{% for c in companies if c.company==key %}<a href="{{ c.url }}" aria-label="Apri la contabilità di {{ name }}">Apri la contabilità →</a>{% endfor %}</div>
+{% for c in companies if c.company==key %}<a href="{{ c.url }}" aria-label="Consulta la contabilità di {{ name }}">Consulta la contabilità →</a>{% endfor %}</div>
 {% endmacro %}
 <div class="clients">
 <article><h3>Galactic Apple Factory</h3>
@@ -83,8 +83,8 @@ header small{display:none}
 </section>
 <section><h2>Che cosa puoi fare</h2>
 <p>Puoi andare a vedere come è stata tenuta la contabilità delle due aziende.</p>
-{% if not disabled %}
-<p>{% if not email %}<a href="#access">Accedi o registrati</a>. {% endif %}{% if not role %}Al primo accesso seleziona <strong>Crea le mie aziende</strong>. Poi clicca{% else %}Clicca{% endif %} su <strong>Apri la contabilità</strong> sotto il nome dell’<a href="#aziende">azienda che ti interessa</a>.</p>
+{% if not disabled and not role %}
+<p>{% if not email %}<a href="#access">Accedi o registrati</a>. {% endif %}Al primo accesso seleziona <strong>Crea le mie aziende</strong>.</p>
 {% endif %}
 <p>Ma puoi anche collegare il tuo Codex a Orbita e chiedergli, per esempio,</p>
 <blockquote>Quanto abbiamo speso per la manutenzione dei forni nelle tre pizzerie di Napoli 1926?</blockquote>

@@ -278,7 +278,8 @@ def test_remote(tmp_path, monkeypatch, method):
         page = c.get("/orbita/play"+suffix).text
         assert "Accedi o registrati" not in page and "Esci" in page
         assert "<nav" not in page and "Sperimenta" not in page
-        assert "documenti" not in page and "documents.zip" not in page and page.count("Apri la contabilità →") == 2
+        assert "sotto il nome" not in page
+        assert "documenti" not in page and "documents.zip" not in page and page.count("Consulta la contabilità →") == 2
         assert page.count("<h1>") == 1 and "Copia la richiesta" not in page
         assert page.rindex("Come collegare Codex a Orbita") > page.rindex("<section")
     journal = "/orbita/companies?company=napoli"
