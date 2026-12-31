@@ -1,3 +1,4 @@
+import pytest
 import base64, hashlib, json, re
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
@@ -6,7 +7,8 @@ from fastapi.testclient import TestClient
 from modules.hosted_services import orbita as o, orbita_grants as g, orbita_mcp as m
 
 
-def test_remote(tmp_path, monkeypatch):
+@pytest.mark.parametrize("phone", [False, True])
+def test_remote(tmp_path, monkeypatch, phone):
     monkeypatch.setattr(o, "ROOT", tmp_path)
     chart = {"CA": "Cash", "MA": "Maintenance"}
     (tmp_path / "galactic.json").write_text(json.dumps([[], chart, [], chart, [], []]))
@@ -45,16 +47,46 @@ def test_remote(tmp_path, monkeypatch):
         response_type="code",
         code_challenge=challenge,
     )
-    page = c.get("/orbita/oauth/authorize", params=p)
-    assert page.status_code == 200, page.text
-    ticket = re.search('name="ticket" value="([^"]+)"', page.text)[1]
-    r = c.post(
-        "/orbita/oauth/allow",
-        data=dict(ticket=ticket),
-        headers=origin,
-        follow_redirects=False,
-    )
-    code = parse_qs(urlsplit(r.headers["location"]).query)["code"][0]
+    if phone:
+        device = c.post(
+            "/orbita/device/start",
+            data=dict(email=user.email, challenge=challenge, callback=uri),
+        ).json()
+
+        def poll():
+            return c.post(
+                "/orbita/device/poll", data=dict(device_code=device["device_code"])
+            )
+
+        assert poll().json() == {"pending": True}
+        page = c.get("/orbita/device")
+        ticket = re.search('name="ticket" value="([^"]+)"', page.text)[1]
+
+        def allow():
+            return c.post(
+                "/orbita/device/approve",
+                headers=origin,
+                data=dict(code=device["user_code"], ticket=ticket),
+            )
+
+        user.email = "different@example.org"
+        assert allow().status_code == 403
+        user.email = o.ADMIN
+        assert "approvata" in allow().text
+        assert allow().status_code == 403
+        code = poll().json()["code"]
+        assert poll().status_code == 410
+    else:
+        page = c.get("/orbita/oauth/authorize", params=p)
+        assert page.status_code == 200, page.text
+        ticket = re.search('name="ticket" value="([^"]+)"', page.text)[1]
+        r = c.post(
+            "/orbita/oauth/allow",
+            data=dict(ticket=ticket),
+            headers=origin,
+            follow_redirects=False,
+        )
+        code = parse_qs(urlsplit(r.headers["location"]).query)["code"][0]
 
     def token(**args):
         return c.post("/orbita/oauth/token", data=dict(client_id=g.CLIENT, **args))

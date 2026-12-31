@@ -12,11 +12,13 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from . import orbita_device
 from . import orbita, orbita_grants as auth, orbita_play as play
 
 __all__ = ["router"]
 router = APIRouter(include_in_schema=False)
 router.include_router(auth.router)
+router.include_router(orbita_device.router)
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 
 
