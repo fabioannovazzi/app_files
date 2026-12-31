@@ -60,6 +60,11 @@ def test_remote(tmp_path, monkeypatch, phone):
 
         assert poll().json() == {"pending": True}
         page = c.get("/orbita/device")
+        assert page.headers["referrer-policy"] == "same-origin"
+        assert (
+            c.post("/orbita/device/approve", headers={"Origin": "null"}).status_code
+            == 403
+        )
         ticket = re.search('name="ticket" value="([^"]+)"', page.text)[1]
 
         def allow():

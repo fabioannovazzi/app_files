@@ -25,6 +25,8 @@ PROTECTED = ORIGIN + "/orbita/resource"
 SCOPE = "orbita"
 CLIENT = "orbita-codex"
 HEADERS = orbita.HEADERS | {
+    # A no-referrer form POST can send Origin: null, failing our same-origin check.
+    "Referrer-Policy": "same-origin",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
 }
 
@@ -131,7 +133,7 @@ def callback(uri):
 
 def html(title, body):
     return HTMLResponse(
-        f"""<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+        f"""<!doctype html><html lang="it"><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
     <style>body{{font:18px/1.55 system-ui;max-width:620px;color:#102b49;margin:10vh auto;padding:20px}}button{{font:inherit;padding:12px 20px;background:#0a426b;color:white;border:none;border-radius:6px;cursor:pointer}}a{{color:#08557a}}small{{color:#176582}}</style>
     <small>ORBITA · LABORATORIO</small><h1>{title}</h1>{body}</html>""",
         headers=HEADERS,
