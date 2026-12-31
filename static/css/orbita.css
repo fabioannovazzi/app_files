@@ -1,5 +1,6 @@
 /* Mparanza landing typography and palette, with tighter spacing for the ledger. */
 :root {
+  /* Offline snapshot defaults. Hosted pages take their theme from orbita-brand.css. */
   --ink: #19212b;
   --muted: #56616d;
   --rule: #cbd2db;
@@ -17,7 +18,6 @@ header, .brand, nav, .bar, form, .row { display: flex; align-items: center; gap:
 header { margin-bottom: 28px }
 .brand { margin-right: auto; gap: 20px; flex-wrap: nowrap }
 .brand img { display: block; width: auto; height: 32px }
-.brand strong { border-left: 1px solid var(--rule); padding-left: 20px; font-size: 25px; line-height: 1.12; letter-spacing: -.05em; font-weight: 600; color: var(--blue) }
 header small { overflow-wrap: anywhere }
 a, .link { text-decoration: none; color: var(--blue); font-weight: 600 }
 a:hover, .link:hover { text-decoration: underline; text-underline-offset: 4px }
@@ -101,7 +101,6 @@ form input, form select { padding: 12px }
 }
 @media(max-width: 600px) {
   .brand img { height: 26px }
-  .brand strong { font-size: 22px }
   header small { width: 100% }
   #year { margin-left: auto }
   nav { flex-wrap: nowrap; overflow-x: auto; padding-top: 4px }

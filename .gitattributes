@@ -39,3 +39,5 @@ scripts/course_materials/published/** -text whitespace=-blank-at-eol
 
 # Cowork lesson files preserve the same hash-bound bytes as their source kits.
 plugin_packages/**/assets/courses/** -text whitespace=-blank-at-eol
+
+static/css/orbita-instrument-sans.woff2 binary

@@ -120,7 +120,7 @@ def playground(
             elif row:
                 ctx["disabled"] = True
     headers = g.HEADERS | {
-        "Content-Security-Policy": f"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        "Content-Security-Policy": f"default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'nonce-{nonce}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     }
     return HTMLResponse(
         templates.get_template("orbita_playground.html").render(**ctx), headers=headers
