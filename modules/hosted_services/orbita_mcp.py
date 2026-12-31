@@ -31,6 +31,8 @@ def problem(rid, code, message):
 
 
 READS = {
+    "check_evidence",
+    "get_evidence_history",
     "calculate",
     "get_ledger",
     "get_accounting_help",

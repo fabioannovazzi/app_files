@@ -395,6 +395,21 @@ def execute_transaction(
             raise HTTPException(409, "Identificativo già usato per un’altra operazione")
     if not previous and body.get("revision") != rev:
         raise HTTPException(409)
+    if (
+        action == "close"
+        and not previous
+        and type(params.get("year")) is int
+        and 1000 <= params["year"] <= 9998
+    ):
+        from .orbita_evidence import guard_close
+
+        guard_close(
+            db,
+            uid,
+            params["year"],
+            metadata.get("ledger", {}),
+            [r for r in rows if r[10]],
+        )
     if retained and (
         action == "reset"
         or (action == "close" and isinstance(data, dict) and data.get("exercise"))

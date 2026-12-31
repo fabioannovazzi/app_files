@@ -56,3 +56,32 @@ def test_rent_acceptance_adapter(tmp_path, monkeypatch):
             evidence="Contratto e bonifico",
         )
     )
+
+
+def test_coverage_requires_reconciliation(tmp_path):
+    from modules.hosted_services import orbita_local
+
+    actor = "factory@example.org"
+    orbita_local.initialize(tmp_path, actor)
+
+    def call(name, /, **args):
+        return orbita_local.call(tmp_path, actor, name, dict(company="factory", **args))
+
+    call("create_company", name="Test", first_year=2040)
+    call("define_evidence", effective="2040-02-01", streams={"cash": "payment"})
+    call(
+        "add_document",
+        document_id="stmt",
+        date="2040-02-29",
+        title="Cash",
+        content="No receipts",
+    )
+    call(
+        "cover_document",
+        document_id="stmt",
+        stream="cash",
+        start="2040-02-01",
+        end="2040-02-29",
+    )
+    review = call("check_evidence", period="2040-02")["payment"]
+    assert review["complete"] and not review["ready"]

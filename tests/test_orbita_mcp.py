@@ -770,6 +770,8 @@ def test_remote(tmp_path, monkeypatch, method):
         == 3
     )
     assert external("get_ledger")["open_year"] == 2048
+    assert not external("check_evidence", period="2048-01")["all"]["ready"]
+    assert not external("get_evidence_history")["items"]
     c.post("/orbita/oauth/disconnect", headers=origin)
     assert call("list_companies").status_code == 401
 
