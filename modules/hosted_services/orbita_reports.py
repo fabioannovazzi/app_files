@@ -313,6 +313,20 @@ def outstanding(s, groups, docs, cut, related=None):
                         )
                         item[-1] -= applied
         items.extend(keyed.values())
+        # Use explicit voucher links and respect the reporting cut-off.
+        rent = {}
+        for row in sorted(s["extra"], key=lambda r: r[0]):
+            if row[0] > cut or len(row) < 12 or not row[10] or "rent" not in row[11]:
+                continue
+            meta = row[11]["rent"]
+            ref = reference(row)
+            bill = meta["settles"]
+            if not bill:
+                rent[ref] = [ref, "DF", meta["number"], meta["due"], row[4], row[4]]
+            elif bill in rent:
+                rent[bill][-1] += row[4]
+                connect(bill, ref)
+        items.extend(rent.values())
         for num, doc in docs.items():
             if doc["date"] > cut or num not in bynum:
                 continue

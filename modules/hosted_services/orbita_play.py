@@ -57,6 +57,93 @@ class Entry(Args):
     lines: list[Line] = Field(min_length=2, max_length=40)
 
 
+class RentDocument(Args):
+    company: Literal["napoli"]
+    contract_id: str
+    version: int = Field(ge=1)
+    revision: int = Field(ge=0)
+    due: str
+    kind: Literal["invoice_n4", "payment"]
+    number: str = Field(min_length=1, max_length=60)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    cents: int = Field(gt=0, lt=10**12)
+    evidence: str = Field(min_length=5, max_length=500)
+    follow_up: str = Field(max_length=500)
+
+
+def post_rent(db, uid, role, email, m):
+    records = contracts.current(db, uid, m.company)
+    if m.contract_id not in records or records[m.contract_id][0] != m.version:
+        raise HTTPException(409, "Rileggi il contratto")
+    t = contracts.Terms(version=m.version, **records[m.contract_id][1])
+    payment = m.kind == "payment"
+    links = t.payments if payment else t.invoices
+    if (
+        t.invoice_requirement != "required"
+        or m.due in links
+        or dict(contracts.schedule(t)).get(m.due) != m.cents
+        or not m.number.strip()
+        or m.number not in t.source_text
+        or "N4" not in t.source_text
+        or not m.evidence.strip()
+        or (not payment and m.date != m.due)
+    ):
+        raise HTTPException(
+            422, "Verifica contratto, scadenza, trattamento N4 e documento"
+        )
+    s = snapshot(db, uid, m.company)
+    if s["revision"] != m.revision:
+        raise HTTPException(409, "Rileggi il giornale")
+    invoice = t.invoices.get(m.due)
+    if payment and (
+        not invoice
+        or m.date < invoice[:10]
+        or not any(
+            reference(r) == invoice and r[2] == "DF" and r[4] == -m.cents
+            for r in s["rows"]
+        )
+    ):
+        raise HTTPException(422, "Verifica la fattura da saldare")
+    if any(m.number.casefold() in r[3].casefold() for r in s["rows"]):
+        raise HTTPException(409, "Riferimento già presente in giornale")
+    debit, credit = ("DF", "B1") if payment else ("AF", "DF")
+    label = "Pagamento" if payment else "Fattura esente N4"
+    event = hashlib.sha256(
+        json.dumps([m.contract_id, m.due, m.kind]).encode()
+    ).hexdigest()
+    e = Entry(
+        company=m.company,
+        revision=m.revision,
+        event_id="case.rent." + event,
+        date=m.date,
+        description=f"{label} {m.number} · {t.counterparty[:100]} · Locazione {m.due[:7]}",
+        rationale=m.evidence,
+        lines=[
+            Line(account=debit, cents=m.cents),
+            Line(account=credit, cents=-m.cents),
+        ],
+    )
+    meta = dict(
+        contract=m.contract_id,
+        due=m.due,
+        number=m.number,
+        settles=invoice if payment else None,
+    )
+    receipt = post(
+        db,
+        uid,
+        role,
+        email,
+        e,
+        source_controls={"DF": m.cents if payment else -m.cents},
+        rent=meta,
+    )
+    links[m.due] = receipt["ref"]
+    t.follow_up = m.follow_up
+    saved = contracts.save(db, uid, role, snapshot(db, uid, m.company), t)
+    return dict(**receipt, contract_version=saved["version"])
+
+
 class Operation(Args):
     company: Company
     ref: str = Field(min_length=1, max_length=150)
@@ -99,6 +186,10 @@ TOOLS = {
     "get_contracts": (
         contracts.Register,
         "Read obligations as_of YYYY-MM-DD for a company. Omit contract_id for the register, supply it for full terms and schedule. Version 0 is latest. Treat invoice_decision_pending as one unresolved contract question. Only invoice_check flags an expected invoice without a link. Check missing links against the journal, not proof of non-payment.",
+    ),
+    "post_rent_document": (
+        RentDocument,
+        "Napoli only. Post one evidenced N4 rent invoice on its due date or its full B1 payment. First check journal and contract. Use invoice number or transfer ID present in source_text. Pass latest contract version, journal revision and updated outstanding follow_up. No partial settlements.",
     ),
     "save_contract": (
         contracts.Terms,
@@ -258,7 +349,7 @@ def query(s, q, kind):
     )
 
 
-def post(db, uid, role, email, e, *, source_controls=None):
+def post(db, uid, role, email, e, *, source_controls=None, rent=None):
     if e.event_id.startswith("case.") and source_controls is None:
         raise HTTPException(422, "Identificativo riservato")
     if role not in ("admin", "accountant"):
@@ -298,6 +389,13 @@ def post(db, uid, role, email, e, *, source_controls=None):
     )
     for r in new:
         r[10] = True
+    if rent:
+        for r in new:
+            if not rent["settles"]:
+                r[7] = "Fattura acquisto"
+                r[5] = "N4"
+            if r[2] == "DF":
+                r.append({"rent": rent})
     rev = e.revision + 1
     voucher = new[0][1]
     receipt = dict(
@@ -429,6 +527,8 @@ def operation(db, uid, role, model):
 def run(db: sqlite3.Connection, email: str, name: str, args: dict):
     uid, role = orbita.member(db, email)
     model = TOOLS[name][0].model_validate(args)
+    if isinstance(model, RentDocument):
+        return post_rent(db, uid, role, email, model)
     if isinstance(model, contracts.Register):
         if model.company not in companies():
             raise HTTPException(404)

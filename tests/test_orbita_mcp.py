@@ -28,7 +28,13 @@ def test_remote(tmp_path, monkeypatch, method):
             ),
         )
     monkeypatch.setattr(o, "ROOT", tmp_path)
-    chart = {"CA": "Cash", "MA": "Maintenance", "B1": "Banca", "DF": "Fornitori"}
+    chart = {
+        "AF": "Locazioni",
+        "CA": "Cash",
+        "MA": "Maintenance",
+        "B1": "Banca",
+        "DF": "Fornitori",
+    }
     (tmp_path / "galactic.json").write_text(json.dumps([[], chart, [], chart, [], []]))
     (tmp_path / "napoli.json").write_text(
         json.dumps(
@@ -581,6 +587,55 @@ def test_remote(tmp_path, monkeypatch, method):
     )
     assert "Fusione simulata" in c.get(story("napoli")).text
     assert "Copia la richiesta" in c.get(journal).text
+    rent = read_contracts(contract_id="brera")[0]["terms"]
+    rent.update(
+        invoice_requirement="required",
+        invoice_reason="Test N4",
+        source_text="Fatture N4 TEST-101 TEST-112, bonifico TEST-TRN",
+    )
+    assert (
+        call("save_contract", **rent).json()["result"]["structuredContent"]["version"]
+        == 4
+    )
+
+    def book(version, number, day, due="2032-10-01", kind="invoice_n4", cents=500000):
+        return call(
+            "post_rent_document",
+            company="napoli",
+            contract_id="brera",
+            version=version,
+            revision=version - 2,
+            kind=kind,
+            date=day,
+            due=due,
+            cents=cents,
+            number=number,
+            evidence="Documento test",
+            follow_up="",
+        ).json()["result"]
+
+    assert book(4, "TEST-TRN", "2032-10-03", kind="payment")["isError"]
+    assert book(4, "TEST-101", "2032-10-01", cents=1)["isError"]
+    assert book(4, "TEST-101", "2032-10-01")["structuredContent"]["revision"] == 3
+    assert book(5, "TEST-101", "2032-10-01")["isError"]
+    assert (
+        book(5, "TEST-TRN", "2032-10-03", kind="payment")["structuredContent"][
+            "revision"
+        ]
+        == 4
+    )
+    assert (
+        book(6, "TEST-112", "2032-11-01", "2032-11-01")["structuredContent"]["revision"]
+        == 5
+    )
+    report = "/orbita/companies?company=napoli&year=2032&view="
+    opened = c.get(report + "partite").text
+    assert "TEST-112" in opened and "TEST-101" not in opened
+    assert "TEST-112" not in other.get(report + "partite").text
+    vat = c.get(report + "iva").text
+    assert "TEST-112" in vat and "TEST-101" in vat and "N4" in vat
+    after = read_contracts(contract_id="brera")[0]
+    assert after["payment_checks"] == 1 and after["invoice_checks"] == 0
     with g.session(True) as db:
         db.execute("UPDATE members SET role='reviewer' WHERE email='other@example.org'")
     assert "Sola lettura" in other.post("/orbita/play/join", headers=origin).text
