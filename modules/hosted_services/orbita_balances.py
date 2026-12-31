@@ -74,6 +74,28 @@ def project(s, period, through=None):
 
 def galactic_openings(seed, extra):
     """Opening table for the original browser and local mutation responses."""
+    ledger = seed[6].get("ledger") if len(seed) > 6 else None
+    if ledger:
+        # Imported years carry an explicit opening and a formal closing.
+        # Include the carry once, only when there is no explicit opening.
+        income = set(seed[5])
+        years = defaultdict(list)
+        for row in [*seed[0], *extra]:
+            if len(row) <= 10 or row[10]:
+                years[int(row[0][:4])].append(row)
+        carry = defaultdict(int)
+        result = {}
+        for y in sorted({ledger["first_year"], *years, *(year + 1 for year in years)}):
+            rows = years.get(y, [])
+            if any(len(r) > 7 and r[7] == "APERTURA" for r in rows):
+                carry.clear()
+            result[str(y)] = dict(carry)
+            for r in rows:
+                if len(r) > 7 and r[7] == "CHIUSURA":
+                    continue
+                code = r[2]
+                carry[ledger["result"] if code in income else code] += r[4]
+        return result
     s = dict(
         company="galactic",
         rows=[r[:5] for r in seed[0]] + [r[:5] for r in extra if r[10]],

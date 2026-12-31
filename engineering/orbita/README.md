@@ -74,3 +74,14 @@ Run `python engineering/orbita/backup.py backup` to validate the manifest, encry
 ## CI queue policy
 
 Full snapshot checks use one concurrency group per workflow for pushes to main. Active checks finish. A newer pending snapshot replaces the previous pending snapshot. Each manual, scheduled or PR run has its own group. Preserve differential release checks, website diffs and secret scans for each commit. A cancelled check does not count as a pass. Confirm the candidate SHA before approving any production deployment.
+
+### Specialist recovery
+
+Run `python engineering/orbita/specialist_replay.py` at the repository root.
+Set ORBITA_SPECIALIST_ARCHIVE to the private phase1-private.zip on another
+machine. The candidate gate verifies its pinned SHA-256, copies only the
+required fixtures into a disposable directory and runs the checked-in tests
+against the current accounting modules. The archive includes the independently
+pinned original archive-v1.zip. Keep both archives outside Git, product packages
+and blind-session workspaces. Replays are deterministic regressions. They do
+not establish fresh blind acceptance or authorise production changes.

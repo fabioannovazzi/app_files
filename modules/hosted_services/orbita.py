@@ -20,7 +20,7 @@ from modules.auth.dependencies import (
     require_authenticated_user_for_site,
 )
 from modules.hosted_services.orbita_balances import galactic_openings
-from modules.hosted_services import orbita_xml
+from modules.hosted_services import orbita_xml, orbita_continuity, orbita_history
 from modules.hosted_services.orbita_books import (
     ACCRUALS,
     FUNDS,
@@ -140,6 +140,9 @@ def read_books(db, uid, seed=None):
     metadata.pop("xml_cases", None)
     if cases:
         metadata["xml_cases"] = cases
+    if seed:
+        orbita_history.configure(seed, metadata)
+        orbita_continuity.chart(seed, metadata)
     return metadata
 
 
@@ -240,11 +243,16 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
     )
 
 
-def append_draft(rows, data, accounts=None, floor=899999):
+def append_local(rows, data, accounts, floor):
+    return append_draft(rows, data, accounts, floor, local=True)
+
+
+def append_draft(rows, data, accounts=None, floor=899999, *, local=False):
     try:
         day, lines = data
         if (
-            date.fromisoformat(day).year not in (2031, 2032, 2033)
+            date.fromisoformat(day).isoformat() != day
+            or (not local and date.fromisoformat(day).year not in (2031, 2032, 2033))
             or len(day) != 10
             or not 2 <= len(lines) <= 100
         ):
@@ -405,6 +413,18 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                             db, uid, info["source"], lines[0][2] == "2310", offline
                         )
                     )
+        if action == "trade_invoice":
+            if not offline or not retained or not metadata.get("ledger"):
+                raise HTTPException(403)
+            from modules.trade.ledger import original
+
+            try:
+                checked = original(
+                    db, uid, params["digest"], params.get("mode", "supplier_direct")
+                )
+            except (KeyError, ValueError) as exc:
+                raise HTTPException(422, str(exc)) from exc
+            data = dict(params, checked=checked)
         # Exact retries still require intact original bytes and voucher evidence.
         if previous:
             return JSONResponse(
@@ -426,7 +446,38 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         ):
             raise HTTPException(422, "Specifica il motivo della modifica")
         floor = max([floor] + [r[6] for r in rows])
-        if action == "resolve_xml":
+        if action in orbita_continuity.ACTIONS:
+            if not offline or not retained or not metadata.get("ledger"):
+                raise HTTPException(403)
+            try:
+                orbita_continuity.apply(
+                    seed,
+                    rows,
+                    metadata,
+                    action,
+                    data,
+                    floor,
+                    append_local,
+                    email,
+                    rev + 1,
+                )
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+                raise HTTPException(422, "Dati contabili non validi") from exc
+        elif action in ("import_year", "settle_item"):
+            if not offline or not retained or not metadata.get("ledger"):
+                raise HTTPException(403)
+            handler = (
+                orbita_history.import_year
+                if action == "import_year"
+                else orbita_history.settle
+            )
+            try:
+                if action == "settle_item":
+                    writable(metadata, data["date"])
+                handler(seed, rows, metadata, data, floor, append_local)
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+                raise HTTPException(422, "Dati contabili non validi") from exc
+        elif action == "resolve_xml":
             if not offline:
                 raise HTTPException(403, "Decisione XML solo nella copia locale")
             orbita_xml.adjudicate(db, uid, metadata, params, email)
@@ -459,6 +510,8 @@ def apply_command(root, email, body, practice=False, *, offline=False):
             rows = []
             metadata = {}
         else:
+            if action == "reverse":
+                orbita_continuity.guard(metadata, params.get("target"))
             operate(
                 seed[:6] if practice else seed,
                 rows,
@@ -489,7 +542,11 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 reason.strip(),
                 digest,
                 max([floor] + [r[6] for r in rows]),
-                encode(data) if retained else None,
+                (
+                    encode(params if action == "trade_invoice" else data)
+                    if retained
+                    else None
+                ),
             ),
         )
         if metadata.get("xml_cases") or action in ("post", "invoice"):

@@ -10,6 +10,10 @@ on:
     paths:
       - 'engineering/**'
       - 'modules/**'
+      - 'plugins/_shared/vendor/modules/vera_assurance/**'
+      - 'plugins/invoice-xml/scripts/**'
+      - 'plugins/invoice-xml/references/xsd/**'
+      - 'plugins/open-item-reconciliation/scripts/**'
       - 'static/js/orbita*'
       - 'static/shared/vera/**'
       - 'tests/test_orbita*'
@@ -23,6 +27,10 @@ on:
     paths:
       - 'engineering/**'
       - 'modules/**'
+      - 'plugins/_shared/vendor/modules/vera_assurance/**'
+      - 'plugins/invoice-xml/scripts/**'
+      - 'plugins/invoice-xml/references/xsd/**'
+      - 'plugins/open-item-reconciliation/scripts/**'
       - 'static/js/orbita*'
       - 'static/shared/vera/**'
       - 'tests/test_orbita*'

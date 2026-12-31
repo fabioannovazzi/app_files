@@ -46,6 +46,14 @@ def amount(value):
 
 def writable(meta, when):
     year = int(day(when)[:4])
+    if meta.get("ledger"):
+        first = meta["ledger"]["first_year"]
+        require(
+            year == first + len(meta.get("closed", []))
+            and str(year) not in meta.get("annual", {}),
+            "Esercizio chiuso o non disponibile",
+        )
+        return
     require(
         2031 <= year <= max([2032] + [x + 1 for x in meta.get("closed", [])])
         and year not in meta.get("closed", []),
@@ -593,6 +601,11 @@ def operate(seed, rows, meta, action, data, *, floor=899999):
 
 
 def _operate(seed, rows, meta, action, data, *, floor=899999):
+    if meta.get("ledger") and BANK not in meta["ledger"]["banks"]:
+        require(
+            action not in {"import", "match", "unmatch"},
+            "Usare bank_import e bank_match con il conto aziendale",
+        )
     history, _, _, chart, people, _ = seed[:6]
     closed = meta.setdefault("closed", [])
     bank = meta.setdefault("bank", [])
@@ -1284,6 +1297,9 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         writable(meta, group[0][0])
         require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
         require(when >= group[0][0])
+        if len(group[0]) > 11 and "opening_item" in group[0][11]:
+            origin, item, settled = group[0][11]["opening_item"]
+            meta["settlements"][origin][item] -= settled
         removed = {ref: links[ref] for ref in ids if ref in links}
         for r in group:
             require(
@@ -1444,9 +1460,13 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             del matches[str(pos)]
     elif action in ("close", "reopen"):
         year = data.get("year")
-        require(type(year) is int and year in (2031, 2032))
+        first = meta.get("ledger", {}).get("first_year", 2031)
+        require(
+            type(year) is int
+            and (first <= year <= 9998 if meta.get("ledger") else year in (2031, 2032))
+        )
         if action == "close":
-            require(year == 2031 + len(closed), "Chiudi prima l’esercizio precedente")
+            require(year == first + len(closed), "Chiudi prima l’esercizio precedente")
             require(
                 not any(not r[10] and r[0].startswith(str(year)) for r in rows),
                 "Contabilizza o elimina le bozze",
@@ -1511,7 +1531,8 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                     + [
                         b
                         for b in bank
-                        if year == 2032 and not b[0].startswith("2033-01-")
+                        if meta.get("ledger")
+                        or (year == 2032 and not b[0].startswith("2033-01-"))
                     ]
                 ),
                 "Sono presenti dati nel nuovo esercizio",
