@@ -11,8 +11,8 @@ WEB = ROOT / "modules/hosted_services"
 def test_shared_identity():
     files = list(WEB.glob("orbita*.html")) + [
         WEB / "orbita_grants.py",
-        WEB / "orbita_mcp.py",
     ]
+    assert WEB / "orbita_workspace.html" in files
     for file in files:
         text = file.read_text()
         assert "/static/css/orbita-brand.css" in text, file

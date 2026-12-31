@@ -28,7 +28,7 @@ copyPrompt.onclick=async()=>{
  }
 }
 </script>
-<p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="?company=napoli#settembre" id="refresh">Aggiorna</a></p>
+<p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="?company=napoli&amp;view=settembre#settembre" id="refresh">Aggiorna</a></p>
 <details id="documenti" {% if source %}open{% endif %}><summary>Fatture, incassi, pagamenti e decisioni di Codex</summary>
 <a href="/orbita/play/documents.zip">Scarica i dati (ZIP)</a>
 <details><summary>Note su settembre</summary>{{ case.brief }}</details>
@@ -47,6 +47,6 @@ copyPrompt.onclick=async()=>{
 <p>Saldo Banca Ambrosia al 30/09 · {{ euro(case.bank_B1_cents) }}<br>Scostamento dall’estratto conto · {{ euro(case.bank_difference_cents) }}</p>
 <p class="muted">Include anche le prove personali del mese. La quadratura da sola non conferma la correttezza delle scelte.</p>
 <div class="data"><table><thead><tr><th>Conto</th><th>Dare</th><th>Avere</th></tr></thead><tbody>
-{% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;q=2032-09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
+{% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;year=2032&amp;month=09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
 <tr><th>Totale</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=0)) }}</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=1)) }}</th></tr></tbody></table></div></details>
 </section>

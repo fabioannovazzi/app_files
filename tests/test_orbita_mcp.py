@@ -274,12 +274,53 @@ def test_remote(tmp_path, monkeypatch, method):
             == 2
         )
         assert "Demo" not in other.get(url).text
+        ref = entry["date"] + "|" + result["structuredContent"]["voucher"]
+
+        def narrative(name, **kwargs):
+            return call(name, company=company, ref=ref, **kwargs).json()["result"]
+
+        assert narrative("get_operation")["structuredContent"]["version"] == 0
+        note = dict(
+            version=0,
+            title="Forno <A>",
+            facts="Manutenzione",
+            rationale="Fattura di prova",
+            follow_up="Verificare",
+        )
+        assert narrative("save_operation", **note, related=["2031-01-01|missing"])[
+            "isError"
+        ]
+        assert narrative("save_operation", **note)["structuredContent"]["version"] == 1
+        assert narrative("save_operation", **note)["structuredContent"]["version"] == 1
+        assert narrative("save_operation", **(note | dict(title="Stale")))["isError"]
+        updated = narrative(
+            "save_operation",
+            **(note | dict(version=1, rationale="Confermata", follow_up="")),
+        )["structuredContent"]
+        assert updated["version"] == 2 and len(updated["history"]) == 2
+        assert "Fattura di prova" in c.get(url).text
+        assert "Confermata" not in other.get(url).text
+        base = "/orbita/companies?company=" + company
+        for view in m.orbita_reports.VIEWS:
+            page = c.get(base + "&view=" + view)
+            assert page.status_code == 200
+            if view == "operazioni":
+                assert "Forno &lt;A&gt;" in page.text and "Confermata" in page.text
+            if view == "bilancio":
+                assert "account=MA" in page.text
+        assert (
+            result["structuredContent"]["voucher"] in c.get(base + "&account=MA").text
+        )
     for suffix in ("", "?mode=esplora", "?mode=prova", "?mode=sperimenta"):
-        page = c.get("/orbita/play"+suffix).text
+        page = c.get("/orbita/play" + suffix).text
         assert "Accedi o registrati" not in page and "Esci" in page
         assert "<nav" not in page and "Sperimenta" not in page
         assert "sotto il nome" not in page
-        assert "documenti" not in page and "documents.zip" not in page and page.count("Consulta la contabilità →") == 2
+        assert (
+            "documenti" not in page
+            and "documents.zip" not in page
+            and page.count("Consulta la contabilità →") == 2
+        )
         assert page.count("<h1>") == 1 and "Copia la richiesta" not in page
         assert page.rindex("Come collegare Codex a Orbita") > page.rindex("<section")
     journal = "/orbita/companies?company=napoli"

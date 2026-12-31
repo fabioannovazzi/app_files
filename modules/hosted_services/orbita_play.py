@@ -46,10 +46,34 @@ class Entry(Args):
     event_id: str = Field(pattern=r"^[a-zA-Z0-9_.-]{8,96}$")
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     description: str = Field(min_length=1, max_length=240)
+    rationale: str = Field(default="", max_length=900)
+    follow_up: str = Field(default="", max_length=500)
     lines: list[Line] = Field(min_length=2, max_length=40)
 
 
+class Operation(Args):
+    company: Company
+    ref: str = Field(min_length=1, max_length=150)
+
+
+class Explanation(Operation):
+    version: int = Field(ge=0, lt=2**50)
+    title: str = Field(min_length=1, max_length=140)
+    facts: str = Field(min_length=1, max_length=900)
+    rationale: str = Field(min_length=1, max_length=900)
+    follow_up: str = Field(max_length=500)
+    related: list[str] = Field(default_factory=list, max_length=50)
+
+
 TOOLS = {
+    "get_operation": (
+        Operation,
+        "Read an operation and version history. ref is date|voucher from get_journal.",
+    ),
+    "save_operation": (
+        Explanation,
+        "Update the Italian accounting narrative only. Read get_operation first. Pass current version, facts, rationale, follow_up (empty if resolved), related date|voucher references including payments. Never change the books.",
+    ),
     "list_companies": (
         Args,
         "List my Orbita simulations, current revisions and browser links. Read before posting.",
@@ -64,7 +88,7 @@ TOOLS = {
     ),
     "post_journal_entry": (
         Entry,
-        "Post one simulation journal entry. Only on user request. Debit cents positive, credit negative. Use latest revision and stable unique event_id. Retry identical requests with the same ID. No tax, subledger or closing entries.",
+        "Post one simulation journal entry. Include Italian rationale and follow_up with each entry. Only on user request. Debit cents positive, credit negative. Use latest revision and stable unique event_id. Retry identical requests with the same ID. No tax, subledger or closing entries.",
     ),
 }
 
@@ -123,6 +147,10 @@ def snapshot(db, uid, company):
         names=names,
         accounts=accounts,
         rows=[r[:5] for r in raw] + posted,
+        full_rows=raw + [r for r in extra if r[10]],
+        income=set(seed[5]) if company == "galactic" else set(data.get("income", [])),
+        carry=seed[2] if company == "galactic" else {},
+        people=seed[4] if company == "galactic" else {},
         extra=extra,
         meta=meta,
         seed=digest,
@@ -160,7 +188,14 @@ def query(s, q, kind):
         ]
     else:
         entries = [
-            dict(date=r[0], voucher=r[1], account=r[2], description=r[3], cents=r[4])
+            dict(
+                ref=reference(r),
+                date=r[0],
+                voucher=r[1],
+                account=r[2],
+                description=r[3],
+                cents=r[4],
+            )
             for r in reversed(s["rows"])
             if (not q.account or q.account == r[2])
             and term in " ".join(map(str, r[:4])).casefold()
@@ -175,7 +210,9 @@ def post(db, uid, role, email, e, *, source_controls=None):
         raise HTTPException(422, "Identificativo riservato")
     if role not in ("admin", "accountant"):
         raise HTTPException(403, "Accesso in lettura")
-    intent = hashlib.sha256(e.model_dump_json().encode()).hexdigest()
+    intent = hashlib.sha256(
+        e.model_dump_json(exclude_defaults=True).encode()
+    ).hexdigest()
     previous = db.execute(
         "SELECT intent,receipt FROM play_entries WHERE uid=? AND company=? AND event_id=?",
         (uid, e.company, e.event_id),
@@ -214,6 +251,7 @@ def post(db, uid, role, email, e, *, source_controls=None):
         company=e.company,
         revision=rev,
         voucher=voucher,
+        ref=reference(new[0]),
         event_id=e.event_id,
         posted=True,
         replayed=False,
@@ -252,12 +290,94 @@ def post(db, uid, role, email, e, *, source_controls=None):
             json.dumps(new),
         ),
     )
+    if e.rationale or e.follow_up:
+        narrative = Explanation(
+            company=e.company,
+            ref=reference(new[0]),
+            version=0,
+            title=e.description[:140],
+            facts=e.description,
+            rationale=e.rationale or e.description,
+            follow_up=e.follow_up,
+        )
+        save_note(db, uid, s, narrative)
     return receipt
+
+
+def reference(row):
+    return f"{row[0]}|{row[1]}"
+
+
+def notes(db, uid, s, ref=""):
+    result = defaultdict(list)
+    for key, version, payload, created in db.execute(
+        "SELECT ref,version,payload,created FROM play_operations WHERE uid=? AND company=? AND seed=? AND (?='' OR ref=?) ORDER BY version DESC",
+        (uid, s["company"], s["seed"], ref, ref),
+    ):
+        result[key].append(dict(json.loads(payload), version=version, created=created))
+    return result
+
+
+def save_note(db, uid, s, note):
+    db.execute(
+        "INSERT INTO play_operations(uid,company,seed,ref,version,payload) VALUES(?,?,?,?,?,?)",
+        (
+            uid,
+            s["company"],
+            s["seed"],
+            note.ref,
+            note.version + 1,
+            note.model_dump_json(),
+        ),
+    )
+
+
+def operation(db, uid, role, model):
+    s = snapshot(db, uid, model.company)
+    refs = {reference(r) for r in s["rows"]}
+    if model.ref not in refs:
+        raise HTTPException(422, "Protocollo inesistente")
+    history = notes(db, uid, s, model.ref)[model.ref]
+    if isinstance(model, Explanation):
+        if role not in ("admin", "accountant"):
+            raise HTTPException(403)
+        if (
+            not all(t.strip() for t in (model.title, model.facts, model.rationale))
+            or model.ref in model.related
+            or set(model.related) - refs
+        ):
+            raise HTTPException(422, "Verifica testo e protocolli collegati")
+        if model.version == len(history):
+            save_note(db, uid, s, model)
+            history = notes(db, uid, s, model.ref)[model.ref]
+        elif not (
+            model.version + 1 == len(history)
+            and all(
+                history[0][k] == v
+                for k, v in model.model_dump(exclude={"version"}).items()
+            )
+        ):
+            raise HTTPException(409, "Rileggere la versione corrente")
+    source = None
+    if model.company == "napoli":
+        for key, decision in case_status(db, uid).items():
+            if decision.get("voucher") == model.ref[11:]:
+                source = dict(document_id=key, reason=decision["reason"])
+                break
+    return dict(
+        ref=model.ref,
+        version=len(history),
+        history=history[:10],
+        source=source,
+        lines=[r for r in s["rows"] if reference(r) == model.ref],
+    )
 
 
 def run(db: sqlite3.Connection, email: str, name: str, args: dict):
     uid, role = orbita.member(db, email)
     model = TOOLS[name][0].model_validate(args)
+    if isinstance(model, Operation):
+        return operation(db, uid, role, model)
     if name == "get_documents":
         return documents(db, uid, model.document_ids)
     if name == "record_document":
@@ -402,7 +522,10 @@ def record(db, uid, role, email, d):
         )
         receipt = post(db, uid, role, email, entry, source_controls=controls)
         result.update(
-            voucher=receipt["voucher"], url=receipt["url"], revision=receipt["revision"]
+            voucher=receipt["voucher"],
+            ref=receipt["ref"],
+            url=receipt["url"],
+            revision=receipt["revision"],
         )
     elif d.lines:
         raise HTTPException(422, "Per una domanda o esclusione non sono ammesse righe")

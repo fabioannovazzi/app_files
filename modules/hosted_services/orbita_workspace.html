@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · {{ s.name }} · Orbita</title>
+<link rel="stylesheet" href="/static/css/orbita-brand.css?v=4">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 4%;max-width:1480px;font-size:15px;line-height:1.48}
+a,summary{color:var(--blue);text-underline-offset:3px}a:hover{color:var(--hover)}
+header,footer,.bar,form,.stats,.pager{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,.bar,.pager{justify-content:space-between}
+header,footer{padding:18px 0;border-bottom:1px solid var(--rule)}
+header a:not(.orbita-brand){font-weight:600}
+h1,h2,h3,p{margin:0 0 12px}h1,h2{line-height:1.15;letter-spacing:-.035em}
+h1{font-size:clamp(28px,3vw,40px);margin:0}h2{font-size:clamp(24px,2.4vw,32px)}
+.bar{margin:30px 0}small,.hint,footer{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:195px minmax(0,1fr);gap:3vw}
+nav a{display:block;text-decoration:none;font-weight:550;padding:10px 12px;border-left:3px solid transparent}
+nav [aria-current]{border-color:var(--blue);background:var(--soft);font-weight:700}
+nav a:hover{background:var(--soft)}nav a:nth-child(4){margin-top:14px;border-top:1px solid var(--rule)}
+select,input,button{background:white;color:inherit;max-width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:5px;font:inherit}
+button{cursor:pointer;color:white;background:var(--blue);border-color:var(--blue)}
+select{color:var(--blue)}form{gap:8px;margin-bottom:16px}
+.stats{gap:10px 3vw;border-block:1px solid var(--rule);padding:14px 0;margin-bottom:16px}
+.stats strong{display:block;font-size:clamp(18px,1.75vw,24px);font-weight:600;color:var(--blue)}
+.data{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:11px 9px;vertical-align:top;text-align:left;border-bottom:1px solid var(--rule)}
+th{background:var(--soft);color:var(--blue);font-weight:600;white-space:nowrap}
+td.num,th.num,.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block}td a{font-weight:550}tbody tr:hover{background:var(--soft)}
+td.text{min-width:180px;overflow-wrap:anywhere}td:first-child{white-space:nowrap}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details,.entry{overflow-wrap:anywhere}
+details[open]>summary{margin-bottom:8px}
+.op,.folio{border-top:1px solid var(--rule)}
+.op summary{display:flex;align-items:baseline;gap:16px;padding:16px 0}
+.op summary:before{content:"+"}.op[open]>summary:before{content:"−"}
+.op summary span{flex:1}.op summary small{display:block;font-weight:400}
+.op[open],.entry{padding-bottom:20px}
+.op p,.entry p,#experiment{max-width:74ch}
+#prompt{background:var(--soft);margin:16px 0;padding:16px;border-left:3px solid var(--blue)}
+#settembre{border-top:2px solid var(--blue);margin:26px 0;padding:18px 0;overflow-wrap:anywhere}
+#settembre h2{font-size:21px}#settembre button{margin-bottom:12px}
+.tag{display:block;color:var(--muted);font-weight:400}
+dt{font-weight:600}dd{margin:0 0 12px}.pager,footer{margin:22px 0}
+footer{border-top:1px solid var(--rule);border-bottom:0}footer button{background:white;color:var(--blue);font-size:13px}footer form{margin:0}
+@media(max-width:800px){
+.layout{display:block}nav{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:20px}
+nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none}
+.bar{margin:18px 0}td,th{padding:8px 6px}.op summary{flex-wrap:wrap;gap:6px}
+.op summary span{min-width:60%}.stats{justify-content:space-between}input{min-width:0}
+}
+</style></head><body>
+{% macro ledger(k) %}{{ url('mastrini',account=k) }}{% endmacro %}
+{% macro money(v) %}<td class="num">{{ amount(v) if v else '—' }}</td>{% endmacro %}
+{% macro protocol(ref) %}<a href="{{ entry(ref) }}">{{ ref[11:] }}</a>{% endmacro %}
+{% macro operation(item) %}
+<div class="entry">
+{% if view=="scrittura" and (item.history or item.doc) %}<h3>{{ item.title }}</h3>{% endif %}
+{% if item.facts %}<p><b>Che cosa è successo</b><br>{{ item.facts }}</p>{% endif %}
+<p>{{ date(item.ref[:10]) }} · {{ protocol(item.ref) }}
+{% if item.doc %} · <a href="?company=napoli&amp;source={{ item.doc.id }}#{{ item.doc.id }}">Fonte {{ item.doc.id }}</a>{% endif %}</p>
+<div class="data"><table><thead><tr><th>Conto</th><th>Descrizione</th><th class="num">Dare €</th><th class="num">Avere €</th></tr></thead><tbody>
+{% for r in item.lines %}<tr><td><a href="{{ ledger(r[2]) }}">{{ r[2] }}</a><small>{{ names[r[2]] }}</small></td><td class="text">{{ r[3] }}</td>{{ money(r[4] if r[4]>0 else 0) }}{{ money(-r[4] if r[4]<0 else 0) }}</tr>{% endfor %}
+</tbody></table></div>
+{% if item.rationale %}<p><b>Perché</b><br>{{ item.rationale }}</p>{% endif %}
+{% if item.follow %}<p><b>Da fare</b><br>{{ item.follow }}</p>{% endif %}
+{% if item.related %}<p><b>Scritture collegate</b>{% for ref in item.related %}<br>{{ date(ref[:10]) }} · {{ protocol(ref) }}{% endfor %}</p>{% endif %}
+{% for example in item.examples %}
+<details><summary>{{ example.title }}</summary>
+<p>{{ example.text }}</p>
+<p><a href="/static/shared/vera/galactic-apple-factory/index.html#{{ example.slug }}">Leggi la storia</a></p>
+<p>Scritture nella storia · {{ example.refs|length }}</p>
+{% for ref in example.refs[:12] %}<a href="{{ entry(ref) }}">{{ ref[:4] }} · {{ ref[11:] }}</a>{{ " / " if not loop.last }}{% endfor %}{% if example.refs|length>12 %} …{% endif %}
+</details>
+{% endfor %}
+{% if item.history|length>1 %}<details><summary>Versioni precedenti</summary>{% for h in item.history[1:] %}<p>{{ h.created }} UTC · {{ h.title }}<br>{{ h.facts }}<br>{{ h.rationale }}<br>{{ h.follow_up }}</p>{% endfor %}</details>{% endif %}
+</div>
+{% endmacro %}
+<header><a class="orbita-brand" href="/orbita/play">Orbita</a>{% for key in options if key!=s.company %}<a href="?company={{ key }}">{{ labels[key] }} ↗</a>{% endfor %}</header>
+<div class="bar"><h1>{{ s.name }}</h1><small>Simulazione · Revisione {{ s.revision }}{% if role=='reviewer' %} · Sola lettura{% endif %}</small></div>
+<div class="layout"><aside><nav aria-label="Contabilità">
+{% for key,label in views.items() %}<a href="{{ url(key) }}" {% if view==key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+{% if case %}<a href="?company=napoli&amp;view=settembre" {% if view=='settembre' %}aria-current="page"{% endif %}>Settembre 2032</a>{% endif %}
+</nav></aside>
+<main>
+{% if view!='settembre' %}
+<h2>{{ title }}</h2>
+{% if view!='scrittura' %}
+<form><input type="hidden" name="company" value="{{ s.company }}"><input type="hidden" name="view" value="{{ view }}">
+<select name="year" aria-label="Esercizio">{% for y in years %}<option {{ 'selected' if y==year }}>{{ y }}</option>{% endfor %}</select>
+<select name="month" aria-label="Mese"><option value="">Anno intero</option>{% for m in ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'] %}<option value="{{ '%02d'|format(loop.index) }}" {{ 'selected' if loop.index==month|int }}>{{ m }}</option>{% endfor %}</select>
+{% if view=='mastrini' %}<select name="account" aria-label="Conto"><option value="">Tutti i conti</option>{% for k in names|sort %}<option value="{{ k }}" {{ 'selected' if k==account }}>{{ k }} · {{ names[k] }}</option>{% endfor %}</select>{% endif %}
+{% if filters %}<select name="kind" aria-label="Categoria"><option value="">Tutte le categorie</option>{% for k in filters %}<option {{ 'selected' if k==kind }}>{{ k }}</option>{% endfor %}</select>{% endif %}
+{% if view in ['conti','operazioni','giornale','partite','iva'] %}<input type="search" name="q" placeholder="Cerca…" aria-label="Cerca" value="{{ q }}">{% endif %}
+<button>Applica</button>{% if q or kind or month %}<a href="?company={{ s.company }}&amp;view={{ view }}">Azzera filtri</a>{% endif %}</form>
+{% endif %}
+{% if stats %}<div class="stats">{% for label,v in stats %}<div><small>{{ label }} €</small><strong>{{ amount(v) }}</strong></div>{% endfor %}</div>{% endif %}
+{% if view=='sp' %}<p><a href="{{ url('ce') }}">Vedi come si forma il risultato →</a></p>{% endif %}
+{% if opening_url %}<p><a href="{{ opening_url }}">Verifica il saldo iniziale →</a></p>{% endif %}
+{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+{% if not rows %}<p>Nessun movimento nel periodo selezionato.</p>
+{% elif sections %}
+{% for label,section in sections.items() %}
+{% if section %}
+<div class="data"><table><thead><tr><th colspan="2">{{ label }}</th><th class="num">Saldo €</th></tr></thead><tbody>
+{% for k,v in section %}<tr>
+{% if k %}<td style="width:16%"><a href="{{ ledger(k) }}">{{ k }}</a></td><td><a href="{{ ledger(k) }}">{{ names[k] }}</a></td><td class="num"><a href="{{ ledger(k) }}">{{ amount(v) }}</a></td>
+{% else %}<td colspan="2"><a href="{{ url('ce') }}">Risultato del periodo</a></td><td class="num"><a href="{{ url('ce') }}">{{ amount(v) }}</a></td>{% endif %}</tr>
+{% endfor %}
+<tr><td colspan="2"><b>Totale {{ label|lower }}</b></td><td class="num"><b>{{ amount(section|sum(attribute=1)) }}</b></td></tr>
+</tbody></table></div>
+{% endif %}
+{% endfor %}
+{% elif view=='operazioni' %}
+{% for item in rows %}<details class="op"><summary><span><small>{{ date(item.ref[:10]) }} · {{ item.topic }} · {{ item.ref[11:] }}</small>{{ item.title }}{% if item.follow %}<small>Da fare · {{ item.follow }}</small>{% endif %}</span><b>{{ amount(item.value) }} €</b></summary>{{ operation(item) }}</details>{% endfor %}
+{% elif view=='scrittura' %}
+{% for item in rows %}{{ operation(item) }}{% endfor %}
+{% else %}
+<div class="data" tabindex="0"><table><thead><tr>
+{% if view in ['bilancio','conti','mastrini'] and not account %}
+<th>Conto</th><th>Descrizione</th><th>Tipo</th>{% if view=='bilancio' %}<th class="num">Apertura €</th><th class="num">Dare €</th><th class="num">Avere €</th>{% endif %}<th class="num">Saldo dare €</th><th class="num">Saldo avere €</th></tr></thead><tbody>
+{% for k,section,initial,dr,cr,end in rows %}<tr><td><a href="{{ ledger(k) }}">{{ k }}</a></td><td class="text"><a href="{{ ledger(k) }}">{{ names[k] }}</a></td><td>{{ section }}</td>{% if view=='bilancio' %}{{ money(initial) }}{{ money(dr) }}{{ money(cr) }}{% endif %}<td class="num"><a href="{{ ledger(k) }}">{{ amount(end) if end>0 else '—' }}</a></td><td class="num"><a href="{{ ledger(k) }}">{{ amount(-end) if end<0 else '—' }}</a></td></tr>{% endfor %}
+{% elif view=='partite' %}
+<th>Tipo</th><th>Documento</th><th>Scadenza</th><th class="num">Importo €</th><th class="num">Residuo €</th></tr></thead><tbody>
+{% for ref,k,no,text,due,v,left in rows %}<tr><td><a href="{{ ledger(k) }}">{{ parties[k] }}</a></td><td class="text">{% if ref %}{{ date(ref[:10]) }} · {{ protocol(ref) }}{% endif %} {{ no }}<br>{{ text }}</td><td>{{ date(due) }}</td>{{ money(v) }}{{ money(left) }}</tr>{% endfor %}
+{% elif view=='iva' %}
+<th>Data</th><th>Registro</th><th>Protocollo</th><th>Codici</th><th class="num">Base €</th><th class="num">Credito €</th><th class="num">Debito €</th></tr></thead><tbody>
+{% for ref,text,kind_,codes,base,dr,cr in rows %}<tr><td>{{ date(ref[:10]) }}</td><td>{{ kind_ }}</td><td class="text">{{ protocol(ref) }}<small>{{ text }}</small></td><td>{{ codes }}</td>{{ money(base) }}{{ money(dr) }}{{ money(cr) }}</tr>{% endfor %}
+{% else %}
+<th>Data</th><th>Protocollo</th>{% if not account %}<th>Conto</th>{% endif %}<th>Descrizione</th><th class="num">Dare €</th><th class="num">Avere €</th>{% if account %}<th class="num">Saldo €</th>{% endif %}</tr></thead><tbody>
+{% for line in rows %}{% set r=line[0] if account else line %}<tr><td>{{ date(r[0]) }}</td><td>{{ protocol(reference(r)) }}</td>{% if not account %}<td><a href="{{ ledger(r[2]) }}">{{ r[2] }}</a><small>{{ names[r[2]] }}</small></td>{% endif %}<td class="text">{{ r[3] }}</td>{{ money(r[4] if r[4]>0 else 0) }}{{ money(-r[4] if r[4]<0 else 0) }}{% if account %}{{ money(line[1]) }}{% endif %}</tr>{% endfor %}
+{% endif %}
+</tbody></table></div>
+{% endif %}
+{% if pages>1 %}<div class="pager">{% if page>1 %}<a href="{{ move(page-1) }}">← Precedente</a>{% endif %}{{ count }} risultati · Pagina {{ page }} di {{ pages }}{% if page<pages %}<a href="{{ move(page+1) }}">Successiva →</a>{% endif %}</div>{% endif %}
+{% endif %}
+{% if case and view in ['bilancio','settembre'] %}{% include 'napoli_review.jinja' %}{% endif %}
+</main></div>
+<footer>Importi in euro · Simulazione<form method="post" action="/orbita/oauth/disconnect"><button>Scollega tutte le sessioni Codex</button></form></footer>
+</body></html>
