@@ -43,3 +43,16 @@ def test_opening_across_years():
     ]
     p = balances.project(dict(company="napoli", income=set(), rows=rows), "2032")
     assert p.balances == {"MG": 5100000, "UT": -5100000}
+
+
+def test_rent_acceptance_adapter(tmp_path, monkeypatch):
+    from engineering.orbita.rent import exercise
+
+    monkeypatch.setattr(orbita, "ROOT", tmp_path)
+    exercise(
+        lambda prompt, schema: dict(
+            actions=["obligation", "payment"],
+            number="TRN-501",
+            evidence="Contratto e bonifico",
+        )
+    )

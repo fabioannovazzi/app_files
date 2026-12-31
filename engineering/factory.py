@@ -1,7 +1,7 @@
 """Shared product gates. Public verification never opens private workspaces."""
 
 import datetime as dt
-import glob, json, os, re, subprocess, sys, time, urllib.request
+import glob, json, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 
@@ -110,6 +110,21 @@ if __name__ == "__main__":
         candidate(product, profile)
     elif action == "monitor":
         monitor(product, profile)
+    elif action == "monitor-local":
+        try:
+            monitor(product, profile)
+        except Exception:
+            subprocess.run(
+                [
+                    "/usr/bin/osascript",
+                    "-e",
+                    'display notification "Three public checks failed. Inspect the local health log." with title "'
+                    + product.title()
+                    + ' Factory"',
+                ],
+                check=False,
+            )
+            raise
     elif action == "incident":
         incident(product, *args)
     else:
