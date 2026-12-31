@@ -86,8 +86,7 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 {% else %}
 <section><p class="label">Spazio privato · {{ 'Sola lettura' if role=='reviewer' else 'Simulazione' }}</p>
 {% if mode=='esplora' %}
-<h1>Orbita</h1>
-<p>Un programma di contabilità progettato per l’intelligenza artificiale.</p>
+<h1 style="font-size:1.25em;line-height:1.35;letter-spacing:-.02em">Un programma di contabilità progettato per l’intelligenza artificiale.</h1>
 {% for c in companies %}<a class="book" href="{{ c.url }}"><span aria-hidden="true">↗</span>{{ c.name }}
 <small>{{ '{:,}'.format(c.posted_lines).replace(',','.') }} righe · Ultimo movimento {{ c.latest_date.split('-')|reverse|join('/') if c.latest_date else '—' }}</small></a>{% endfor %}
 <p><a href="/static/shared/vera/galactic-apple-factory/index.html">Storia di Galactic Apple Factory</a> · <a href="/static/shared/vera/napoli-1926/index.html">Storia di Napoli 1926</a></p>
@@ -111,7 +110,7 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 <aside>
 {% if connected %}<details><summary>Collega un altro computer</summary>
 {% else %}<p class="label">Configurazione iniziale</p><h2>Collega Codex</h2>{% endif %}
-<p>Copia questo indirizzo per aggiungere Orbita all’app desktop. Non serve un plugin.</p>
+<p>Copia questo indirizzo nell’app desktop. Non serve un plugin.</p>
 <pre id="server">{{ server_url }}</pre><button data-copy="server">Copia indirizzo</button>
 <ol>
 <li>Apri le <a href="codex://settings">Impostazioni di Codex</a> sul computer. Se il link non si apre, scegli Impostazioni nell’app desktop. Scegli <strong>Server MCP → Aggiungi server</strong> (MCP servers → Add server).</li>
@@ -119,7 +118,7 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 <li>Salva e scegli <strong>Riavvia</strong> (Restart). Accanto a <strong>orbita</strong> seleziona <strong>Autentica</strong> (Authenticate).</li>
 <li>Nel browser verifica l’account <strong>{{ email }}</strong> e seleziona <strong>Autorizza Codex</strong>. Torna qui per copiare la richiesta.</li>
 </ol>
-<p class="muted">Se Orbita è già nell’elenco, passa direttamente all’autenticazione. Se il browser chiede di accedere, usa il link via email sullo stesso computer.</p>
+<p class="muted">Se il server è già nell’elenco, passa direttamente all’autenticazione. Se il browser chiede di accedere, usa il link via email sullo stesso computer.</p>
 <a id="reloadStatus" href="?mode={{ mode }}">Aggiorna stato</a>
 {% if connected %}</details>{% endif %}
 {% if connected %}
@@ -151,7 +150,7 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 {% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;q=2032-09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
 <tr><th>Totale</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=0)) }}</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=1)) }}</th></tr></tbody></table></div></section>
 {% endif %}{% endif %}
-</main><footer><span>Orbita · Laboratorio di contabilità</span><span>Nessun invio fiscale</span></footer>
+</main><footer><span>Laboratorio di contabilità</span><span>Nessun invio fiscale</span></footer>
 <script nonce="{{ nonce }}">
 const el=id=>document.getElementById(id)
 if(location.hash==='#access' && el('access'))el('access').open=true
