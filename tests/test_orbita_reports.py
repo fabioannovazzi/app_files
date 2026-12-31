@@ -84,3 +84,61 @@ def test_published_episode_only_for_matching_lines():
     assert any(e["slug"] == "carta" for e in reports.stories({key: group})[key])
     group[0][4] += 1
     assert not reports.stories({key: group})
+
+
+def test_september_handover_across_interfaces():
+    from modules.hosted_services import orbita_play as play
+
+    rows = []
+
+    def pair(day, key, value, other, title="Movimento"):
+        voucher = str(len(rows))
+        rows.extend(
+            [[day, voucher, key, title, value], [day, voucher, other, title, -value]]
+        )
+
+    pair("2031-12-31", "B1", -36876184, "UT", "HQ | SP | Chiusura")
+    pair("2031-12-31", "MG", -5100000, "UT", "HQ | SP | Chiusura")
+    pair("2032-07-31", "MG", 806817, "VR")
+    pair("2032-08-31", "B1", -10088386, "DF")
+    base = list(rows)
+    pair("2032-09-30", "B1", 19798730, "RI")
+    pair("2032-09-30", "MG", -5089917, "VR")
+    pair("2032-10-01", "B1", -1500000, "DF")
+    s = book(rows, base_rows=base, accounts={}, revision=1, name="Test", url="")
+    docs = play.sources(s)
+    assert docs["EC01"]["apertura"] == 26787798
+    assert docs["EC01"]["chiusura"] == 46586528
+    assert docs["MAG09"]["inizio"] == 5906817
+    for code, initial, final in [("MG", 5906817, 816900), ("B1", 26787798, 46586528)]:
+        for day, expected in [("29", initial), ("30", final)]:
+            q = play.Accounts(company="napoli", account=code, as_of="2032-09-" + day)
+            line = play.query(s, q, "get_accounts")["items"][0]
+            assert line["opening_cents"] == initial
+            assert (
+                line["cents"]
+                == expected
+                == initial + line["debit_cents"] - line["credit_cents"]
+            )
+        ledger = report(s, "mastrini", "2032", "09", code)
+        assert ledger["rows"][-1][1] == final
+    s["rows"].append(["2032-08-31", "x", "B1", "Rettifica", 500])
+    assert play.sources(s) == docs
+
+
+def test_opening_posted_once_and_galactic_adjustments():
+    from modules.hosted_services.orbita_balances import project, galactic_openings
+
+    rows = [
+        ["2031-12-31", "1", "CA", "HQ | SP | Chiusura", -100],
+        ["2032-01-01", "2", "CA", "HQ | AP | Apertura", 100],
+    ]
+    assert project(book(rows), "2032-09").start["CA"] == 100
+    extra = [["2031-12-31", "3", "RI", "Extra", -40] + [None] * 5 + [True]]
+    seed = [[], {}, {"CA": 100, "3545090": -100}, {}, {}, ["RI"]]
+    s = book([extra[0]], company="galactic", extra=extra, carry=seed[2])
+    assert (
+        galactic_openings(seed, extra)["2032"]
+        == project(s, "2032").start
+        == {"CA": 100, "3545090": -140}
+    )

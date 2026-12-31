@@ -44,11 +44,12 @@ def progress(db, uid):
 @router.get("/orbita/play/documents.zip")
 def download(user=Depends(o.require_authenticated_user)):
     with g.session() as db:
-        o.member(db, o.identity(user))
+        uid, _ = o.member(db, o.identity(user))
+        docs = play.sources(play.snapshot(db, uid, "napoli"))
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("LEGGIMI.txt", play.BRIEF + " Importi in centesimi di euro.")
-        for key, doc in play.DOCS.items():
+        for key, doc in docs.items():
             archive.writestr(
                 key + ".json", json.dumps(doc, ensure_ascii=False, indent=2)
             )
@@ -86,9 +87,7 @@ def join(
         )
         uid, _ = o.member(db, email)
         db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
-    return RedirectResponse(
-        "/orbita/play#aziende", status_code=303, headers=g.HEADERS
-    )
+    return RedirectResponse("/orbita/play#aziende", status_code=303, headers=g.HEADERS)
 
 
 @router.get("/orbita/play")

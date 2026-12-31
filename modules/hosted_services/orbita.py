@@ -19,6 +19,7 @@ from modules.auth.dependencies import (
     require_authenticated_user,
     require_authenticated_user_for_site,
 )
+from modules.hosted_services.orbita_balances import galactic_openings
 from modules.hosted_services import orbita_xml
 from modules.hosted_services.orbita_books import (
     ACCRUALS,
@@ -229,6 +230,9 @@ def page(request: Request, user=Depends(require_authenticated_user_for_site)):
     after = after.replace("REVISION", str(revision)).replace(
         "STATE", encode(json.loads(payload))
     )
+    before = before.replace(
+        "YEAR_OPENINGS", encode(galactic_openings(seed, json.loads(payload))), 1
+    )
     before = before.replace("BOOKS_DATA", encode(metadata), 1)
     return HTMLResponse(
         before + encode(seed[:6]) + after,
@@ -404,7 +408,12 @@ def apply_command(root, email, body, practice=False, *, offline=False):
         # Exact retries still require intact original bytes and voucher evidence.
         if previous:
             return JSONResponse(
-                dict(revision=rev, rows=rows, books=metadata),
+                dict(
+                    revision=rev,
+                    rows=rows,
+                    books=metadata,
+                    openings=galactic_openings(seed, rows),
+                ),
                 headers={**HEADERS, "X-Orbita-Applied-Revision": str(previous[1])},
             )
         reason = params.get("reason", "")
@@ -508,7 +517,13 @@ def apply_command(root, email, body, practice=False, *, offline=False):
             (rev + 1, encode(rows), uid),
         )
     return JSONResponse(
-        {"revision": rev + 1, "rows": rows, "books": metadata}, headers=HEADERS
+        {
+            "revision": rev + 1,
+            "rows": rows,
+            "books": metadata,
+            "openings": galactic_openings(seed, rows),
+        },
+        headers=HEADERS,
     )
 
 
@@ -517,7 +532,11 @@ def apply_command(root, email, body, practice=False, *, offline=False):
 def users(user=Depends(require_authenticated_user_for_site)):
     admin(user)
     return HTMLResponse(
-        Path(__file__).with_name("orbita_users.html").read_text().replace("USER_LABEL",escape(identity(user))), headers=HEADERS
+        Path(__file__)
+        .with_name("orbita_users.html")
+        .read_text()
+        .replace("USER_LABEL", escape(identity(user))),
+        headers=HEADERS,
     )
 
 

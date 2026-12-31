@@ -37,18 +37,7 @@ function syncYears(){
  if(has33&&!locked(2032)){$('year').querySelector('option[value="2033"]').remove();if(!$('year').value)$('year').value='2032'}
 }
 function openingFor(y){
- if(+y<2032)return {}
- const out={...carry}
- for(const r of local)if(r[10]&&r[0].startsWith('2031')){
-  const c=income.includes(r[2])?'Risultato 2031':r[2];out[c]=(out[c]||0)+r[4]
- }
- if(+y===2033){
-  out['3545090']=(out['3545090']||0)+(out['Risultato 2031']||0);delete out['Risultato 2031']
-  for(const r of all())if(r[0].startsWith('2032')){
-   const c=income.includes(r[2])?'3545090':r[2];out[c]=(out[c]||0)+r[4]
-  }
- }
- return out
+ return {...yearOpenings[y]}
 }
 function setupAction(y){
  $('hint').textContent=''

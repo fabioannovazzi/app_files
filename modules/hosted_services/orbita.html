@@ -7,9 +7,10 @@
 LAB_PANEL<nav id=menu></nav><main><p class="eyebrow">Galactic Apple Factory</p><div class=bar><h1 id=title></h1><button id=xml hidden>Importa XML</button><button class="push primary" id=create>＋ Nuova registrazione</button></div>
 <section id=cards></section><div class="bar filters"><input aria-label="Cerca" id=q type=search placeholder="Conto, protocollo o testo…"><select id=month aria-label=Mese><option value="">Tutto l’esercizio</option></select><button id=clear>Pulisci filtri</button><button class=push id=csv>Esporta CSV</button><button id=reset>Ripristina prova</button></div>
 <p id=hint></p><div id=notice role=status></div><div class=sheet id=grid></div><footer id=note></footer></main><dialog id=box></dialog><datalist id=list></datalist>
-<script src="/static/js/orbita-books.js?v=8"></script>
+<script src="/static/js/orbita-books.js?v=9"></script>
 <script src="/static/js/orbita-documents.js?v=4"></script>
 <script>
+let yearOpenings=YEAR_OPENINGS
 let books=BOOKS_DATA
 const [seed,accounts,carry,postable,people,income]=PAYLOAD
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>((x||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}),date=x=>x.split('-').reverse().join('/'),sum=(rs,fn)=>rs.reduce((s,r)=>s+fn(r),0),key=r=>r[0]+' '+r[1],keyStore='orbita.galactic.v1'
@@ -72,7 +73,7 @@ async function persist(action,data,target){
  if(response.status===422)throw Error((await response.json()).detail)
  if(!response.ok)throw Error(response.status===409?'Dati modificati in un’altra scheda. Ricarica la pagina.':'Salvataggio non confermato. Ricarica per verificare la sessione.')
  const result=await response.json()
- local=result.rows;revision=result.revision;books=result.books;box.close();syncYears()
+ local=result.rows;revision=result.revision;books=result.books;yearOpenings=result.openings;box.close();syncYears()
  if(action==='invoice'||action==='draft'){
   const d=local.at(-1)[0];$('year').value=d.slice(0,4)
   if($('month').value)$('month').value=d.slice(5,7)

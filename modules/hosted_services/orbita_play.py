@@ -14,7 +14,9 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import orbita, orbita_contracts as contracts
-from .orbita_september import BRIEF, DOCS, PERIOD
+from .orbita_september import BRIEF, DOCS, PERIOD, dossier
+from .orbita_balances import project
+from datetime import date
 
 __all__ = ["TOOLS", "run", "snapshot", "companies"]
 
@@ -33,6 +35,10 @@ class Query(Args):
     search: str = Field(default="", max_length=150)
     offset: int = Field(default=0, ge=0)
     limit: int = Field(default=40, ge=1, le=100)
+
+
+class Accounts(Query):
+    as_of: str = Field(default="", pattern=r"^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
 class Line(Args):
@@ -115,8 +121,8 @@ TOOLS = {
         "List my Orbita simulations, current revisions and browser links. Read before posting.",
     ),
     "get_accounts": (
-        Query,
-        "Chart and cumulative posted balances in EUR cents, debit positive. Search code or name. Use account for an exact code.",
+        Accounts,
+        "Chart and pre-closing balances as_of YYYY-MM-DD (default latest posting), with monthly opening and movements in EUR cents, debit positive. Search code or name. Use account for an exact code.",
     ),
     "get_journal": (
         Query,
@@ -182,6 +188,7 @@ def snapshot(db, uid, company):
         url=BASE + "?company=" + company,
         names=names,
         accounts=accounts,
+        base_rows=[r[:5] for r in raw],
         rows=[r[:5] for r in raw] + posted,
         full_rows=raw + [r for r in extra if r[10]],
         income=set(seed[5]) if company == "galactic" else set(data.get("income", [])),
@@ -204,14 +211,24 @@ def summary(s):
 def query(s, q, kind):
     term = q.search.casefold()
     if kind == "get_accounts":
-        amounts = defaultdict(int)
-        for row in s["rows"]:
-            amounts[row[2]] += row[4]
+        cutoff = q.as_of or summary(s)["latest_date"] or PERIOD + "-01"
+        try:
+            date.fromisoformat(cutoff)
+        except ValueError:
+            raise HTTPException(422, "Data di riferimento non valida")
+        window = project(s, cutoff[:7], cutoff)
+        names = dict(s["names"])
+        for code in window.balances:
+            names.setdefault(code, code)
         entries = [
             dict(
                 account=k,
                 name=v,
-                cents=amounts[k],
+                cents=window.balances.get(k, 0),
+                as_of=cutoff,
+                opening_cents=window.start.get(k, 0),
+                debit_cents=window.movements[k][0],
+                credit_cents=window.movements[k][1],
                 in_chart=k in s["accounts"]
                 or (
                     s["company"] == "napoli"
@@ -219,7 +236,7 @@ def query(s, q, kind):
                 ),
                 manual_entry=k in s["accounts"],
             )
-            for k, v in sorted(s["names"].items())
+            for k, v in sorted(names.items())
             if (not q.account or k == q.account) and term in f"{k} {v}".casefold()
         ]
     else:
@@ -477,18 +494,22 @@ def case_status(db, uid):
     }
 
 
+def sources(s):
+    # Freeze the simulated statement at the handover. Subsequent user entries
+    # must change reconciliation differences, never the source documents.
+    base = project(dict(s, rows=s["base_rows"], extra=[]), PERIOD).start
+    return dossier(base) if "MG" in base and "B1" in base else DOCS
+
+
 def documents(db, uid, ids=()):
     if any(key not in DOCS for key in ids):
         raise HTTPException(422, "Documento inesistente")
     s = snapshot(db, uid, "napoli")
     decisions = case_status(db, uid)
-    trial = defaultdict(lambda: [0, 0])
-    bank = 0
-    for day, _, account, _, value in s["rows"]:
-        if day.startswith(PERIOD):
-            trial[account][value < 0] += abs(value)
-        if account == "B1" and day <= "2032-09-30":
-            bank += value
+    docs = sources(s)
+    window = project(s, PERIOD)
+    bank = window.balances.get("B1", 0)
+    stock = window.balances.get("MG", 0)
     return dict(
         company="napoli",
         period=PERIOD,
@@ -498,15 +519,20 @@ def documents(db, uid, ids=()):
         documents=[
             dict(
                 **(
-                    DOCS[k] if ids else {f: DOCS[k][f] for f in ("id", "date", "title")}
+                    docs[k] if ids else {f: docs[k][f] for f in ("id", "date", "title")}
                 ),
                 decision=decisions.get(k),
             )
             for k in ids or DOCS
         ],
-        september_debit_credit=dict(trial),
+        september_debit_credit=dict(window.movements),
+        bank_opening_cents=window.start.get("B1", 0),
+        inventory_opening_cents=window.start.get("MG", 0),
+        inventory_closing_cents=stock,
+        inventory_difference_cents=stock
+        - sum(docs["MAG09"]["finale_per_sede"].values()),
         bank_B1_cents=bank,
-        bank_difference_cents=bank - DOCS["EC01"]["chiusura"],
+        bank_difference_cents=bank - docs["EC01"]["chiusura"],
     )
 
 
@@ -516,7 +542,7 @@ def record(db, uid, role, email, d):
     key = d.document_id
     if key not in DOCS or not d.reason.strip():
         raise HTTPException(422, "Verificare documento e motivazione")
-    doc = DOCS[key]
+    doc = sources(snapshot(db, uid, "napoli"))[key]
     intent = hashlib.sha256(
         d.model_dump_json(exclude={"revision"}).encode()
     ).hexdigest()

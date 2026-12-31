@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from .orbita_play import reference
+from .orbita_balances import project, income_accounts
 
 VIEWS = dict(
     bilancio="Bilancio di verifica",
@@ -23,12 +24,8 @@ VIEWS = dict(
     partite="Partite aperte",
     iva="Registri IVA",
 )
-NAPOLI_INCOME = set(
-    "RI AC VR PE ON TR AF CM EN LV MA PA SE AM IN FI IT IMU ASS ACC DANNI MENSA SCARTI DIFINV".split()
-)
 INPUT = {"IA", "2720005", "2720006", "2720007", "2720008"}
 OUTPUT = {"IS", "5205045", "5205046", "5205047", "5205048"}
-CLOSINGS = (" | CE | Epilogo", " | SP | Chiusura", " | UT | Risultato")
 PARTIES = {
     "DF": "Fornitori",
     "4510": "Fornitori",
@@ -177,34 +174,6 @@ def topic(group):
     if codes & {"B1", "B2", "3205001", "M1", "M2"}:
         return "Banca e finanziamenti"
     return "Altre operazioni"
-
-
-def opening(s, year, income):
-    result = defaultdict(int)
-    past = [r for r in s["rows"] if r[0][:4] < year]
-    if s["company"] == "napoli":
-        # Opening journals already embody the previous year. Otherwise invert the
-        # last closing entry, including the profit transferred to equity.
-        if any(r[0][:4] == year and " | AP | Apertura" in r[3] for r in s["rows"]):
-            return result
-        closed = max((r[0] for r in past if r[3].endswith(CLOSINGS[1])), default="")
-        for d, _, k, t, v in past:
-            if d == closed and t.endswith(CLOSINGS[1]):
-                result[k] -= v
-            if d > closed:
-                result["UT" if k in income else k] += v
-    elif year >= "2032" and isinstance(s["carry"], dict) and s["carry"]:
-        result.update(s["carry"])
-        for r in s["extra"]:
-            if r[10] and r[0][:4] == "2031":
-                result["3545090" if r[2] in income else r[2]] += r[4]
-        for r in past:
-            if "2032" <= r[0][:4] < year:
-                result["3545090" if r[2] in income else r[2]] += r[4]
-    else:
-        for d, _, k, t, v in past:
-            result["3545090" if k in income else k] += v
-    return result
 
 
 def tax(group, s, doc):
@@ -504,37 +473,33 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
         d, n = ref.split("|", 1)
         return url("giornale", year=d[:4], month="", voucher=n, day=d)
 
-    income = s["income"] or (NAPOLI_INCOME if s["company"] == "napoli" else set())
-    start = opening(s, year, income)
-    totals = defaultdict(lambda: [0, 0])
-    ledger = []
-    journal = []
+    income = income_accounts(s)
+    projection = project(s, period)
+    start, totals = projection.start, projection.movements
     names = dict(s["names"])
-    for k in start:
+    for k in projection.balances:
         names.setdefault(k, "Risultati precedenti" if k == "3545090" else k)
-    for r in sorted(s["rows"], key=lambda x: x[0]):
-        d, n, k, t, v = r
-        if not d.startswith(year) or d > cut:
-            continue
-        names.setdefault(k, k)
-        if voucher and n == voucher and (not day or d == day):
-            journal.append(r)
-        closing = s["company"] == "napoli" and t.endswith(CLOSINGS)
-        if not d.startswith(period):
-            if not closing:
-                start[k] += v
-            continue
-        if (
-            view == "giornale"
-            and q.casefold() in f"{d} {n} {k} {t} {names[k]}".casefold()
-        ):
-            journal.append(r)
-        if closing:
-            continue
-        totals[k][v < 0] += abs(v)
-        if k == account:
-            ledger.append((r, start[k] + totals[k][0] - totals[k][1]))
-    balances = {k: start[k] + totals[k][0] - totals[k][1] for k in sorted(names)}
+    balances = {k: projection.balances.get(k, 0) for k in sorted(names)}
+    ledger = []
+    if account:
+        running = start[account]
+        for r in sorted(projection.lines, key=lambda row: row[0]):
+            if r[2] == account:
+                running += r[4]
+                ledger.append((r, running))
+    journal = []
+    if voucher or view == "giornale":
+        for r in sorted(s["rows"], key=lambda row: row[0]):
+            d, n, k, t, v = r
+            if not d.startswith(period):
+                continue
+            if voucher and n == voucher and (not day or d == day):
+                journal.append(r)
+            elif (
+                view == "giornale"
+                and q.casefold() in f"{d} {n} {k} {t} {names.get(k,k)}".casefold()
+            ):
+                journal.append(r)
     result = -sum(v for k, v in balances.items() if k in income)
     rows = []
     filters = []

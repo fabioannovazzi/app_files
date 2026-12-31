@@ -14,7 +14,14 @@ BRIEF = (
 )
 
 
-def dossier():
+# Independent handover controls: August bank statement and signed July inventory
+# (no August stock movement). Used for standalone fixture generation.
+HANDOVER = {"B1": 26787798, "MG": 5906817}
+
+
+def dossier(opening=None):
+    if opening is None:
+        opening = HANDOVER
     docs = {}
 
     def add(key, day, title, **fields):
@@ -205,7 +212,7 @@ def dossier():
         "MAG09",
         30,
         "Verbale d’inventario firmato",
-        inizio=806817,
+        inizio=opening["MG"],
         finale_per_sede=dict(NAV=320500, ISO=264300, POR=232100),
         nota="Valori di costo. Nessun ammanco segnalato. Totali al netto IVA.",
     )
@@ -300,9 +307,9 @@ def dossier():
         "EC01",
         30,
         "Estratto conto · Banca Ambrosia",
-        apertura=-10088386,
+        apertura=opening["B1"],
         movimenti=movements,
-        chiusura=-10088386 + sum(movements.values()),
+        chiusura=opening["B1"] + sum(movements.values()),
         nota="Riepilogo delle contabili incluse. Credito dei Bastioni senza movimenti nel mese.",
     )
     return dict(sorted(docs.items(), key=lambda pair: pair[1]["date"]))

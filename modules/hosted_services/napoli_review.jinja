@@ -32,7 +32,8 @@
 {% endfor %}</details>
 <details id="controlli"><summary>Controlla i saldi di settembre</summary>
 <p>Luglio e agosto contengono esercitazioni parziali. Verifica i saldi iniziali.</p>
-<p>Saldo Banca Ambrosia al 30/09 · {{ euro(case.bank_B1_cents) }}<br>Scostamento dall’estratto conto · {{ euro(case.bank_difference_cents) }}</p>
+<p>Banca Ambrosia al 1/09 · {{ euro(case.bank_opening_cents) }}<br>Saldo Banca Ambrosia al 30/09 · {{ euro(case.bank_B1_cents) }}<br>Scostamento dall’estratto conto · {{ euro(case.bank_difference_cents) }}</p>
+<p>Magazzino al 1/09 · {{ euro(case.inventory_opening_cents) }}<br>Saldo al 30/09 · {{ euro(case.inventory_closing_cents) }}<br>Scostamento dall’inventario · {{ euro(case.inventory_difference_cents) }}</p>
 <p class="muted">Include anche le prove personali del mese. La quadratura da sola non conferma la correttezza delle scelte.</p>
 <div class="data"><table><thead><tr><th>Conto</th><th>Dare</th><th>Avere</th></tr></thead><tbody>
 {% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;year=2032&amp;month=09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
