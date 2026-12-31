@@ -20,6 +20,7 @@ const IMPLEMENTATION_CONTRACT = [
   ["plugin", "scripts/implementation_bootstrap.py"],
   ["plugin", "scripts/raw_input_runner.py"],
   ["plugin", "scripts/reconciliation_workflow.py"],
+  ["plugin", "scripts/open_item_core.py"],
   ["plugin", "scripts/semantic_resolution.py"],
   ["plugin", "scripts/retained_sources/accountant_report.source"],
   ["plugin", "scripts/retained_sources/locale_support.source"],

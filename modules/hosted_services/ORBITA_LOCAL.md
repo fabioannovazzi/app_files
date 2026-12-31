@@ -166,3 +166,54 @@ the project environment active. Use the staging directory as the destination.
 Edit money.py, relationships.py and serialization.py in
 plugins/_shared/vendor/modules/vera_assurance. Rebuild both distributions after
 a change. The installed products require no access to each other.
+
+## Electronic invoices and open items
+
+Use scripts/build_orbita_trade.py STAGING to package the purchase checks,
+FPR12 writer, verified XSD bundle, document matching and payment controls.
+Run it again with --check to compare the delivered files against source. The
+runtime requires defusedxml for intake and lxml for the offline writer. Both
+are project dependencies. The checkout imports directly from the invoice and
+open-item components through modules.trade. Never maintain generated copies.
+
+The trusted local API register_trade(root, actor, original, buyer, mode)
+checks an ordinary incoming XML, verifies the intended buyer and retains the
+original with its digest. The caller supplies the buyer from the company file.
+Use match_trade(items, payment) to see every compatible candidate, then check
+the supplier's instructions. modules.trade.ledger.payment accepts explicit
+positive portions in cents against signed balances of a single EUR party.
+It returns residuals without modifying the caller's register. The Napoli
+extension posts them inside the existing workspace transaction.
+
+Use modules.trade.ledger.prepare_xml(invoice, route, mode) for an offline XML
+draft. It validates supplied fields and arithmetic. This API does not send
+anything to SdI or establish the tax treatment.
+
+## Retained company ledgers
+
+The trusted local API uses the same revision, event ID and SQLite transaction as
+the existing books. A retained seed must include a validated ledger configuration
+with name, first_year, result, banks and controls. The public playground does
+not expose these commands. Keep each company's source documents with its
+workspace. Do not install regression fixtures or answer keys in an AI runtime.
+
+| Module | Scope | Output |
+| --- | --- | --- |
+| orbita_history | Import closed years and settle carried items | Annual carry and settlements |
+| orbita_continuity | Maintain accounts, cases, journal entries and links | Versioned metadata and posted rows |
+| orbita_imu | Property register, rates, assessment and payments | statement(books, city, year) |
+| orbita_assets | Recognition, plans, depreciation, disposal and revisions | statement(books) |
+| orbita_stock | Invoices, rebates, weighted cost and period close | statement(books, period) |
+| orbita_bank | Statements, matching, returns and bank postings | statement(books, rows) |
+| orbita_trade | Validated domestic XML and linked cash settlement | trade and outstanding registers |
+
+Use orbita_local.execute with the existing workspace, revision and a stable
+event_id. Re-read the current revision before a new command. A rejected command
+must leave balances, allocations and revision unchanged. Do not edit metadata
+directly. See engineering/orbita/specialists/tests_trade.py for a worked flow.
+
+For standalone distribution run both scripts/build_orbita_reconciliation.py
+and scripts/build_orbita_trade.py with the destination directory. Append --check
+to each command to verify the installed sources. The shared code lives in the
+Vera assurance, invoice-xml and open-item-reconciliation source trees. The
+assembled libraries do not require a running Vera service or plugin.

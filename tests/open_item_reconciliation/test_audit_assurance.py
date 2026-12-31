@@ -722,14 +722,15 @@ def fully_resealed_contradictory_predecessor(
     return assurance, output_dir, old_digest
 
 
-def test_implementation_receipts_match_exact_ordered_29_file_contract() -> None:
+def test_implementation_receipts_match_exact_ordered_30_file_contract() -> None:
     assurance = load_assurance()
 
     receipts = assurance.build_implementation_receipts()
 
     contract = [(item["root_id"], item["path"]) for item in receipts]
     assert contract == list(assurance.IMPLEMENTATION_CONTRACT)
-    assert len(contract) == 29
+    assert len(contract) == 30
+    assert ("plugin", "scripts/open_item_core.py") in contract
     assert ("shared_assurance", "archive_paths.py") in contract
     assert ("shared_assurance", "jurisdiction.py") in contract
     assert ("shared_assurance", "recovery.py") in contract
@@ -737,7 +738,7 @@ def test_implementation_receipts_match_exact_ordered_29_file_contract() -> None:
         hashlib.sha256(
             "\n".join(f"{root_id}:{path}" for root_id, path in contract).encode()
         ).hexdigest()
-        == "019656eb7e343b0128be39bae9edd4069aee48bbe7b6f6bf2a49c07679b48f36"
+        == "2b18647a6acb7e7799f1d270c120c28ac155dd1e56ff4521b4812f9028cea6ac"
     )
 
 

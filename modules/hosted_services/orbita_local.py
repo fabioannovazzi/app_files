@@ -89,3 +89,21 @@ def xml_cases(root, actor):
         uid, _ = orbita.member(db, actor.strip().lower())
         seed, _, _ = orbita.workspace_seed(db, uid, Path(root))
         return orbita.read_books(db, uid, seed).get("xml_cases", [])
+
+
+def register_trade(root, actor, original, buyer, mode="supplier_direct"):
+    """Inspect and retain a domestic supplier invoice or credit in the local register."""
+    from modules.trade.ledger import retain
+
+    with closing(orbita.connect(Path(root))) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        uid, role = orbita.member(db, actor.strip().lower())
+        orbita_xml.require(role in ("admin", "accountant"))
+        return retain(db, uid, original, buyer, mode)
+
+
+def match_trade(items, payment):
+    """List candidate item IDs. The caller reviews the business evidence."""
+    from modules.trade.ledger import suggest
+
+    return suggest(items, payment)
