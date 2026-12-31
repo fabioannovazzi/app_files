@@ -71,6 +71,9 @@ def session(write=False):
             uid INTEGER, company TEXT, code TEXT, version INTEGER, payload TEXT NOT NULL,
             created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(uid,company,code,version))"""
         )
+        from .orbita_enquiries import DDL
+
+        db.execute(DDL)
         db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         if write:
             db.execute("DELETE FROM play_grants WHERE expires<=?", (int(time.time()),))

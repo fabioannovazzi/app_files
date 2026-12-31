@@ -31,6 +31,7 @@ def problem(rid, code, message):
 
 
 READS = {
+    "get_enquiries",
     "get_contracts",
     "get_story",
     "get_operation",
@@ -259,6 +260,8 @@ def companies(
     experiment: bool = False,
     as_of: str = "",
     chapter: str = "",
+    ticket: str = "",
+    office: str = "",
     user=Depends(orbita.require_authenticated_user_for_site),
 ):
     email = orbita.identity(user)
@@ -266,6 +269,22 @@ def companies(
         uid, role = orbita.member(db, email)
         s = play.snapshot(db, uid, company)
         options = play.companies()
+        enquiries = []
+        incoming = []
+        if view == "richieste" or voucher:
+            data = play.run(db, email, "get_enquiries", dict(company=company))
+            incoming = data["incoming"]
+            enquiries = data["items"]
+            if view == "richieste" and not voucher and (office or ticket):
+                try:
+                    enquiries = play.run(
+                        db,
+                        email,
+                        "get_enquiries",
+                        dict(company=company, ticket=ticket, office=office),
+                    )["items"]
+                except ValidationError:
+                    raise HTTPException(422, "Richiesta non valida")
         register = None
         if view == "contratti" and not voucher:
             try:
@@ -299,12 +318,16 @@ def companies(
     nonce = secrets.token_urlsafe(24)
     headers = auth.HEADERS.copy()
     headers["Content-Security-Policy"] += f"; script-src 'nonce-{nonce}'"
-    if voucher and not report["rows"]:
+    if (voucher and not report["rows"]) or view == "richieste":
         headers["Content-Security-Policy"] += "; connect-src 'self'"
     return HTMLResponse(
         orbita_signup.templates.get_template("orbita_workspace.html").render(
             **report,
             register=register,
+            enquiries=enquiries,
+            incoming=incoming,
+            office=office,
+            ticket=ticket,
             workspace_email=email,
             request_filtered=bool(day or year or month or account or q),
             voucher_path=(
@@ -328,3 +351,19 @@ def companies(
         ),
         headers=headers,
     )
+
+
+@router.post("/orbita/enquiries")
+def update_enquiry(
+    request: Request,
+    body: play.enquiries.Update,
+    workspace_email: str,
+    user=Depends(orbita.require_authenticated_user),
+):
+    orbita.same_site(request)
+    email = orbita.identity(user)
+    if email != workspace_email:
+        raise HTTPException(409, "Account cambiato. Ricaricare la pagina.")
+    with auth.session(True) as db:
+        uid, role = orbita.member(db, email)
+        return play.enquiries.run(db, uid, role, body)

@@ -1,0 +1,50 @@
+{% set labels={'ask':'In attesa del cliente','reply':'Risposta ricevuta','correct':'Rettifica','accept':'Verificato','escalate':'Al commercialista','closed':'Conclusa'} %}
+<h2>Richieste e decisioni</h2>
+<p><a href="{{ url('richieste') }}">Pratiche dello studio</a>
+{% for addr in incoming %} · <a href="{{ url('richieste',office=addr) }}">Da {{ addr }}</a>{% endfor %}</p>
+{% if office %}<p>Richieste ricevute da {{ office }}</p>{% endif %}
+{% for e in enquiries %}
+<article class="op">
+<h3><a href="{{ url('richieste',ticket=e.ticket,office=office) }}">{{ e.ticket }}</a> · {{ labels[e.status] }}</h3>
+<small>{{ e.office if office else e.client }} · Versione {{ e.version }}</small>
+{% if not ticket %}<p>{{ e.summary }}</p>{% endif %}
+{% for event in e.events %}
+<hr><small>{{ event.created }} UTC · {{ event.actor }} · {{ labels[event.action] }}{% if event.action not in ['ask','reply'] %} · Riservato allo studio{% endif %}</small>
+<p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ event.message }}</p>
+{% for name,body in event.files.items() %}<details><summary>{{ name }}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ body }}</pre></details>{% endfor %}
+{% for ref in event.refs %}<a href="{{ entry(ref) }}">{{ ref }}</a> {% endfor %}
+{% for ref in event.postings %}<a href="{{ entry(ref) }}">Rettifica · {{ ref }}</a> {% endfor %}
+{% endfor %}
+</article>
+{% else %}<p>Nessuna richiesta.</p>{% endfor %}
+{% if role!='reviewer' and ((not ticket and not office and q) or (ticket and enquiries and (not office or enquiries[0].status=='ask'))) %}
+<form id="enquiry" style="display:grid;gap:12px;margin-top:24px">
+{% if not ticket %}
+<strong>Chiarimenti sulla scrittura {{ q }}</strong>
+<label>Email del cliente registrato <input type="email" required name="client"></label>
+{% elif not office %}
+<label>Destinazione <select name="action"><option value="escalate">Al commercialista · privata</option><option value="accept">Conferma · privata</option><option value="correct">Proposta di rettifica · privata</option><option value="ask">Nuova domanda al cliente</option></select></label>
+{% endif %}
+<label>Messaggio o motivazione<textarea name="message" required maxlength="12000" rows="6" style="display:block;width:100%;font:inherit"></textarea></label>
+<label>Allegati di testo o CSV · fino a 50.000 caratteri <input type="file" multiple name="files" accept=".txt,.md,.csv,.json"></label>
+<small>Solo le domande e le risposte con i relativi allegati sono condivise in Orbita. Nessuna scrittura automatica.</small>
+<button>Salva in Orbita</button><output></output></form>
+<script nonce="{{ nonce }}">
+document.getElementById('enquiry').onsubmit=async function(e){
+ e.preventDefault()
+ const btn=this.querySelector('button'),out=this.querySelector('output')
+ btn.disabled=true
+ try{
+ const data={company:{{ s.company|tojson }},ticket:{{ ticket|tojson }}||crypto.randomUUID(),office:{{ office|tojson }},version:{{ enquiries[0].version if ticket else 0 }},message:this.elements.message.value,action:this.elements.namedItem('action')?.value||({{ office|tojson }}?'reply':'ask'),files:Object.create(null)}
+ if(!data.version){data.client=this.elements.client.value;data.refs=[{{ q|tojson }}]}
+ for(const f of this.elements.files.files){
+ if(f.size>50000||f.name in data.files)throw Error('Controlla dimensioni e nomi degli allegati.')
+ data.files[f.name]=await f.text()
+ }
+ const r=await fetch('/orbita/enquiries?workspace_email='+encodeURIComponent({{ workspace_email|tojson }}),{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify(data)})
+ if(!r.ok){const x=await r.json();throw Error(typeof x.detail==='string'?x.detail:'Verifica i dati e gli allegati.')}
+ const u=new URL(location.href);u.searchParams.set('ticket',data.ticket);u.searchParams.delete('q');location.assign(u)
+ }catch(err){out.textContent=err.message;btn.disabled=false}
+}
+</script>
+{% elif not ticket and not office %}<p>Per una nuova richiesta apri una scrittura nel <a href="{{ url('giornale') }}">libro giornale</a> e scegli «Chiedi chiarimenti al cliente».</p>{% endif %}

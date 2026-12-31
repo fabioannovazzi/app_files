@@ -255,6 +255,7 @@ def test_remote(tmp_path, monkeypatch, method):
         "save_operation",
         "save_chapter",
         "save_contract",
+        "update_enquiry",
     ):
         assert raw(name).json()["result"]["isError"]
         assert raw(name, **(check | dict(workspace_email="other@example.org"))).json()[

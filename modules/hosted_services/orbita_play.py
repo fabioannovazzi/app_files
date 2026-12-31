@@ -13,6 +13,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import orbita_enquiries as enquiries
 from . import orbita, orbita_contracts as contracts
 from .orbita_september import BRIEF, DOCS, PERIOD, dossier
 from .orbita_balances import project
@@ -200,6 +201,7 @@ class Chapter(Args):
 
 
 TOOLS = {
+    **enquiries.TOOLS,
     "get_story": (
         Story,
         "List the company's timeline. Pass chapter for evidence, linked entries, tasks and previous versions.",
@@ -548,6 +550,8 @@ def operation(db, uid, role, model):
 def run(db: sqlite3.Connection, email: str, name: str, args: dict):
     uid, role = orbita.member(db, email)
     model = TOOLS[name][0].model_validate(args)
+    if isinstance(model, enquiries.Inbox):
+        return enquiries.run(db, uid, role, model)
     if isinstance(model, RentDocument):
         return post_rent(db, uid, role, email, model)
     if isinstance(model, contracts.Register):
