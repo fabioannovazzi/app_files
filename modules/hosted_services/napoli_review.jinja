@@ -1,0 +1,24 @@
+<section id="settembre">
+<h2>Settembre 2032</h2>
+<p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="?company=napoli#settembre" id="refresh">Aggiorna</a></p>
+<details id="documenti" {% if source %}open{% endif %}><summary>Fatture, incassi, pagamenti e decisioni di Codex</summary>
+<a href="/orbita/play/documents.zip">Scarica i dati (ZIP)</a>
+<details><summary>Note su settembre</summary>{{ case.brief }}</details>
+{% for d in case.documents %}
+<details class="folio" id="{{ d.id }}" {% if source==d.id %}open{% endif %}><summary><span class="tag">{{ {'post':'Registrato','skip':'Escluso','question':'Da chiarire'}[d.decision.action] if d.decision else 'Da esaminare' }}</span>{{ d.date[-2:] }}/09 · {{ d.id }} · {{ d.title }}</summary>
+{% if d.decision %}<div class="note"><strong>Decisione</strong><p>{{ d.decision.reason }}</p>
+{% if d.decision.voucher %}<a href="{{ d.decision.url }}">Verifica {{ d.decision.voucher }} →</a>{% endif %}</div>{% endif %}
+<dl>{% for field,value in d.items() if field not in ['id','title','date','decision'] %}<dt>{{ field.replace('_',' ')|capitalize }}</dt>
+<dd>{% if value is mapping %}{% for key,v in value.items() %}{{ key }} · {{ euro(v) }}<br>{% endfor %}
+{% elif field=='chiusure' %}<div class="data"><table><thead><tr>{% for k in value[0] %}<th>{{ k }}</th>{% endfor %}</tr></thead><tbody>
+{% for day in value %}<tr>{% for k,v in day.items() %}<td>{{ v if k=='giorno' else euro(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% elif field=='aliquota_percento' %}{{ value }}%{% else %}{{ display(value) }}{% endif %}</dd>{% endfor %}</dl></details>
+{% endfor %}</details>
+<details id="controlli"><summary>Controlla i saldi di settembre</summary>
+<p>Luglio e agosto contengono esercitazioni parziali. Verifica i saldi iniziali.</p>
+<p>Saldo Banca Ambrosia al 30/09 · {{ euro(case.bank_B1_cents) }}<br>Scostamento dall’estratto conto · {{ euro(case.bank_difference_cents) }}</p>
+<p class="muted">Include anche le prove personali del mese. La quadratura da sola non conferma la correttezza delle scelte.</p>
+<div class="data"><table><thead><tr><th>Conto</th><th>Dare</th><th>Avere</th></tr></thead><tbody>
+{% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;q=2032-09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
+<tr><th>Totale</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=0)) }}</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=1)) }}</th></tr></tbody></table></div></details>
+</section>

@@ -18,15 +18,8 @@ button,.button{background:var(--blue);color:white;cursor:pointer;text-decoration
 button+p{margin-top:16px}button:hover,.button:hover{background:var(--hover)}button:disabled{opacity:.65}
 .link{font-size:14px;background:none;color:var(--blue);padding:5px 10px}.link:hover{color:white}
 input{width:100%;margin:6px 0 15px;background:#fff;color:inherit}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:15px 0 25px;font-variant-numeric:tabular-nums}
-th,td{border-bottom:1px solid var(--rule);text-align:right;padding:8px 0}th:first-child,td:first-child{text-align:left}
 code{overflow-wrap:anywhere}details{padding:15px 0}summary{cursor:pointer;color:var(--blue);font-weight:bold}
 footer{padding:22px 0;border-top:1px solid var(--rule)}#msg:empty{display:none}#msg{margin-top:16px;font-weight:600}
-.folio{border-bottom:1px solid var(--rule)}summary{padding:5px 0}
-.tag{float:right;font-weight:400;font-size:14px}
-.data{overflow:auto}.data table{margin:0;white-space:nowrap}.data td,.data th{padding:8px}
-.note{border-left:3px solid var(--blue);padding-left:14px;margin-top:12px}
-dt{font-weight:600}dd{margin:0 0 12px;overflow-wrap:anywhere}
 
 section{padding:clamp(26px,4vw,46px) 0;border-bottom:1px solid var(--rule)}
 section:last-child{border:0}
@@ -46,12 +39,10 @@ details[open]>summary{margin-bottom:12px}
 #server{display:block;user-select:all;margin-bottom:12px}
 li{margin:8px 0}
 blockquote{margin:16px 0;border-left:3px solid var(--blue)}
-#documenti,#controlli{border-top:1px solid var(--rule)}
 @media(max-width:650px){
 .clients{grid-template-columns:1fr;gap:24px}
 body{font-size:16px}
 header small{display:none}
-.tag{float:none;display:block}
 }
 </style></head><body>
 <header><a class="orbita-brand" href="/orbita/play">Orbita</a>
@@ -119,38 +110,30 @@ header small{display:none}
 <p>Prova a chiedere a Codex di fare questo.</p>
 <blockquote id="prompt">{% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
 <button data-copy="prompt">Copia la richiesta</button>
-<p>Poi vai a vedere che cosa ha fatto.</p>
-{% if role %}
-<p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="/orbita/play#settembre" id="refresh">Aggiorna</a></p>
-<details id="documenti"><summary>Fatture, incassi, pagamenti e decisioni di Codex</summary>
-<a href="/orbita/play/documents.zip">Scarica i dati (ZIP)</a>
-<details><summary>Note su settembre</summary>{{ case.brief }}</details>
-{% for d in case.documents %}
-<details class="folio" id="{{ d.id }}"><summary><span class="tag">{{ {'post':'Registrato','skip':'Escluso','question':'Da chiarire'}[d.decision.action] if d.decision else 'Da esaminare' }}</span>{{ d.date[-2:] }}/09 · {{ d.id }} · {{ d.title }}</summary>
-{% if d.decision %}<div class="note"><strong>Decisione</strong><p>{{ d.decision.reason }}</p>
-{% if d.decision.voucher %}<a href="{{ d.decision.url }}">Verifica {{ d.decision.voucher }} →</a>{% endif %}</div>{% endif %}
-<dl>{% for field,value in d.items() if field not in ['id','title','date','decision'] %}<dt>{{ field.replace('_',' ')|capitalize }}</dt>
-<dd>{% if value is mapping %}{% for key,v in value.items() %}{{ key }} · {{ euro(v) }}<br>{% endfor %}
-{% elif field=='chiusure' %}<div class="data"><table><thead><tr>{% for k in value[0] %}<th>{{ k }}</th>{% endfor %}</tr></thead><tbody>
-{% for day in value %}<tr>{% for k,v in day.items() %}<td>{{ v if k=='giorno' else euro(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-{% elif field=='aliquota_percento' %}{{ value }}%{% else %}{{ display(value) }}{% endif %}</dd>{% endfor %}</dl></details>
-{% endfor %}</details>
-<details id="controlli"><summary>Controlla i saldi di settembre</summary>
-<p>Luglio e agosto contengono esercitazioni parziali. Verifica i saldi iniziali.</p>
-<p>Saldo Banca Ambrosia al 30/09 · {{ euro(case.bank_B1_cents) }}<br>Scostamento dall’estratto conto · {{ euro(case.bank_difference_cents) }}</p>
-<p class="muted">Include anche le prove personali del mese. La quadratura da sola non conferma la correttezza delle scelte.</p>
-<div class="data"><table><thead><tr><th>Conto</th><th>Dare</th><th>Avere</th></tr></thead><tbody>
-{% for code,amounts in case.september_debit_credit|dictsort %}<tr><td><a href="/orbita/companies?company=napoli&amp;account={{ code }}&amp;q=2032-09">{{ code }} · {{ names[code] }}</a></td><td>{{ euro(amounts[0]) }}</td><td>{{ euro(amounts[1]) }}</td></tr>{% endfor %}
-<tr><th>Totale</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=0)) }}</th><th>{{ euro(case.september_debit_credit.values()|sum(attribute=1)) }}</th></tr></tbody></table></div></details>
-{% endif %}</section>
-</main><footer><span>Laboratorio di contabilità</span><span>Nessun invio fiscale</span></footer>
+<p>Incolla la richiesta in una nuova conversazione con Codex.</p>
+<p>Codex ha accesso alla contabilità di Napoli 1926 e a tutto quello che abbiamo preparato per il mese di settembre.</p>
+{% if role=='reviewer' %}
+<p>Quando ha finito, confronta le scritture proposte con i movimenti di settembre.</p>
+{% else %}
+<p>Quando ha finito, torna su questa pagina e apri la contabilità di Napoli 1926 per vedere le registrazioni che ha effettuato.</p>
+{% endif %}
+<a class="button" href="{{ '/orbita/companies?company=napoli' if role else '#access' }}">Apri la contabilità di Napoli 1926 →</a>
+</section>
+</main>
 <script nonce="{{ nonce }}">
 const el=id=>document.getElementById(id)
 
 function reveal(){
- const target=el(location.hash.slice(1))
+ const key=location.hash.slice(1)
+ {% if role %}
+ if({{ source_ids|tojson }}.includes(key)){
+   location.replace('/orbita/companies?company=napoli&source='+encodeURIComponent(key)+location.hash)
+   return
+ }
+ {% endif %}
+ const target=el(key)
  if(target?.matches('details')){
-   if(target.classList.contains('folio'))el('documenti').open=true
+
    target.open=true
    target.scrollIntoView()
  }
@@ -180,11 +163,8 @@ async function update(){
  const s=await r.json()
 
  if(initial!==s.connected)location.reload()
- if(s.reviewed!=={{ reviewed }}||s.posted!=={{ posted }}||s.questions!=={{ questions }})
-   el('refresh').textContent='Nuove registrazioni o decisioni · Aggiorna'
  }catch{}
 }
-el('refresh').onclick=e=>{e.preventDefault();location.reload()}
 document.addEventListener('visibilitychange',update)
 const timer=setInterval(update,10000)
 setTimeout(()=>clearInterval(timer),600000)

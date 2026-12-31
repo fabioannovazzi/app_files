@@ -98,9 +98,6 @@ def playground(
     nonce = secrets.token_urlsafe(24)
     ctx = dict(
         nonce=nonce,
-        total=len(play.DOCS),
-        display=display,
-        euro=euro,
         server_url=g.RESOURCE,
     )
     if user:
@@ -116,8 +113,7 @@ def playground(
                     role=row[1],
                     companies=play.run(db, email, "list_companies", {})["companies"],
                 )
-                ctx["case"] = play.documents(db, row[0], list(play.DOCS))
-                ctx["names"] = play.snapshot(db, row[0], "napoli")["names"]
+                ctx["source_ids"] = list(play.DOCS)
             elif row:
                 ctx["disabled"] = True
     headers = g.HEADERS | {

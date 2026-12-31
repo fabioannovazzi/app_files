@@ -278,9 +278,12 @@ def test_remote(tmp_path, monkeypatch, method):
         page = c.get("/orbita/play"+suffix).text
         assert "Accedi o registrati" not in page and "Esci" in page
         assert "<nav" not in page and "Sperimenta" not in page
-        assert "RT-ISO" in page and page.count("Apri la contabilità →") == 2
+        assert "documenti" not in page and "documents.zip" not in page and page.count("Apri la contabilità →") == 2
         assert page.count("<h1>") == 1 and "Copia la richiesta" in page
-    assert "RT-ISO" in c.get("/orbita/play?mode=prova").text
+        assert "Apri la contabilità di Napoli 1926 →" in page
+    journal = "/orbita/companies?company=napoli"
+    assert "RT-ISO" in c.get(journal).text
+    assert "documents.zip" not in c.get("/orbita/companies?company=galactic").text
     assert c.get("/orbita/play/documents.zip").content.startswith(b"PK")
 
     def case(tool, **args):
@@ -313,8 +316,8 @@ def test_remote(tmp_path, monkeypatch, method):
             revision=2,
             reason="Verifica privata",
         )["isError"]
-    assert "Verifica privata" in c.get("/orbita/play?mode=prova").text
-    assert "Verifica privata" not in other.get("/orbita/play?mode=prova").text
+    assert "Verifica privata" in c.get(journal).text
+    assert "Verifica privata" not in other.get(journal).text
     assert other.get("/orbita/play/status").json() == dict(
         connected=False, posted=0, questions=0, reviewed=0
     )
