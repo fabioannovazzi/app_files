@@ -49,6 +49,22 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 .bar{margin:18px 0}td,th{padding:8px 6px}.op summary{flex-wrap:wrap;gap:6px}
 .op summary span{min-width:60%}.stats{justify-content:space-between}input{min-width:0}
 }
+.timeline{display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);gap:3vw;margin-top:24px}
+.chapter-index{grid-column:1;grid-row:1}.chapter-index>summary{display:none}.chapters{max-height:76vh;overflow:auto}
+.chapters a{display:block;text-decoration:none;border-left:2px solid var(--rule);padding:10px 14px;overflow-wrap:anywhere}
+.chapters a:hover,.chapters [aria-current]{border-color:var(--blue);background:var(--soft)}
+.chapters [aria-current]{font-weight:650}.chapters small{display:block;margin-bottom:3px}
+#capitolo{grid-column:2;overflow-wrap:anywhere;scroll-margin-top:18px}
+#capitolo h3{font-size:clamp(22px,2.4vw,32px);line-height:1.14;letter-spacing:-.03em;color:var(--blue);margin:6px 0 16px}
+#capitolo h4{font-size:17px;color:var(--blue);margin:22px 0 6px}
+#capitolo p{max-width:68ch;font-size:16px}.storytext{white-space:pre-line}
+.storylinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+#capitolo #settembre{border-top:1px solid var(--rule);margin:16px 0;padding:0}
+@media(max-width:950px){
+.timeline{display:flex;flex-direction:column;gap:18px}
+.chapter-index{order:-1;border-block:1px solid var(--rule)}
+.chapter-index>summary{display:list-item}.chapters{max-height:52vh}
+}
 </style></head><body>
 {% macro ledger(k) %}{{ url('mastrini',account=k) }}{% endmacro %}
 {% macro money(v) %}<td class="num">{{ amount(v) if v else '—' }}</td>{% endmacro %}
@@ -80,10 +96,10 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 <div class="bar"><h1>{{ s.name }}</h1><small>Simulazione · Revisione {{ s.revision }}{% if role=='reviewer' %} · Sola lettura{% endif %}</small></div>
 <div class="layout"><aside><nav aria-label="Contabilità">
 {% for key,label in views.items() %}<a href="{{ url(key) }}" {% if view==key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-{% if case %}<a href="?company=napoli&amp;view=settembre" {% if view=='settembre' %}aria-current="page"{% endif %}>Settembre 2032</a>{% endif %}
+
 </nav></aside>
 <main>
-{% if view!='settembre' %}
+{% if view=='storia' %}{% include 'orbita_story.jinja' %}{% else %}
 <h2>{{ title }}</h2>
 {% if view!='scrittura' %}
 <form><input type="hidden" name="company" value="{{ s.company }}"><input type="hidden" name="view" value="{{ view }}">
@@ -134,7 +150,20 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 {% endif %}
 {% if pages>1 %}<div class="pager">{% if page>1 %}<a href="{{ move(page-1) }}">← Precedente</a>{% endif %}{{ count }} risultati · Pagina {{ page }} di {{ pages }}{% if page<pages %}<a href="{{ move(page+1) }}">Successiva →</a>{% endif %}</div>{% endif %}
 {% endif %}
-{% if case and view in ['bilancio','settembre'] %}{% include 'napoli_review.jinja' %}{% endif %}
+
 </main></div>
 <footer>Importi in euro · Simulazione<form method="post" action="/orbita/oauth/disconnect"><button>Scollega tutte le sessioni Codex</button></form></footer>
+{% if view=='storia' %}<script nonce="{{ nonce }}">
+const navigation=document.querySelector(".chapter-index")
+const narrow=matchMedia("(max-width:950px)")
+function indexLayout(){navigation.open=!narrow.matches}
+indexLayout()
+narrow.addEventListener("change",indexLayout)
+const active=document.querySelector('.chapters [aria-current]')
+if(active && navigation.open){
+ const list=active.parentElement
+ list.scrollLeft=active.offsetLeft-list.offsetLeft
+ list.scrollTop=active.offsetTop-list.offsetTop
+}
+</script>{% endif %}
 </body></html>

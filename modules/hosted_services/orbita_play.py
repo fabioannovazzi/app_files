@@ -65,7 +65,35 @@ class Explanation(Operation):
     related: list[str] = Field(default_factory=list, max_length=50)
 
 
+class Story(Args):
+    company: Company
+    chapter: str = Field(default="", max_length=80)
+
+
+class Chapter(Args):
+    chapter: str = Field(pattern=r"^event-[a-z0-9-]{1,60}$")
+    version: int = Field(ge=0, lt=2**50)
+    companies: list[Company] = Field(min_length=1, max_length=2)
+    period: str = Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")
+    title: str = Field(min_length=1, max_length=150)
+    facts: str = Field(min_length=1, max_length=2200)
+    documents: dict[str, str] = Field(default_factory=dict, max_length=40)
+    evidence: str = Field(default="", max_length=2400)
+    decision: str = Field(default="", max_length=1400)
+    follow_up: str = Field(default="", max_length=900)
+    task: str = Field(default="", max_length=1000)
+    entries: list[str] = Field(default_factory=list, max_length=50)
+
+
 TOOLS = {
+    "get_story": (
+        Story,
+        "List the company's timeline. Pass chapter for evidence, linked entries, tasks and previous versions.",
+    ),
+    "save_chapter": (
+        Chapter,
+        "On request, add or revise a simulation chapter in Italian. Use event- plus a stable slug, YYYY-MM, version 0 to create. Send full fields for revisions. For a shared transaction list both companies and reference posted entries as company|YYYY-MM-DD|voucher. No accounting entries are posted.",
+    ),
     "get_operation": (
         Operation,
         "Read an operation and version history. ref is date|voucher from get_journal.",
@@ -376,6 +404,12 @@ def operation(db, uid, role, model):
 def run(db: sqlite3.Connection, email: str, name: str, args: dict):
     uid, role = orbita.member(db, email)
     model = TOOLS[name][0].model_validate(args)
+    if isinstance(model, (Story, Chapter)):
+        from . import orbita_story
+
+        if isinstance(model, Story):
+            return orbita_story.read(db, uid, model)
+        return orbita_story.save(db, uid, role, model)
     if isinstance(model, Operation):
         return operation(db, uid, role, model)
     if name == "get_documents":

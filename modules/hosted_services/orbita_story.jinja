@@ -1,0 +1,73 @@
+<h2>La storia</h2>
+<div class="timeline">
+<article id="capitolo">
+<small>{{ selected.label }}</small>
+<h3>{{ selected.title }}</h3>
+{% if selected.facts %}<p>{{ selected.facts }}</p>{% endif %}
+{% if selected.story %}<p><a href="{{ selected.story }}">Leggi la storia completa →</a></p>{% endif %}
+{% for key in selected.companies if key!=s.company %}
+<p><a href="?company={{ key }}&amp;view=storia&amp;chapter={{ selected.chapter }}#capitolo">Lo stesso capitolo nei libri di {{ labels[key] }} →</a></p>
+{% endfor %}
+{% for key,label in [('evidence','Documenti e riscontri'),('decision','Decisioni contabili'),('follow_up','Da chiarire')] %}
+{% if selected[key] %}<h4>{{ label }}</h4><p class="storytext">{{ selected[key] }}</p>{% endif %}
+{% endfor %}
+{% for name,text in (selected.documents or {}).items() %}
+<details><summary>{{ name }}</summary><p class="storytext">{{ text }}</p></details>
+{% endfor %}
+{% if selected.task %}
+<h4>Incarico per Codex</h4>
+<blockquote id="prompt">{{ selected.task }}</blockquote>
+<button data-copy="prompt">Copia la richiesta</button>
+<p>Incolla la richiesta in una nuova conversazione con Codex.</p>
+{% endif %}
+{% if selected.entries %}
+<h4>Scritture collegate</h4>
+{% for line in selected.entries %}
+{% set company_code,when,number=line.split('|',2) %}
+<p><a href="?company={{ company_code }}&amp;year={{ when[:4] }}&amp;day={{ when }}&amp;voucher={{ number|urlencode }}">{{ labels[company_code] }} · {{ date(when) }} · {{ number }}</a></p>
+{% endfor %}
+{% endif %}
+{% if selected.exercise %}{% include 'napoli_review.jinja' %}{% endif %}
+{% if selected.exercise or selected.task %}<script nonce="{{ nonce }}">
+const copyPrompt=document.querySelector('[data-copy="prompt"]')
+copyPrompt.onclick=async()=>{
+ const promptText=document.getElementById('prompt')
+ try{
+   await navigator.clipboard.writeText(promptText.textContent)
+   copyPrompt.textContent='Copiato ✓'
+ }catch{
+   getSelection().selectAllChildren(promptText)
+   copyPrompt.textContent='Copia il testo selezionato'
+ }
+}
+</script>{% endif %}
+{% if selected.count %}
+<h4>Contabilità · {{ selected.label }}</h4>
+<div class="storylinks">
+{% for tab in ['operazioni','giornale','bilancio'] %}
+<a href="{{ url(tab,year=selected.period[:4],month=selected.period[5:]) }}">{{ views[tab] }}{% if tab=='giornale' %} · {{ selected.count }} {{ 'scrittura' if selected.count==1 else 'scritture' }}{% endif %}</a>
+{% endfor %}
+</div>
+{% endif %}
+{% if selected.notes %}
+<details><summary>Operazioni commentate · {{ selected.notes|length }}</summary>
+{% for note in selected.notes %}<p><a href="{{ entry(note.ref) }}">{{ date(note.ref[:10]) }} · {{ note.title }}</a>{% if note.follow %}<br>{{ note.follow }}{% endif %}</p>{% endfor %}
+</details>
+{% endif %}
+{% if selected.previous %}
+<details><summary>Versioni precedenti</summary>
+{% for old in selected.previous %}<h4>{{ old.period }} · {{ old.title }}</h4>
+<small>Versione {{ old.version }} · {{ old.created }} UTC</small>
+{% for field in ['facts','evidence','decision','follow_up','task'] if old[field] %}<p>{{ old[field] }}</p>{% endfor %}
+{% endfor %}</details>
+{% endif %}
+</article>
+<details class="chapter-index" open><summary>Tutti i capitoli</summary>
+<div class="chapters" id="capitoli">
+{% for c in chapters %}
+<a href="?company={{ s.company }}&amp;view=storia&amp;chapter={{ c.chapter }}#capitolo" {% if c.chapter==selected.chapter %}aria-current="step"{% endif %}>
+<small>{{ c.label }}</small>{{ c.title }}</a>
+{% endfor %}
+</div>
+</details>
+</div>

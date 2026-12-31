@@ -216,7 +216,7 @@ def test_remote(tmp_path, monkeypatch, method):
     )
     t = token(**args).json()
     assert c.get("/orbita/play/status").json()["connected"]
-    assert "Copia la richiesta" in c.get("/orbita/companies?company=napoli").text
+    assert "Copia la richiesta" not in c.get("/orbita/companies?company=napoli").text
     assert token(**args).status_code == 400
     refresh = dict(grant_type="refresh_token", refresh_token=t["refresh_token"])
     access = token(**refresh).json()["access_token"]
@@ -323,7 +323,12 @@ def test_remote(tmp_path, monkeypatch, method):
         )
         assert page.count("<h1>") == 1 and "Copia la richiesta" not in page
         assert page.rindex("Come collegare Codex a Orbita") > page.rindex("<section")
-    journal = "/orbita/companies?company=napoli"
+    journal = "/orbita/companies?company=napoli&view=storia&chapter=base-2032-09"
+    assert "Copia la richiesta" in c.get(journal).text
+    assert (
+        "Copia la richiesta"
+        in c.get("/orbita/companies?company=napoli&view=settembre").text
+    )
     assert "RT-ISO" in c.get(journal).text
     assert "Tieni la contabilità di settembre" in c.get(journal).text
     assert "Copia la richiesta" not in c.get("/orbita/companies?company=galactic").text
@@ -366,6 +371,79 @@ def test_remote(tmp_path, monkeypatch, method):
         connected=False, posted=0, questions=0, reviewed=0
     )
     assert "Demo" in c.get(url).text
+
+    def story_call(tool, **values):
+        return call(tool, **values).json()["result"]
+
+    def story(company):
+        return "/orbita/companies?company=" + company + "&view=storia"
+
+    auto = story_call("get_story", company="galactic", chapter="month-2032-09")[
+        "structuredContent"
+    ]["chapters"]
+    assert auto[0]["count"] == 1 and auto[0]["period"] == "2032-09"
+    assert "month-2032-09" in c.get(story("galactic")).text
+    refs = [
+        key
+        + "|"
+        + story_call("get_journal", company=key)["structuredContent"]["items"][0]["ref"]
+        for key in ("galactic", "napoli")
+    ]
+    shared = dict(
+        chapter="event-acquisition",
+        version=0,
+        companies=["galactic", "napoli"],
+        period="2032-10",
+        title="Acquisizione simulata",
+        facts="Prima ipotesi",
+        documents={"Contratto": "Accordo <bozza>"},
+        task="Controlla il contratto",
+        entries=refs,
+    )
+    assert story_call("save_chapter", **(shared | dict(entries=["galactic|invalid"])))[
+        "isError"
+    ]
+    assert story_call("save_chapter", **shared)["structuredContent"]["version"] == 1
+    assert story_call("save_chapter", **shared)["structuredContent"]["replayed"]
+    assert story_call("save_chapter", **(shared | dict(facts="Stale")))["isError"]
+    assert (
+        story_call(
+            "save_chapter", **(shared | dict(version=1, facts="Seconda ipotesi"))
+        )["structuredContent"]["version"]
+        == 2
+    )
+    for company in shared["companies"]:
+        storypage = c.get(story(company)).text
+        assert (
+            "Accordo &lt;bozza&gt;" in storypage
+            and "Controlla il contratto" in storypage
+        )
+        assert "Seconda ipotesi" in storypage and "Prima ipotesi" in storypage
+        assert "Acquisizione simulata" not in other.get(story(company)).text
+        assert (
+            "Acquisizione simulata"
+            not in c.get("/orbita/companies?company=" + company).text
+        )
+        assert (
+            story_call("get_story", company=company, chapter="event-acquisition")[
+                "structuredContent"
+            ]["chapters"][0]["entries"]
+            == refs
+        )
+    assert (
+        story_call(
+            "save_chapter",
+            **(
+                shared
+                | dict(
+                    chapter="event-merger", period="2033-02", title="Fusione simulata"
+                )
+            ),
+        )["structuredContent"]["version"]
+        == 1
+    )
+    assert "Fusione simulata" in c.get(story("napoli")).text
+    assert "Copia la richiesta" in c.get(journal).text
     with g.session(True) as db:
         db.execute("UPDATE members SET role='reviewer' WHERE email='other@example.org'")
     assert "Sola lettura" in other.post("/orbita/play/join", headers=origin).text
