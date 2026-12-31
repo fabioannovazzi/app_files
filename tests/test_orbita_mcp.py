@@ -1,6 +1,9 @@
+from pathlib import Path
 import pytest
+from dataclasses import replace
+from modules.auth import api, dependencies, magic_links
+from modules.hosted_services.orbita_signup import EVENT
 import base64, hashlib, json, re
-from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -9,6 +12,21 @@ from modules.hosted_services import orbita as o, orbita_grants as g, orbita_mcp 
 
 @pytest.mark.parametrize("phone", [False, True])
 def test_remote(tmp_path, monkeypatch, phone):
+    # The suite uses a dummy template engine for unrelated preview tests.
+    # Render this journey with the installed Jinja engine, scoped to this test.
+    import importlib, sys
+    from modules.hosted_services import orbita_signup as signup_module
+
+    if not getattr(sys.modules.get("jinja2"), "__file__", None):
+        monkeypatch.delitem(sys.modules, "jinja2", raising=False)
+        engine = importlib.import_module("jinja2")
+        monkeypatch.setattr(
+            signup_module,
+            "templates",
+            engine.Environment(
+                loader=engine.FileSystemLoader(Path(o.__file__).parent), autoescape=True
+            ),
+        )
     monkeypatch.setattr(o, "ROOT", tmp_path)
     chart = {"CA": "Cash", "MA": "Maintenance"}
     (tmp_path / "galactic.json").write_text(json.dumps([[], chart, [], chart, [], []]))
@@ -26,12 +44,55 @@ def test_remote(tmp_path, monkeypatch, phone):
     )
     app = FastAPI()
     app.include_router(m.router)
-    user = SimpleNamespace(email=o.ADMIN)
-    for dep in (o.require_authenticated_user, o.require_authenticated_user_for_site):
-        app.dependency_overrides[dep] = lambda: user
-    c = TestClient(app)
-    assert c.post("/orbita/mcp").status_code == 401
+    app.include_router(api.router)
+    cfg = replace(
+        o.get_auth_config(),
+        authentication_enabled=True,
+        session_secret="local-fixture-only",
+        public_base_url=g.ORIGIN,
+        allowed_domains=(),
+        allowed_emails=(),
+    )
+    for module in (api, dependencies, o):
+        monkeypatch.setattr(module, "get_auth_config", lambda: cfg)
+    monkeypatch.setattr(magic_links, "_get_redis_client", lambda: None)
+    monkeypatch.setattr(magic_links, "_TOKENS", {})
+    monkeypatch.setenv("AUTH_MAGIC_LINK_STORE_PATH", str(tmp_path / "mail.json"))
+    monkeypatch.setattr(api, "is_resend_configured", lambda: True)
+    monkeypatch.setattr(
+        api, "get_magic_link_rate_limiter", lambda: api.MagicLinkRateLimiter()
+    )
+    mail = []
+    monkeypatch.setattr(
+        api, "send_email", lambda email, subject, text, **kw: mail.append(text) or True
+    )
     origin = {"Origin": g.ORIGIN}
+
+    def signup(email):
+        client = TestClient(app, base_url=g.ORIGIN)
+        assert "Registrati" in client.get("/orbita/play").text
+        assert client.post("/orbita/play/join", headers=origin).status_code == 401
+        assert (
+            client.post(
+                "/auth/magic/request",
+                json=dict(email=email, redirect_path="/orbita/play"),
+            ).status_code
+            == 200
+        )
+        url = re.search(
+            r"https://mparanza.com/auth/magic/consume[?]token=[a-zA-Z0-9_-]+", mail[-1]
+        )[0]
+        assert "Attiva il tuo spazio" in client.get(url).text
+        assert client.post("/orbita/play/join").status_code == 403
+        for _ in range(2):
+            home = client.post("/orbita/play/join", headers=origin).text
+            assert "Galactic Apple Factory" in home and "Napoli 1926" in home
+        return client
+
+    email = "first@example.org"
+    c = signup(email)
+    other = signup("other@example.org")
+    assert c.post("/orbita/mcp").status_code == 401
     uri = "http://127.0.0.1:8888/callback"
     v = "v" * 50
     challenge = (
@@ -50,7 +111,7 @@ def test_remote(tmp_path, monkeypatch, phone):
     if phone:
         device = c.post(
             "/orbita/device/start",
-            data=dict(email=user.email, challenge=challenge, callback=uri),
+            data=dict(email=email, challenge=challenge, callback=uri),
         ).json()
 
         def poll():
@@ -74,9 +135,14 @@ def test_remote(tmp_path, monkeypatch, phone):
                 data=dict(code=device["user_code"], ticket=ticket),
             )
 
-        user.email = "different@example.org"
-        assert allow().status_code == 403
-        user.email = o.ADMIN
+        assert (
+            other.post(
+                "/orbita/device/approve",
+                headers=origin,
+                data=dict(code=device["user_code"], ticket=ticket),
+            ).status_code
+            == 403
+        )
         assert "approvata" in allow().text
         assert allow().status_code == 403
         code = poll().json()["code"]
@@ -126,7 +192,7 @@ def test_remote(tmp_path, monkeypatch, phone):
         entry = dict(
             company=company,
             revision=0,
-            event_id="demo-123",
+            event_id=EVENT,
             description="Demo <x>",
             date="2032-09-01",
             lines=[dict(account="MA", cents=100), dict(account="CA", cents=-100)],
@@ -157,13 +223,19 @@ def test_remote(tmp_path, monkeypatch, phone):
             ]
             == 2
         )
+        assert "Demo" not in other.get(url).text
+    assert "Prima prova completata" in c.get("/orbita/play").text
+    assert other.get("/orbita/play/status").json() == dict(
+        connected=False, voucher=None
+    )
+    assert "Demo" in c.get(url).text
     with g.session(True) as db:
-        db.execute(
-            "INSERT INTO members VALUES(2,'other@example.org','accountant',1,NULL)"
-        )
-    user.email = "other@example.org"
-    assert "Demo" not in c.get(url).text
-    user.email = o.ADMIN
+        db.execute("UPDATE members SET role='reviewer' WHERE email='other@example.org'")
+    assert "Sola lettura" in other.post("/orbita/play/join", headers=origin).text
+    with g.session(True) as db:
+        db.execute("UPDATE members SET active=0 WHERE email='other@example.org'")
+    assert other.post("/orbita/play/join", headers=origin).status_code == 403
+    assert "Accesso sospeso" in other.get("/orbita/play").text
     c.post("/orbita/oauth/disconnect", headers=origin)
     assert call("list_companies").status_code == 401
 

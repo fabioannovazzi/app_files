@@ -1,4 +1,4 @@
-"""Invitation-only accounting simulator. The original dataset stays outside the site."""
+"""Member-scoped accounting simulator. The original dataset stays outside the site."""
 
 import hashlib
 import json

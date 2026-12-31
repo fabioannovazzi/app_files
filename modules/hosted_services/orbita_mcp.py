@@ -12,13 +12,14 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from . import orbita_device
+from . import orbita_device, orbita_signup
 from . import orbita, orbita_grants as auth, orbita_play as play
 
 __all__ = ["router"]
 router = APIRouter(include_in_schema=False)
 router.include_router(auth.router)
 router.include_router(orbita_device.router)
+router.include_router(orbita_signup.router)
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 
 
@@ -237,7 +238,7 @@ def companies(
     return HTMLResponse(
         f"""<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Orbita</title>
     <style>*{{box-sizing:border-box}}body{{margin:0 auto;max-width:1260px;padding:28px 4%;font:15px/1.5 system-ui;color:#102d49}}header,nav,footer,form{{display:flex;gap:16px;align-items:center;flex-wrap:wrap}}header,footer{{justify-content:space-between}}nav{{border-block:1px solid #dbe4eb;padding:15px 0;margin:20px 0}}h1{{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:20px 0 0}}small{{display:block;color:#526a7f}}a{{color:#006292;text-underline-offset:3px}}section{{overflow-x:auto;margin:22px 0}}table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{padding:12px 10px;border-bottom:1px solid #dde4eb;text-align:left;vertical-align:top;white-space:nowrap}}td:nth-child(4){{white-space:normal;min-width:190px}}td:nth-last-child(-n+2),th:nth-last-child(-n+2){{text-align:right;font-variant-numeric:tabular-nums}}th{{background:#eff5f8}}input,button{{font:inherit;padding:9px 15px;border:1px solid #a3b6c4;border-radius:6px}}input{{width:min(400px,100%)}}button{{background:#103e62;color:white;cursor:pointer}}footer button{{background:white;color:#164364;font-size:13px}}</style>
-    <header><a href="/orbita">Orbita · Laboratorio</a><small>{escape(email)} · {escape(orbita.ROLES[role])}</small></header>
+    <header><a href="/orbita/play">Orbita · Le mie aziende</a><small>{escape(email)} · {escape(orbita.ROLES[role])}</small></header>
     <nav>{nav}</nav><small>GIORNALE · SIMULAZIONE · REVISIONE {s['revision']}</small><h1>{title}</h1>
     <p>{filters} · {len(rows):,} righe in euro{info}</p>
     <form><input type="hidden" name="company" value="{company}"><input type="search" name="q" aria-label="Cerca nel giornale" placeholder="Data, conto, protocollo o descrizione" value="{escape(q)}"><button>Cerca</button>{link("Tutti i movimenti")}</form>
