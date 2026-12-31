@@ -29,8 +29,8 @@ def display(value):
 def progress(db, uid):
     connected = bool(
         db.execute(
-            "SELECT 1 FROM play_grants WHERE uid=? AND client=? AND kind IN ('access','refresh') AND expires>? LIMIT 1",
-            (uid, g.CLIENT, int(time.time())),
+            "SELECT 1 FROM play_grants WHERE uid=? AND kind IN ('access','refresh') AND expires>? LIMIT 1",
+            (uid, int(time.time())),
         ).fetchone()
     )
     case = play.case_status(db, uid)
@@ -99,7 +99,7 @@ def playground(
         total=len(play.DOCS),
         display=display,
         euro=euro,
-        command=f"codex mcp add orbita --url {g.RESOURCE} --oauth-client-id {g.CLIENT} --oauth-resource {g.RESOURCE}",
+        server_url=g.RESOURCE,
     )
     if user:
         email = o.identity(user)

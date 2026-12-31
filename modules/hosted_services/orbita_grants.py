@@ -110,6 +110,7 @@ def discovery():
         issuer=ISSUER,
         authorization_endpoint=ISSUER + "/authorize",
         token_endpoint=ISSUER + "/token",
+        registration_endpoint=ISSUER + "/register",
         response_types_supported=["code"],
         grant_types_supported=["authorization_code", "refresh_token"],
         token_endpoint_auth_methods_supported=["none"],
@@ -136,6 +137,55 @@ def callback(uri):
         return False
 
 
+def callback_key(uri):
+    # RFC 8252 permits ephemeral loopback ports. Keep the host and path exact.
+    parsed = urlsplit(uri)
+    return parsed.hostname + "|" + parsed.path
+
+
+@router.post("/orbita/oauth/register")
+def register(body: dict):
+    """Register one public native client. No login, membership or access is granted."""
+    uris = body.get("redirect_uris")
+    if not (
+        isinstance(uris, list)
+        and len(uris) == 1
+        and isinstance(uris[0], str)
+        and callback(uris[0])
+    ):
+        return JSONResponse({"error": "invalid_redirect_uri"}, 400, headers=HEADERS)
+    fixed = dict(
+        application_type="native",
+        token_endpoint_auth_method="none",
+        grant_types=["authorization_code", "refresh_token"],
+        response_types=["code"],
+        scope=SCOPE,
+    )
+    if any(body.get(k, v) != v for k, v in fixed.items()):
+        return JSONResponse({"error": "invalid_client_metadata"}, 400, headers=HEADERS)
+    with session(True) as db:
+        if (
+            db.execute(
+                "SELECT COUNT(*) FROM play_grants WHERE kind='native'"
+            ).fetchone()[0]
+            >= 10000
+        ):
+            raise HTTPException(429)
+        client = issue(
+            db, "native", None, None, CLIENT, callback_key(uris[0]), 30 * 86400
+        )
+    return JSONResponse(
+        dict(
+            client_id=client,
+            client_id_issued_at=int(time.time()),
+            redirect_uris=uris,
+            **fixed,
+        ),
+        201,
+        headers=HEADERS,
+    )
+
+
 def html(title, body):
     return HTMLResponse(
         f"""<!doctype html><html lang="it"><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
@@ -155,7 +205,7 @@ def authorize(
     challenge = q.get("code_challenge", "")
     client = q.get("client_id", "")
     if not (
-        client == CLIENT
+        bool(client)
         and q.get("response_type") == "code"
         and callback(uri)
         and q.get("code_challenge_method") == "S256"
@@ -167,6 +217,10 @@ def authorize(
         raise HTTPException(400, "Connessione non valida. Riparti da Codex.")
     email = orbita.identity(user)
     with session(True) as db:
+        if client != CLIENT:
+            registration = lookup(db, "native", client)
+            if not registration or registration[3] != callback_key(uri):
+                raise HTTPException(400, "Registrazione non valida. Ricollega Codex.")
         uid, role = orbita.member(db, email)
         ticket = issue(
             db,
@@ -185,7 +239,7 @@ def authorize(
     return html(
         "Collega Codex a Orbita",
         f"""<p>Spazio di {escape(email)}. Il programma locale potrà {rights} nelle tue aziende simulate. Nessun invio fiscale.</p>
-    <p>Continua solo se hai avviato tu il collegamento da Codex su questo computer. Destinazione locale <code>{escape(uri)}</code>.</p>
+    <p>Continua solo se hai appena avviato il collegamento da Codex su questo computer. Il nome del programma non è verificato. Destinazione locale <code>{escape(uri)}</code>.</p>
     <form method="post" action="/orbita/oauth/allow"><input type="hidden" name="ticket" value="{ticket}"><button>Autorizza Codex</button> <a href="/orbita/companies">Annulla</a></form>""",
     )
 
@@ -217,7 +271,7 @@ async def allow(request: Request, user=Depends(orbita.require_authenticated_user
 async def exchange(request: Request):
     f = await request.form()
     bad = JSONResponse({"error": "invalid_grant"}, status_code=400, headers=HEADERS)
-    if f.get("resource", RESOURCE) != RESOURCE or f.get("client_id") != CLIENT:
+    if f.get("resource", RESOURCE) != RESOURCE or not f.get("client_id"):
         return bad
     with session(True) as db:
         if f.get("grant_type") == "authorization_code":
@@ -241,7 +295,7 @@ async def exchange(request: Request):
                 return bad
         else:
             return bad
-        if grant[2] != CLIENT or orbita.member(db, grant[1])[0] != grant[0]:
+        if grant[2] != f.get("client_id") or orbita.member(db, grant[1])[0] != grant[0]:
             return bad
         db.execute("DELETE FROM play_grants WHERE digest=?", (_hash(ticket),))
         access = issue(db, "access", *grant[:3], RESOURCE, 3600)

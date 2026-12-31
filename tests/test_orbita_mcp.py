@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from modules.hosted_services import orbita as o, orbita_grants as g, orbita_mcp as m
 
 
-@pytest.mark.parametrize("phone", [False, True])
-def test_remote(tmp_path, monkeypatch, phone):
+@pytest.mark.parametrize("method", ["legacy", "phone", "desktop"])
+def test_remote(tmp_path, monkeypatch, method):
     # The suite uses a dummy template engine for unrelated preview tests.
     # Render this journey with the installed Jinja engine, scoped to this test.
     import importlib, sys
@@ -108,7 +108,30 @@ def test_remote(tmp_path, monkeypatch, phone):
         response_type="code",
         code_challenge=challenge,
     )
-    if phone:
+    home = c.get("/orbita/play").text
+    assert "Streamable HTTP" in home and g.RESOURCE in home and "codex mcp" not in home
+    assert 'href="codex://settings"' in home
+    if method == "desktop":
+        meta = c.get("/.well-known/oauth-authorization-server/orbita/oauth").json()
+        registered = c.post(
+            meta["registration_endpoint"],
+            json=dict(
+                redirect_uris=[uri],
+                application_type="native",
+                token_endpoint_auth_method="none",
+            ),
+        )
+        assert registered.status_code == 201
+        p["client_id"] = registered.json()["client_id"]
+        assert (
+            c.get(
+                "/orbita/oauth/authorize",
+                params=p | dict(redirect_uri=uri + "/different"),
+            ).status_code
+            == 400
+        )
+        assert not c.get("/orbita/play/status").json()["connected"]
+    if method == "phone":
         device = c.post(
             "/orbita/device/start",
             data=dict(email=email, challenge=challenge, callback=uri),
@@ -160,13 +183,23 @@ def test_remote(tmp_path, monkeypatch, phone):
         code = parse_qs(urlsplit(r.headers["location"]).query)["code"][0]
 
     def token(**args):
-        return c.post("/orbita/oauth/token", data=dict(client_id=g.CLIENT, **args))
+        return c.post(
+            "/orbita/oauth/token", data=dict(client_id=p["client_id"], **args)
+        )
 
     args = dict(
         grant_type="authorization_code", code=code, redirect_uri=uri, code_verifier=v
     )
     assert token(**(args | dict(code_verifier="x" * 50))).status_code == 400
+    assert (
+        c.post(
+            "/orbita/oauth/token", data=dict(client_id="different", **args)
+        ).status_code
+        == 400
+    )
     t = token(**args).json()
+    assert c.get("/orbita/play/status").json()["connected"]
+    assert "Copia richiesta" in c.get("/orbita/play").text
     assert token(**args).status_code == 400
     refresh = dict(grant_type="refresh_token", refresh_token=t["refresh_token"])
     access = token(**refresh).json()["access_token"]
@@ -310,3 +343,18 @@ def test_september_evidence():
         sum(d.get("movimento", 0) for d in DOCS.values()) + DOCS["EC01"]["apertura"]
         == DOCS["EC01"]["chiusura"]
     )
+
+
+def test_desktop_registration_policy():
+    app = FastAPI()
+    app.include_router(m.router)
+    c = TestClient(app)
+    for data in [
+        dict(redirect_uris=["https://example.org/callback"]),
+        dict(
+            redirect_uris=["http://127.0.0.1:9754/callback"],
+            token_endpoint_auth_method="client_secret_basic",
+        ),
+        dict(redirect_uris=[]),
+    ]:
+        assert c.post("/orbita/oauth/register", json=data).status_code == 400

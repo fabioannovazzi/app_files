@@ -42,6 +42,8 @@ progress{accent-color:#006557;width:100%}
 .note{border-left:3px solid #b37431;padding-left:14px;margin-top:12px}
 dt{font-weight:600}dd{margin:0 0 12px;overflow-wrap:anywhere}
 @media(max-width:760px){.grid{gap:24px;padding:28px 0}.tag{float:none;display:block}.full{width:100%}}
+ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
+#server{font-size:16px;border-left:3px solid #006557;margin-bottom:10px}
 </style></head><body>
 <header><a class="brand" href="/orbita/play">Orbita</a>
 {% if email %}<div class="row"><small>{{ email }}</small><button class="link" id="exit">Esci</button></div>{% else %}<span>Mparanza · Laboratorio</span>{% endif %}</header>
@@ -53,7 +55,7 @@ dt{font-weight:600}dd{margin:0 0 12px;overflow-wrap:anywhere}
 <dl><dt>Esplora</dt><dd>Leggi i giornali di Napoli 1926 e Galactic Apple Factory.</dd>
 <dt>Metti alla prova</dt><dd>Affida a Codex i {{ total }} documenti di settembre 2032 e controlla ogni scrittura.</dd>
 <dt>Sperimenta</dt><dd>Inventa un’operazione e discuti il trattamento contabile.</dd></dl>
-<p class="muted">Due aziende simulate in uno spazio privato. Per registrare le operazioni usa Codex CLI sul tuo computer con il tuo abbonamento.</p></section>
+<p class="muted">Due aziende simulate in uno spazio privato. Puoi esplorare i libri dal telefono. Per affidare la contabilità a Codex, collega l’app desktop con il tuo abbonamento.</p></section>
 <aside>
 {% if disabled %}<h2>Accesso sospeso</h2><p>Contatta l’amministratore del laboratorio per riattivare il tuo spazio.</p>
 {% elif email %}<h2>Attiva il tuo spazio</h2><p>Avrai due aziende simulate e potrai registrare movimenti come contabile. Usa esclusivamente dati di fantasia.</p>
@@ -87,17 +89,26 @@ dt{font-weight:600}dd{margin:0 0 12px;overflow-wrap:anywhere}
 {% set prompt="Consulta Orbita e proponi una scrittura per ogni ipotesi. Indica le prove mancanti e attendi la mia conferma prima di contabilizzare." %}
 {% endif %}</section>
 <aside>
+{% if connected %}<details><summary>Collega un altro computer</summary>
+{% else %}<p class="label">Configurazione iniziale</p><h2>Collega Codex</h2>{% endif %}
+<p>Copia questo indirizzo per aggiungere Orbita all’app desktop. Non serve un plugin.</p>
+<pre id="server">{{ server_url }}</pre><button data-copy="server">Copia indirizzo</button>
+<ol>
+<li>Apri le <a href="codex://settings">Impostazioni di Codex</a> sul computer. Se il link non si apre, scegli Impostazioni nell’app desktop. Scegli <strong>Server MCP → Aggiungi server</strong> (MCP servers → Add server).</li>
+<li>Inserisci il nome <strong>orbita</strong>, scegli <strong>Streamable HTTP</strong> e incolla l’indirizzo nel campo URL. Lascia vuoti gli altri campi.</li>
+<li>Salva e scegli <strong>Riavvia</strong> (Restart). Accanto a <strong>orbita</strong> seleziona <strong>Autentica</strong> (Authenticate).</li>
+<li>Nel browser verifica l’account <strong>{{ email }}</strong> e seleziona <strong>Autorizza Codex</strong>. Torna qui per copiare la richiesta.</li>
+</ol>
+<p class="muted">Se Orbita è già nell’elenco, passa direttamente all’autenticazione. Se il browser chiede di accedere, usa il link via email sullo stesso computer.</p>
+<a id="reloadStatus" href="?mode={{ mode }}">Aggiorna stato</a>
+{% if connected %}</details>{% endif %}
+{% if connected %}
 {% if connected %}<p class="label">Codex autorizzato</p>{% endif %}
 <h2>{{ 'Esamina con Codex' if role=='reviewer' else 'Chiedi a Codex' }}</h2>
 {% if mode=='prova' and role!='reviewer' %}<p>Affida a Codex l’intero fascicolo. Leggerà i documenti in Orbita e potrà registrare le scritture nel tuo spazio.</p><details><summary>Leggi l’incarico completo</summary>{% endif %}
 <pre id="prompt">{{ 'Esamina il fascicolo di settembre di Napoli 1926 tramite get_documents e proponi le scritture senza modificare i libri.' if role=='reviewer' and mode=='prova' else prompt }}</pre>{% if mode=="prova" and role!="reviewer" %}</details>{% endif %}
 <button data-copy="prompt">Copia richiesta</button><p class="muted">Incolla in una nuova chat di Codex sul computer collegato. Conferma le operazioni richieste e torna qui per verificarle.</p>
-<details {% if not connected %}open{% endif %}><summary>{{ 'Collega un altro computer' if connected else 'Collega Codex' }}</summary>
-<p>Apri Terminale su Mac o PowerShell su Windows. Serve <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> installato e collegato al tuo account. Copia il comando, incollalo nel terminale e premi Invio.</p>
-<pre id="cmd"><code>{{ command }}</code></pre><button data-copy="cmd">Copia comando</button>
-<p>Apri il link indicato da Codex nel browser in cui hai aperto Orbita. Verifica di aver effettuato l’accesso con {{ email }} e scegli <b>Autorizza Codex</b>. Poi torna a questa scheda.</p>
-<p class="muted">Se Orbita è già configurato, esegui <code>codex mcp login orbita --scopes orbita</code>. Se il browser richiede l’accesso, usa il link via email.</p>
-<a href="/orbita/play">Aggiorna stato</a></details>
+{% endif %}
 {% if connected %}<form action="/orbita/oauth/disconnect" method="post"><button class="link">Scollega tutte le sessioni Codex</button></form>{% endif %}
 </aside>
 {% if mode=='prova' %}
@@ -150,7 +161,10 @@ async function update(){
  if(document.hidden)return
  try{const r=await fetch('/orbita/play/status');if(!r.ok)return
  const s=await r.json()
- if(initial!==s.connected)location.reload()
+ if(initial!==s.connected){
+ if(s.connected && el('idea') && el('idea').value!==el('idea').defaultValue){el('reloadStatus').textContent='Codex autorizzato · Aggiorna dopo aver salvato il caso';return}
+ location.reload()
+}
  {% if mode=='prova' %}
  if((s.reviewed!=={{ reviewed }}||s.posted!=={{ posted }}||s.questions!=={{ questions }})&&!document.querySelector('details[open].folio')){
     location.reload()
