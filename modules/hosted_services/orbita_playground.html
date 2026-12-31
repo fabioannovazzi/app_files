@@ -86,8 +86,8 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 {% else %}
 <section><p class="label">Spazio privato · {{ 'Sola lettura' if role=='reviewer' else 'Simulazione' }}</p>
 {% if mode=='esplora' %}
-<h1>Da dove viene il saldo?</h1>
-<p>Apri il giornale, scegli un conto e segui i movimenti fino alla singola scrittura.</p>
+<h1>Orbita</h1>
+<p>Un programma di contabilità progettato per l’intelligenza artificiale.</p>
 {% for c in companies %}<a class="book" href="{{ c.url }}"><span aria-hidden="true">↗</span>{{ c.name }}
 <small>{{ '{:,}'.format(c.posted_lines).replace(',','.') }} righe · Ultimo movimento {{ c.latest_date.split('-')|reverse|join('/') if c.latest_date else '—' }}</small></a>{% endfor %}
 <p><a href="/static/shared/vera/galactic-apple-factory/index.html">Storia di Galactic Apple Factory</a> · <a href="/static/shared/vera/napoli-1926/index.html">Storia di Napoli 1926</a></p>
