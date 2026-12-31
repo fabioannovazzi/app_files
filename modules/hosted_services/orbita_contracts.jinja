@@ -5,6 +5,7 @@
 {% for c in register.contracts %}
 {% set t=c.terms %}
 <h3>{{ c.title|e }}</h3>
+<p>{% if c.invoice_decision_pending %}<strong>Da chiarire</strong> · Il locatore o fornitore deve emettere fattura?{% elif c.invoice_requirement=='required' %}Fattura richiesta{% else %}Fattura non richiesta{% endif %}{% if t.invoice_reason %} · {{ t.invoice_reason|e }}{% endif %}</p>
 <small>{{ t.counterparty|e }} · Versione {{ c.version }} · {{ c.checks }} rate da verificare</small>
 <p>Dal {{ date(t.start) }} al {{ date(t.end) }} · {{ amount(t.cents) }} € ogni {{ t.interval_months }} mesi</p>
 {% if t.deposit_cents %}<p>Cauzione {{ amount(t.deposit_cents) }} € · {% if t.deposit_ref %}<a href="?company={{ s.company }}&amp;voucher={{ t.deposit_ref[11:]|urlencode }}">{{ t.deposit_ref[11:]|e }}</a>{% else %}Da verificare{% endif %}</p>{% endif %}
@@ -16,7 +17,7 @@
 <details><summary>Documento e decisioni</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ t.source_text|e }}</p><p>{{ t.rationale|e }}</p></details>
 <div class="data"><table><thead><tr><th>Scadenza</th><th class="num">Importo €</th><th>Fattura</th><th>Pagamento</th></tr></thead><tbody>
 {% for r in c.schedule %}<tr><td>{{ date(r.due) }}</td><td class="num">{{ amount(r.cents) }}</td>
-{% for ref in [r.invoice,r.payment] %}<td>{% if ref %}<a href="?company={{ s.company }}&amp;voucher={{ ref[11:]|urlencode }}">{{ ref[11:]|e }}</a>{% if ref[:10]>register.as_of %} (successiva){% endif %}{% elif r.due<=register.as_of %}Da verificare{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% for ref in [r.invoice,r.payment] %}<td>{% if ref %}<a href="?company={{ s.company }}&amp;voucher={{ ref[11:]|urlencode }}">{{ ref[11:]|e }}</a>{% if ref[:10]>register.as_of %} (successiva){% endif %}{% elif loop.first and c.invoice_requirement=='not_required' %}Non richiesta{% elif (loop.first and r.invoice_check) or (loop.last and r.payment_check) %}Da verificare{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p>Nessun contratto registrato per {{ s.name }}.</p>{% endfor %}
 <details><summary>Come aggiungere un contratto con Codex</summary>

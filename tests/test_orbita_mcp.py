@@ -358,6 +358,23 @@ def test_remote(tmp_path, monkeypatch, method):
                 and "Simulazione &lt;test&gt;" in html
                 and "5.100,00" in html
             )
+            assert "deve emettere fattura?" in html
+            assert (
+                current["invoice_decision_pending"] and current["invoice_checks"] == 0
+            )
+            assert current["payment_checks"] == 2
+            assert (
+                save(
+                    version=2,
+                    invoice_requirement="not_required",
+                    invoice_reason="Test di esenzione",
+                )["structuredContent"]["version"]
+                == 3
+            )
+            assert "Fattura non richiesta" in c.get(path).text
+            assert read_contracts(contract_id="brera", version=2)[0][
+                "invoice_decision_pending"
+            ]
             assert "Locazione Brera" not in other.get(path).text
         url = result["structuredContent"]["url"]
         assert c.get(url).text.count("Demo &lt;x&gt;") == 2

@@ -1,5 +1,6 @@
 """Versioned recurring commitments. A schedule is never a payment instruction."""
 
+from typing import Literal
 import calendar
 import json
 from datetime import date
@@ -55,6 +56,10 @@ class Terms(Request):
     review_date: str = Field(default="", pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     # Keys are due dates. Adjustments persist until the next change.
     changes: dict[str, int] = Field(default_factory=dict)
+    invoice_requirement: Literal["required", "not_required", "undetermined"] = (
+        "undetermined"
+    )
+    invoice_reason: str = Field(default="", max_length=1000)
     invoices: dict[str, str] = Field(default_factory=dict)
     payments: dict[str, str] = Field(default_factory=dict)
 
@@ -76,6 +81,11 @@ class Terms(Request):
             for v in (self.title, self.counterparty, self.source_text, self.rationale)
         ):
             raise ValueError("Empty field")
+        if (
+            self.invoice_requirement != "undetermined"
+            and not self.invoice_reason.strip()
+        ):
+            raise ValueError("Document the invoice decision")
         dates = {d for d, _ in schedule(self)}
         if (
             self.changes.keys() | self.invoices.keys() | self.payments.keys()
@@ -126,7 +136,10 @@ def save(db, uid, role, s, t):
     version, prior, _ = records.pop(t.contract_id, (0, None, None))
     payload = t.model_dump(exclude={"version"})
     if t.version != version:
-        if t.version + 1 == version and prior == payload:
+        if (
+            t.version + 1 == version
+            and Terms(version=0, **prior).model_dump(exclude={"version"}) == payload
+        ):
             return dict(version=version, replayed=True)
         raise HTTPException(409, "Rileggi il contratto prima di modificarlo")
     used = {
@@ -185,6 +198,10 @@ def read(db, uid, q, web=False):
             payment = t.payments.get(d, "")
             paid = bool(payment and payment[:10] <= q.as_of)
             billed = bool(invoice and invoice[:10] <= q.as_of)
+            payment_check = d <= q.as_of and not paid
+            invoice_check = (
+                d <= q.as_of and t.invoice_requirement == "required" and not billed
+            )
             rows.append(
                 dict(
                     due=d,
@@ -193,13 +210,19 @@ def read(db, uid, q, web=False):
                     payment=payment,
                     paid=paid,
                     billed=billed,
-                    check=d <= q.as_of and not (paid and billed),
+                    payment_check=payment_check,
+                    invoice_check=invoice_check,
+                    check=payment_check or invoice_check,
                 )
             )
         alerts = [r for r in rows if r["check"]]
         info = dict(
             contract_id=key,
             title=t.title,
+            invoice_requirement=t.invoice_requirement,
+            invoice_decision_pending=t.invoice_requirement == "undetermined",
+            invoice_checks=sum(r["invoice_check"] for r in rows),
+            payment_checks=sum(r["payment_check"] for r in rows),
             version=v,
             created=created,
             end=t.end,

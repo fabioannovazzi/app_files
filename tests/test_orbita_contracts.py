@@ -60,3 +60,44 @@ def test_month_end_and_evidence(tmp_path):
         db, 2, contracts.Register(company="example", as_of="2032-02-29")
     )["contracts"]
     db.close()
+
+
+@pytest.mark.parametrize("policy", ["required", "not_required", "undetermined", None])
+def test_paid_without_invoice(policy):
+    import json
+
+    db = sqlite3.connect(":memory:")
+    db.execute("create table play_contracts(uid,company,code,version,payload,created)")
+    payload = dict(
+        company="example",
+        contract_id="rent",
+        title="Rent",
+        counterparty="Landlord",
+        source_text="Test",
+        rationale="Monthly",
+        start="2032-01-01",
+        first_due="2032-01-01",
+        end="2032-03-31",
+        cents=500000,
+        payments={"2032-01-01": "2032-01-02|P"},
+    )
+    if policy:
+        payload["invoice_requirement"] = policy
+        if policy != "undetermined":
+            with pytest.raises(ValueError):
+                contracts.Terms(version=0, **payload)
+            payload["invoice_reason"] = "Evidence reviewed"
+    db.execute(
+        "insert into play_contracts values(1,'example','rent',1,?,NULL)",
+        (json.dumps(payload),),
+    )
+    c = contracts.read(
+        db,
+        1,
+        contracts.Register(company="example", contract_id="rent", as_of="2032-01-31"),
+    )["contracts"][0]
+    assert c["checks"] == c["invoice_checks"] == int(policy == "required")
+    assert c["payment_checks"] == 0
+    assert c["invoice_decision_pending"] == (policy in (None, "undetermined"))
+    assert not c["schedule"][1]["check"]
+    db.close()
