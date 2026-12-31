@@ -71,18 +71,18 @@ def test_remote(tmp_path, monkeypatch, method):
     def signup(email):
         client = TestClient(app, base_url=g.ORIGIN)
         intro = client.get("/orbita/play").text
-        assert "Registrati" in intro and "Entra nel laboratorio" in intro
+        assert "Registrati" in intro and "RT-ISO" not in intro
         assert "Un programma di contabilità progettato" in intro
         assert "copia personale" not in intro
         assert (
-            intro.index("Conosci i tuoi clienti")
-            < intro.index("Adesso il commercialista sei tu")
-            < intro.index("Entra nel laboratorio")
+            intro.index("Che cosa puoi fare")
+            < intro.index("Conosci le aziende")
+            < intro.index("Collega Codex") < intro.index("Un esempio concreto")
         )
         for slug in ("galactic-apple-factory", "napoli-1926"):
             assert f"/static/shared/vera/{slug}/index.html" in intro
         assert all(
-            word not in intro.lower() for word in ("partecipante", "codex", "mcp")
+            word not in intro.lower() for word in ("partecipante", "<nav", "?mode=")
         )
         assert client.post("/orbita/play/join", headers=origin).status_code == 401
         assert (
@@ -270,7 +270,11 @@ def test_remote(tmp_path, monkeypatch, method):
             == 2
         )
         assert "Demo" not in other.get(url).text
-    assert "Sperimenta" in c.get("/orbita/play").text
+    for suffix in ("", "?mode=esplora", "?mode=prova", "?mode=sperimenta"):
+        page = c.get("/orbita/play"+suffix).text
+        assert "<nav" not in page and "Sperimenta" not in page
+        assert "RT-ISO" in page and page.count("Apri il giornale →") == 2
+        assert page.count("<h1>") == 1 and "Copia richiesta" in page
     assert "RT-ISO" in c.get("/orbita/play?mode=prova").text
     assert c.get("/orbita/play/documents.zip").content.startswith(b"PK")
 

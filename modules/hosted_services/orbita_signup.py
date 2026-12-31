@@ -1,7 +1,6 @@
 """Self-service access to synthetic Orbita books with the site's verified identity."""
 
 import json, io, zipfile
-from typing import Literal
 import secrets
 import time
 from pathlib import Path
@@ -72,7 +71,6 @@ def status(user=Depends(o.require_authenticated_user)):
 def join(
     request: Request,
     user=Depends(o.require_authenticated_user),
-    mode: Literal["esplora", "prova", "sperimenta"] = "esplora",
 ):
     if request.headers.get("origin") != g.ORIGIN:
         raise HTTPException(403)
@@ -89,19 +87,17 @@ def join(
         uid, _ = o.member(db, email)
         db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
     return RedirectResponse(
-        "/orbita/play?mode=" + mode, status_code=303, headers=g.HEADERS
+        "/orbita/play#aziende", status_code=303, headers=g.HEADERS
     )
 
 
 @router.get("/orbita/play")
 def playground(
-    mode: Literal["esplora", "prova", "sperimenta"] = "esplora",
     user=Depends(o.maybe_current_user),
 ):
     nonce = secrets.token_urlsafe(24)
     ctx = dict(
         nonce=nonce,
-        mode=mode,
         total=len(play.DOCS),
         display=display,
         euro=euro,
@@ -120,9 +116,8 @@ def playground(
                     role=row[1],
                     companies=play.run(db, email, "list_companies", {})["companies"],
                 )
-                if mode == "prova":
-                    ctx["case"] = play.documents(db, row[0], list(play.DOCS))
-                    ctx["names"] = play.snapshot(db, row[0], "napoli")["names"]
+                ctx["case"] = play.documents(db, row[0], list(play.DOCS))
+                ctx["names"] = play.snapshot(db, row[0], "napoli")["names"]
             elif row:
                 ctx["disabled"] = True
     headers = g.HEADERS | {
