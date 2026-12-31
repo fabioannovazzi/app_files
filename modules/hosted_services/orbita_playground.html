@@ -76,8 +76,7 @@ header small{display:none}
 {% endif %}
 </section>
 <section id="aziende"><h2>Due aziende immaginarie</h2>
-<p>Come si fa a capire se una cosa del genere funziona?</p>
-<p>Abbiamo inventato due aziende, ne abbiamo ricostruito la storia e abbiamo chiesto all’intelligenza artificiale di tenerne la contabilità.</p>
+<p>Per capire se una cosa del genere funziona, abbiamo inventato due aziende, ne abbiamo ricostruito la storia e abbiamo chiesto all’intelligenza artificiale di tenerne la contabilità.</p>
 {% macro links(key,slug,name) %}
 <div class="links"><a href="/static/shared/vera/{{ slug }}/index.html" aria-label="Leggi la storia di {{ name }}">Leggi la storia</a>
 {% for c in companies if c.company==key %}<a href="{{ c.url }}" aria-label="Apri la contabilità di {{ name }}">Apri la contabilità →</a>{% endfor %}</div>
