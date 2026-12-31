@@ -2,7 +2,7 @@ from pathlib import Path
 import pytest
 from dataclasses import replace
 from modules.auth import api, dependencies, magic_links
-from modules.hosted_services.orbita_signup import EVENT
+from modules.hosted_services.orbita_september import DOCS
 import base64, hashlib, json, re
 from urllib.parse import parse_qs, urlsplit
 from fastapi import FastAPI
@@ -28,7 +28,7 @@ def test_remote(tmp_path, monkeypatch, phone):
             ),
         )
     monkeypatch.setattr(o, "ROOT", tmp_path)
-    chart = {"CA": "Cash", "MA": "Maintenance"}
+    chart = {"CA": "Cash", "MA": "Maintenance", "B1": "Banca", "DF": "Fornitori"}
     (tmp_path / "galactic.json").write_text(json.dumps([[], chart, [], chart, [], []]))
     (tmp_path / "napoli.json").write_text(
         json.dumps(
@@ -37,7 +37,7 @@ def test_remote(tmp_path, monkeypatch, phone):
                 accounts=chart,
                 names=chart,
                 revision=0,
-                controls=[],
+                controls=["DF"],
                 closed=[2031],
             )
         )
@@ -192,7 +192,7 @@ def test_remote(tmp_path, monkeypatch, phone):
         entry = dict(
             company=company,
             revision=0,
-            event_id=EVENT,
+            event_id="demo-123",
             description="Demo <x>",
             date="2032-09-01",
             lines=[dict(account="MA", cents=100), dict(account="CA", cents=-100)],
@@ -224,9 +224,44 @@ def test_remote(tmp_path, monkeypatch, phone):
             == 2
         )
         assert "Demo" not in other.get(url).text
-    assert "Prima prova completata" in c.get("/orbita/play").text
+    assert "Sperimenta" in c.get("/orbita/play").text
+    assert "RT-ISO" in c.get("/orbita/play?mode=prova").text
+    assert c.get("/orbita/play/documents.zip").content.startswith(b"PK")
+
+    def case(tool, **args):
+        return call(tool, company="napoli", **args).json()["result"]
+
+    overview = case("get_documents")["structuredContent"]
+    assert len(overview["documents"]) == 31
+    assert (
+        case("get_documents", document_ids=["F01"])["structuredContent"]["documents"][
+            0
+        ]["totale"]
+        == 998400
+    )
+    event = dict(
+        document_id="R901",
+        revision=1,
+        reason="Saldo Officine Nord fattura 85",
+        action="post",
+        lines=[dict(account="DF", cents=30000), dict(account="B1", cents=-30000)],
+    )
+    assert case("record_document", **(event | dict(document_id="R902")))["isError"]
+    assert case("record_document", **event)["structuredContent"]["revision"] == 2
+    assert case("record_document", **event)["structuredContent"]["replayed"]
+    assert case("record_document", **(event | dict(reason="Modifica")))["isError"]
+    for key, action in (("MAIL", "question"), ("COPIA", "skip")):
+        assert not case(
+            "record_document",
+            document_id=key,
+            action=action,
+            revision=2,
+            reason="Verifica privata",
+        )["isError"]
+    assert "Verifica privata" in c.get("/orbita/play?mode=prova").text
+    assert "Verifica privata" not in other.get("/orbita/play?mode=prova").text
     assert other.get("/orbita/play/status").json() == dict(
-        connected=False, voucher=None
+        connected=False, posted=0, questions=0, reviewed=0
     )
     assert "Demo" in c.get(url).text
     with g.session(True) as db:
@@ -248,3 +283,30 @@ def test_codex_callback():
         "http://127.0.0.1:8000/callback?other=x",
     ):
         assert not g.callback(target)
+
+
+def test_september_evidence():
+    assert len(DOCS) == 31
+    for key, d in DOCS.items():
+        if "chiusure" in d:
+            assert len(d["chiusure"]) == 30
+            for r in d["chiusure"]:
+                assert (
+                    r["lordo"]
+                    == r["imponibile"] + r["iva10"]
+                    == r["contanti"] + r["pos"] + r["delivery"]
+                )
+            for col, total in d["totali"].items():
+                assert total == sum(r[col] for r in d["chiusure"])
+        if "fornitore" in d:
+            assert d["imponibile"] + d["iva"] == d["totale"]
+    for channel, key in (("pos", "R909"), ("delivery", "R910")):
+        assert (
+            sum(d["totali"][channel] for d in DOCS.values() if "totali" in d)
+            == DOCS[key]["lordo"]
+        )
+    assert DOCS["F01"]["totale"] + DOCS["NC01"]["totale"] == -DOCS["R905"]["movimento"]
+    assert (
+        sum(d.get("movimento", 0) for d in DOCS.values()) + DOCS["EC01"]["apertura"]
+        == DOCS["EC01"]["chiusura"]
+    )

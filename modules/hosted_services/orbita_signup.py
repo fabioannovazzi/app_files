@@ -1,19 +1,29 @@
 """Self-service access to synthetic Orbita books with the site's verified identity."""
 
-import json
+import json, io, zipfile
+from typing import Literal
 import secrets
 import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
+from fastapi.responses import Response, HTMLResponse, RedirectResponse, JSONResponse
 from jinja2 import Environment, FileSystemLoader
 
 from . import orbita as o, orbita_grants as g, orbita_play as play
 
 router = APIRouter(include_in_schema=False)
 templates = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
-EVENT = "orbita-prima-scrittura-01"
+
+
+def euro(value):
+    return f"{value/100:,.2f}".translate(str.maketrans(",.", ".,")) + " €"
+
+
+def display(value):
+    if type(value) is int:
+        return euro(value)
+    return value
 
 
 def progress(db, uid):
@@ -23,12 +33,31 @@ def progress(db, uid):
             (uid, g.CLIENT, int(time.time())),
         ).fetchone()
     )
-    row = db.execute(
-        "SELECT receipt FROM play_entries WHERE uid=? AND company='napoli' AND event_id=?",
-        (uid, EVENT),
-    ).fetchone()
+    case = play.case_status(db, uid)
     return dict(
-        connected=connected, voucher=json.loads(row[0])["voucher"] if row else None
+        connected=connected,
+        reviewed=len(case),
+        posted=sum(x["action"] == "post" for x in case.values()),
+        questions=sum(x["action"] == "question" for x in case.values()),
+    )
+
+
+@router.get("/orbita/play/documents.zip")
+def download(user=Depends(o.require_authenticated_user)):
+    with g.session() as db:
+        o.member(db, o.identity(user))
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("LEGGIMI.txt", play.BRIEF + " Importi in centesimi di euro.")
+        for key, doc in play.DOCS.items():
+            archive.writestr(
+                key + ".json", json.dumps(doc, ensure_ascii=False, indent=2)
+            )
+    return Response(
+        data.getvalue(),
+        media_type="application/zip",
+        headers=g.HEADERS
+        | {"Content-Disposition": "attachment; filename=Napoli-1926-2032-09.zip"},
     )
 
 
@@ -59,11 +88,17 @@ def join(request: Request, user=Depends(o.require_authenticated_user)):
 
 
 @router.get("/orbita/play")
-def playground(user=Depends(o.maybe_current_user)):
+def playground(
+    mode: Literal["esplora", "prova", "sperimenta"] = "esplora",
+    user=Depends(o.maybe_current_user),
+):
     nonce = secrets.token_urlsafe(24)
     ctx = dict(
         nonce=nonce,
-        event=EVENT,
+        mode=mode,
+        total=len(play.DOCS),
+        display=display,
+        euro=euro,
         command=f"codex mcp add orbita --url {g.RESOURCE} --oauth-client-id {g.CLIENT} --oauth-resource {g.RESOURCE}",
     )
     if user:
@@ -79,6 +114,9 @@ def playground(user=Depends(o.maybe_current_user)):
                     role=row[1],
                     companies=play.run(db, email, "list_companies", {})["companies"],
                 )
+                if mode == "prova":
+                    ctx["case"] = play.documents(db, row[0], list(play.DOCS))
+                    ctx["names"] = play.snapshot(db, row[0], "napoli")["names"]
             elif row:
                 ctx["disabled"] = True
     headers = g.HEADERS | {

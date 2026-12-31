@@ -27,7 +27,7 @@ CLIENT = "orbita-codex"
 HEADERS = orbita.HEADERS | {
     # A no-referrer form POST can send Origin: null, failing our same-origin check.
     "Referrer-Policy": "same-origin",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
 }
 
 
@@ -48,6 +48,11 @@ def session(write=False):
             """CREATE TABLE IF NOT EXISTS play_grants(
           digest TEXT PRIMARY KEY,kind TEXT,uid INTEGER,email TEXT,client TEXT,
           binding TEXT,expires INTEGER)"""
+        )
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS play_decisions(
+            uid INTEGER, period TEXT, source TEXT, payload TEXT NOT NULL,
+            PRIMARY KEY(uid,period,source))"""
         )
         db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         if write:

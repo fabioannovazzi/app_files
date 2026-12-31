@@ -33,9 +33,9 @@ def problem(rid, code, message):
 
 def descriptor(name, cls, desc):
     schema = cls.model_json_schema()
-    if name == "post_journal_entry":
+    if name in ("post_journal_entry", "record_document"):
         schema["properties"]["lines"]["items"] = schema.pop("$defs")["Line"]
-    read = name != "post_journal_entry"
+    read = name not in ("post_journal_entry", "record_document")
     return dict(
         name=name,
         description=desc,
@@ -66,7 +66,7 @@ def dispatch(request, rpc):
         name = ""
     try:
         with auth.session(
-            method == "tools/call" and name == "post_journal_entry"
+            method == "tools/call" and name in ("post_journal_entry", "record_document")
         ) as db:
             email = auth.authenticate(db, request)
             if "id" not in rpc:
@@ -191,6 +191,15 @@ def companies(
         uid, role = orbita.member(db, email)
         s = play.snapshot(db, uid, company)
         options = play.companies()
+        sources = (
+            {
+                v["voucher"]: key
+                for key, v in play.case_status(db, uid).items()
+                if "voucher" in v
+            }
+            if company == "napoli"
+            else {}
+        )
     page = max(1, page)
     rows = [
         r
@@ -211,7 +220,13 @@ def companies(
 
     def line(r):
         dt, num, code, note, v = r
-        return f'<tr><td>{escape(dt)}</td><td>{link(str(num),voucher=num)}</td><td>{link(str(code),account=code)}<small>{escape(s["names"].get(code,""))}</small></td><td>{escape(str(note))}</td><td>{money(v)}</td><td>{money(-v)}</td></tr>'
+        source = escape(sources.get(num, ""))
+        backlink = (
+            f'<small><a href="/orbita/play?mode=prova#{source}">Fonte {source}</a></small>'
+            if source
+            else ""
+        )
+        return f'<tr><td>{escape(dt)}</td><td>{link(str(num),voucher=num)}{backlink}</td><td>{link(str(code),account=code)}<small>{escape(s["names"].get(code,""))}</small></td><td>{escape(str(note))}</td><td>{money(v)}</td><td>{money(-v)}</td></tr>'
 
     pages = (len(rows) + 39) // 40
     page = min(page, max(1, pages))
