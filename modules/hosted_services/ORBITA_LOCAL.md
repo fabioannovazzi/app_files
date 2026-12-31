@@ -250,3 +250,42 @@ The year identifies the start of a twelve-month exercise. In this example the fi
 Use `list_companies` for revisions and `get_accounting_help` for action parameters. Send structured operations through `execute_accounting`. Read back journals, statements and events before proceeding. Keep a stable document ID for each text or XML source. A question retains its history when answered by a subsequent decision using the returned version. The original September materials remain a historical simulation.
 
 For these workspaces `snapshot` copies the database and any installed simulation templates. Check the database hash and every file in the manifest's `templates` mapping before restoring to a fresh directory. A workspace created without templates needs only its database.
+
+## Evidence and collections
+
+An administrator defines recurring evidence requirements once per company with
+`define_evidence`. Set `effective` to the first day of a month. Assign each
+collection channel to `payment` and other required records to `operations`.
+Include all channels on which the customer might have paid. Existing companies
+retain their prior annual closing rules until configured. An unconfigured
+company cannot pass an evidence review or produce a reminder draft.
+
+1. Retain originals with `add_document`. The administrator attests the inclusive
+   dates and stream of each source with `cover_document`. Use the dates actually
+   covered, including days without transactions. A transaction date alone cannot
+   establish coverage. Withdraw incorrect coverage with `withdraw_coverage`, give
+   a reason, and supply a corrected source under a new ID.
+2. Call `check_evidence` with company and YYYY-MM period. Reconcile the source
+   contents, ledger, open items and unidentified receipts. Ask for missing
+   records via `update_enquiry`. Record a reasoned `review_evidence` conclusion
+   of `unresolved` or `verified` using the current fingerprint for the scope.
+   Review payments first and then all evidence. Changed monthly rows or new
+   source documents invalidate prior verification. Coverage is declared by the
+   administrator. Reconciliation is an accountant's attestation. Neither proves
+   the authenticity of the source.
+3. For credit sales, use `register_receivable` as administrator to bind the
+   posted source, due date, account and original cents. Supply the journal
+   open-item ID in `item_id` on shared accounts. A dedicated account is also
+   supported when used exclusively for one invoice and its settlements.
+4. Call `prepare_reminder` with the source ID and ISO `as_of` date. It checks the
+   residual and requires payment verification for each calendar month from
+   issue through the cutoff month, including the full cutoff month. Use a fresh
+   decision after new evidence. No email is sent. Read historical decisions
+   with `get_evidence_history`.
+5. Monthly readiness is a review status. It leaves posting open for corrections.
+   Annual close enforces verified monthly evidence from the configured start
+   date. Inventory gaps can block closing while allowing collections.
+
+The private October 2032 exercise is archived in OrbitaFactory/october-2032-v1.
+Run its grade.py against the two retained checkpoints with assertions enabled.
+Keep that folder separate from future blind accountant workspaces.

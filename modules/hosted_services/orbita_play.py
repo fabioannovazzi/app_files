@@ -21,7 +21,7 @@ from datetime import date
 
 __all__ = ["TOOLS", "run", "snapshot", "companies"]
 
-from . import orbita_registry as registry
+from . import orbita_registry as registry, orbita_evidence as evidence
 
 Company = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,62}$")]
 NAMES = {"galactic": "Galactic Apple Factory", "napoli": "Napoli 1926"}
@@ -210,6 +210,7 @@ class Chapter(Args):
 
 TOOLS = {
     **registry.TOOLS,
+    **evidence.TOOLS,
     **enquiries.TOOLS,
     "get_story": (
         Story,
@@ -614,6 +615,10 @@ def _run(db, email, name, args, root):
         or any(c in NAMES for c in getattr(model, "companies", []))
     ):
         raise HTTPException(404, "Usare un registro locale")
+    if name in evidence.TOOLS:
+        return evidence.run(
+            db, uid, role, email, name, model, snapshot(db, uid, model.company)
+        )
     if name in registry.TOOLS:
         return registry.run(db, uid, role, email, name, model)
     if isinstance(model, enquiries.Inbox):
