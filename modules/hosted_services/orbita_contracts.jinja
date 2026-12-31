@@ -15,9 +15,9 @@
 {% if c.review_date %}<p>Riesame · {{ date(c.review_date) }}{% if c.review_date<=register.as_of %} · Da verificare{% endif %}</p>{% endif %}
 {% if t.follow_up %}<p><strong>Da chiarire</strong> · {{ t.follow_up|e }}</p>{% endif %}
 <details><summary>Documento e decisioni</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ t.source_text|e }}</p><p>{{ t.rationale|e }}</p></details>
-<div class="data"><table><thead><tr><th>Scadenza</th><th class="num">Importo €</th><th>Fattura</th><th>Pagamento</th></tr></thead><tbody>
+<div class="data"><table><thead><tr><th>Scadenza</th><th class="num">Importo €</th><th>{{ 'Canone' if c.invoice_requirement=='not_required' else 'Fattura' }}</th><th>Pagamento</th></tr></thead><tbody>
 {% for r in c.schedule %}<tr><td>{{ date(r.due) }}</td><td class="num">{{ amount(r.cents) }}</td>
-{% for ref in [r.invoice,r.payment] %}<td>{% if ref %}<a href="?company={{ s.company }}&amp;voucher={{ ref[11:]|urlencode }}">{{ ref[11:]|e }}</a>{% if ref[:10]>register.as_of %} (successiva){% endif %}{% elif loop.first and c.invoice_requirement=='not_required' %}Non richiesta{% elif (loop.first and r.invoice_check) or (loop.last and r.payment_check) %}Da verificare{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% for ref in [r.invoice or r.obligation,r.payment] %}<td>{% if ref %}<a href="?company={{ s.company }}&amp;voucher={{ ref[11:]|urlencode }}">{{ ref[11:]|e }}</a>{% if ref[:10]>register.as_of %} (successiva){% endif %}{% elif loop.first and r.recognition_check %}Da registrare{% elif (loop.first and r.invoice_check) or (loop.last and r.payment_check) %}Da verificare{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p>Nessun contratto registrato per {{ s.name }}.</p>{% endfor %}
 <details><summary>Come aggiungere un contratto con Codex</summary>

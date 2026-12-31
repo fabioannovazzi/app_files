@@ -60,6 +60,7 @@ class Terms(Request):
         "undetermined"
     )
     invoice_reason: str = Field(default="", max_length=1000)
+    obligations: dict[str, str] = Field(default_factory=dict)
     invoices: dict[str, str] = Field(default_factory=dict)
     payments: dict[str, str] = Field(default_factory=dict)
 
@@ -86,9 +87,14 @@ class Terms(Request):
             and not self.invoice_reason.strip()
         ):
             raise ValueError("Document the invoice decision")
+        if self.obligations.keys() & self.invoices.keys():
+            raise ValueError("Duplicate payable")
         dates = {d for d, _ in schedule(self)}
         if (
-            self.changes.keys() | self.invoices.keys() | self.payments.keys()
+            self.changes.keys()
+            | self.obligations.keys()
+            | self.invoices.keys()
+            | self.payments.keys()
         ) - dates or any(not 0 < v <= 10**12 for v in self.changes.values()):
             raise ValueError("Invalid instalment")
         if self.deposit_ref and not self.deposit_cents:
@@ -112,7 +118,11 @@ def links(t):
     if t.deposit_ref:
         yield t.deposit_ref, t.deposit_cents, "deposit"
     for due, value in schedule(t):
-        for kind, refs in (("invoice", t.invoices), ("payment", t.payments)):
+        for kind, refs in (
+            ("obligation", t.obligations),
+            ("invoice", t.invoices),
+            ("payment", t.payments),
+        ):
             if due in refs:
                 yield refs[due], value, kind
 
@@ -142,6 +152,22 @@ def save(db, uid, role, s, t):
         ):
             return dict(version=version, replayed=True)
         raise HTTPException(409, "Rileggi il contratto prima di modificarlo")
+    # A terms amendment cannot remove or reassign a posted rent voucher.
+    posted = {}
+    for row in s.get("extra", []):
+        if len(row) < 12 or not row[10] or not isinstance(row[11], dict):
+            continue
+        meta = row[11].get("rent")
+        if not meta or meta["contract"] != t.contract_id:
+            continue
+        due = meta["due"]
+        ref = row[0] + "|" + row[1]
+        if meta.get("kind") == "obligation":
+            posted[due] = ref
+        elif (t.payments if meta["settles"] else t.invoices).get(due) != ref:
+            raise HTTPException(409, "Conserva le scritture di locazione registrate")
+    if posted != t.obligations:
+        raise HTTPException(409, "Verifica i canoni registrati da contratto")
     used = {
         ref
         for _, p, _ in records.values()
@@ -195,9 +221,17 @@ def read(db, uid, q, web=False):
         rows = []
         for d, value in schedule(t):
             invoice = t.invoices.get(d, "")
+            obligation = t.obligations.get(d, "")
             payment = t.payments.get(d, "")
             paid = bool(payment and payment[:10] <= q.as_of)
             billed = bool(invoice and invoice[:10] <= q.as_of)
+            recognized = bool(billed or (obligation and obligation[:10] <= q.as_of))
+            recognition_check = (
+                d <= q.as_of
+                and t.invoice_requirement == "not_required"
+                and not recognized
+                and not paid
+            )
             payment_check = d <= q.as_of and not paid
             invoice_check = (
                 d <= q.as_of and t.invoice_requirement == "required" and not billed
@@ -207,12 +241,15 @@ def read(db, uid, q, web=False):
                     due=d,
                     cents=value,
                     invoice=invoice,
+                    obligation=obligation,
+                    recognized=recognized,
+                    recognition_check=recognition_check,
                     payment=payment,
                     paid=paid,
                     billed=billed,
                     payment_check=payment_check,
                     invoice_check=invoice_check,
-                    check=payment_check or invoice_check,
+                    check=payment_check or invoice_check or recognition_check,
                 )
             )
         alerts = [r for r in rows if r["check"]]
@@ -221,6 +258,7 @@ def read(db, uid, q, web=False):
             title=t.title,
             invoice_requirement=t.invoice_requirement,
             invoice_decision_pending=t.invoice_requirement == "undetermined",
+            recognition_checks=sum(r["recognition_check"] for r in rows),
             invoice_checks=sum(r["invoice_check"] for r in rows),
             payment_checks=sum(r["payment_check"] for r in rows),
             version=v,

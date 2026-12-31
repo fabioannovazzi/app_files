@@ -636,6 +636,78 @@ def test_remote(tmp_path, monkeypatch, method):
     assert "TEST-112" in vat and "TEST-101" in vat and "N4" in vat
     after = read_contracts(contract_id="brera")[0]
     assert after["payment_checks"] == 1 and after["invoice_checks"] == 0
+    private = dict(
+        company="napoli",
+        contract_id="privato",
+        version=0,
+        title="Negozio privato",
+        counterparty="Locatore privato",
+        source_text="Contratto e bonifico TRN-PRIVATE",
+        rationale="Canone",
+        invoice_requirement="not_required",
+        invoice_reason="Contratto simulato senza fattura",
+        start="2032-10-01",
+        end="2033-09-30",
+        first_due="2032-10-01",
+        cents=500000,
+    )
+    assert (
+        call("save_contract", **private).json()["result"]["structuredContent"][
+            "version"
+        ]
+        == 1
+    )
+
+    def rent_event(v, kind="obligation", due="2032-10-01", day=None, number=""):
+        return call(
+            "post_rent_document",
+            company="napoli",
+            contract_id="privato",
+            revision=v + 4,
+            version=v,
+            kind=kind,
+            due=due,
+            date=day or due,
+            cents=500000,
+            evidence="Contratto e riscontro",
+            follow_up="",
+            number=number,
+        ).json()["result"]
+
+    def status():
+        return read_contracts(contract_id="privato")[0]
+
+    assert status()["recognition_checks"] == 2
+    assert rent_event(1, "invoice_n4", number="TRN-PRIVATE")["isError"]
+    assert rent_event(1, "payment", number="TRN-PRIVATE")["isError"]
+    first = rent_event(1)["structuredContent"]
+    assert first["revision"] == 6
+    assert rent_event(2)["isError"]
+    assert rent_event(2, "payment", number="MISSING")["isError"]
+    assert "privato/2032-10-01" in c.get(report + "partite").text
+    assert (
+        rent_event(2, "payment", day="2032-10-03", number="TRN-PRIVATE")[
+            "structuredContent"
+        ]["revision"]
+        == 7
+    )
+    assert rent_event(3, "payment", day="2032-10-03", number="TRN-PRIVATE")["isError"]
+    second = rent_event(3, due="2032-11-01")["structuredContent"]
+    assert second["revision"] == 8
+    final = status()
+    assert final["recognition_checks"] == final["invoice_checks"] == 0
+    assert final["checks"] == final["payment_checks"] == 1
+    oct, nov = final["schedule"][:2]
+    assert oct["paid"] and not oct["billed"] and oct["obligation"] == first["ref"]
+    assert nov["recognized"] and not nov["paid"] and not nov["invoice"]
+    assert call("save_contract", **(final["terms"] | dict(obligations={}))).json()[
+        "result"
+    ]["isError"]
+    opened = c.get(report + "partite").text
+    assert "privato/2032-11-01" in opened and "privato/2032-10-01" not in opened
+    tax = c.get(report + "iva").text
+    assert "privato/" not in tax and "TRN-PRIVATE" not in tax and "TEST-112" in tax
+    assert second["voucher"] in c.get(path).text
     with g.session(True) as db:
         db.execute("UPDATE members SET role='reviewer' WHERE email='other@example.org'")
     assert "Sola lettura" in other.post("/orbita/play/join", headers=origin).text
