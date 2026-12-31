@@ -119,10 +119,10 @@ def callback(uri):
             and url.scheme == "http"
             and url.port
             and 1024 <= url.port <= 65535
-            and url.path == "/callback"
             and not any((url.username, url.password, url.query, url.fragment))
             and re.fullmatch(
-                r"http://(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]+/callback", uri
+                r"http://(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]+/callback(?:/[A-Za-z0-9_-]{8,128})?",
+                uri,
             )
         )
     except ValueError:

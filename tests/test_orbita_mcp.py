@@ -129,3 +129,13 @@ def test_remote(tmp_path, monkeypatch):
     user.email = o.ADMIN
     c.post("/orbita/oauth/disconnect", headers=origin)
     assert call("list_companies").status_code == 401
+
+
+def test_codex_callback():
+    assert g.callback("http://127.0.0.1:56746/callback/abc-123_4567")
+    for target in (
+        "https://example.org:8000/callback",
+        "http://localhost:8000/callback/../",
+        "http://127.0.0.1:8000/callback?other=x",
+    ):
+        assert not g.callback(target)
