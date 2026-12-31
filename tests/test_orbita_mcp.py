@@ -273,6 +273,26 @@ def test_remote(tmp_path, monkeypatch, method):
             ]
             == 2
         )
+        missing = other.get(url)
+        assert "Demo" not in missing.text
+        assert "other@example.org" in missing.text and email not in missing.text
+        assert "Inviami il link alla scrittura" in missing.text
+        assert "Nessun movimento nel periodo" not in missing.text
+        assert "connect-src 'self'" in missing.headers["content-security-policy"]
+        assert "switch-space" not in c.get(url).text
+        target = json.loads(re.search(r'redirect_path:(".*?")', missing.text)[1])
+        assert g.ORIGIN + target == url
+        assert (
+            other.post(
+                "/auth/magic/request", json=dict(email=email, redirect_path=target)
+            ).status_code
+            == 200
+        )
+        link = re.search(
+            r"https://mparanza.com/auth/magic/consume[?]token=[a-zA-Z0-9_-]+", mail[-1]
+        )[0]
+        returned = TestClient(app, base_url=g.ORIGIN).get(link)
+        assert str(returned.url) == url and "Demo &lt;x&gt;" in returned.text
         assert "Demo" not in other.get(url).text
         ref = entry["date"] + "|" + result["structuredContent"]["voucher"]
 

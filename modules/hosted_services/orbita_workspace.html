@@ -114,7 +114,30 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 {% if view=='sp' %}<p><a href="{{ url('ce') }}">Vedi come si forma il risultato →</a></p>{% endif %}
 {% if opening_url %}<p><a href="{{ opening_url }}">Verifica il saldo iniziale →</a></p>{% endif %}
 {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
-{% if not rows %}<p>Nessun movimento nel periodo selezionato.</p>
+{% if view=='scrittura' and not rows %}
+<p>Scrittura non trovata nello spazio di <strong style="overflow-wrap:anywhere">{{ workspace_email }}</strong>.</p>
+<p>Ogni indirizzo email ha una copia distinta dei libri. Se hai registrato il movimento con Codex, usa lo stesso indirizzo con cui hai autorizzato Orbita.</p>
+{% if request_filtered %}<p><a href="{{ voucher_path }}">Cerca il protocollo senza filtri</a></p>{% endif %}
+<form id="switch-space" method="post">
+<label for="switch-email">Accedi con un altro indirizzo</label>
+<input id="switch-email" style="max-width:100%" type="email" autocomplete="email" required maxlength="254">
+<button>Inviami il link alla scrittura</button>
+</form>
+<p id="switch-status" role="status"></p>
+<script nonce="{{ nonce }}">
+document.getElementById('switch-space').addEventListener('submit',async event=>{
+ event.preventDefault()
+ const button=event.target.querySelector('button')
+ const status=document.getElementById('switch-status')
+ button.disabled=true
+ status.textContent='Invio in corso…'
+ try{
+  const res=await fetch('/auth/magic/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('switch-email').value.trim(),redirect_path:{{ voucher_path|tojson }}})})
+  status.textContent=res.ok?'Apri il link ricevuto via email per tornare alla scrittura.':res.status===429?'Attendi qualche minuto prima di riprovare.':'Invio non riuscito. Controlla l’indirizzo e riprova.'
+ }catch{status.textContent='Connessione assente. Riprova.'}finally{button.disabled=false}
+})
+</script>
+{% elif not rows %}<p>Nessun movimento nel periodo selezionato.</p>
 {% elif sections %}
 {% for label,section in sections.items() %}
 {% if section %}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import secrets
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
@@ -222,9 +223,18 @@ def companies(
     nonce = secrets.token_urlsafe(24)
     headers = auth.HEADERS.copy()
     headers["Content-Security-Policy"] += f"; script-src 'nonce-{nonce}'"
+    if voucher and not report["rows"]:
+        headers["Content-Security-Policy"] += "; connect-src 'self'"
     return HTMLResponse(
         orbita_signup.templates.get_template("orbita_workspace.html").render(
             **report,
+            workspace_email=email,
+            request_filtered=bool(day or year or month or account or q),
+            voucher_path=(
+                "/orbita/companies?" + urlencode(dict(company=company, voucher=voucher))
+                if voucher
+                else ""
+            ),
             chapters=chapters,
             selected=selected or (chapters[0] if chapters else None),
             **status,
