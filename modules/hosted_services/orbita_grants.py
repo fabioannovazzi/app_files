@@ -189,8 +189,7 @@ def register(body: dict):
 def html(title, body):
     return HTMLResponse(
         f"""<!doctype html><html lang="it"><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
-<link rel="stylesheet" href="/static/css/orbita-brand.css?v=3">
-<link rel="icon" href="/static/css/orbita-mark.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/orbita-brand.css?v=4">
     <style>body{{font:18px/1.55 var(--orbita-font);max-width:620px;color:var(--ink);margin:10vh auto;padding:20px}}button{{font:inherit;padding:12px 20px;background:var(--blue);color:white;border:none;border-radius:6px;cursor:pointer}}a{{color:var(--blue)}}small{{color:var(--blue)}}</style>
     <a class="orbita-brand" href="/orbita/play">Orbita</a><h1>{title}</h1>{body}</html>""",
         headers=HEADERS,
