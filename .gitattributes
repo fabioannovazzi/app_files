@@ -41,3 +41,4 @@ scripts/course_materials/published/** -text whitespace=-blank-at-eol
 plugin_packages/**/assets/courses/** -text whitespace=-blank-at-eol
 
 static/css/orbita-instrument-sans.woff2 binary
+static/shared/vera/napoli-1926/*.mp4 binary

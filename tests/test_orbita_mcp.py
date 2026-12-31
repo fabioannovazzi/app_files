@@ -74,7 +74,16 @@ def test_remote(tmp_path, monkeypatch, method):
         assert "Registrati" in intro and "Entra nel laboratorio" in intro
         assert "Un programma di contabilità progettato" in intro
         assert "copia personale" not in intro
-        assert all(word not in intro.lower() for word in ("partecipante", "codex", "mcp"))
+        assert (
+            intro.index("Conosci i tuoi clienti")
+            < intro.index("Adesso il commercialista sei tu")
+            < intro.index("Entra nel laboratorio")
+        )
+        for slug in ("galactic-apple-factory", "napoli-1926"):
+            assert f"/static/shared/vera/{slug}/index.html" in intro
+        assert all(
+            word not in intro.lower() for word in ("partecipante", "codex", "mcp")
+        )
         assert client.post("/orbita/play/join", headers=origin).status_code == 401
         assert (
             client.post(
@@ -362,3 +371,20 @@ def test_desktop_registration_policy():
         dict(redirect_uris=[]),
     ]:
         assert c.post("/orbita/oauth/register", json=data).status_code == 400
+
+
+def test_public_stories():
+    root = Path(__file__).resolve().parents[1] / "static/shared/vera"
+    galactic = (root / "galactic-apple-factory/index.html").read_text()
+    assert "TeamSystem" not in re.search(r"<title>(.*?)</title>", galactic)[1]
+    assert "Sei esercizi in TeamSystem" not in galactic
+    napoli = root / "napoli-1926"
+    story = (napoli / "index.html").read_text()
+    assert (
+        "la-quarta-pizzeria.pdf" in story
+        and (napoli / "la-quarta-pizzeria.pdf").is_file()
+    )
+    for film in ("la-quarta-pizzeria", "il-forno"):
+        for ext in ("mp4", "vtt"):
+            name = f"{film}.{ext}"
+            assert name in story and (napoli / name).is_file()

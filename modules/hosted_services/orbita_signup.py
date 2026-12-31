@@ -69,7 +69,11 @@ def status(user=Depends(o.require_authenticated_user)):
 
 
 @router.post("/orbita/play/join")
-def join(request: Request, user=Depends(o.require_authenticated_user)):
+def join(
+    request: Request,
+    user=Depends(o.require_authenticated_user),
+    mode: Literal["esplora", "prova", "sperimenta"] = "esplora",
+):
     if request.headers.get("origin") != g.ORIGIN:
         raise HTTPException(403)
     email = o._validate_email_address(o.identity(user))
@@ -84,7 +88,9 @@ def join(request: Request, user=Depends(o.require_authenticated_user)):
         )
         uid, _ = o.member(db, email)
         db.execute("INSERT OR IGNORE INTO state VALUES(?,0,'[]')", (uid,))
-    return RedirectResponse("/orbita/play", status_code=303, headers=g.HEADERS)
+    return RedirectResponse(
+        "/orbita/play?mode=" + mode, status_code=303, headers=g.HEADERS
+    )
 
 
 @router.get("/orbita/play")
