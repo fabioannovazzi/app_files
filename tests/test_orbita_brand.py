@@ -29,16 +29,12 @@ def test_shared_identity():
     assert "orbita-mark.svg" in style
     assert (CSS / "orbita-instrument-sans.woff2").read_bytes()[:4] == b"wOF2"
     mark = ElementTree.parse(CSS / "orbita-mark.svg")
-    orbit, planet = mark.findall("{*}circle")
+    (planet,) = mark.findall("{*}circle")
     assert planet.get("class") == "planet"
     assert not mark.findall("{*}ellipse")
-    radius = float(orbit.get("r"))
-    assert (
-        abs(
-            sum((float(planet.get(k)) - float(orbit.get(k))) ** 2 for k in ("cx", "cy"))
-            ** 0.5
-            - radius
-        )
-        < 0.01
-    )
-    assert "prefers-reduced-motion:no-preference" in style
+    (arc,) = mark.findall("{*}path")
+    assert arc.get("d").count("Q") == 2
+    # The planet rests on the centre line of the two tapered edges at t=0.5.
+    assert float(planet.get("cx")) == (4 + 2 * 9 + 46) / 4
+    assert float(planet.get("cy")) == (44 + 2 * 0 + 6) / 4
+    assert "orbita-revolution" not in style
