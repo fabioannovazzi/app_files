@@ -1,0 +1,10 @@
+{
+  "suite":["tests/test_orbita*.py","tests/modules/auth/test_api.py","tests/test_engineering_factory.py"],
+  "mutations":["modules/hosted_services","tests/test_orbita_factory.py","engineering/orbita/mutations.json"],
+  "private":["engineering/orbita/replay.py","engineering/orbita/acceptance.py"],
+  "checks":[
+    ["playground","https://mparanza.com/orbita/play","<title>Orbita"],
+    ["resource","https://mparanza.com/orbita/resource",{"resource":"https://mparanza.com/orbita/mcp"}],
+    ["issuer","https://mparanza.com/.well-known/oauth-authorization-server/orbita/oauth",{"issuer":"https://mparanza.com/orbita/oauth","token_endpoint":"https://mparanza.com/orbita/oauth/token"}]
+  ]
+}

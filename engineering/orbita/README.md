@@ -1,0 +1,54 @@
+# Orbita engineering specification v1
+
+Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. The hosted playground offers isolated simulated books. Vera is optional.
+
+## Trust and accounting boundaries
+
+The AI interprets evidence, asks questions and proposes treatment. Python owns validation, integer calculations, ledger changes and read models. The registered workspace, company and source revision identify the books. orbita_grants opens transactional storage. orbita_mcp enforces the workspace identity and exposes the tool catalogue. orbita_play validates calls and builds snapshots. orbita_balances projects the same period for orbita_reports, account queries and the browser. orbita_enquiries keeps shared correspondence separate from private decisions. Seed files and database backups stay outside Git.
+
+| Requirement | Acceptance evidence |
+|---|---|
+| Money is signed integer cents. Every voucher balances exactly. An invalid draft cannot be posted. | test_orbita_factory and replay. |
+| Never reopen a closed year through ordinary posting. Never delete historical journal evidence during a correction. | Year controls, repair suite and exact journal prefix comparison. |
+| Respect explicit opening entries, otherwise carry the prior closing exactly once. Never include a future dated entry. | Reports regression and opening/cutoff mutants. |
+| Never deduplicate legitimate equal payments by amount and date. Duplicate delivery of a posting command must have exactly one effect. | Receipt multiplicity and replay of each September action twice. |
+| One company's activity cannot modify another's ledger. Never accept a stale workspace check or publish a private escalation to a client. | MCP, enquiry tests and second-company readback. |
+| Treat attachments as evidence. Ask for missing proof, distinguish proposals and postings, and preserve private decisions after reopening. | Enquiry tests and fresh-session acceptance. |
+| Never treat an AI recommendation as permission to restore accounting data or deploy. | Approval refusal, rollback rehearsal and manual controls below. |
+
+For each significant change describe the new rule, prohibited outcomes and expected journal effects. Add a focused regression and a fresh scenario using the new capability. Register its script in profile.json under private. Require evidence for both the success path and an ambiguous or failing path. The release operator must reject a changed feature with no corresponding scenario. A passing generic case alone cannot certify a new feature.
+
+## Reproduction
+
+Run from the repository root in a trusted checkout.
+
+```sh
+python -m pip install -r engineering/orbita/requirements.txt
+python engineering/factory.py orbita verify
+python engineering/factory.py orbita candidate
+```
+
+CI runs verify for matching changes. Candidate also runs the private corpus and the independent Codex sessions every time, including before deployment. Missing dependencies, absent vault, failed grading or an unavailable model stop the candidate. Preserve output and the SHA with the release record. No rerolling failed model answers to obtain a pass.
+
+The pinned v1 archive lives at ~/Library/Application Support/OrbitaFactory/archive-v1.zip on the operator Mac. Verify its internal SHA-256 inventory against replay.py before use. Preserve each version immutably. Add a new version and manifest after independent review when evidence changes. Keep a separate restricted backup. Do not publish answers with blind inputs.
+
+| Record | Provenance and limits |
+|---|---|
+| galactic.json | Reconstructed from the public Galactic Apple Factory story, 2026–31. Six annual projections and a balanced journal. No claim of parity with private playground entries or later activity. |
+| napoli.json | Synthetic August 2032 handover, 23,992 lines. July and August are partial. |
+| audit31, auditB | Historical blind exercises with reconstructed schedules, injected faults, separate keys and independent reports. Replay recomputes profits before and after correction. The second key includes the withheld service dates. |
+| september | Frozen evidence and independently calculated per-document targets. Replay through native record_document, reopen storage, verify totals and reconcile. |
+| exchange | Autonomous client dialogue and attachments. The two identical payments count separately. Distinguish a billed location from evidence of service use. |
+| Monthly and specialist directories | Recovered supporting materials and prior agent work. Archived for inspection. Only assertions executed by replay.py are automated reference checks. |
+
+## Operation and recovery
+
+Run `python engineering/factory.py orbita monitor` for an immediate read-only probe. The scheduled workflow samples every 30 minutes, retaining reports for 30 days. Watch failing Actions runs. Public discovery and landing checks cannot certify authenticated posting or a ledger's correctness.
+
+Use `python engineering/orbita/release.py` only for a requested production release. It reruns every gate before a human types approval bound to the current and previous SHA. Agents must never supply that approval. Inspect the complete commit range, successful CI and secret scan, backup readiness, release scope and compatibility before approving. The script permits a fast-forward to the reviewed main SHA under the deployment lock, checks for active review jobs, records the release pair, restarts the service and probes it. Existing direct administrator access is outside this gate. No deploy keys are installed in Actions.
+
+On failure stop releases. Keep the health artifact, UTC time, release pair, failing contract and sanitised logs. Compare with last known good. For a single compatible code commit run `python engineering/rollback.py orbita BAD_FULL_SHA`. Review the output patch including effects on schema and accounting behaviour. Apply only to a development checkout after review, commit a forward revert and run the same candidate and human release gate. For an outage preventing the preflight, stop and escalate to the operator. Never reset the server branch, replace a database or automatically reverse accounting entries.
+
+For possible ledger damage freeze writes through the operator. Preserve the database, associated journal files and seeds consistently. Rehearse on an isolated copy, verify integrity, balances, source and payment links and all subsequent legitimate entries. Obtain separate explicit human approval identifying the affected workspace, snapshot, exact recovery operation and expected changes before touching accounting data. Reconcile again afterwards. The factory has no data-restore command.
+
+Use `python engineering/factory.py orbita incident short_slug` for every escaped defect. Replace the failing placeholder with an anonymised minimal reproduction and verify failure before fixing. Record root cause, missing rule, test, mutation and approved release in the incident record. Example regressions are the carried inventory balance and equal bank settlements in tests/test_orbita_factory.py.
