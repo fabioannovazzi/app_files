@@ -38,6 +38,8 @@ p:last-child{margin-bottom:0}
 article{display:flex;flex-direction:column}
 .links{margin-top:auto;display:flex;gap:18px;flex-wrap:wrap;font-weight:600}
 #access,blockquote{margin:24px 0 0;background:var(--soft);padding:20px}
+#setup summary h2{display:inline}
+#setup{padding:0}
 #access form{max-width:450px}
 summary{padding:10px 0}
 details[open]>summary{margin-bottom:12px}
@@ -58,55 +60,64 @@ header small{display:none}
 <section><h1>Un programma di contabilità progettato per l’intelligenza artificiale.</h1>
 <p>Cosa succede se, invece di insegnare all’intelligenza artificiale a utilizzare un programma di contabilità tradizionale, progettiamo un programma di contabilità appositamente per lei?</p>
 <p>È quello che abbiamo fatto con Orbita.</p>
-</section>
-<section><h2>Che cosa puoi fare</h2>
-<p>Apri il libro giornale di una delle due aziende simulate. Puoi cercare una fattura, controllare come è stata registrata e verificare se è stata pagata.</p>
-<p>Con Codex puoi anche inventare un’operazione, discuterne il trattamento contabile e farla registrare. Vedrai la nuova scrittura nel giornale della tua azienda.</p>
-<p>«Napoli 1926 ha ricevuto 600 euro per una cena aziendale. Come li registreresti se fossero una cauzione? E se fossero un acconto?»</p>
-{% if role=='reviewer' %}<strong>Sola lettura · Puoi chiedere a Codex di proporre le scritture senza registrarle.</strong>{% endif %}
-</section>
-<section id="aziende"><h2>Conosci le aziende</h2>
-{% macro links(key,slug,name) %}
-<div class="links"><a href="/static/shared/vera/{{ slug }}/index.html" aria-label="Leggi la storia di {{ name }}">Leggi la storia</a>
-{% for c in companies if c.company==key %}<a href="{{ c.url }}" aria-label="Apri il giornale di {{ name }}">Apri il giornale →</a>{% endfor %}</div>
-{% endmacro %}
-<div class="clients">
-<article><h3>Galactic Apple Factory</h3>
-<p>In sei anni passa da 1.332 euro a 22,5 milioni di fatturato. Inizia con la carta per ufficio e finisce per vendere torte di mele negli Stati Uniti.</p>
-{{ links('galactic','galactic-apple-factory','Galactic Apple Factory') }}</article>
-<article><h3>Napoli 1926</h3>
-<p>I fratelli Esposito gestiscono tre pizzerie a Milano. Mentre pensano di aprire la quarta, Galactic Apple Factory valuta l’acquisto della società.</p>
-{{ links('napoli','napoli-1926','Napoli 1926') }}</article></div>
-<p class="muted" style="margin-top:12px">Guarda i film · <a href="/static/shared/vera/napoli-1926/index.html#quarta">La quarta pizzeria</a> · <a href="/static/shared/vera/napoli-1926/index.html#film">Il forno</a></p>
+<p>In un programma di contabilità tradizionale il commercialista interagisce con il programma attraverso una serie di schermate, menu e pulsanti. L’intelligenza artificiale non ha bisogno di nulla di tutto questo.</p>
+<p>Può interagire direttamente con il motore contabile. Può creare un conto, registrare una fattura, riconciliare un estratto conto bancario, calcolare gli ammortamenti e predisporre un bilancio.</p>
 {% if not email %}
-<details id="access"><summary>Registrati o accedi per aprire i giornali</summary>
+<details id="access"><summary>Accedi o registrati</summary>
 <p>Ti invieremo un link di accesso via email.</p>
 <form id="signin"><label for="email">Email professionale</label><input id="email" required type="email" autocomplete="email" maxlength="254" placeholder="nome@studio.it">
 <button>Inviami il link di accesso</button></form><p id="msg" role="status"></p></details>
 {% elif not role %}
 <div id="access">
 {% if disabled %}Accesso sospeso. Contatta l’amministratore.
-{% else %}<h3>Attiva il tuo spazio</h3><p>Solo tu vedrai le modifiche che apporti alle due aziende.</p>
+{% else %}<h3>Attiva il tuo spazio</h3>
 <form action="/orbita/play/join" method="post"><button>Crea le mie aziende →</button></form>
 {% endif %}</div>
 {% endif %}
 </section>
-<section id="codex"><h2>Collega Codex</h2>
-{% if connected %}<p>Codex autorizzato.</p>{% else %}
-<p>Per lavorare sui libri con il tuo abbonamento, collega l’app Codex sul computer. La configurazione si fa una sola volta.</p>{% endif %}
-<details id="setup"><summary>{{ 'Collega un altro computer' if connected else 'Come collegare Codex' }}</summary>
+<section id="aziende"><h2>Due aziende immaginarie</h2>
+<p>Come si fa a capire se una cosa del genere funziona?</p>
+<p>Abbiamo inventato due aziende, ne abbiamo ricostruito la storia e abbiamo chiesto all’intelligenza artificiale di tenerne la contabilità.</p>
+{% macro links(key,slug,name) %}
+<div class="links"><a href="/static/shared/vera/{{ slug }}/index.html" aria-label="Leggi la storia di {{ name }}">Leggi la storia</a>
+{% for c in companies if c.company==key %}<a href="{{ c.url }}" aria-label="Apri la contabilità di {{ name }}">Apri la contabilità →</a>{% endfor %}</div>
+{% endmacro %}
+<div class="clients">
+<article><h3>Galactic Apple Factory</h3>
+<p>Un’azienda che in sei anni passa da 1.332 euro a 22,5 milioni di euro di fatturato. Dalla carta per ufficio alle mele caramellate, dalle apple pie per gli americani alle torte di ciliegie per i cinesi.</p>
+{{ links('galactic','galactic-apple-factory','Galactic Apple Factory') }}</article>
+<article><h3>Napoli 1926</h3>
+<p>Tre pizzerie a Milano. Il commercialista va in pensione. I fratelli Esposito stanno pensando di aprire una quarta pizzeria. Galactic Apple Factory sta pensando di comprarsi la società.</p>
+{{ links('napoli','napoli-1926','Napoli 1926') }}</article></div>
+<p class="muted" style="margin-top:12px">Guarda i film · <a href="/static/shared/vera/napoli-1926/index.html#quarta">La quarta pizzeria</a> · <a href="/static/shared/vera/napoli-1926/index.html#film">Il forno</a></p>
+</section>
+<section><h2>Che cosa puoi fare</h2>
+<p>Puoi naturalmente andare a vedere come è stata tenuta la contabilità delle due aziende.</p>
+<p>Ma puoi anche collegare il tuo Codex a Orbita e chiedergli, per esempio,</p>
+<blockquote>Quanto abbiamo speso per la manutenzione dei forni nelle tre pizzerie di Napoli 1926?</blockquote>
+<p>Oppure inventarti un’operazione.</p>
+<blockquote>Abbiamo deciso di aprire la quarta pizzeria. Abbiamo firmato un contratto di locazione e versato tre mensilità di cauzione. Come contabilizziamo l’operazione?</blockquote>
+<p>Discuterne con Codex e, se sei d’accordo, chiedergli di registrarla.</p>
+{% if role=='reviewer' %}<strong>Sola lettura · Puoi chiedere a Codex di proporre le scritture senza registrarle.</strong>{% endif %}
+</section>
+<section id="codex">
+<details id="setup"><summary><h2>Come collegare Codex a Orbita</h2></summary>
 <ol><li>Apri le <a href="codex://settings">Impostazioni di Codex</a> e scegli <strong>Server MCP → Aggiungi server</strong>.</li>
 <li>Chiama il server <strong>orbita</strong>, seleziona <strong>Streamable HTTP</strong> e incolla questo indirizzo nel campo URL.
 <code id="server">{{ server_url }}</code><button data-copy="server">Copia indirizzo</button></li>
 <li>Salva e riavvia Codex. Accanto a <strong>orbita</strong> scegli <strong>Autentica</strong>.</li>
 <li>Nel browser accedi con {{ email or 'la stessa email che usi qui' }} e scegli <strong>Autorizza Codex</strong>.</li></ol>
-</details>
 {% if connected %}<form action="/orbita/oauth/disconnect" method="post"><button class="link">Scollega tutte le sessioni Codex</button></form>{% endif %}
+</details>
 </section>
-<section id="settembre"><h2>Un esempio concreto</h2>
-<p>È settembre 2032. Le tre pizzerie di Napoli 1926 hanno chiuso il mese. Codex trova già qui le fatture, gli incassi giornalieri e i movimenti bancari. Incolla questa richiesta in una nuova chat di Codex.</p>
-<blockquote id="prompt">Usa Orbita per {% if role=='reviewer' %}proporre le scritture di settembre 2032 di Napoli 1926 senza modificare i libri{% else %}tenere la contabilità di Napoli 1926 per settembre 2032. Registra le operazioni del mese senza duplicare quelle già presenti e senza modificare i mesi precedenti{% endif %}. Controlla i pagamenti e il saldo della banca. Spiegami le tue scelte, indicami le scritture da verificare e dimmi quali dubbi restano.</blockquote>
-<button data-copy="prompt">Copia richiesta</button>
+<section id="settembre"><h2>Un esperimento</h2>
+<p>Siamo al 30 settembre 2032. La contabilità di Napoli 1926 è aggiornata ad agosto.</p>
+<p>Abbiamo preparato le fatture, gli estratti conto bancari, i corrispettivi giornalieri delle tre pizzerie, i rendiconti delle piattaforme di consegna a domicilio e la corrispondenza del mese di settembre.</p>
+<p>Ci siamo anche divertiti a introdurre qualche complicazione.</p>
+<p>Prova a chiedere a Codex di fare questo.</p>
+<blockquote id="prompt">{% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
+<button data-copy="prompt">Copia la richiesta</button>
+<p>Poi vai a vedere che cosa ha fatto.</p>
 {% if role %}
 <p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="/orbita/play#settembre" id="refresh">Aggiorna</a></p>
 <details id="documenti"><summary>Fatture, incassi, pagamenti e decisioni di Codex</summary>

@@ -71,13 +71,17 @@ def test_remote(tmp_path, monkeypatch, method):
     def signup(email):
         client = TestClient(app, base_url=g.ORIGIN)
         intro = client.get("/orbita/play").text
-        assert "Registrati" in intro and "RT-ISO" not in intro
+        assert intro.count('id="signin"') == 1
+        assert "Accedi o registrati" in intro and "RT-ISO" not in intro
         assert "Un programma di contabilità progettato" in intro
         assert "copia personale" not in intro
         assert (
-            intro.index("Che cosa puoi fare")
-            < intro.index("Conosci le aziende")
-            < intro.index("Collega Codex") < intro.index("Un esempio concreto")
+            intro.index("direttamente con il motore contabile")
+            < intro.index("Accedi o registrati")
+            < intro.index("Due aziende immaginarie")
+            < intro.index("Che cosa puoi fare")
+            < intro.index("Come collegare Codex a Orbita")
+            < intro.index("Un esperimento")
         )
         for slug in ("galactic-apple-factory", "napoli-1926"):
             assert f"/static/shared/vera/{slug}/index.html" in intro
@@ -212,7 +216,7 @@ def test_remote(tmp_path, monkeypatch, method):
     )
     t = token(**args).json()
     assert c.get("/orbita/play/status").json()["connected"]
-    assert "Copia richiesta" in c.get("/orbita/play").text
+    assert "Copia la richiesta" in c.get("/orbita/play").text
     assert token(**args).status_code == 400
     refresh = dict(grant_type="refresh_token", refresh_token=t["refresh_token"])
     access = token(**refresh).json()["access_token"]
@@ -272,9 +276,10 @@ def test_remote(tmp_path, monkeypatch, method):
         assert "Demo" not in other.get(url).text
     for suffix in ("", "?mode=esplora", "?mode=prova", "?mode=sperimenta"):
         page = c.get("/orbita/play"+suffix).text
+        assert "Accedi o registrati" not in page and "Esci" in page
         assert "<nav" not in page and "Sperimenta" not in page
-        assert "RT-ISO" in page and page.count("Apri il giornale →") == 2
-        assert page.count("<h1>") == 1 and "Copia richiesta" in page
+        assert "RT-ISO" in page and page.count("Apri la contabilità →") == 2
+        assert page.count("<h1>") == 1 and "Copia la richiesta" in page
     assert "RT-ISO" in c.get("/orbita/play?mode=prova").text
     assert c.get("/orbita/play/documents.zip").content.startswith(b"PK")
 
