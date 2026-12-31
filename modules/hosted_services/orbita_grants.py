@@ -66,6 +66,11 @@ def session(write=False):
             seeds TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(uid,chapter,version))"""
         )
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS play_contracts(
+            uid INTEGER, company TEXT, code TEXT, version INTEGER, payload TEXT NOT NULL,
+            created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(uid,company,code,version))"""
+        )
         db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         if write:
             db.execute("DELETE FROM play_grants WHERE expires<=?", (int(time.time()),))

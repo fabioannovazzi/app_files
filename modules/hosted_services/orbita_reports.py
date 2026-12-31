@@ -15,6 +15,7 @@ VIEWS = dict(
     sp="Stato patrimoniale",
     ce="Conto economico",
     storia="La storia",
+    contratti="Contratti",
     operazioni="Le operazioni",
     giornale="Libro giornale",
     mastrini="Mastrini",
@@ -632,7 +633,7 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
             ("Avere", sum(max(-r[4], 0) for r in rows)),
         ]
         hint = "Totali delle righe selezionate, incluse le chiusure. Apri un protocollo per la scrittura completa."
-    elif view == "storia":
+    elif view in ("storia", "contratti"):
         pass
     elif view == "scrittura":
         rows = [details(ref) for ref in dict.fromkeys(reference(r) for r in journal)]

@@ -248,6 +248,7 @@ def test_remote(tmp_path, monkeypatch, method):
         "record_document",
         "save_operation",
         "save_chapter",
+        "save_contract",
     ):
         assert raw(name).json()["result"]["isError"]
         assert raw(name, **(check | dict(workspace_email="other@example.org"))).json()[
@@ -287,6 +288,77 @@ def test_remote(tmp_path, monkeypatch, method):
         assert post()["structuredContent"]["replayed"]
         assert post(event_id="other-id")["isError"]
         assert post(description="other")["isError"]
+        if company == "napoli":
+            ref = result["structuredContent"]["ref"]
+            terms = dict(
+                company=company,
+                contract_id="brera",
+                version=0,
+                title="Locazione Brera",
+                counterparty="Test",
+                source_text="Simulazione <test>",
+                rationale="Cauzione distinta",
+                start="2032-10-01",
+                first_due="2032-10-01",
+                end="2038-09-30",
+                cents=500000,
+                deposit_cents=100,
+                deposit_ref=ref,
+                notice_months=6,
+                renewal_months=72,
+                indexation="ISTAT da verificare",
+            )
+
+            def save(**changes):
+                return call("save_contract", **(terms | changes)).json()["result"]
+
+            assert save(deposit_cents=1500000)["isError"]
+            assert save()["structuredContent"]["version"] == 1
+            assert save()["structuredContent"]["replayed"]
+            assert save(contract_id="another")["isError"]
+            assert save(title="stale")["isError"]
+            assert (
+                save(version=1, changes={"2032-11-01": 510000})["structuredContent"][
+                    "version"
+                ]
+                == 2
+            )
+
+            def read_contracts(company="napoli", **kw):
+                return call(
+                    "get_contracts", company=company, as_of="2032-11-30", **kw
+                ).json()["result"]["structuredContent"]["contracts"]
+
+            takeover = raw(
+                "get_contracts",
+                bearer=t["access_token"],
+                company="napoli",
+                as_of="2032-11-30",
+            ).json()["result"]["structuredContent"]["contracts"]
+            assert (
+                takeover[0]["first_unresolved"] == "2032-10-01"
+                and takeover[0]["checks"] == 2
+            )
+            assert not read_contracts("galactic")
+            assert read_contracts()[0]["checks"] == 2
+            current = read_contracts(contract_id="brera")[0]
+            assert len(current["schedule"]) == 72 and current["notice"] == "2038-03-30"
+            assert current["schedule"][1]["cents"] == 510000
+            assert not current["schedule"][1]["paid"]
+            assert (
+                read_contracts(contract_id="brera", version=1)[0]["schedule"][1][
+                    "cents"
+                ]
+                == 500000
+            )
+            path = "/orbita/companies?company=napoli&view=contratti&as_of=2032-11-30"
+            html = c.get(path).text
+            assert (
+                "Locazione Brera" in html
+                and "Simulazione &lt;test&gt;" in html
+                and "5.100,00" in html
+            )
+            assert "Locazione Brera" not in other.get(path).text
         url = result["structuredContent"]["url"]
         assert c.get(url).text.count("Demo &lt;x&gt;") == 2
         assert (
