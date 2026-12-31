@@ -33,8 +33,10 @@ def test_shared_identity():
     assert planet.get("class") == "planet"
     assert not mark.findall("{*}ellipse")
     (arc,) = mark.findall("{*}path")
-    assert arc.get("d").count("Q") == 2
-    # The planet rests on the centre line of the two tapered edges at t=0.5.
+    assert arc.get("d") == "M4 44 Q9 0 46 6"
+    assert arc.get("fill") == "none"
+    assert arc.get("stroke-width") == "1.2"
+    # The planet rests on the fine orbital line at t=0.5.
     assert float(planet.get("cx")) == (4 + 2 * 9 + 46) / 4
     assert float(planet.get("cy")) == (44 + 2 * 0 + 6) / 4
     assert "orbita-revolution" not in style

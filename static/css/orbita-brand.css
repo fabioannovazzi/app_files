@@ -23,7 +23,7 @@ a.orbita-brand {
 }
 a.orbita-brand::before {
   content:""; display:block; width:42px; height:42px;
-  background:center / contain no-repeat url("./orbita-mark.svg?v=2");
+  background:center / contain no-repeat url("./orbita-mark.svg?v=3");
 }
 a.orbita-brand:hover {text-decoration:none;color:var(--hover)}
 .brand a.orbita-brand {border-left:1px solid var(--rule);padding-left:16px}
