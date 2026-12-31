@@ -36,8 +36,11 @@ def _hash(value: str) -> str:
 
 
 @contextmanager
-def session(write=False):
-    with closing(orbita.connect()) as db, db:
+def session(write=False, root=None):
+    with (
+        closing(orbita.connect(root) if root is not None else orbita.connect()) as db,
+        db,
+    ):
         db.execute(
             """CREATE TABLE IF NOT EXISTS play_entries(
           uid INTEGER,company TEXT,event_id TEXT,revision INTEGER,intent TEXT,receipt TEXT,
@@ -74,6 +77,9 @@ def session(write=False):
         from .orbita_enquiries import DDL
 
         db.execute(DDL)
+        from .orbita_registry import setup
+
+        setup(db)
         db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         if write:
             db.execute("DELETE FROM play_grants WHERE expires<=?", (int(time.time()),))

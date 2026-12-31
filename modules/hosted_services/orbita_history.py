@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date
+from .orbita_periods import fiscal, bounds
 from typing import Any
 
 from fastapi import HTTPException
@@ -51,16 +52,17 @@ def import_year(
     require(
         type(year) is int
         and year == cfg["first_year"] + len(meta.get("closed", []))
-        and not any(int(r[0][:4]) >= year for r in rows + seed[0]),
+        and not any(fiscal(cfg, r[0]) >= year for r in rows + seed[0]),
         "Esercizio già presente o fuori sequenza",
     )
+    first_day, last_day = bounds(cfg, year)
     phases = ["APERTURA", "GESTIONE", "EPILOGO", "RISULTATO", "CHIUSURA"]
     prior = meta.get("annual", {}).get(str(year - 1))
     require(year == cfg["first_year"] or prior is not None, "Manca il riporto")
     opening = Counter()
     balances = Counter()
     sites = Counter()
-    fiscal = Counter()
+    preclose = Counter()
     seen = {r[1] for r in rows + seed[0]}
     stage = -1
     last = ""
@@ -69,9 +71,9 @@ def import_year(
         require(
             stage <= step <= stage + 1
             and stamp >= last
-            and date.fromisoformat(stamp).year == year
-            and (step != 0 or stamp.endswith("-01-01"))
-            and (step < 2 or stamp.endswith("-12-31")),
+            and fiscal(cfg, date.fromisoformat(stamp).isoformat()) == year
+            and (step != 0 or stamp == first_day)
+            and (step < 2 or stamp == last_day),
             "Date o fasi non coerenti",
         )
         require(
@@ -95,7 +97,7 @@ def import_year(
             if step == 0:
                 opening[site, code] += value
             if step < 2:
-                fiscal[code] += value
+                preclose[code] += value
             if step < 4:
                 balances[code] += value
         rows.extend(draft)
@@ -141,7 +143,7 @@ def import_year(
     )
     require(
         all(
-            fiscal[k] == balances[k]
+            preclose[k] == balances[k]
             for k in seed[3]
             if k not in seed[5] and k != cfg["result"]
         ),
@@ -149,7 +151,7 @@ def import_year(
     )
     require(
         balances[cfg["result"]]
-        == fiscal[cfg["result"]] + sum(fiscal[k] for k in seed[5]),
+        == preclose[cfg["result"]] + sum(preclose[k] for k in seed[5]),
         "Risultato errato",
     )
     meta.setdefault("annual", {})[str(year)] = {
@@ -165,7 +167,7 @@ def settle(
     year = max(meta["annual"])
     stamp = data["date"]
     require(
-        int(stamp[:4]) == int(year) + 1 and int(year) in meta["closed"],
+        fiscal(meta["ledger"], stamp) == int(year) + 1 and int(year) in meta["closed"],
         "Esercizio di pagamento non disponibile",
     )
     item_id = data["item"]

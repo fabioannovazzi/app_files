@@ -176,6 +176,9 @@ def apply(
     revision: int,
 ) -> None:
     """Called inside Orbita's offline workspace transaction."""
+    mapping = meta["ledger"].get("mappings", {})
+    expense = mapping.get("imu_cost", "IMU")
+    payable = mapping.get("imu_payable", "DIMU")
     state = meta.setdefault(
         "imu", dict(properties={}, rules={}, periods={}, bank_refs={})
     )
@@ -225,7 +228,9 @@ def apply(
     )
     audit["assessment"] = versions[-1]["revision"]
     require(
-        "IMU" in seed[5] and "DIMU" not in seed[5] and {"IMU", "DIMU"} <= set(seed[3]),
+        expense in seed[5]
+        and payable not in seed[5]
+        and {expense, payable} <= set(seed[3]),
         "Configurare IMU CE e DIMU SP",
     )
     sites = {d["property"]["site"] for d in calculation["details"]}
@@ -303,7 +308,7 @@ def apply(
             amount = calculation["cumulative"][m - 1] - booked
             if amount:
                 dt = date(year, m, calendar.monthrange(year, m)[1]).isoformat()
-                ref = post(dt, "IMU", "DIMU", amount, f"competenza {m:02}")
+                ref = post(dt, expense, payable, amount, f"competenza {m:02}")
                 entries.append(
                     dict(month=m, date=dt, amount=amount, voucher=ref, **audit)
                 )
@@ -346,7 +351,7 @@ def apply(
             ),
             "Pagamento superiore al dovuto",
         )
-    ref = post(dt, "DIMU", bank, value, f"{part} 3918 {bank_id}")
+    ref = post(dt, payable, bank, value, f"{part} 3918 {bank_id}")
     require(adopted == set(existing), "Protocollo non utilizzato")
     payments.append(
         dict(

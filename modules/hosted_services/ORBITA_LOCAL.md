@@ -217,3 +217,36 @@ and scripts/build_orbita_trade.py with the destination directory. Append --check
 to each command to verify the installed sources. The shared code lives in the
 Vera assurance, invoice-xml and open-item-reconciliation source trees. The
 assembled libraries do not require a running Vera service or plugin.
+
+## Company tools
+
+For a new private simulator, choose an unused directory. The local caller and MCP use the same accounting tools. Remote clients must authenticate and confirm the workspace on writes.
+
+```python
+from pathlib import Path
+from modules.hosted_services.orbita_local import initialize, call
+
+root = Path("atlas-simulation")
+owner = "studio@example.invalid"
+initialize(root, owner)
+
+def atlas(tool, **data):
+    return call(root, owner, tool, dict(company="atlas", **data))
+
+atlas("create_company", name="Atlas Textile", first_year=2045,
+      fiscal_start_month=7, banks={"CASH": "Bank"}, result="PROFIT")
+atlas("manage_account", revision=0, event_id="create-1", code="EXP",
+      category="CE", name="Packaging", reason="New expense")
+atlas("add_document", document_id="a1", date="2045-10-01",
+      title="Receipt", content="Packaging paid by bank, EUR 2.00")
+atlas("record_document", document_id="a1", revision=1, action="post",
+      reason="Receipt confirms payment",
+      lines=[dict(account="EXP", cents=200), dict(account="CASH", cents=-200)])
+print(atlas("get_documents", period="2045-10"))
+```
+
+The year identifies the start of a twelve-month exercise. In this example the first exercise ends in June 2046. Close each exercise before posting into the next. Use calendar months for documents. Supply specialist account mappings and counterparties at creation when needed.
+
+Use `list_companies` for revisions and `get_accounting_help` for action parameters. Send structured operations through `execute_accounting`. Read back journals, statements and events before proceeding. Keep a stable document ID for each text or XML source. A question retains its history when answered by a subsequent decision using the returned version. The original September materials remain a historical simulation.
+
+For these workspaces `snapshot` copies the database and any installed simulation templates. Check the database hash and every file in the manifest's `templates` mapping before restoring to a fresh directory. A workspace created without templates needs only its database.

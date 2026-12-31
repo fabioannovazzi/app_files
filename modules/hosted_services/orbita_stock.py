@@ -163,6 +163,10 @@ def apply(
     """Post invoice, rebate or month-end deltas atomically with the stock version."""
     from . import orbita_continuity as engine
 
+    mapping = meta["ledger"].get("mappings", {})
+    stock_code = mapping.get("inventory", "MG")
+    variation = mapping.get("variation", "VR")
+    purchase = mapping.get("purchase", "AC")
     dt = d["date"]
     writable(meta, dt)
     when = date.fromisoformat(dt)
@@ -213,7 +217,7 @@ def apply(
         )
         account = d["counter"]
         require(
-            account in seed[3] and account not in seed[5] and account != "MG",
+            account in seed[3] and account not in seed[5] and account != stock_code,
             "Contropartita patrimoniale",
         )
         rebate = action == "stock_rebate"
@@ -256,7 +260,7 @@ def apply(
         entry = dict(
             date=dt,
             source=d["source"],
-            lines=[["AC", note, value], [account, note, -value]],
+            lines=[[purchase, note, value], [account, note, -value]],
             open=[["stock/" + ref, account, -value, d.get("due")]],
         )
         refs = journal([entry])
@@ -307,12 +311,12 @@ def apply(
         if not r[10]:
             continue
         site = r[3].split(" |")[0]
-        if r[2] == "MG":
+        if r[2] == stock_code:
             if r[0] == f"{year-1}-12-31" and " | SP | " in r[3]:
                 ledger[site] -= r[4]
             if str(year) <= r[0] <= dt:
                 ledger[site] += r[4]
-        if r[2] == "AC" and r[0][:7] == period:
+        if r[2] == purchase and r[0][:7] == period:
             purchases[site] += r[4]
     require(
         ledger
@@ -344,11 +348,11 @@ def apply(
             lines = []
             change = t["closing"] - before.get("closing", t["opening"])
             if change:
-                lines.append(["MG", note, change])
+                lines.append([stock_code, note, change])
             for key in ("staff_cost", "waste_cost", "variance"):
                 code = codes[key]
                 require(
-                    code in seed[5] and code not in ("AC", "VR"),
+                    code in seed[5] and code not in (purchase, variation),
                     "Conto economico distinto",
                 )
                 amount = t[key] - before.get(key, 0)
@@ -356,12 +360,12 @@ def apply(
                     lines.append([code, note, amount])
             net = sum(x[2] for x in lines)
             if net:
-                lines.append(["VR", note, -net])
+                lines.append([variation, note, -net])
             if lines:
                 entries.append(dict(date=dt, lines=lines))
             delta = t["allocation"] - before.get("allocation", 0)
             if delta:
-                allocation.append(["VR", note + " | Riparto CMP", delta])
+                allocation.append([variation, note + " | Riparto CMP", delta])
         if allocation:
             entries.append(dict(date=dt, lines=allocation))
     version = dict(

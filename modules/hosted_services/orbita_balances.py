@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+from .orbita_periods import fiscal, carry, bounds
 
 NAPOLI_INCOME = set(
     "RI AC VR PE ON TR AF CM EN LV MA PA SE AM IN FI IT IMU ASS ACC DANNI MENSA SCARTI DIFINV".split()
@@ -51,6 +52,32 @@ class Projection:
 
 def project(s, period, through=None):
     """Window YYYY or YYYY-MM. Apply prior movements exactly once, never future entries."""
+    cfg = s.get("meta", {}).get("ledger")
+    if cfg and not cfg.get("template"):
+        year = fiscal(cfg, period) if len(period) == 7 else int(period)
+        first, last = bounds(cfg, year)
+        start = carry(cfg, income_accounts(s), s["full_rows"], year)
+        movements = defaultdict(lambda: [0, 0])
+        lines = []
+        for row in s["full_rows"]:
+            d, _, code, _, value = row[:5]
+            if (
+                not first <= d <= last
+                or (through is not None and d > through)
+                or (len(period) == 7 and d[:7] > period)
+            ):
+                continue
+            if len(row) > 7 and row[7] in ("CHIUSURA", "EPILOGO", "RISULTATO"):
+                continue
+            if len(period) == 7 and d[:7] < period:
+                start[code] += value
+            else:
+                movements[code][value < 0] += abs(value)
+                lines.append(row[:5])
+        balances = dict(start)
+        for code, (debit, credit) in movements.items():
+            balances[code] = start[code] + debit - credit
+        return Projection(start, movements, balances, lines)
     year = period[:4]
     start = opening(s, year, income_accounts(s))
     movements = defaultdict(lambda: [0, 0])
@@ -76,26 +103,12 @@ def galactic_openings(seed, extra):
     """Opening table for the original browser and local mutation responses."""
     ledger = seed[6].get("ledger") if len(seed) > 6 else None
     if ledger:
-        # Imported years carry an explicit opening and a formal closing.
-        # Include the carry once, only when there is no explicit opening.
-        income = set(seed[5])
-        years = defaultdict(list)
-        for row in [*seed[0], *extra]:
-            if len(row) <= 10 or row[10]:
-                years[int(row[0][:4])].append(row)
-        carry = defaultdict(int)
-        result = {}
-        for y in sorted({ledger["first_year"], *years, *(year + 1 for year in years)}):
-            rows = years.get(y, [])
-            if any(len(r) > 7 and r[7] == "APERTURA" for r in rows):
-                carry.clear()
-            result[str(y)] = dict(carry)
-            for r in rows:
-                if len(r) > 7 and r[7] == "CHIUSURA":
-                    continue
-                code = r[2]
-                carry[ledger["result"] if code in income else code] += r[4]
-        return result
+        rows = [*seed[0], *extra]
+        years = {fiscal(ledger, r[0]) for r in rows}
+        return {
+            str(y): dict(carry(ledger, set(seed[5]), rows, y))
+            for y in sorted({ledger["first_year"], *years, *(y + 1 for y in years)})
+        }
     s = dict(
         company="galactic",
         rows=[r[:5] for r in seed[0]] + [r[:5] for r in extra if r[10]],
