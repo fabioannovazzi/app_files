@@ -1,5 +1,11 @@
 name: Lucia local document workflows
 
+# Keep active checks and only the newest pending main snapshot.
+# Manual, scheduled and pull request runs keep separate groups.
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && format('main-check-{0}', github.workflow) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 on:
   pull_request:
     paths-ignore:
