@@ -70,7 +70,11 @@ def test_remote(tmp_path, monkeypatch, method):
 
     def signup(email):
         client = TestClient(app, base_url=g.ORIGIN)
-        assert "Registrati" in client.get("/orbita/play").text
+        intro = client.get("/orbita/play").text
+        assert "Registrati" in intro and "Entra nel laboratorio" in intro
+        assert "Un programma di contabilità progettato" in intro
+        assert "copia personale" not in intro
+        assert all(word not in intro.lower() for word in ("partecipante", "codex", "mcp"))
         assert client.post("/orbita/play/join", headers=origin).status_code == 401
         assert (
             client.post(

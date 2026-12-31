@@ -43,25 +43,31 @@ dt{font-weight:600}dd{margin:0 0 12px;overflow-wrap:anywhere}
 @media(max-width:760px){.grid{gap:24px;padding:28px 0}.tag{float:none;display:block}.full{width:100%}}
 ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 #server{font-size:16px;border-left:3px solid var(--blue);margin-bottom:10px}
+#access{padding:0}#access[open] summary{margin-bottom:22px}#access summary::-webkit-details-marker{display:none}
 </style></head><body>
 <header><a class="orbita-brand" href="/orbita/play">Orbita</a>
 {% if email %}<div class="row"><small>{{ email }}</small><button class="link" id="exit">Esci</button></div>{% else %}<a href="/?lang=it"><img height="28" src="/images/MPARANZA-HORIZONTAL.png" alt="Mparanza"></a>{% endif %}</header>
 {% if role %}<nav aria-label="Esperienze">{% for k,t in [('esplora','Esplora'),('prova','Metti alla prova'),('sperimenta','Sperimenta')] %}<a href="?mode={{ k }}" {% if mode==k %}aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}</nav>{% endif %}
 <main class="grid">
 {% if not role %}
-<section><p class="label">Contabilità per commercialisti</p><h1>Affida a Codex un mese di contabilità</h1>
-<p>Sei il commercialista di Napoli 1926. Tre pizzerie, trenta giorni di incassi e pagamenti che riguardano anche agosto. Come se la caverà il tuo Codex?</p>
-<dl><dt>Esplora</dt><dd>Leggi i giornali di Napoli 1926 e Galactic Apple Factory.</dd>
-<dt>Metti alla prova</dt><dd>Affida a Codex i {{ total }} documenti di settembre 2032 e controlla ogni scrittura.</dd>
-<dt>Sperimenta</dt><dd>Inventa un’operazione e discuti il trattamento contabile.</dd></dl>
-<p class="muted">Due aziende simulate in uno spazio privato. Puoi esplorare i libri dal telefono. Per affidare la contabilità a Codex, collega l’app desktop con il tuo abbonamento.</p></section>
-<aside>
+{% if not email %}
+<section><h1>Un programma di contabilità progettato per l’intelligenza artificiale.</h1>
+<p>Cosa succede se, invece di insegnare all’intelligenza artificiale a utilizzare un programma di contabilità tradizionale, progettiamo un programma di contabilità appositamente per lei?</p>
+<p>È quello che abbiamo fatto con Orbita.</p>
+<p>L’obiettivo è permettere all’intelligenza artificiale di tenere autonomamente la contabilità di un’azienda, utilizzando l’abbonamento che hai già, sotto la supervisione del commercialista.</p></section>
+<aside><h2>Provalo tu stesso.</h2>
+<p>Abbiamo creato due aziende immaginarie, ricostruito la loro storia contabile e preparato i documenti che riceveresti da un cliente.</p>
+<p>Puoi entrare, consultare la contabilità e chiedere alla tua intelligenza artificiale di registrare le operazioni del mese. Puoi controllare il suo lavoro, correggerla e metterla in difficoltà.</p>
+<details id="access"><summary class="button">Entra nel laboratorio →</summary>
+{% else %}
+<section><h1>Il tuo laboratorio</h1><p>Hai effettuato l’accesso con {{ email }}.</p></section><aside>
+{% endif %}
 {% if disabled %}<h2>Accesso sospeso</h2><p>Contatta l’amministratore del laboratorio per riattivare il tuo spazio.</p>
 {% elif email %}<h2>Attiva il tuo spazio</h2><p>Avrai due aziende simulate e potrai registrare movimenti come contabile. Usa esclusivamente dati di fantasia.</p>
 <form action="/orbita/play/join" method="post"><button>Crea le mie aziende →</button></form>
 {% else %}<h2>Registrati o accedi</h2><p>Ti invieremo un link personale per verificare l’indirizzo e aprire il laboratorio.</p>
 <form id="signin"><label for="email">Email professionale</label><input id="email" required type="email" autocomplete="email" maxlength="254" placeholder="nome@studio.it">
-<button>Inviami il link di accesso</button></form><p id="msg" role="status"></p>
+<button>Inviami il link di accesso</button></form><p id="msg" role="status"></p></details>
 {% endif %}</aside>
 {% else %}
 <section><p class="label">Spazio privato · {{ 'Sola lettura' if role=='reviewer' else 'Simulazione' }}</p>
@@ -133,6 +139,7 @@ ol{padding-left:22px;margin-bottom:14px}li{margin-bottom:12px;padding-left:4px}
 </main><footer><span>Orbita · Laboratorio di contabilità</span><span>Nessun invio fiscale</span></footer>
 <script nonce="{{ nonce }}">
 const el=id=>document.getElementById(id)
+el('access')?.addEventListener('toggle',e=>{if(e.target.open)el('email').focus()})
 function openSource(){
  const detail=el(location.hash.slice(1))
  if(detail?.classList.contains('folio')){detail.open=true;detail.scrollIntoView()}
