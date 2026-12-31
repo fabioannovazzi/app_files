@@ -1,5 +1,33 @@
 <section id="settembre">
 <h2>Settembre 2032</h2>
+<details id="experiment" {% if experiment %}open{% endif %}><summary>Un esperimento con Codex</summary>
+<p>Siamo al 30 settembre 2032. La contabilità di Napoli 1926 è aggiornata ad agosto.</p>
+<p>Abbiamo preparato le fatture, gli estratti conto bancari, i corrispettivi giornalieri delle tre pizzerie, i rendiconti delle piattaforme di consegna a domicilio e la corrispondenza del mese di settembre.</p>
+<p>Ci siamo anche divertiti a introdurre qualche complicazione.</p>
+<p>Prova a chiedere a Codex di fare questo.</p>
+<blockquote id="prompt">{% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
+<button data-copy="prompt">Copia la richiesta</button>
+<p>Incolla la richiesta in una nuova conversazione con Codex.</p>
+<p>Codex ha accesso alla contabilità di Napoli 1926 e a tutto quello che abbiamo preparato per il mese di settembre.</p>
+{% if role=='reviewer' %}
+<p>Quando ha finito, confronta le scritture proposte con i movimenti di settembre.</p>
+{% else %}
+<p>Quando ha finito, clicca su «Aggiorna» per vedere le registrazioni che ha effettuato.</p>
+{% endif %}
+</details>
+<script nonce="{{ nonce }}">
+const copyPrompt=document.querySelector('[data-copy="prompt"]')
+copyPrompt.onclick=async()=>{
+ const promptText=document.getElementById('prompt')
+ try{
+   await navigator.clipboard.writeText(promptText.textContent)
+   copyPrompt.textContent='Copiato ✓'
+ }catch{
+   getSelection().selectAllChildren(promptText)
+   copyPrompt.textContent='Copia il testo selezionato'
+ }
+}
+</script>
 <p>{{ reviewed }} di {{ total }} fonti esaminate · {{ posted }} registrazioni · {{ questions }} da chiarire · <a href="?company=napoli#settembre" id="refresh">Aggiorna</a></p>
 <details id="documenti" {% if source %}open{% endif %}><summary>Fatture, incassi, pagamenti e decisioni di Codex</summary>
 <a href="/orbita/play/documents.zip">Scarica i dati (ZIP)</a>

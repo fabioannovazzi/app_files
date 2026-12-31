@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -185,6 +186,7 @@ def companies(
     q: str = "",
     page: int = 1,
     source: str = "",
+    experiment: bool = False,
     user=Depends(orbita.require_authenticated_user_for_site),
 ):
     email = orbita.identity(user)
@@ -193,6 +195,7 @@ def companies(
         s = play.snapshot(db, uid, company)
         options = play.companies()
         sources = {}
+        headers = auth.HEADERS.copy()
         review = ""
         if company == "napoli":
             case = play.documents(db, uid, list(play.DOCS))
@@ -201,8 +204,13 @@ def companies(
                 for d in case["documents"]
                 if d["decision"] and d["decision"].get("voucher")
             }
+            nonce = secrets.token_urlsafe(24)
+            headers["Content-Security-Policy"] += f"; script-src 'nonce-{nonce}'"
             review = orbita_signup.templates.get_template("napoli_review.jinja").render(
                 **orbita_signup.progress(db, uid),
+                role=role,
+                experiment=experiment,
+                nonce=nonce,
                 total=len(play.DOCS),
                 case=case,
                 names=s["names"],
@@ -265,6 +273,7 @@ def companies(
 <link rel="stylesheet" href="/static/css/orbita-brand.css?v=4">
     <style>*{{box-sizing:border-box}}body{{margin:0 auto;max-width:1260px;padding:28px 4%;font:15px/1.5 var(--orbita-font);color:var(--ink)}}header,nav,footer,form{{display:flex;gap:16px;align-items:center;flex-wrap:wrap}}header,footer{{justify-content:space-between}}nav{{border-block:1px solid var(--rule);padding:15px 0;margin:20px 0}}h1{{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:20px 0 0}}small{{display:block;color:var(--muted)}}a{{color:var(--blue);text-underline-offset:3px}}section{{overflow-x:auto;margin:22px 0}}table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{padding:12px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;white-space:nowrap}}td:nth-child(4){{white-space:normal;min-width:190px}}td:nth-last-child(-n+2),th:nth-last-child(-n+2){{text-align:right;font-variant-numeric:tabular-nums}}th{{background:var(--soft)}}input,button{{font:inherit;padding:9px 15px;border:1px solid var(--rule);border-radius:6px}}input{{width:min(400px,100%)}}button{{background:var(--blue);color:white;cursor:pointer}}footer button{{background:white;color:var(--blue);font-size:13px}}
     #settembre{{border-block:1px solid var(--rule);padding:12px 0;overflow-wrap:anywhere}}
+    #experiment{{max-width:72ch}}#prompt{{background:var(--soft);margin:16px 0;padding:16px;border-left:3px solid var(--blue)}}
     #settembre h2{{margin:0;color:var(--blue);font-size:19px}}
     summary{{color:var(--blue);font-weight:600;cursor:pointer;padding:8px 0}}
     .folio{{border-top:1px solid var(--rule)}}.tag{{display:block;font-weight:400;color:var(--muted)}}
@@ -277,5 +286,5 @@ def companies(
     <form><input type="hidden" name="company" value="{company}"><input type="search" name="q" aria-label="Cerca nel giornale" placeholder="Data, conto, protocollo o descrizione" value="{escape(q)}"><button>Cerca</button>{link("Tutti i movimenti")}</form>
     <section><table><thead><tr><th>Data</th><th>Protocollo</th><th>Conto</th><th>Descrizione</th><th>Dare €</th><th>Avere €</th></tr></thead><tbody>{entries}</tbody></table></section>
     <footer><nav>{paging}</nav><form method="post" action="/orbita/oauth/disconnect"><button>Scollega tutte le sessioni Codex</button></form></footer></html>""",
-        headers=auth.HEADERS,
+        headers=headers,
     )

@@ -103,22 +103,6 @@ header small{display:none}
 {% if connected %}<form action="/orbita/oauth/disconnect" method="post"><button class="link">Scollega tutte le sessioni Codex</button></form>{% endif %}
 </details>
 </section>
-<section id="settembre"><h2>Un esperimento</h2>
-<p>Siamo al 30 settembre 2032. La contabilità di Napoli 1926 è aggiornata ad agosto.</p>
-<p>Abbiamo preparato le fatture, gli estratti conto bancari, i corrispettivi giornalieri delle tre pizzerie, i rendiconti delle piattaforme di consegna a domicilio e la corrispondenza del mese di settembre.</p>
-<p>Ci siamo anche divertiti a introdurre qualche complicazione.</p>
-<p>Prova a chiedere a Codex di fare questo.</p>
-<blockquote id="prompt">{% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
-<button data-copy="prompt">Copia la richiesta</button>
-<p>Incolla la richiesta in una nuova conversazione con Codex.</p>
-<p>Codex ha accesso alla contabilità di Napoli 1926 e a tutto quello che abbiamo preparato per il mese di settembre.</p>
-{% if role=='reviewer' %}
-<p>Quando ha finito, confronta le scritture proposte con i movimenti di settembre.</p>
-{% else %}
-<p>Quando ha finito, torna su questa pagina e apri la contabilità di Napoli 1926 per vedere le registrazioni che ha effettuato.</p>
-{% endif %}
-<a class="button" href="{{ '/orbita/companies?company=napoli' if role else '#access' }}">Apri la contabilità di Napoli 1926 →</a>
-</section>
 </main>
 <script nonce="{{ nonce }}">
 const el=id=>document.getElementById(id)
@@ -126,6 +110,10 @@ const el=id=>document.getElementById(id)
 function reveal(){
  const key=location.hash.slice(1)
  {% if role %}
+ if(key==='settembre'){
+   location.replace('/orbita/companies?company=napoli&experiment=1#settembre')
+   return
+ }
  if({{ source_ids|tojson }}.includes(key)){
    location.replace('/orbita/companies?company=napoli&source='+encodeURIComponent(key)+location.hash)
    return

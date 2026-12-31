@@ -81,8 +81,8 @@ def test_remote(tmp_path, monkeypatch, method):
             < intro.index("Due aziende immaginarie")
             < intro.index("Che cosa puoi fare")
             < intro.index("Come collegare Codex a Orbita")
-            < intro.index("Un esperimento")
         )
+        assert "Un esperimento" not in intro and "Copia la richiesta" not in intro
         for slug in ("galactic-apple-factory", "napoli-1926"):
             assert f"/static/shared/vera/{slug}/index.html" in intro
         assert all(
@@ -216,7 +216,7 @@ def test_remote(tmp_path, monkeypatch, method):
     )
     t = token(**args).json()
     assert c.get("/orbita/play/status").json()["connected"]
-    assert "Copia la richiesta" in c.get("/orbita/play").text
+    assert "Copia la richiesta" in c.get("/orbita/companies?company=napoli").text
     assert token(**args).status_code == 400
     refresh = dict(grant_type="refresh_token", refresh_token=t["refresh_token"])
     access = token(**refresh).json()["access_token"]
@@ -279,10 +279,12 @@ def test_remote(tmp_path, monkeypatch, method):
         assert "Accedi o registrati" not in page and "Esci" in page
         assert "<nav" not in page and "Sperimenta" not in page
         assert "documenti" not in page and "documents.zip" not in page and page.count("Apri la contabilità →") == 2
-        assert page.count("<h1>") == 1 and "Copia la richiesta" in page
-        assert "Apri la contabilità di Napoli 1926 →" in page
+        assert page.count("<h1>") == 1 and "Copia la richiesta" not in page
+        assert page.rindex("Come collegare Codex a Orbita") > page.rindex("<section")
     journal = "/orbita/companies?company=napoli"
     assert "RT-ISO" in c.get(journal).text
+    assert "Tieni la contabilità di settembre" in c.get(journal).text
+    assert "Copia la richiesta" not in c.get("/orbita/companies?company=galactic").text
     assert "documents.zip" not in c.get("/orbita/companies?company=galactic").text
     assert c.get("/orbita/play/documents.zip").content.startswith(b"PK")
 
