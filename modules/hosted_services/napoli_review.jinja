@@ -5,7 +5,7 @@
 <p>Abbiamo preparato le fatture, gli estratti conto bancari, i corrispettivi giornalieri delle tre pizzerie, i rendiconti delle piattaforme di consegna a domicilio e la corrispondenza del mese di settembre.</p>
 <p>Ci siamo anche divertiti a introdurre qualche complicazione.</p>
 <p>Prova a chiedere a Codex di fare questo.</p>
-<blockquote id="prompt">{% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
+<blockquote id="prompt">Spazio Orbita richiesto: {{ workspace_email }}. Verifica con list_companies e indicami l’account prima di procedere. Se non coincide, fermati. {% if role=='reviewer' %}Proponi le scritture di settembre 2032 di Napoli 1926 senza modificare i libri.{% else %}Tieni la contabilità di settembre 2032 di Napoli 1926. Registra le operazioni del mese, riconcilia gli estratti conto bancari e segnalami le questioni sulle quali ritieni opportuno consultarmi.{% endif %}</blockquote>
 <button data-copy="prompt">Copia la richiesta</button>
 <p>Incolla la richiesta in una nuova conversazione con Codex.</p>
 <p>Codex ha accesso alla contabilità di Napoli 1926 e a tutto quello che abbiamo preparato per il mese di settembre.</p>

@@ -16,7 +16,7 @@
 {% endfor %}
 {% if selected.task %}
 <h4>Incarico per Codex</h4>
-<blockquote id="prompt">{{ selected.task }}</blockquote>
+<blockquote id="prompt">Spazio Orbita richiesto: {{ workspace_email }}. Verifica con list_companies e indicami l’account prima di procedere. Se non coincide, fermati. {{ selected.task }}</blockquote>
 <button data-copy="prompt">Copia la richiesta</button>
 <p>Incolla la richiesta in una nuova conversazione con Codex.</p>
 {% endif %}

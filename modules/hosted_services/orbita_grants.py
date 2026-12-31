@@ -100,6 +100,7 @@ def authenticate(db, request):
                 "Cache-Control": "no-store",
             },
         )
+    request.state.orbita_connection = _hash(token)
     return grant[1]
 
 

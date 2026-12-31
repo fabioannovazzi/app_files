@@ -517,7 +517,7 @@ def apply_command(root, email, body, practice=False, *, offline=False):
 def users(user=Depends(require_authenticated_user_for_site)):
     admin(user)
     return HTMLResponse(
-        Path(__file__).with_name("orbita_users.html").read_text(), headers=HEADERS
+        Path(__file__).with_name("orbita_users.html").read_text().replace("USER_LABEL",escape(identity(user))), headers=HEADERS
     )
 
 

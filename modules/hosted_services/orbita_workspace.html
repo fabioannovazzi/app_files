@@ -65,6 +65,7 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 .chapter-index{order:-1;border-block:1px solid var(--rule)}
 .chapter-index>summary{display:list-item}.chapters{max-height:52vh}
 }
+.identity{display:flex;gap:5px 16px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 12px;color:var(--blue);background:var(--soft);font-size:14px;overflow-wrap:anywhere}
 </style></head><body>
 {% macro ledger(k) %}{{ url('mastrini',account=k) }}{% endmacro %}
 {% macro money(v) %}<td class="num">{{ amount(v) if v else '—' }}</td>{% endmacro %}
@@ -93,6 +94,7 @@ nav a{padding:6px 4px;font-size:14px}nav a:nth-child(4){margin:0;border-top:none
 </div>
 {% endmacro %}
 <header><a class="orbita-brand" href="/orbita/play">Orbita</a>{% for key in options if key!=s.company %}<a href="?company={{ key }}">{{ labels[key] }} ↗</a>{% endfor %}</header>
+<div class="identity"><span>Spazio attivo · <strong>{{ workspace_email }}</strong></span><a href="/orbita/play#setup">{{ 'Codex autorizzato' if connected else 'Collega Codex' }}</a></div>
 <div class="bar"><h1>{{ s.name }}</h1><small>Simulazione · Revisione {{ s.revision }}{% if role=='reviewer' %} · Sola lettura{% endif %}</small></div>
 <div class="layout"><aside><nav aria-label="Contabilità">
 {% for key,label in views.items() %}<a href="{{ url(key) }}" {% if view==key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}

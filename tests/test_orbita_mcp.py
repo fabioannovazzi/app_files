@@ -222,10 +222,10 @@ def test_remote(tmp_path, monkeypatch, method):
     access = token(**refresh).json()["access_token"]
     assert token(**refresh).status_code == 400
 
-    def call(name, **kw):
+    def raw(name, bearer=access, **kw):
         return c.post(
             "/orbita/mcp",
-            headers={"Authorization": "Bearer " + access},
+            headers={"Authorization": "Bearer " + bearer},
             json=dict(
                 jsonrpc="2.0",
                 id=1,
@@ -234,10 +234,32 @@ def test_remote(tmp_path, monkeypatch, method):
             ),
         )
 
-    assert (
-        len(call("list_companies").json()["result"]["structuredContent"]["companies"])
-        == 2
-    )
+    init = c.post(
+        "/orbita/mcp",
+        headers={"Authorization": "Bearer " + access},
+        json=dict(jsonrpc="2.0", id=1, method="initialize", params={}),
+    ).json()["result"]
+    assert email in init["instructions"]
+    active = raw("list_companies").json()["result"]["structuredContent"]
+    assert active["workspace_email"] == email and len(active["companies"]) == 2
+    check = dict(workspace_email=email, workspace_check=active["workspace_check"])
+    for name in (
+        "post_journal_entry",
+        "record_document",
+        "save_operation",
+        "save_chapter",
+    ):
+        assert raw(name).json()["result"]["isError"]
+        assert raw(name, **(check | dict(workspace_email="other@example.org"))).json()[
+            "result"
+        ]["isError"]
+        assert raw(name, bearer=t["access_token"], **check).json()["result"]["isError"]
+
+    def call(name, **kw):
+        if name not in m.READS:
+            kw.update(check)
+        return raw(name, **kw)
+
     for company in ("napoli", "galactic"):
         entry = dict(
             company=company,
@@ -247,6 +269,12 @@ def test_remote(tmp_path, monkeypatch, method):
             date="2032-09-01",
             lines=[dict(account="MA", cents=100), dict(account="CA", cents=-100)],
         )
+
+        assert email in c.get("/orbita/companies?company=" + company).text
+        assert raw(
+            "post_journal_entry",
+            **(entry | check | dict(workspace_email="other@example.org")),
+        ).json()["result"]["isError"]
 
         def post(**changes):
             return call("post_journal_entry", **(entry | changes)).json()["result"]
