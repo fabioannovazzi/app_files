@@ -91,7 +91,10 @@ header small{display:none}
 <p class="muted" style="margin-top:12px">Guarda i video · <a href="/static/shared/vera/napoli-1926/index.html#quarta">La quarta pizzeria</a> · <a href="/static/shared/vera/napoli-1926/index.html#film">Il forno</a></p>
 </section>
 <section><h2>Che cosa puoi fare</h2>
-<p>Puoi naturalmente andare a vedere come è stata tenuta la contabilità delle due aziende.</p>
+<p>Puoi andare a vedere come è stata tenuta la contabilità delle due aziende.</p>
+{% if not disabled %}
+<p>{% if not email %}<a href="#access">Accedi o registrati</a>. {% endif %}{% if not role %}Al primo accesso seleziona <strong>Crea le mie aziende</strong>. Poi clicca{% else %}Clicca{% endif %} su <strong>Apri la contabilità</strong> sotto il nome dell’<a href="#aziende">azienda che ti interessa</a>.</p>
+{% endif %}
 <p>Ma puoi anche collegare il tuo Codex a Orbita e chiedergli, per esempio,</p>
 <blockquote>Quanto abbiamo speso per la manutenzione dei forni nelle tre pizzerie di Napoli 1926?</blockquote>
 <p>Oppure inventarti un’operazione.</p>
