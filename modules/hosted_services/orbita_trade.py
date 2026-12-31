@@ -46,20 +46,26 @@ def apply_trade(
             not any(d["identity"] == identity for d in trade["documents"].values()),
             "Documento già contabilizzato o variante da verificare",
         )
+        mapping = meta["ledger"].get("mappings", {})
+        supplier = mapping.get("supplier", "DF")
+        tax = mapping.get("input_vat", "IA")
         cost = data["account"]
         require(cost in seed[5] and cost in seed[3], "Verificare conto economico")
         sign = -1 if doc["kind"] == "TD04" else 1
         when = doc["document_date"]
         key = "xml/" + doc["sha256"]
         note = site + " | " + doc["document_no"] + " " + reason
-        lines = [[cost, note, sign * doc["base"]], ["DF", note, -sign * doc["total"]]]
+        lines = [
+            [cost, note, sign * doc["base"]],
+            [supplier, note, -sign * doc["total"]],
+        ]
         if doc["tax"]:
-            lines.append(["IA", note, sign * doc["tax"]])
+            lines.append([tax, note, sign * doc["tax"]])
         entry = dict(
             date=when,
             lines=lines,
             source=source,
-            open=[[key, "DF", -sign * doc["total"], doc["due"]]],
+            open=[[key, supplier, -sign * doc["total"], doc["due"]]],
         )
         engine.apply(
             seed,

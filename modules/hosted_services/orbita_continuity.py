@@ -8,6 +8,7 @@ from typing import Any
 
 from . import orbita_imu, orbita_assets, orbita_stock, orbita_bank
 from .orbita_books import day, writable
+from .orbita_periods import fiscal
 from .orbita_history import require
 
 __all__ = ["apply", "chart", "guard", "ACTIONS"]
@@ -104,6 +105,8 @@ def apply(
         )
         accounts = meta.setdefault("accounts", {})
         old = accounts.get(code)
+        if not old and code in seed[1] and meta["ledger"].get("managed"):
+            old = {"class": "CE" if code in seed[5] else "SP"}
         require(old or code not in seed[1], "Codice già utilizzato")
         kind = data["class"]
         require(
@@ -111,6 +114,14 @@ def apply(
             "Classe non modificabile",
         )
         active = data.get("active", True)
+        if not active:
+            cfg = meta["ledger"]
+            require(
+                code
+                not in [cfg["result"], *cfg["banks"], *cfg.get("mappings", {}).values()]
+                and not sum(r[4] for r in rows if r[2] == code and r[10]),
+                "Conto collegato o con saldo aperto",
+            )
         require(
             type(active) is bool
             and (
@@ -176,6 +187,8 @@ def apply(
             floor = voucher[-1][6]
             for row in voucher:
                 row[10] = True
+            if data.get("rent"):
+                voucher[0].append({"rent": data["rent"]})
             rows.extend(voucher)
             ref = voucher[0][1]
             index[ref] = voucher
@@ -214,7 +227,7 @@ def apply(
                 require(
                     str(int(position)) == position
                     and int(position) >= 0
-                    and int(year) + 1 == int(when[:4]),
+                    and int(year) + 1 == fiscal(meta["ledger"], when),
                     "Indice o esercizio non valido",
                 )
                 code, site, desc, due, bank, value = meta["annual"][year]["items"][

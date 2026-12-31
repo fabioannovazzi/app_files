@@ -80,6 +80,7 @@ header small{display:none}
 <p>Tre pizzerie a Milano. Il commercialista va in pensione. I fratelli Esposito stanno pensando di aprire una quarta pizzeria. Galactic Apple Factory sta pensando di comprarsi la società.</p>
 {{ links('napoli','napoli-1926','Napoli 1926') }}</article></div>
 <p class="muted" style="margin-top:12px">Guarda i video · <a href="/static/shared/vera/napoli-1926/index.html#quarta">La quarta pizzeria</a> · <a href="/static/shared/vera/napoli-1926/index.html#film">Il forno</a></p>
+{% for c in companies if c.company not in ['galactic','napoli'] %}{% if loop.first %}<h3>Le tue aziende</h3>{% endif %}<p><a href="{{ c.url }}">{{ c.name }} →</a></p>{% endfor %}
 </section>
 <section><h2>Che cosa puoi fare</h2>
 <p>Puoi andare a vedere come è stata tenuta la contabilità delle due aziende.</p>

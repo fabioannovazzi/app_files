@@ -38,6 +38,16 @@ def posted(rows: list, account: str) -> list:
 
 def balance(meta: D, rows: list, account: str, cut: str) -> int:
     """Use the previous carry exactly once and include posted activity through cutoff."""
+    if meta.get("ledger", {}).get("managed"):
+        from .orbita_periods import fiscal, carry
+
+        cfg = meta["ledger"]
+        year = fiscal(cfg, cut)
+        return carry(cfg, set(), rows, year)[account] + sum(
+            r[4]
+            for r in posted(rows, account)
+            if fiscal(cfg, r[0]) == year and r[0] <= cut and r[7] != "CHIUSURA"
+        )
     year = cut[:4]
     opening = sum(
         x[2]
