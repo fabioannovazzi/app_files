@@ -260,7 +260,7 @@ def append_draft(rows, data, accounts=None, floor=899999, *, local=False):
         if accounts is None:
             accounts = json.loads((ROOT / "galactic.json").read_text())[3]
         serial = max([floor] + [r[6] for r in rows]) + 1
-        if len(rows) + len(lines) > 10000:
+        if not local and len(rows) + len(lines) > 10000:
             raise ValueError
         if sum(v for c, note, v in lines) != 0:
             raise ValueError
@@ -482,7 +482,13 @@ def apply_command(root, email, body, practice=False, *, offline=False):
                 raise HTTPException(403, "Decisione XML solo nella copia locale")
             orbita_xml.adjudicate(db, uid, metadata, params, email)
         elif action == "draft":
-            append_draft(rows, data, seed[3], floor)
+            append_draft(
+                rows,
+                data,
+                seed[3],
+                floor,
+                local=bool(offline and retained and metadata.get("ledger")),
+            )
             writable(metadata, rows[-1][0])
         elif action in ("post", "discard"):
             draft = [r for r in rows if r[1] == data and not r[10]]
