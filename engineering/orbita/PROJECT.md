@@ -94,7 +94,20 @@ Each accountant developed and registered a private calculation. Both posted four
 
 The simulation organiser advanced the written date but left the inherited Orbita clock in December. This blocked completion of a January bank-fee deadline in both sessions. Replaying each attempted completion on a disposable copy with the January clock advanced the deadline to February. Preserve original runs and use clock-corrected copies for follow-up. Before future trials, compare the mandate date, default agenda date and stored simulation clock before starting a session. A date supplied to a read does not advance the clock used for writes.
 
-## Next experiment proposed — an amendment without replacement
+## Napoli equipment grant — two evidence deliveries
+
+On 31 December 2032 two fresh sessions worked in sequence on a copy of Napoli’s 24,162-line journal. Both inherited the professional mandate, local OIC texts and a correctly dated agenda. The regional scheme was fictional. The reference was sealed before launch. No grant-specific program was supplied. The second session received the first accountant’s books and register, a client reply and three new documents. It had no earlier chat or working folder.
+
+- **Morning.** Management proposed recognising the €24,000 ceiling. The accountant recorded the €60,000 integrated asset, €13,200 deductible VAT, payment, €1,000 depreciation and a €21,200 refundable advance. It recognised no grant income and requested the final decision.
+- **Afternoon.** The authority excluded the €12,000 refurbished component. It remained part of the functioning asset. The accountant calculated 40% of €48,000, recognised €320 of December income and deferred €18,880. It recorded €2,000 repayable by 20 January 2033. The 60 monthly rows and the agenda dates for repayment, next depreciation, retention and four annual attestations matched the independent checks.
+- **Additional finding.** The successor also released €922.52 from the September RC policy prepayment. The original evidence supports 92 of 365 days. This was outside the pre-scored grant case.
+- **Integration gap.** The journal and private register agreed. The native fixed-asset register was empty. The first session posted a three-line VAT invoice through the journal before trying to register the asset. The fa_buy command requires a counter account and posts a new purchase. On a disposable replay at the same revision, supplying the supplier account created the card and duplicated €60,000 of cost and supplier debt. Neither live experiment session duplicated the invoice.
+
+## Next experiment proposed — attach a booked asset safely
+
+Provide a way to link a fixed-asset card to an already posted invoice line without creating a second purchase. Test an invoice containing VAT, a repeated request, partial allocations, reversals and the previously posted depreciation. Check that the asset register, journal and grant schedule agree after another fresh handover. Preserve the original private calculation and decision history.
+
+## Further experiment — an amendment without replacement
 
 Use the same debt after a small change in payment timing. Include competing evidence about when the change became binding and a separately invoiced fee. Observe whether fresh accountants reassess the terms, consider continuation of the existing liability and seek clarification before posting. Compare their choices against independently reviewed alternatives. Keep the legal conclusion outside Python.
 
@@ -107,3 +120,4 @@ For each material change, update the affected section and date. Record the evide
 - **1 January 2027** — Consolidated the simulation history through M06. Kept method submission separate from approval. The next question is whether an accountant can recognise when an available calculation is unsuitable.
 - **1 January 2027** — Completed the paired loan and handover experiment. Direct source reuse demonstrated. No measured accuracy advantage in this trial. No catalogue promotion or deployment.
 - **1 January 2027** — Both accountants distinguished the signed replacement from the expired offer. Recorded the simulation clock error and the separate replay. No release or method promotion.
+- **1 January 2027** — Switched domains to test public funding. The staged grant accounting succeeded. The isolated duplicate purchase replay identifies a fixed-asset integration gap. No production change.
