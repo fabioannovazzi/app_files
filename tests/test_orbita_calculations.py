@@ -433,14 +433,17 @@ def test_catalogue_has_no_client_records(invoke):
 def test_irregular_sample_preserves_day_count(invoke):
     # Execute only the reviewed, static example, never a private register script.
     from modules.hosted_services.orbita_catalogue import catalogue
+
     sample = invoke("get_method_catalogue", company="farm", key="M06")["samples"]
     assert sample == catalogue("M06")
     ns = {}
     exec(catalogue("M06")["source"], ns)
+
     def schedule(end):
-        return ns["piano"]("2024-01-01", 1000000, 5000, [
-            ("2024-06-30", 0, 360), (end, 1000000, 360)
-        ])
+        return ns["piano"](
+            "2024-01-01", 1000000, 5000, [("2024-06-30", 0, 360), (end, 1000000, 360)]
+        )
+
     short = schedule("2024-07-01")
     long = schedule("2024-12-31")
     assert short["rate"][1]["cedola"] == 100

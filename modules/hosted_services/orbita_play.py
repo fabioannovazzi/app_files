@@ -623,7 +623,7 @@ def _run(db, email, name, args, root):
     ):
         raise HTTPException(404, "Usare un registro locale")
     if name in calculations.TOOLS:
-        return calculations.run(db,email,model,root)
+        return calculations.run(db, email, model, root)
     if name in work.TOOLS:
         return work.run(db, uid, role, email, model, root)
     if name in evidence.TOOLS:

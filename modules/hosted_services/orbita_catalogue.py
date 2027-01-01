@@ -32,9 +32,9 @@ _SAMPLES = [
         "sha256": "1731c352c04348cf86610b35e00002c9fab73e7905f4507b59c7327562b078b9",
     },
     {
-        "key": 'M05',
-        "title": 'Debiti a costo ammortizzato',
-        "scope": 'Rate equidistanti, frequenza variabile, preammortamento e tassi a scalini. Sperimentale.',
+        "key": "M05",
+        "title": "Debiti a costo ammortizzato",
+        "scope": "Rate equidistanti, frequenza variabile, preammortamento e tassi a scalini. Sperimentale.",
         "source": '''"""Prestiti a periodi uguali, importi in centesimi, tassi annui in punti base."""
 from decimal import Decimal as D, localcontext, ROUND_HALF_UP
 from datetime import date
@@ -92,12 +92,12 @@ def piano(nominale, costo, frequenza, rate):
         return dict(netto=netto,tie_periodo=format(r,'.16f'),tie_annuo=format((1+r)**frequenza-1,'.16f'),
                     righe=righe,anni=anni,totali=totali)
 ''',
-        "sha256": '23216e9afd07e525da9cbffc76ab9ad4dabec1a92f5c17c2057f913be7c1c086',
+        "sha256": "23216e9afd07e525da9cbffc76ab9ad4dabec1a92f5c17c2057f913be7c1c086",
     },
     {
-        "key": 'M06',
-        "title": 'Debiti a costo ammortizzato con date irregolari',
-        "scope": 'Proposta sperimentale da revisionare. Alternativa a M05. Erogazione unica alla pari, cedole semplici ACT e rendimento composto ACT con divisori fissi distinti. Tassi annui predeterminati non negativi, chiusure solari.',
+        "key": "M06",
+        "title": "Debiti a costo ammortizzato con date irregolari",
+        "scope": "Proposta sperimentale da revisionare. Alternativa a M05. Erogazione unica alla pari, cedole semplici ACT e rendimento composto ACT con divisori fissi distinti. Tassi annui predeterminati non negativi, chiusure solari.",
         "source": '''"""Prestiti a date irregolari, una sola erogazione alla pari, esercizi solari.
 Unità intere minime di moneta, tassi semplici in punti base, basi ACT fisse.
 Ogni riga termina una cedola. Nessuna indicizzazione o opzione.
@@ -206,7 +206,7 @@ def piano(inizio, nominale, costo, rate, base_cedola=360, base_tir=365):
                     esercizi=anni, totale_rate=totale, totale_cedole=totale-nominale,
                     totale_oneri=totale-netto)
 ''',
-        "sha256": '3687005f2f4d8ff607719b9ccd2310f7345453c15ba0263f01ff04c031807611',
+        "sha256": "3687005f2f4d8ff607719b9ccd2310f7345453c15ba0263f01ff04c031807611",
     },
 ]
 
