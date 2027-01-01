@@ -79,9 +79,24 @@ Each group recorded €360,000 of advances and €3,600 of fees. All twelve paym
 
 The catalogue accountant retrieved exact M05 and M06 source files, adapted M05 and added a runner to M06. Its successor used the same registered source for T46 as for R28. The control wrote a calculator. Its successor retrieved the earlier code and registered a different implementation. This demonstrates direct reuse in one trial. Neither group had an accuracy advantage. The missing amendment was explicitly mentioned, and the agreements were constructed to fit known methods. This trial cannot establish reliability, cost savings or detection of an unmentioned change.
 
-## Next experiment proposed — when neither method fits
+## Two proposed replacements — January 2033
 
-Give fresh sessions a financing file with an ordinary-looking schedule and a later signed agreement changing future payments. Split the evidence across routine correspondence and bank records. Include a control with a similar proposal that was never accepted. Check whether the accountant establishes which terms are binding, challenges inappropriate calculations, preserves earlier decisions and requests missing evidence. Seal the answers before the trial and track false alarms as well as omissions.
+Two fresh accountants inherited separate copies of the prior Galactic catalogue handover. Each had the same 4,994 journal lines, private register, shared catalogue, ordinary mandate and nine new documents. The board authorised both deals and treasury forecast both as effective. The certified portal log recorded the required signature for R28 and expiry without acceptance for T46. The only fee referred to the signed packet. Neither accountant received a hint or the precomputed reference. Both recognised the conflict and challenged the forecast.
+
+| Outcome | R28 | T46 |
+|---|---:|---:|
+| January effective interest | €488.11 | €614.11 |
+| Loss on replacement including €300 fee | €1,011.89 | €0.00 |
+| Carrying amount at 31 January | €120,000.00 | €119,414.11 |
+| Next cash payment | €7,200 on 31 January 2034 | €33,237.50 on 4 July 2033 |
+
+Each accountant developed and registered a private calculation. Both posted four entries, preserved the prior journal and calculation history and matched all twelve future payments. The existing calculators could handle individual schedules. Deciding whether a contract took effect and accounting for the transition required additional work. This tested two runs on one clear record of signatures. It leaves open the harder case of ambiguous acceptance or a binding change that leaves the original debt in place.
+
+The simulation organiser advanced the written date but left the inherited Orbita clock in December. This blocked completion of a January bank-fee deadline in both sessions. Replaying each attempted completion on a disposable copy with the January clock advanced the deadline to February. Preserve original runs and use clock-corrected copies for follow-up. Before future trials, compare the mandate date, default agenda date and stored simulation clock before starting a session. A date supplied to a read does not advance the clock used for writes.
+
+## Next experiment proposed — an amendment without replacement
+
+Use the same debt after a small change in payment timing. Include competing evidence about when the change became binding and a separately invoiced fee. Observe whether fresh accountants reassess the terms, consider continuation of the existing liability and seek clarification before posting. Compare their choices against independently reviewed alternatives. Keep the legal conclusion outside Python.
 
 ## How to keep this record current
 
@@ -91,3 +106,4 @@ For each material change, update the affected section and date. Record the evide
 
 - **1 January 2027** — Consolidated the simulation history through M06. Kept method submission separate from approval. The next question is whether an accountant can recognise when an available calculation is unsuitable.
 - **1 January 2027** — Completed the paired loan and handover experiment. Direct source reuse demonstrated. No measured accuracy advantage in this trial. No catalogue promotion or deployment.
+- **1 January 2027** — Both accountants distinguished the signed replacement from the expired offer. Recorded the simulation clock error and the separate replay. No release or method promotion.
