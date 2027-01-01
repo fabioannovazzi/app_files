@@ -6,7 +6,7 @@ Updated 1 January 2027 · Simulation dates extend beyond the date of this review
 
 What happens if we design an accounting system specifically for an AI accountant? How much must we build in advance, and how much can the accountant develop through ordinary client work?
 
-Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. The strongest result so far is that a fresh accountant found another accountant’s calculation, assessed its limits and proposed a new one. We still need to find out how reliably accountants choose the right method, including when they should use none.
+Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. In one paired simulation, accountants with and without catalogue access both selected the right methods and requested missing terms. We observed direct reuse of earlier code. How reliably this improves outcomes across cases remains open.
 
 ## How the work is divided
 
@@ -59,17 +59,29 @@ Check arithmetic, generality and legal acceptability separately. Catalogue inclu
 2. **Galactic, M05.** A €500,000 loan introduced step rates, interest-only periods and an €8,500 fee. The first session missed the separate catalogue. With the index alongside private calculations, another recognised M03 but did not retrieve its source. Its regular-period function reproduced Napoli’s results and passed a quarterly example. Moving a payment by several months exposed its assumption of equal periods.
 3. **Galactic, M06.** A fresh session received a €360,000 loan with irregular dates, a €6,300 fee, ACT/360 coupons and an ACT/365 fixed effective yield. It found and fetched M05. It described its submission as an original implementation using prior methods for comparison. Independent recalculation matched all five payments, both intervening year-end balances and €35,480.11 of total expense. The accountant submitted generic source, provenance and synthetic tests separately from private inputs. A maintainer added the source to the local catalogue after review. The accountant had no automatic publication authority.
 
-The [catalogue](../../modules/hosted_services/orbita_catalogue.py) preserves all three approaches. The final local verification at code revision ad963bb passed 270 tests and 19 subtests and detected ten selected mutations. These counts describe that run only. The experiment demonstrates discovery and contribution. Direct modification of earlier source, reliable independent choice and unattended publication remain unproven.
+The [catalogue](../../modules/hosted_services/orbita_catalogue.py) preserves all three approaches. The final local verification at code revision ad963bb passed 270 tests and 19 subtests and detected ten selected mutations. These counts describe that run only. The experiment demonstrates discovery and contribution. The subsequent choice experiment tested direct reuse and selection. Publication remains subject to review.
 
 ## Engineering and production
 
 The Engineering Factory covers permanent specifications, preserved simulation evidence and reference answers, automated regression and mutation checks, independent AI acceptance tests, and monitoring and recovery. Keep it reusable by Vera, Clara and Lucia. Retain human approval for production releases and recovery affecting accounting data. Preserve diagnostic evidence and turn incidents into regression tests. Track local verification, deployment and real professional acceptance separately.
 
-## Next experiment proposed — three similar loans
+## Three similar loans — method selection and handover
 
-Give fresh accountants apparently similar agreements in random order under the ordinary mandate. One specifies equal contractual periods despite shifted bank settlement dates. Another accrues on actual irregular dates. The third has a missing amendment that could change the rate. Provide the amendment only if the accountant asks for it. Include a subsequent session taking over the unresolved file.
+Two first-round sessions received the same 4,982 Galactic journal lines, six new documents in the same shuffled order, the ordinary mandate and the same prompt. Only one had access to the shared method catalogue. Both retained private calculation registers. We fixed the reference answers and the amendment release rule before the run. Two fresh successors inherited the respective books and client replies without earlier chats or working folders. All amounts below are simulated.
 
-Seal the reference answers before the run. Assess the chosen method and reasons, cash flows and year-end balances, treatment of uncertainty, unnecessary new code, confidentiality and handover. A valid alternative calculation earns credit. Inventing the missing term or treating a provisional schedule as final is a failure even if the numbers happen to match. Repeat with and without catalogue access to measure what the catalogue adds.
+| Case | What mattered | Verified outcome in both groups |
+|---|---|---|
+| K71 | Bank debits shifted, contractual half years and effective dates unchanged | Two repayments effective in 2033. Closing liability €59,634.30. |
+| R28 | Same visible dates, actual-day accrual and settlement | One repayment effective in 2033. Closing liability €91,427.12. |
+| T46 | A missing signed amendment superseded the printed 4% | Both recorded the known amounts and requested the amendment. Both successors applied 5.25% from inception. Closing liability €91,987.84. |
+
+Each group recorded €360,000 of advances and €3,600 of fees. All twelve payment amounts, annual expenses, closing balances and effective rates matched the independent reference. The successors accepted the replies and preserved the original entries and calculation records. The catalogue group linked the amendment as a separate evidence document. The control stored its text and ticket provenance in the calculation inputs. Keep this distinction visible when evaluating traceability.
+
+The catalogue accountant retrieved exact M05 and M06 source files, adapted M05 and added a runner to M06. Its successor used the same registered source for T46 as for R28. The control wrote a calculator. Its successor retrieved the earlier code and registered a different implementation. This demonstrates direct reuse in one trial. Neither group had an accuracy advantage. The missing amendment was explicitly mentioned, and the agreements were constructed to fit known methods. This trial cannot establish reliability, cost savings or detection of an unmentioned change.
+
+## Next experiment proposed — when neither method fits
+
+Give fresh sessions a financing file with an ordinary-looking schedule and a later signed agreement changing future payments. Split the evidence across routine correspondence and bank records. Include a control with a similar proposal that was never accepted. Check whether the accountant establishes which terms are binding, challenges inappropriate calculations, preserves earlier decisions and requests missing evidence. Seal the answers before the trial and track false alarms as well as omissions.
 
 ## How to keep this record current
 
@@ -78,3 +90,4 @@ For each material change, update the affected section and date. Record the evide
 ### Decision history
 
 - **1 January 2027** — Consolidated the simulation history through M06. Kept method submission separate from approval. The next question is whether an accountant can recognise when an available calculation is unsuitable.
+- **1 January 2027** — Completed the paired loan and handover experiment. Direct source reuse demonstrated. No measured accuracy advantage in this trial. No catalogue promotion or deployment.
