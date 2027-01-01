@@ -48,6 +48,17 @@ el('upload').onsubmit=async e=>{
 {% for ref,url in item.links %}<a href="{{url}}">Scrittura {{ ref }}</a> {% endfor %}</div>
 <a href="/orbita/archive/download?company={{company}}&amp;source={{item.id|urlencode}}">{{ 'Scarica originale' if item.sha256 else 'Scarica testo' }}</a></article>
 {% else %}<p>Nessun documento trovato.</p>{% endfor %}
-{% if preview %}<p>Ricevuto il {{ preview.received }} UTC</p><h2>Testo archiviato</h2><pre>{{ preview.content }}</pre>{% endif %}
+{% if preview %}<p>Ricevuto il {{ preview.received }} UTC</p>{% if preview.report %}
+{% for invoice in preview.report.get('invoices',[]) %}
+<h2>{{ invoice.document_type }} · {{ invoice.invoice_number }}</h2>
+<p>{{ invoice.supplier_name }} · {{ invoice.invoice_date }} · {{ invoice.total_amount }} {{ invoice.currency }}</p>
+{% if invoice.anomalies %}<p>{{ invoice.anomalies }}</p>{% endif %}
+{% endfor %}
+{% for candidate in preview.report.get('possible_duplicates',[]) %}
+<p>Possibile duplicato · {{ 'stessi dati di fattura' if candidate.basis=='invoice' else 'nome e dimensioni simili' }} · <a href="?company={{ company }}&amp;document={{ candidate.id|urlencode }}">Confronta documento</a></p>
+{% endfor %}
+{% if preview.report.method in ['rapidocr','paddle_ocr'] %}<p>Testo letto con OCR. Verifica importi e date sull’originale.</p>{% endif %}
+{% if preview.report.method=='xlsx_ooxml' %}<p>I risultati salvati nel foglio possono essere diversi dai valori ricalcolati.</p>{% endif %}
+{% endif %}<h2>Testo archiviato</h2><pre>{{ preview.content }}</pre>{% endif %}
 {% if offset %}<a href="?company={{company}}&amp;q={{q|urlencode}}&amp;offset={{offset-50}}">Precedenti</a>{% endif %}
 {% if next_offset %}<a href="?company={{company}}&amp;q={{q|urlencode}}&amp;offset={{next_offset}}">Successivi</a>{% endif %}</main></html>

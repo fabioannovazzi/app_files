@@ -1984,6 +1984,12 @@ def build_file_preparation_outputs(
         language=language,
     )
     write_inventory_csv(records, out_dir / "01_document_inventory.csv")
+    if enable_ocr:
+        from managed_ocr_runtime import activate_ocr_runtime
+
+        activate_ocr_runtime(
+            Path(__file__).resolve().parents[1] / "requirements-ocr.txt"
+        )
     document_evidence = extract_documents(
         records,
         root,

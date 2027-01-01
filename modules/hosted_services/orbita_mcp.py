@@ -421,6 +421,7 @@ def archive_page(
             preview = dict(
                 title=record[0], content=record[1], date=record[2], received=record[3]
             )
+            preview["report"] = play.archive.report(db, uid, company, document)
             has_file = db.execute(
                 "SELECT digest,extraction FROM orbita_originals WHERE owner=? AND company=? AND source=?",
                 (uid, company, document),
@@ -505,10 +506,9 @@ async def archive_upload(
         data.extend(chunk)
 
     def save():
-        with auth.session(True) as db:
-            return play.archive.ingest(
-                db, email, company, stamp, filename, bytes(data), "browser"
-            )
+        return play.archive.receive(
+            email, company, stamp, filename, bytes(data), "browser"
+        )
 
     return JSONResponse(await run_in_threadpool(save), headers=auth.HEADERS)
 

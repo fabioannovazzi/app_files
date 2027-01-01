@@ -2,8 +2,7 @@
 
 from datetime import date
 from hashlib import sha256
-from io import BytesIO
-import re, zipfile
+import json, os, re, subprocess, sys
 from base64 import b64encode
 from pathlib import Path
 from fastapi import HTTPException
@@ -57,66 +56,106 @@ def setup(db):
     PRIMARY KEY(owner,company,source,ref))"""
     )
 
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS orbita_extractions(
+    owner INTEGER,company TEXT,source TEXT,report TEXT,PRIMARY KEY(owner,company,source))"""
+    )
+
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS orbita_document_keys(owner INTEGER,company TEXT,kind TEXT,value TEXT,source TEXT,
+    PRIMARY KEY(owner,company,kind,value,source))"""
+    )
+
+
+def read_original(name, data):
+    worker = Path(__file__).with_name("orbita_document_worker.py")
+    python = os.environ.get("ORBITA_DOCUMENT_PYTHON") or sys.executable
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k
+        in {
+            "HOME",
+            "PATH",
+            "TMPDIR",
+            "TEMP",
+            "SystemRoot",
+            "ORBITA_OCR",
+            "ORBITA_OCR_LANG",
+            "MP_DOCUMENT_OCR_BACKEND",
+            "MPLCONFIGDIR",
+        }
+    }
+    env.update(
+        PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK="True",
+        OMP_NUM_THREADS="1",
+        OPENBLAS_NUM_THREADS="1",
+    )
+    try:
+        result = subprocess.run(
+            [python, "-I", str(worker), name],
+            env=env,
+            input=data,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+            check=True,
+        )
+        text, kind, status, facts = json.loads(result.stdout)
+        return text, kind, status, facts
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return (
+            "",
+            "file",
+            "review",
+            dict(method="unavailable", error=type(exc).__name__),
+        )
+
 
 def extract(name, data):
-    ext = Path(name).suffix.lower()
-    try:
-        if ext == ".pdf":
-            from pypdf import PdfReader
-
-            pdf = PdfReader(BytesIO(data))
-            if len(pdf.pages) > 100:
-                return "", "pdf", "review"
-            pages = [p.extract_text() or "" for p in pdf.pages]
-            return (
-                "\n".join(pages),
-                "pdf",
-                "text" if all(p.strip() for p in pages) else "review",
-            )
-        if ext == ".xlsx":
-            from openpyxl import load_workbook
-
-            if (
-                sum(i.file_size for i in zipfile.ZipFile(BytesIO(data)).infolist())
-                > 25000000
-            ):
-                return "", "xlsx", "review"
-            book = load_workbook(BytesIO(data), read_only=True)
-            lines = []
-            for sheet in book:
-                if (sheet.max_row or 0) * (sheet.max_column or 0) > 50000:
-                    return "", "xlsx", "review"
-                lines.append(sheet.title)
-                for row in sheet.values:
-                    lines.append("\t".join("" if x is None else str(x) for x in row))
-            book.close()
-            return "\n".join(lines), "xlsx", "text"
-        if ext in {".txt", ".md", ".csv", ".xml", ".json", ".eml"}:
-            text = data.decode("utf-8-sig")
-            if ext == ".xml":
-                from defusedxml.ElementTree import fromstring
-
-                if fromstring(text).tag.split("}")[-1] == "FatturaElettronica":
-                    return text, "invoice_xml", "text"
-            if ext == ".eml":
-                from email import policy
-                from email.parser import BytesParser
-
-                mail = BytesParser(policy=policy.default).parsebytes(data)
-                return (
-                    str(mail.get("Subject", ""))
-                    + "\n"
-                    + mail.get_body(preferencelist=("plain",)).get_content(),
-                    "eml",
-                    "review",
-                )
-            return text, ext[1:], "text"
-    except Exception:
-        pass
-    return "", "file", "review"
+    return read_original(name, data)[:3]
 
 
-def ingest(db, email, company, stamp, name, data, origin):
+def report(db, uid, company, key):
+    row = db.execute(
+        "SELECT report FROM orbita_extractions WHERE owner=? AND company=? AND source=?",
+        (uid, company, key),
+    ).fetchone()
+    if not row:
+        return {}
+    facts = json.loads(row[0])
+    facts["possible_duplicates"] = [
+        dict(id=k, basis=b)
+        for k, b in db.execute(
+            """SELECT DISTINCT b.source,b.kind FROM orbita_document_keys a JOIN orbita_document_keys b USING(owner,company,kind,value)
+        WHERE a.owner=? AND a.company=? AND a.source=? AND b.source<>a.source LIMIT 30""",
+            (uid, company, key),
+        )
+    ]
+    return facts
+
+
+def receive(email, company, stamp, name, data, origin, root=None):
+    from . import orbita, orbita_grants as auth, orbita_play as play
+
+    with auth.session(root=root) as db:
+        uid, role = orbita.member(db, email)
+        reg.writer(role)
+        play.snapshot(db, uid, company)
+        if not 0 < len(data) <= LIMIT:
+            raise HTTPException(413)
+        previous = db.execute(
+            "SELECT source,extraction FROM orbita_originals WHERE owner=? AND company=? AND digest=?",
+            (uid, company, sha256(data).hexdigest()),
+        ).fetchone()
+        if previous:
+            return dict(document_id=previous[0], extraction=previous[1], duplicate=True)
+    evidence = read_original(name, data)
+    with auth.session(True, root=root) as db:
+        return ingest(db, email, company, stamp, name, data, origin, evidence)
+
+
+def ingest(db, email, company, stamp, name, data, origin, evidence=None):
     from . import orbita, orbita_play as play
 
     uid, role = orbita.member(db, email)
@@ -140,7 +179,7 @@ def ingest(db, email, company, stamp, name, data, origin):
     ).fetchone()
     if old:
         return dict(document_id=old[0], extraction=old[1], duplicate=True)
-    text, kind, status = extract(name, data)
+    text, kind, status, facts = evidence or read_original(name, data)
     if not text.strip() or len(text) > 250000 or "\x00" in text:
         text = (
             "Originale da verificare manualmente. Testo non disponibile integralmente."
@@ -165,6 +204,20 @@ def ingest(db, email, company, stamp, name, data, origin):
         "INSERT INTO orbita_originals VALUES(?,?,?,?,?,?,?,?)",
         (uid, company, key, digest, name, origin, status, data),
     )
+    db.execute(
+        "INSERT INTO orbita_extractions VALUES(?,?,?,?)",
+        (uid, company, key, json.dumps(facts, ensure_ascii=False)),
+    )
+    for basis, values in [
+        ("name_size", [facts.get("hint")]),
+        ("invoice", facts.get("identities", [])),
+    ]:
+        for value in values:
+            if value:
+                db.execute(
+                    "INSERT OR IGNORE INTO orbita_document_keys VALUES(?,?,?,?,?)",
+                    (uid, company, basis, value, key),
+                )
     return dict(document_id=key, extraction=status, duplicate=False)
 
 
@@ -284,16 +337,16 @@ def sync_folder(root, email, company, stamp=None):
     for path in sorted(inbox.iterdir()):
         if path.is_symlink() or not path.is_file() or path.name.startswith("."):
             continue
-        with auth.session(True, root=Path(root)) as db, path.open("rb") as f:
+        with path.open("rb") as f:
             results.append(
-                ingest(
-                    db,
+                receive(
                     email,
                     company,
                     stamp or date.today().isoformat(),
                     path.name,
                     f.read(LIMIT + 1),
                     "local",
+                    Path(root),
                 )
             )
     with auth.session(root=Path(root)) as db:
