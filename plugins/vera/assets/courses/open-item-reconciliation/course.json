@@ -104,7 +104,12 @@
     {
       "path": "modules/open-item-reconciliation/scripts/implementation_bootstrap.py",
       "repository_path": "plugins/open-item-reconciliation/scripts/implementation_bootstrap.py",
-      "sha256": "590a80f69ff8d8189d2b6ad79dbe8b03933982d0b9f81627e1afd68db08fd0b1"
+      "sha256": "44acabab9176d18c97c8cf68ea42b1adcf9a758f576057b72e755024e1d057e9"
+    },
+    {
+      "path": "modules/open-item-reconciliation/scripts/open_item_core.py",
+      "repository_path": "plugins/open-item-reconciliation/scripts/open_item_core.py",
+      "sha256": "444ae6e5df179e4832587d2105a3d43e14f0367f414cd476e68f4792e5aa8b2c"
     },
     {
       "path": "modules/open-item-reconciliation/scripts/raw_input_runner.py",
@@ -129,7 +134,7 @@
     {
       "path": "modules/open-item-reconciliation/scripts/retained_sources/reconciliation_helpers.source",
       "repository_path": "plugins/open-item-reconciliation/scripts/retained_sources/reconciliation_helpers.source",
-      "sha256": "4f87b53f029a66bfcbd911787a5da4d76d10348d8fc5a7971629dc9bd6c81c7b"
+      "sha256": "cc91276dd2efd1315c3e3a797ab86a45e6b9d2b3a6c5401b2602d2321565864c"
     },
     {
       "path": "modules/open-item-reconciliation/scripts/retained_sources/review_session.source",

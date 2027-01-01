@@ -1,0 +1,8 @@
+[
+ ["orbita.py","if sum(v for c, note, v in lines) != 0:","if False:","test_journal_conserves_cents"],
+ ["orbita_books.py","and year not in meta.get(\"closed\", [])","and True","test_closed_period_is_immutable"],
+ ["orbita_balances.py","result[k] -= v","result[k] += v","test_opening_across_years"],
+ ["orbita_balances.py","(through and d > through)","False","test_identical_receipts_are_distinct"],
+ ["orbita_balances.py","movements[k][v < 0] += abs(v)","movements[k][v < 0] = abs(v)","test_identical_receipts_are_distinct"],
+ ["orbita_evidence.py","ready=complete and verified","ready=complete","test_coverage_requires_reconciliation"]
+]

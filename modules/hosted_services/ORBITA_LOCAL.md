@@ -166,3 +166,126 @@ the project environment active. Use the staging directory as the destination.
 Edit money.py, relationships.py and serialization.py in
 plugins/_shared/vendor/modules/vera_assurance. Rebuild both distributions after
 a change. The installed products require no access to each other.
+
+## Electronic invoices and open items
+
+Use scripts/build_orbita_trade.py STAGING to package the purchase checks,
+FPR12 writer, verified XSD bundle, document matching and payment controls.
+Run it again with --check to compare the delivered files against source. The
+runtime requires defusedxml for intake and lxml for the offline writer. Both
+are project dependencies. The checkout imports directly from the invoice and
+open-item components through modules.trade. Never maintain generated copies.
+
+The trusted local API register_trade(root, actor, original, buyer, mode)
+checks an ordinary incoming XML, verifies the intended buyer and retains the
+original with its digest. The caller supplies the buyer from the company file.
+Use match_trade(items, payment) to see every compatible candidate, then check
+the supplier's instructions. modules.trade.ledger.payment accepts explicit
+positive portions in cents against signed balances of a single EUR party.
+It returns residuals without modifying the caller's register. The Napoli
+extension posts them inside the existing workspace transaction.
+
+Use modules.trade.ledger.prepare_xml(invoice, route, mode) for an offline XML
+draft. It validates supplied fields and arithmetic. This API does not send
+anything to SdI or establish the tax treatment.
+
+## Retained company ledgers
+
+The trusted local API uses the same revision, event ID and SQLite transaction as
+the existing books. A retained seed must include a validated ledger configuration
+with name, first_year, result, banks and controls. The public playground does
+not expose these commands. Keep each company's source documents with its
+workspace. Do not install regression fixtures or answer keys in an AI runtime.
+
+| Module | Scope | Output |
+| --- | --- | --- |
+| orbita_history | Import closed years and settle carried items | Annual carry and settlements |
+| orbita_continuity | Maintain accounts, cases, journal entries and links | Versioned metadata and posted rows |
+| orbita_imu | Property register, rates, assessment and payments | statement(books, city, year) |
+| orbita_assets | Recognition, plans, depreciation, disposal and revisions | statement(books) |
+| orbita_stock | Invoices, rebates, weighted cost and period close | statement(books, period) |
+| orbita_bank | Statements, matching, returns and bank postings | statement(books, rows) |
+| orbita_trade | Validated domestic XML and linked cash settlement | trade and outstanding registers |
+
+Use orbita_local.execute with the existing workspace, revision and a stable
+event_id. Re-read the current revision before a new command. A rejected command
+must leave balances, allocations and revision unchanged. Do not edit metadata
+directly. See engineering/orbita/specialists/tests_trade.py for a worked flow.
+
+For standalone distribution run both scripts/build_orbita_reconciliation.py
+and scripts/build_orbita_trade.py with the destination directory. Append --check
+to each command to verify the installed sources. The shared code lives in the
+Vera assurance, invoice-xml and open-item-reconciliation source trees. The
+assembled libraries do not require a running Vera service or plugin.
+
+## Company tools
+
+For a new private simulator, choose an unused directory. The local caller and MCP use the same accounting tools. Remote clients must authenticate and confirm the workspace on writes.
+
+```python
+from pathlib import Path
+from modules.hosted_services.orbita_local import initialize, call
+
+root = Path("atlas-simulation")
+owner = "studio@example.invalid"
+initialize(root, owner)
+
+def atlas(tool, **data):
+    return call(root, owner, tool, dict(company="atlas", **data))
+
+atlas("create_company", name="Atlas Textile", first_year=2045,
+      fiscal_start_month=7, banks={"CASH": "Bank"}, result="PROFIT")
+atlas("manage_account", revision=0, event_id="create-1", code="EXP",
+      category="CE", name="Packaging", reason="New expense")
+atlas("add_document", document_id="a1", date="2045-10-01",
+      title="Receipt", content="Packaging paid by bank, EUR 2.00")
+atlas("record_document", document_id="a1", revision=1, action="post",
+      reason="Receipt confirms payment",
+      lines=[dict(account="EXP", cents=200), dict(account="CASH", cents=-200)])
+print(atlas("get_documents", period="2045-10"))
+```
+
+The year identifies the start of a twelve-month exercise. In this example the first exercise ends in June 2046. Close each exercise before posting into the next. Use calendar months for documents. Supply specialist account mappings and counterparties at creation when needed.
+
+Use `list_companies` for revisions and `get_accounting_help` for action parameters. Send structured operations through `execute_accounting`. Read back journals, statements and events before proceeding. Keep a stable document ID for each text or XML source. A question retains its history when answered by a subsequent decision using the returned version. The original September materials remain a historical simulation.
+
+For these workspaces `snapshot` copies the database and any installed simulation templates. Check the database hash and every file in the manifest's `templates` mapping before restoring to a fresh directory. A workspace created without templates needs only its database.
+
+## Evidence and collections
+
+An administrator defines recurring evidence requirements once per company with
+`define_evidence`. Set `effective` to the first day of a month. Assign each
+collection channel to `payment` and other required records to `operations`.
+Include all channels on which the customer might have paid. Existing companies
+retain their prior annual closing rules until configured. An unconfigured
+company cannot pass an evidence review or produce a reminder draft.
+
+1. Retain originals with `add_document`. The administrator attests the inclusive
+   dates and stream of each source with `cover_document`. Use the dates actually
+   covered, including days without transactions. A transaction date alone cannot
+   establish coverage. Withdraw incorrect coverage with `withdraw_coverage`, give
+   a reason, and supply a corrected source under a new ID.
+2. Call `check_evidence` with company and YYYY-MM period. Reconcile the source
+   contents, ledger, open items and unidentified receipts. Ask for missing
+   records via `update_enquiry`. Record a reasoned `review_evidence` conclusion
+   of `unresolved` or `verified` using the current fingerprint for the scope.
+   Review payments first and then all evidence. Changed monthly rows or new
+   source documents invalidate prior verification. Coverage is declared by the
+   administrator. Reconciliation is an accountant's attestation. Neither proves
+   the authenticity of the source.
+3. For credit sales, use `register_receivable` as administrator to bind the
+   posted source, due date, account and original cents. Supply the journal
+   open-item ID in `item_id` on shared accounts. A dedicated account is also
+   supported when used exclusively for one invoice and its settlements.
+4. Call `prepare_reminder` with the source ID and ISO `as_of` date. It checks the
+   residual and requires payment verification for each calendar month from
+   issue through the cutoff month, including the full cutoff month. Use a fresh
+   decision after new evidence. No email is sent. Read historical decisions
+   with `get_evidence_history`.
+5. Monthly readiness is a review status. It leaves posting open for corrections.
+   Annual close enforces verified monthly evidence from the configured start
+   date. Inventory gaps can block closing while allowing collections.
+
+The private October 2032 exercise is archived in OrbitaFactory/october-2032-v1.
+Run its grade.py against the two retained checkpoints with assertions enabled.
+Keep that folder separate from future blind accountant workspaces.

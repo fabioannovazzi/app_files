@@ -7,7 +7,7 @@ from collections import defaultdict
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from typing import Any
 
-__all__ = ["check_invoice"]
+__all__ = ["check_invoice", "read_invoice"]
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0")
@@ -344,3 +344,115 @@ def check_invoice(
                     f"{label}: document total does not reconcile to taxable bases, VAT and rounding"
                 )
     return issues
+
+
+def read_invoice(raw: bytes, mode: str = "supplier_direct") -> dict[str, Any]:
+    """Read one domestic EUR supplier invoice or credit, retaining source identity.
+
+    This is a narrow inbound posting profile. It does not certify SdI acceptance.
+    """
+    from datetime import date
+    from hashlib import sha256
+    from defusedxml import ElementTree
+
+    if not isinstance(raw, bytes) or len(raw) > 2_000_000:
+        raise ValueError("Invalid invoice size")
+    root = ElementTree.fromstring(raw, forbid_dtd=True)
+    if (
+        root.tag.split("}")[-1] != "FatturaElettronica"
+        or root.get("versione") != "FPR12"
+    ):
+        raise ValueError("Expected FPR12")
+    repeat = {"DettaglioLinee", "DatiRiepilogo", "ScontoMaggiorazione"}
+
+    def unpack(node: Any, depth: int = 0) -> Any:
+        if depth > 24:
+            raise ValueError("Invoice nesting")
+        if not len(node):
+            return (node.text or "").strip()
+        record: dict[str, Any] = {}
+        for child in node:
+            key = child.tag.split("}")[-1]
+            value = unpack(child, depth + 1)
+            if key in repeat:
+                record.setdefault(key, []).append(value)
+            elif key in record:
+                raise ValueError(f"Repeated or multi-body field {key}")
+            else:
+                record[key] = value
+        return record
+
+    data = unpack(root)
+    try:
+        issues = check_invoice(data, "domestic", mode)
+        if issues:
+            raise ValueError(" / ".join(issues))
+        header = data["FatturaElettronicaHeader"]
+        supplier, buyer = [
+            header[k]["DatiAnagrafici"]["IdFiscaleIVA"]
+            for k in ("CedentePrestatore", "CessionarioCommittente")
+        ]
+        body = data["FatturaElettronicaBody"]
+        general = body["DatiGenerali"]["DatiGeneraliDocumento"]
+        kind = general["TipoDocumento"]
+        number = general["Numero"]
+        issued = date.fromisoformat(general["Data"])
+        if (
+            not number
+            or kind not in ("TD01", "TD04", "TD24")
+            or any(p["IdPaese"] != "IT" for p in (supplier, buyer))
+        ):
+            raise ValueError("Unsupported document identity")
+        if any(
+            k in general
+            for k in ("DatiRitenuta", "DatiCassaPrevidenziale", "Arrotondamento")
+        ):
+            raise ValueError("Header adjustments require separate review")
+        goods = body["DatiBeniServizi"]
+        summaries = goods["DatiRiepilogo"]
+        if any(
+            r.get("EsigibilitaIVA", "I") != "I"
+            or "Arrotondamento" in r
+            or "SpeseAccessorie" in r
+            for r in summaries
+        ):
+            raise ValueError("Unsupported VAT settlement")
+
+        def cents(row: dict, field: str) -> int:
+            value = _amount(row, field) * 100
+            if value != value.to_integral_value() or value < 0 or value >= 10**12:
+                raise ValueError("Expected nonnegative exact cents")
+            return int(value)
+
+        net = sum(cents(r, "ImponibileImporto") for r in summaries)
+        tax = sum(cents(r, "Imposta") for r in summaries)
+        total = cents(general, "ImportoTotaleDocumento")
+        if (
+            not net
+            or net + tax != total
+            or sum(cents(r, "PrezzoTotale") for r in goods["DettaglioLinee"]) != net
+        ):
+            raise ValueError("Exact posting totals do not balance")
+        due = None
+        if "DatiPagamento" in body:
+            payment = body["DatiPagamento"]["DettaglioPagamento"]
+            if cents(payment, "ImportoPagamento") != total:
+                raise ValueError("Payment differs from invoice")
+            if "DataScadenzaPagamento" in payment:
+                due = date.fromisoformat(payment["DataScadenzaPagamento"]).isoformat()
+        return dict(
+            party=supplier["IdCodice"],
+            buyer=buyer["IdCodice"],
+            document_no=number,
+            document_date=issued.isoformat(),
+            kind=kind,
+            base=net,
+            tax=tax,
+            total=total,
+            due=due,
+            currency="EUR",
+            sha256=sha256(raw).hexdigest(),
+            descriptions=[r["Descrizione"] for r in goods["DettaglioLinee"]],
+        )
+    except (KeyError, TypeError, AttributeError, InvalidOperation) as exc:
+        raise ValueError("Incomplete invoice") from exc

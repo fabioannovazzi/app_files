@@ -38,6 +38,7 @@ IMPLEMENTATION_CONTRACT = (
     ("plugin", "scripts/implementation_bootstrap.py"),
     ("plugin", "scripts/raw_input_runner.py"),
     ("plugin", "scripts/reconciliation_workflow.py"),
+    ("plugin", "scripts/open_item_core.py"),
     ("plugin", "scripts/semantic_resolution.py"),
     ("plugin", "scripts/retained_sources/accountant_report.source"),
     ("plugin", "scripts/retained_sources/locale_support.source"),
@@ -59,6 +60,7 @@ IMPLEMENTATION_CONTRACT = (
 )
 
 _RETAINED_MODULES = (
+    ("open_item_core", "scripts/open_item_core.py"),
     ("locale_support", "scripts/retained_sources/locale_support.source"),
     (
         "reconciliation_helpers",
@@ -298,6 +300,8 @@ def activate_implementation_boundary(
         name not in retained_by_name for name in selected_names
     ):
         raise RuntimeError("retained implementation module selection is invalid")
+    if "reconciliation_helpers" in selected_names and "open_item_core" not in selected_names:
+        selected_names = ("open_item_core", *selected_names)
     for module_name in selected_names:
         relative_path = retained_by_name[module_name]
         _load_retained_module(plugin_root, module_name, relative_path)

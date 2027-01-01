@@ -1,0 +1,403 @@
+"""Evidence coverage, human/AI reconciliation attestations and decision gates."""
+
+import calendar
+import json
+from datetime import date, timedelta
+from hashlib import sha256
+from typing import Literal
+from pydantic import Field
+from .orbita_history import require
+from .orbita_registry import Args, Key, Code, writer
+from .orbita_periods import bounds
+
+
+class Plan(Args):
+    effective: str
+    streams: dict[Key, Literal["payment", "operations"]] = Field(
+        min_length=1, max_length=100
+    )
+
+
+class Coverage(Args):
+    stream: Key
+    document_id: Key
+    start: str
+    end: str
+
+
+class Check(Args):
+    period: str = Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")
+
+
+class Review(Check):
+    scope: Literal["payment", "all"]
+    fingerprint: str
+    conclusion: Literal["verified", "unresolved"]
+    reason: str = Field(min_length=5, max_length=2000)
+
+
+class History(Args):
+    offset: int = Field(default=0, ge=0)
+
+
+class Withdraw(Args):
+    document_id: Key
+    reason: str = Field(min_length=5, max_length=1000)
+
+
+class Claim(Args):
+    item_id: str = Field(default="", max_length=300)
+    document_id: Key
+    account: Code
+    due: str
+    cents: int = Field(gt=0)
+
+
+class Reminder(Args):
+    document_id: Key
+    as_of: str
+
+
+TOOLS = {
+    "get_evidence_history": (
+        History,
+        "Review the company's evidence, reconciliation decisions and reminder attempts, in pages of 50.",
+    ),
+    "withdraw_coverage": (
+        Withdraw,
+        "Admin. Withdraw incorrect coverage with a reason. Retain original and submit replacement under a new source ID.",
+    ),
+    "define_evidence": (
+        Plan,
+        "Admin. Declare recurring streams from the first day of a month. Include every collection channel as payment.",
+    ),
+    "cover_document": (
+        Coverage,
+        "Admin. Attest inclusive ISO coverage of an immutable source for a required stream.",
+    ),
+    "check_evidence": (
+        Check,
+        "Check YYYY-MM coverage, gaps, unresolved reviews, fingerprints and readiness for month end.",
+    ),
+    "review_evidence": (
+        Review,
+        "Record reconciliation judgment with current scope fingerprint. Verify only after matching payments and resolving exceptions. Review payments first, then all.",
+    ),
+    "register_receivable": (
+        Claim,
+        "Admin. Register posted sale source, due date and amount in cents. Specify item_id for an open item on a shared account or use a dedicated invoice account.",
+    ),
+    "prepare_reminder": (
+        Reminder,
+        "Check overdue residual and verified payment coverage from invoice through ISO as_of. Returns draft only if eligible. Never sends.",
+    ),
+}
+
+
+def setup(db):
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS orbita_evidence(owner INTEGER,company TEXT,seq INTEGER PRIMARY KEY,kind TEXT,payload TEXT,actor TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP)"""
+    )
+
+
+def events(db, uid, c):
+    return [
+        (k, json.loads(v), a, t)
+        for k, v, a, t in db.execute(
+            "SELECT kind,payload,actor,created FROM orbita_evidence WHERE owner=? AND company=? ORDER BY seq",
+            (uid, c),
+        )
+    ]
+
+
+def day(s):
+    d = date.fromisoformat(s)
+    require(d.isoformat() == s, "ISO date required")
+    return d
+
+
+def month(p):
+    first = day(p + "-01")
+    return first, first.replace(day=calendar.monthrange(first.year, first.month)[1])
+
+
+def months(a, b):
+    while a <= b:
+        p = a.isoformat()[:7]
+        yield p
+        a = month(p)[1] + timedelta(days=1)
+
+
+def assess(db, uid, c, rows, ev, p, scope):
+    lo, hi = month(p)
+    withdrawn = {x["document_id"] for k, x, *_ in ev if k == "withdraw_coverage"}
+    plan = next(
+        (x for k, x, *_ in ev if k == "define_evidence" and day(x["effective"]) <= lo),
+        None,
+    )
+    streams = {
+        s: v
+        for s, v in (plan or {}).get("streams", {}).items()
+        if scope == "all" or v == "payment"
+    }
+    gaps = []
+    sources = []
+    for stream in streams:
+        cursor = lo
+        for start, end, key in sorted(
+            (day(x["start"]), day(x["end"]), x["document_id"])
+            for k, x, *_ in ev
+            if k == "cover_document"
+            and x["stream"] == stream
+            and x["document_id"] not in withdrawn
+        ):
+            if end < lo or start > hi:
+                continue
+            sources.append([stream, str(start), str(end), key])
+            if start > cursor:
+                gaps.append([stream, str(cursor), str(start - timedelta(days=1))])
+            cursor = max(cursor, min(end, hi) + timedelta(days=1))
+        if cursor <= hi:
+            gaps.append([stream, str(cursor), str(hi)])
+    docs = list(
+        db.execute(
+            "SELECT source,digest FROM orbita_sources WHERE owner=? AND company=? AND stamp BETWEEN ? AND ? ORDER BY source",
+            (uid, c, str(lo), str(hi)),
+        )
+    )
+    moves = [r[:5] for r in rows if str(lo) <= r[0] <= str(hi)]
+    token = sha256(
+        json.dumps(
+            [uid, c, p, scope, streams, sources, [list(x) for x in docs], moves],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    last = next(
+        (
+            dict(**x, actor=a, created=t)
+            for k, x, a, t in reversed(ev)
+            if k == "review_evidence" and x["period"] == p and x["scope"] == scope
+        ),
+        None,
+    )
+    verified = bool(
+        last and last["fingerprint"] == token and last["conclusion"] == "verified"
+    )
+    complete = bool(streams and not gaps)
+    if scope == "all" and verified:
+        verified = assess(db, uid, c, rows, ev, p, "payment")["ready"]
+    return dict(
+        configured=bool(streams),
+        through=str(hi),
+        streams=streams,
+        gaps=gaps,
+        sources=sources,
+        complete=complete,
+        fingerprint=token,
+        review=last,
+        ready=complete and verified,
+    )
+
+
+def guard_close(db, wid, year, cfg, rows):
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='orbita_evidence'"
+    ).fetchone():
+        return
+    from .orbita_registry import workspace
+
+    match = db.execute(
+        "SELECT owner,company FROM orbita_companies WHERE id=?", (wid - workspace(0),)
+    ).fetchone()
+    uid, c = match or (wid, "galactic")
+    ev = events(db, uid, c)
+    for k, x, *_ in ev:
+        if k == "define_evidence":
+            a, b = bounds(cfg, year)
+            for p in months(max(day(a), day(x["effective"])), day(b)):
+                require(
+                    assess(db, uid, c, rows, ev, p, "all")["ready"],
+                    "Evidence incomplete or unreviewed: " + p,
+                )
+
+
+def run(db, uid, role, email, name, m, s):
+    c = m.company
+    ev = events(db, uid, c)
+    if isinstance(m, History):
+        return dict(
+            items=[
+                dict(action=k, data=x, actor=a, created=t)
+                for k, x, a, t in ev[m.offset : m.offset + 50]
+            ],
+            next_offset=m.offset + 50 if len(ev) > m.offset + 50 else None,
+        )
+    rows = s["rows"]
+
+    def check(p, scope):
+        return assess(db, uid, c, rows, ev, p, scope)
+
+    if isinstance(m, Check) and not isinstance(m, Review):
+        return {scope: check(m.period, scope) for scope in ["payment", "all"]}
+    writer(role)
+    if isinstance(m, Reminder):
+        claim = next(
+            (
+                x
+                for k, x, *_ in ev
+                if k == "register_receivable" and x["document_id"] == m.document_id
+            ),
+            None,
+        )
+        require(claim, "Unknown receivable")
+        cut = day(m.as_of)
+        start = day(claim["issued"])
+        require(cut >= start, "Before issue")
+        balance = sum(
+            r[4] for r in rows if r[2] == claim["account"] and r[0] <= m.as_of
+        )
+        if claim.get("item_id"):
+            item = s["meta"]["outstanding"][claim["item_id"]]
+            balance = item["amount"] - sum(
+                amount
+                for link in s["meta"].get("links_by_voucher", {}).values()
+                if link["date"] <= m.as_of
+                for key, amount in link["parts"]
+                if key == claim["item_id"]
+            )
+        blocked = [p for p in months(start, cut) if not check(p, "payment")["ready"]]
+        status = (
+            "settled"
+            if balance == 0
+            else (
+                "not_due"
+                if cut <= day(claim["due"])
+                else "hold" if blocked or not 0 < balance <= claim["cents"] else "draft"
+            )
+        )
+        result = dict(
+            status=status,
+            ledger_cents=balance,
+            unverified_months=blocked,
+            as_of=m.as_of,
+            document_id=m.document_id,
+        )
+        if status == "draft":
+            result["draft"] = (
+                f"Si richiede verifica del saldo della fattura {m.document_id}, EUR {balance//100},{balance%100:02d}."
+            )
+    else:
+        result = m.model_dump()
+        if isinstance(m, Review):
+            current = check(m.period, m.scope)
+            require(
+                current["fingerprint"] == m.fingerprint and m.reason.strip(),
+                "Refresh evidence",
+            )
+            require(
+                current["complete"] or m.conclusion == "unresolved", "Missing evidence"
+            )
+            if m.scope == "all" and m.conclusion == "verified":
+                require(check(m.period, "payment")["ready"], "Review payments first")
+        else:
+            require(role == "admin", "Admin required")
+            if isinstance(m, Withdraw):
+                require(
+                    m.reason.strip()
+                    and any(
+                        k == "cover_document" and x["document_id"] == m.document_id
+                        for k, x, *_ in ev
+                    ),
+                    "Unknown coverage",
+                )
+            elif isinstance(m, Plan):
+                require(
+                    day(m.effective).day == 1 and "payment" in m.streams.values(),
+                    "Payment channels required",
+                )
+                require(
+                    not any(k == name and x != result for k, x, *_ in ev),
+                    "Plan already defined",
+                )
+            else:
+                doc = db.execute(
+                    "SELECT stamp,digest FROM orbita_sources WHERE owner=? AND company=? AND source=?",
+                    (uid, c, m.document_id),
+                ).fetchone()
+                require(doc, "Missing source")
+                result["digest"] = doc[1]
+                if isinstance(m, Coverage):
+                    require(
+                        day(m.start) <= day(m.end)
+                        and any(
+                            k == "define_evidence" and m.stream in x["streams"]
+                            for k, x, *_ in ev
+                        ),
+                        "Invalid coverage",
+                    )
+                    require(
+                        not any(
+                            k == name
+                            and x["document_id"] == m.document_id
+                            and x != result
+                            for k, x, *_ in ev
+                        ),
+                        "Conflicting coverage",
+                    )
+                else:
+                    from .orbita_registry import decisions
+
+                    history = decisions(db, uid, c, m.document_id)
+                    require(
+                        history
+                        and (history[-1].get("posted") or history[-1].get("entries"))
+                        and day(doc[0]) <= day(m.due),
+                        "Posted invoice required",
+                    )
+                    result["issued"] = doc[0]
+                    require(
+                        not any(
+                            k == name
+                            and (
+                                (
+                                    x["account"] == m.account
+                                    and (
+                                        not m.item_id
+                                        or not x.get("item_id")
+                                        or x["item_id"] == m.item_id
+                                    )
+                                )
+                                or x["document_id"] == m.document_id
+                            )
+                            and x != result
+                            for k, x, *_ in ev
+                        ),
+                        "Dedicated account required",
+                    )
+                    if m.item_id:
+                        item = s["meta"].get("outstanding", {}).get(m.item_id)
+                        require(
+                            item
+                            and item["code"] == m.account
+                            and item["amount"] == m.cents
+                            and item["date"] == doc[0]
+                            and item["due"] == m.due
+                            and item["voucher"] in history[-1].get("vouchers", []),
+                            "Invoice and open item differ",
+                        )
+                    else:
+                        lines = [r for r in rows if r[2] == m.account]
+                        require(
+                            len(lines) == 1
+                            and lines[0][4] == m.cents
+                            and lines[0][0] + "|" + str(lines[0][1])
+                            == history[-1]["ref"],
+                            "Dedicated invoice account required",
+                        )
+            if any(k == name and x == result for k, x, *_ in ev):
+                return result
+    db.execute(
+        "INSERT INTO orbita_evidence(owner,company,kind,payload,actor) VALUES(?,?,?,?,?)",
+        (uid, c, name, json.dumps(result), email),
+    )
+    return result

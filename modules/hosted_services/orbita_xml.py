@@ -9,7 +9,7 @@ from decimal import Decimal
 from defusedxml import ElementTree as ET
 from fastapi import HTTPException
 
-from .orbita_books import VAT, day, require, xml_identity, xml_origin
+from .orbita_books import roles, day, require, xml_identity, xml_origin
 
 
 def digest(value):
@@ -170,7 +170,8 @@ def fingerprint(lines):
 def manual_declaration(lines, profile, groups):
     """Compare the mapped invoice to original economic figures, independent of ledger codes."""
     head = lines[0]
-    sale = head[2] == "2310"
+    customer, _, _, VAT = roles(profile.get("ledger", {}))
+    sale = head[2] == customer
     company = profile.get("company")
     other = profile.get("customers" if sale else "suppliers", {}).get(
         head[8 if sale else 9]

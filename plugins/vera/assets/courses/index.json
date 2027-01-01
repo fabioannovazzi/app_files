@@ -566,7 +566,7 @@
     },
     "invoice-xml": {
       "path": "invoice-xml/course.json",
-      "sha256": "c4fd6205c317d39644f656d7fa717ff254d12b462e2baa0a239de10ea9cfbe75",
+      "sha256": "f7c319f6f03fda3a922e85fdf7bff44997cf3c8fb31290954662fc4d80a5b813",
       "languages": [
         "it",
         "en",
@@ -713,7 +713,7 @@
     },
     "open-item-reconciliation": {
       "path": "open-item-reconciliation/course.json",
-      "sha256": "f87901c22bdbea6347eaf26e0946dc4078cb79de253d0ea6e4eea16a8d3cb5e5",
+      "sha256": "b50ffd032e057b42407a039c57e38004f7d85bcd011a85b69923deff959695ab",
       "languages": [
         "it",
         "en",
