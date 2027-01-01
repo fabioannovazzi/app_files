@@ -540,3 +540,81 @@ def test_restore_without_templates(call, tmp_path):
     orbita_local.snapshot(tmp_path, restored)
     result = orbita_local.call(restored, orbita.ADMIN, "list_companies", {})
     assert result["companies"][0]["revision"] == 1
+
+
+def test_portfolio(call):
+    call("create_company", **(ORG | dict(company="beta", name="Beta")))
+
+    def agenda():
+        return {
+            c["company"]: c for c in call("get_agenda", as_of="2045-08-01")["companies"]
+        }
+
+    def save(**kw):
+        return call(
+            "save_work_item",
+            **(
+                dict(
+                    company="atlas",
+                    key="report",
+                    version=0,
+                    title="Check",
+                    note="Check support",
+                    kind="task",
+                )
+                | kw
+            ),
+        )
+
+    save(kind="policy", key="rules")
+    save(key="source", status="waiting", due="2045-07-31")
+    save(depends_on=["source"])
+    with pytest.raises(HTTPException):
+        save(key="source", version=1, depends_on=["report"])
+    with pytest.raises(HTTPException):
+        save(version=1, status="done", refs=["memo"], depends_on=["source"])
+    with pytest.raises(HTTPException):
+        save(version=1, status="done", refs=["memo"])
+    a = agenda()
+    assert a["beta"]["memory"] == [] and len(a["atlas"]["memory"]) == 1
+    assert [x["state"] for x in a["atlas"]["work"]] == ["resume", "blocked"]
+    page = call("get_work_events", company="atlas", limit=1)
+    assert page["next_after"] == page["items"][0]["id"]
+    end = a["atlas"]["through"]
+    with pytest.raises(HTTPException):
+        call("acknowledge_events", company="beta", through=end)
+    save(key="source", version=1, due="2045-07-31", status="done", refs=["receipt"])
+    call("acknowledge_events", company="atlas", through=end)
+    a = agenda()["atlas"]
+    assert a["new_events"] == 1 and a["work"][0]["state"] == "open"
+    assert call("get_work_events", company="atlas")["items"][0]["ref"] == "source"
+
+
+def test_recurring_work(call):
+    def save(version, due, **kw):
+        return call(
+            "save_work_item",
+            company="atlas",
+            key="month",
+            version=version,
+            kind="review",
+            due=due,
+            repeat_months=1,
+            title="Review",
+            note="Bank",
+            **kw,
+        )
+
+    save(0, "2048-01-31")
+    with pytest.raises(HTTPException):
+        save(1, "2048-01-31", status="done")
+    assert (
+        save(1, "2048-01-31", status="done", refs=["statement"])["due"] == "2048-02-29"
+    )
+    with pytest.raises(HTTPException):
+        save(1, "2048-01-31", status="done", refs=["statement"])
+    assert (
+        save(3, "2048-02-29", status="done", refs=["statement2"])["due"] == "2048-03-31"
+    )
+    h = call("get_work_history", company="atlas", key="month")["items"]
+    assert len(h) == 5 and h[1]["refs"] == ["statement2"] and not h[0]["refs"]

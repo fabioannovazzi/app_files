@@ -86,3 +86,14 @@ against the current accounting modules. The archive includes the independently
 pinned original archive-v1.zip. Keep both archives outside Git, product packages
 and blind-session workspaces. Replays are deterministic regressions. They do
 not establish fresh blind acceptance or authorise production changes.
+
+## Portfolio mandate
+
+Orbita supplies the standing Italian mandate in MCP initialization and get_agenda. It applies when the user assigns bookkeeping. It authorizes supported routine postings in the simulation only. The mandate guides the model. Workspace identity, role checks, revision checks and accounting invariants remain server controls. A standing instruction alone cannot prevent every model error.
+
+- SQLite records new activity in the transaction that accepts each change. Rollbacks leave no event. The event stream starts on installation. The agenda also finds earlier outstanding source documents and client questions.
+- get_agenda returns each company’s grouped outstanding documents, policies, correspondence and prioritised work. A reply or a due date brings a waiting item back unless prerequisites remain open. Acknowledgement advances a per-company cursor and leaves unfinished items visible.
+- save_work_item records a complete version. Start with version zero and supply the last returned version on edits. Completion requires references, whose substance the accountant must verify. get_work_history retains outcomes. A recurring review or deadline advances one occurrence after completion. Use relative periods in recurring instructions because the original note is reused.
+- Work is computed on request. Without an active session no AI runs, sends correspondence or performs a review. The default date is today unless overridden by a simulation clock or explicit agenda date.
+
+For a trusted offline test run engineering/orbita/local_mcp.py with the path of a disposable simulation snapshot and its test member email as positional arguments over stdio. The operator selects the identity locally. Never expose this adapter as a network service. Use the authenticated endpoint for shared installations. Keep the agent in an empty directory with only the general mandate and the MCP connection. Keep expected results, fixtures and the verifier outside its workspace. Compare posted lines, unanswered enquiries, next dates and blocked tasks after reopening storage.

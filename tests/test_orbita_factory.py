@@ -123,3 +123,35 @@ def test_unknown_iban_blocks_review(tmp_path):
             conclusion="verified",
             reason="Checked only the configured bank",
         )
+
+
+def test_reply_resumes_only_unblocked_work(tmp_path, monkeypatch):
+    from modules.hosted_services import orbita_grants, orbita_work as work
+
+    inbox = {"question": "ask"}
+    monkeypatch.setattr(work, "tickets", lambda db, who: inbox)
+    who = (1, "atlas")
+    with orbita_grants.session(True, root=tmp_path) as db:
+        for key, deps in [("check", []), ("finish", ["check"])]:
+            item = work.Item(
+                company="atlas",
+                key=key,
+                version=0,
+                kind="task",
+                title=key,
+                note="Review evidence",
+                status="waiting",
+                ticket="question",
+                depends_on=deps,
+            )
+            work.save(db, who, "test@example.org", item)
+
+        def states():
+            return {
+                x["key"]: x["state"]
+                for x in work.overview(db, who, "2045-01-01")["work"]
+            }
+
+        assert states() == {"finish": "blocked", "check": "waiting"}
+        inbox["question"] = "reply"
+        assert states() == {"finish": "blocked", "check": "resume"}
