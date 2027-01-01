@@ -139,6 +139,12 @@ def apply(
     common = dict(actor=actor, revision=revision, source=source)
     if action == "bank_import":
         start, stop = day(d["start"]), day(d["end"])
+        relationship = meta.get("bank_relationships", {}).get(account)
+        if relationship and not book["statements"]:
+            require(
+                start == relationship["opened"],
+                "First statement must start at account opening",
+            )
         require(start <= stop and d["currency"] == "EUR", "Periodo o valuta")
         writable(meta, start)
         writable(meta, stop)

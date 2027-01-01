@@ -85,3 +85,41 @@ def test_coverage_requires_reconciliation(tmp_path):
     )
     review = call("check_evidence", period="2040-02")["payment"]
     assert review["complete"] and not review["ready"]
+
+
+def test_unknown_iban_blocks_review(tmp_path):
+    from modules.hosted_services import orbita_local
+
+    actor = "factory@example.org"
+    orbita_local.initialize(tmp_path, actor)
+
+    def call(tool, **args):
+        return orbita_local.call(tmp_path, actor, tool, dict(company="factory", **args))
+
+    call("create_company", name="Factory", first_year=2044)
+    call("define_evidence", effective="2044-02-01", streams={"BANK": "payment"})
+    call(
+        "add_document",
+        document_id="stmt",
+        date="2044-02-29",
+        title="Statement",
+        content="Transfer to IT60 X054 2811 1010 0000 0123 456",
+    )
+    call(
+        "cover_document",
+        document_id="stmt",
+        stream="BANK",
+        start="2044-02-01",
+        end="2044-02-29",
+    )
+    check = call("check_evidence", period="2044-02")["payment"]
+    assert not check["gaps"] and check["pending_ibans"]
+    with pytest.raises(HTTPException, match="Missing evidence"):
+        call(
+            "review_evidence",
+            period="2044-02",
+            scope="payment",
+            fingerprint=check["fingerprint"],
+            conclusion="verified",
+            reason="Checked only the configured bank",
+        )

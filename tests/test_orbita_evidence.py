@@ -231,3 +231,152 @@ def test_shared_account(tmp_path):
             run("prepare_reminder", document_id=doc, as_of="2044-12-31")["ledger_cents"]
             == cents
         )
+
+
+IBAN = "IT60X0542811101000000123456"
+
+
+def detect(call, doc="credit", stamp="2044-12-14", text=None):
+    return call(
+        "add_document",
+        document_id=doc,
+        date=stamp,
+        title="Advice",
+        content=text or "Transfer to " + IBAN,
+    )
+
+
+def resolution(call):
+    register = call("get_bank_relationships")
+    item = register["items"][0]
+    return dict(
+        iban=item["iban"],
+        revision=register["revision"],
+        fingerprint=item["fingerprint"],
+        document_id=next(iter(item["documents"])),
+        reason="Confirmed from original",
+        event_id="confirmed-1",
+        decision="confirm",
+        code="B2",
+        name="Branch",
+        opened="2044-12-12",
+    )
+
+
+def test_previous_decision_reconsidered(call):
+    cover(call, "stmt", "2044-12-01", "2044-12-31")
+    cover(call, "inventory", "2044-12-01", "2044-12-31", "stock")
+    verify(call)
+    verify(call, "all")
+
+    def attempt():
+        return call("prepare_reminder", document_id="sale", as_of="2044-12-31")
+
+    assert attempt()["status"] == "draft"
+    assert detect(call)["ibans"] == [IBAN]
+    assert detect(call)["replayed"]
+    current = call("get_bank_relationships")
+    assert current["items"][0]["status"] == "pending"
+    assert {x["kind"] for x in current["reconsider"]} == {"review", "reminder"}
+    assert attempt()["status"] == "hold"
+    with pytest.raises(HTTPException, match="Missing evidence"):
+        verify(call)
+    with pytest.raises(HTTPException, match="Evidence"):
+        call(
+            "execute_accounting",
+            revision=1,
+            event_id="close-2044",
+            action="close",
+            data={"year": 2044},
+        )
+    args = resolution(call)
+    detect(call, "opening", text="<IBAN>it60 x054 2811 1010 0000 0123 456</IBAN>")
+    with pytest.raises(HTTPException, match="Refresh"):
+        call("resolve_bank_relationship", **args)
+    args = resolution(call)
+    assert len(call("get_bank_relationships")["items"]) == 1
+    assert call("resolve_bank_relationship", **args)["revision"] == 2
+    assert call("resolve_bank_relationship", **args)["replayed"]
+    assert call("get_ledger")["profile"]["banks"] == ["BANK", "B2"]
+    assert call("check_evidence", period="2044-12")["payment"]["gaps"] == [
+        ["B2", "2044-12-12", "2044-12-31"]
+    ]
+    assert "B2" not in call("check_evidence", period="2044-11")["all"]["streams"]
+    assert ["B2", "2045-01-01", "2045-01-31"] in call(
+        "check_evidence", period="2045-01"
+    )["all"]["gaps"]
+    with pytest.raises(HTTPException):
+        call(
+            "manage_account",
+            code="B2",
+            name="Branch",
+            category="SP",
+            active=False,
+            reason="Delete",
+            revision=2,
+            event_id="disable-bank",
+        )
+    with pytest.raises(HTTPException):
+        call(
+            "cover_document",
+            document_id="sale",
+            stream="B2",
+            start="2044-12-12",
+            end="2044-12-31",
+        )
+    detect(call, "second", "2044-12-31")
+    call(
+        "cover_document",
+        document_id="second",
+        stream="B2",
+        start="2044-12-12",
+        end="2044-12-31",
+    )
+    assert attempt()["status"] == "hold"
+    verify(call)
+    assert attempt()["status"] == "draft"
+
+
+def test_external_and_new_clue(call):
+    detect(call)
+    args = resolution(call)
+    for field in ("name", "opened", "code"):
+        del args[field]
+    args.update(decision="external", reason="Named supplier billing account")
+    call("resolve_bank_relationship", **args)
+    assert not call("check_evidence", period="2044-12")["payment"]["pending_ibans"]
+    detect(call, "later", "2045-01-05")
+    assert call("check_evidence", period="2045-01")["payment"]["pending_ibans"] == [
+        IBAN
+    ]
+    assert call("get_ledger")["profile"]["banks"] == ["BANK"]
+
+
+def test_late_discovery_closed_books(call):
+    cover(call, "stmt", "2044-12-01", "2044-12-31")
+    cover(call, "stock", "2044-12-01", "2044-12-31", "stock")
+    verify(call)
+    verify(call, "all")
+    call(
+        "execute_accounting",
+        revision=1,
+        event_id="close-2044",
+        action="close",
+        data={"year": 2044},
+    )
+    detect(call, stamp="2045-01-03")
+    assert call("check_evidence", period="2044-12")["all"]["ready"]
+    call("resolve_bank_relationship", **resolution(call))
+    assert not call("check_evidence", period="2044-12")["all"]["ready"]
+    assert all(x["closed"] for x in call("get_bank_relationships")["reconsider"])
+    assert call("get_ledger")["open_year"] == 2045
+
+
+def test_candidates():
+    from modules.hosted_services.orbita_relationships import extract
+
+    assert extract("TR508 beneficiario Napoli 1926 IBAN finale 7431") == []
+    assert set(extract(IBAN + " / GB82 WEST 1234 5698 7654 32 / " + IBAN.lower())) == {
+        IBAN,
+        "GB82WEST12345698765432",
+    }

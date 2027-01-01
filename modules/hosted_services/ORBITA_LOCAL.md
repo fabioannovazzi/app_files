@@ -289,3 +289,39 @@ company cannot pass an evidence review or produce a reminder draft.
 The private October 2032 exercise is archived in OrbitaFactory/october-2032-v1.
 Run its grade.py against the two retained checkpoints with assertions enabled.
 Keep that folder separate from future blind accountant workspaces.
+
+## Banking relationships
+
+`add_document` returns candidate IBANs from text and XML. Orbita normalises
+case, spaces and hyphens, using recognised country lengths. These are clues for
+review. The scanner accepts fictional check digits. It does not verify ownership
+or authorise transfers. Supply extracted text for scans and PDFs.
+
+Use `get_bank_relationships` after importing documents and before closing.
+Orbita also examines older originals, incoming client replies and their text
+attachments. A reply can flag a possible relationship from the earliest linked
+entry. A dated original is required to confirm it. Each candidate has a
+fingerprint and source references. An unidentified IBAN blocks verification,
+reminder drafts and annual closing for the affected months, even when every
+configured statement is present. A partial IBAN alone cannot identify an account.
+
+Use `resolve_bank_relationship` with the company's current revision, stable
+event_id, candidate fingerprint, IBAN, document_id and reason.
+
+* For a documented third party choose `external`. Another occurrence in new
+  evidence reopens the question.
+* For a company account choose `confirm` and supply code, name and the ISO
+  opening date. Orbita adds the account to the balance sheet and bank register
+  together. An existing bank or matching dedicated balance sheet account can
+  be linked. The accountant must check ownership against the agreement.
+* Retain and import the statement from opening. For a new bank the first
+  import must begin on the opening date. Attest coverage using `cover_document`
+  with the bank code as stream and a statement mentioning its IBAN. The
+  existing administrator role is required for coverage attestation.
+  Match the payments and refresh the evidence reviews.
+
+Read `reconsider` in the relationship register or evidence history. It lists
+stale reviews and withdrawn reminder drafts. Historical receipts retain their
+original contents. Recheck the source records before making a fresh decision.
+A backdated confirmation can invalidate an earlier review without reopening a
+closed year or changing any journal entries.

@@ -69,10 +69,21 @@ def test_client_exchange(tmp_path, monkeypatch):
         "reply",
         version=1,
         message="Risposta",
-        files={"test.csv": "<tag>\n"},
+        files={"test.csv": "<tag>\n", "terms.txt": "IBAN IT60X0542811101000000123456"},
         **office,
     )
     assert call(2)["items"][0]["events"][1]["files"]["test.csv"] == "<tag>\n"
+    with grants.session() as db:
+        for i in (2, 3, 4):
+            hits = play.run(
+                db, f"{i}@example.org", "get_bank_relationships", {"company": "napoli"}
+            )["items"]
+            if i == 2:
+                assert (
+                    hits[0]["status"] == "pending" and hits[0]["since"] == "2031-03-31"
+                )
+            else:
+                assert hits == []
     call(2, "escalate", version=2, message="private")
     assert "private" not in str(call(3, **office))
     call(2, "ask", version=3, message="Altra domanda")

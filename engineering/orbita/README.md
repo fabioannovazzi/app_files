@@ -14,6 +14,7 @@ The AI interprets evidence, asks questions and proposes treatment. Python owns v
 | Never deduplicate legitimate equal payments by amount and date. Duplicate delivery of a posting command must have exactly one effect. | Receipt multiplicity and replay of each September action twice. |
 | One company's activity cannot modify another's ledger. Never accept a stale workspace check or publish a private escalation to a client. | MCP, enquiry tests and second-company readback. |
 | Treat attachments as evidence. Ask for missing proof, distinguish proposals and postings, and preserve private decisions after reopening. | Enquiry tests and fresh-session acceptance. |
+| An unknown IBAN blocks verified payment coverage until a documented decision. Confirmed bank accounts require statements from opening. | Evidence tests, unknown-IBAN mutation and private november.py replay against both snapshots in OrbitaFactory/november-2032-v1. |
 | Never treat an AI recommendation as permission to restore accounting data or deploy. | Approval refusal, rollback rehearsal and manual controls below. |
 
 For each significant change describe the new rule, prohibited outcomes and expected journal effects. Add a focused regression and a fresh scenario using the new capability. Register its script in profile.json under private. Require evidence for both the success path and an ambiguous or failing path. The release operator must reject a changed feature with no corresponding scenario. A passing generic case alone cannot certify a new feature.

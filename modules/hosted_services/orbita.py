@@ -409,6 +409,7 @@ def execute_transaction(
             params["year"],
             metadata.get("ledger", {}),
             [r for r in rows if r[10]],
+            digest,
         )
     if retained and (
         action == "reset"

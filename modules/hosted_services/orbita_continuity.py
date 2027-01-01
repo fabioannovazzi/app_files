@@ -30,6 +30,11 @@ def label(value: str) -> str:
 
 def chart(seed: list, meta: dict) -> None:
     """Overlay changes on a freshly decoded seed, leaving historical hashes intact."""
+    if meta.get("bank_relationships"):
+        cfg = meta["ledger"]
+        meta["ledger"] = dict(
+            cfg, banks=list(dict.fromkeys([*cfg["banks"], *meta["bank_relationships"]]))
+        )
     for code, spec in meta.get("accounts", {}).items():
         seed[1][code] = spec["name"]
         if spec["active"]:
@@ -135,6 +140,8 @@ def apply(
             ),
             "Bozze o partite aperte",
         )
+        if "bank_relationship" in data:
+            meta.setdefault("bank_relationships", {})[code] = data["bank_relationship"]
         accounts[code] = dict(
             name=label(data["name"]),
             active=active,

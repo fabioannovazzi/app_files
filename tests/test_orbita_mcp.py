@@ -772,6 +772,33 @@ def test_remote(tmp_path, monkeypatch, method):
     assert external("get_ledger")["open_year"] == 2048
     assert not external("check_evidence", period="2048-01")["all"]["ready"]
     assert not external("get_evidence_history")["items"]
+    external(
+        "add_document",
+        document_id="contract",
+        date="2048-01-10",
+        title="Contract",
+        content="IT60X0542811101000000123456",
+    )
+    reg = external("get_bank_relationships")
+    assert reg["items"][0]["status"] == "pending"
+    external(
+        "resolve_bank_relationship",
+        iban=reg["items"][0]["iban"],
+        fingerprint=reg["items"][0]["fingerprint"],
+        document_id="contract",
+        event_id="new-relationship",
+        revision=reg["revision"],
+        code="CC2",
+        opened="2048-01-10",
+        decision="confirm",
+        name="Banca Due",
+        reason="Signed contract",
+    )
+    assert external("get_ledger")["profile"]["banks"] == ["CC1", "CC2"]
+    assert ["CC2", "2048-01-10", "2048-01-31"] in external(
+        "check_evidence", period="2048-01"
+    )["payment"]["gaps"]
+
     c.post("/orbita/oauth/disconnect", headers=origin)
     assert call("list_companies").status_code == 401
 
