@@ -387,6 +387,11 @@ def test_catalogue_has_no_client_records(invoke):
     record(invoke, reviewer=None)
     catalogue = invoke("get_method_catalogue", company="farm")["samples"]
     assert catalogue == invoke("get_engine_assessments")["method_catalogue"]
+    summary = invoke("get_calculations", company="farm")
+    assert summary["method_catalogue"] == dict(
+        samples=catalogue, source_tool="get_method_catalogue"
+    )
+    assert summary["items"] == []
     assert len(catalogue) == len({m["key"] for m in catalogue}) == 4
     for method in catalogue:
         assert set(method) == {"key", "title", "scope", "sha256"}

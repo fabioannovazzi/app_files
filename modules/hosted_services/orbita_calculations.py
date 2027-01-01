@@ -459,6 +459,10 @@ def run(db, email, m, root):
             )
         )
         return dict(
+            # Keep public examples outside the company's private history.
+            method_catalogue=dict(
+                samples=catalogue(), source_tool="get_method_catalogue"
+            ),
             items=[status(history(db, (uid, m.company, k))) for k, in keys[:50]],
             next_offset=m.offset + 50 if len(keys) > 50 else None,
         )

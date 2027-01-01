@@ -33,3 +33,9 @@ These minimum counts are provisional engineering choices. Distinct input sets al
 ## Test evidence
 
 See tests/test_orbita_calculations.py and test_mathematical_agreement_cannot_replace_legal_review in tests/test_orbita_factory.py. The opinions in automated tests are fictional. The examples demonstrate role separation and mechanical checks. They are not an independent professional certification or a live AI field trial.
+
+## Discovery across companies
+
+The public examples in orbita_catalogue.py are manually selected extracts. The method index accompanies the private list returned by get_calculations and is available via get_engine_assessments. get_method_catalogue returns the index or the selected source with a content digest. No catalogue call reads another company's register. Inspect new extracts for embedded client facts, identifiers, executable side effects, imports and test data before release. A catalogue listing does not grant maturity or legal approval.
+
+In the FR91 simulation a fresh session with a separate catalogue wrote its own semiannual calculator. A second session received the same books, documents and instructions with the index alongside its empty register. It identified the annual method's restrictions and independently wrote an equal-period engine. Neither session fetched the example source. The second version reproduced the original annual case and a quarterly bullet, but also accepted irregularly spaced dates. Preserve this distinction between finding an idea, using actual code and demonstrating suitability. Neither implementation has been added to the permanent library.
