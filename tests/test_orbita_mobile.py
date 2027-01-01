@@ -36,6 +36,10 @@ def test_one_decision(tmp_path, monkeypatch):
     assert client.get(url).status_code == 403 and post().status_code == 403
     monkeypatch.setattr(m, "identity", lambda req: owner)
     assert "Approva" in client.get(url).text
+    # no-referrer makes Chromium submit an opaque Origin on a form POST.
+    assert client.get(url).headers["referrer-policy"] == "same-origin"
+    for origin in ("null", "https://example.org"):
+        assert client.post(url, data=data, headers={"Origin": origin}).status_code == 403
     assert client.post(url, data=data).status_code == 403
     assert client.get(m.PATH + "?rid=other").status_code == 404
     path.write_text(json.dumps(dict(manifest, sha="3" * 40)))
