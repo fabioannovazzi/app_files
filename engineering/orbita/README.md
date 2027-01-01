@@ -2,6 +2,16 @@
 
 Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. The hosted playground offers isolated simulated books. Vera is optional.
 
+Read [Orbita — where we are](PROJECT.md) for the project history, evidence, limits and next experiment.
+
+## Architectural principle — calculations are conditional on their assumptions
+
+Python preserves the certainty of a calculation for specified inputs, dates, units, scope and method. It enforces accounting integrity, access rights and traceability. The accountant may challenge every assumption, examine all authorised evidence, seek missing evidence, propose alternative explanations and decide a method is inapplicable. No score, candidate list, work queue, supported posting path or token budget may limit professional inference. A failed check can stop execution while the investigation continues. An empty check cannot certify that nothing remains to investigate.
+
+For each engine change document the inputs and their provenance, policy owner, omissions, available challenge and consequences for existing decisions. Test both a valid calculation and a plausible case outside its assumptions. A correction preserves prior evidence. Measure tokens separately from correctness, completeness, privacy and professional judgment. Minimise disclosure by retrieving relevant authorised evidence as needed. Preserve the ability to investigate beyond initial suggestions.
+
+See [the engine review and challenge register](assumptions.md) for limitations that remain in the implementation.
+
 ## Trust and accounting boundaries
 
 The AI interprets evidence, asks questions and proposes treatment. Python owns validation, integer calculations, ledger changes and read models. The registered workspace, company and source revision identify the books. orbita_grants opens transactional storage. orbita_mcp enforces the workspace identity and exposes the tool catalogue. orbita_play validates calls and builds snapshots. orbita_balances projects the same period for orbita_reports, account queries and the browser. orbita_enquiries keeps shared correspondence separate from private decisions. Seed files and database backups stay outside Git.
@@ -86,3 +96,38 @@ against the current accounting modules. The archive includes the independently
 pinned original archive-v1.zip. Keep both archives outside Git, product packages
 and blind-session workspaces. Replays are deterministic regressions. They do
 not establish fresh blind acceptance or authorise production changes.
+
+## Portfolio mandate
+
+Orbita supplies the standing Italian mandate in MCP initialization and get_agenda. It applies when the user assigns bookkeeping. It authorizes supported routine postings in the simulation only. The mandate guides the model. Workspace identity, role checks, revision checks and accounting invariants remain server controls. A standing instruction alone cannot prevent every model error.
+
+- SQLite records new activity in the transaction that accepts each change. Rollbacks leave no event. The event stream starts on installation. The agenda also finds earlier outstanding source documents and client questions.
+- get_agenda returns each company’s grouped outstanding documents, policies, correspondence and prioritised work. A reply or a due date brings a waiting item back unless prerequisites remain open. Acknowledgement advances a per-company cursor and leaves unfinished items visible.
+- save_work_item records a complete version. Start with version zero and supply the last returned version on edits. Completion requires references, whose substance the accountant must verify. get_work_history retains outcomes. A recurring review or deadline advances one occurrence after completion. Use relative periods in recurring instructions because the original note is reused.
+- Work is computed on request. Without an active session no AI runs, sends correspondence or performs a review. The default date is today unless overridden by a simulation clock or explicit agenda date.
+
+For a trusted offline test run engineering/orbita/local_mcp.py with the path of a disposable simulation snapshot and its test member email as positional arguments over stdio. The operator selects the identity locally. Never expose this adapter as a network service. Use the authenticated endpoint for shared installations. Keep the agent in an empty directory with only the general mandate and the MCP connection. Keep expected results, fixtures and the verifier outside its workspace. Compare posted lines, unanswered enquiries, next dates and blocked tasks after reopening storage.
+
+## Advisory priorities for the accountant
+
+Run `python engineering/orbita/check_attention.py ROOT MEMBER` against a trusted local simulation after intake and on calendar changes. The legacy `needs_ai` field means a known trigger fired. Never use it as an exclusive dispatch gate. Continue regular professional reviews even with zero triggers. Treat errors as failed checks. The command does not launch Codex or consume events. Use the same root and member for the session. Online clients can read get_attention over authenticated MCP. No scheduler is installed by these commands.
+
+Python evaluates each company independently. Unprocessed dated sources, client replies, open work ready to start, due follow-ups, blocked deadlines and unseen changes such as bank imports trigger attention. Acknowledging events cannot clear an undecided source. Internal posting and work events alone do not trigger another session. Escalations, previously questioned documents and waiting tasks remain in get_agenda. They provide context when other changes trigger attention. A waiting task needs a due date or a linked client enquiry for automatic resumption. The filter does not infer semantic connections or classify transactions.
+
+get_attention returns the first six pending documents, up to 50 events per active company, relevant work, policies and a sample of outstanding questions. Fetch long sources with get_documents. Process subsequent pages and acknowledge only events examined. Use get_agenda for the full portfolio even when get_attention is empty. Recurring deadlines and reviews cannot be completed before the actual work date. Preview dates never change the server clock.
+
+## Calculation maturity
+
+Follow the [calculation register and verification procedure](calculations.md). A matching number cannot establish suitability or legal admissibility. Keep the scoped legal conclusion separate from maturity and re-evaluate it for each use. The retrospective engine assessment is available through get_engine_assessments.
+
+## Fixed assets already in the journal
+
+The acquisition and the creation of a card can occur at different times. The journal remains authoritative for booked amounts. A projection in a depreciation schedule does not establish that an expense has been posted.
+
+- Use `fa_buy` only for a new purchase. Its line key identifies an external source. Supplying an existing journal serial is rejected.
+- Use `fa_attach` for an existing acquisition. Read serials from `get_journal`. Supply the asset specification, date, evidence, rationale, allocations to purchase debits and allocations to both sides of every existing monthly depreciation charge through that date. Supply financing voucher references where applicable. Omit the optional command document ID for documents whose accounting decisions already exist. Each allocation is a positive amount in cents. Several purchase debits can form one asset and several cards can divide a debit.
+- The engine validates the posted lines, account, sign, dates, available amount, absence of reversal and agreement with the specified monthly schedule. A mismatch requires investigation. A voucher consumed by the register is protected from ordinary reversal. Financing references describe historical evidence and do not create a funding schedule or establish eligibility.
+- Use `fa_open` once for a fiscal opening supported by a prior closing voucher and existing cumulative depreciation vouchers by site and fund. It can follow current-year additions. Supply the last reconciled charge month and the remaining life at the beginning of that fiscal year. The register must preserve cards already created during the year.
+- Neither attachment nor opening may append a journal line. Both change register metadata and advance the revision. A retry with the same event ID must have only one effect. Later `fa_charge` starts after the last accounted month. The current asset statement compares the accounts represented by active cards with signed ledger balances through the latest journal month. A zero difference alone cannot establish completeness of unrepresented accounts or timely depreciation.
+
+Tests in `tests/test_orbita_asset_links.py` cover split and combined costs, a VAT invoice, limits, retries, reversals, partial register restoration and the next charge. The private `asset_replay.py` gate uses a disposable copy of the equipment grant checkpoint.

@@ -380,3 +380,58 @@ def test_candidates():
         IBAN,
         "GB82WEST12345698765432",
     }
+
+
+def test_factoring_challenges_collection_without_assuming_assignment(call):
+    cover(call, "full", "2044-12-01", "2044-12-31")
+    verify(call)
+
+    def reminder():
+        return call("prepare_reminder", document_id="sale", as_of="2044-12-31")
+
+    def review(version, decision, reason, source=None):
+        return call(
+            "review_collection_scope",
+            document_id="sale",
+            version=version,
+            decision=decision,
+            reason=reason,
+            source=source,
+        )
+
+    assert reminder()["status"] == "draft"
+    call(
+        "add_document",
+        document_id="factor",
+        title="Letter",
+        date="2045-01-03",
+        content="A factor may collect December invoices. List still pending.",
+    )
+    assert call("check_evidence", period="2044-12")["payment"]["ready"]
+    review(0, "challenge", "Is this receivable assigned?", "factor")
+    held = reminder()
+    assert (
+        held["status"] == "hold"
+        and held["ledger_cents"] == 1000
+        and "draft" not in held
+    )
+    assert call("get_evidence_history")["reconsider"][0]["collection_scope_changed"]
+    end = call("get_agenda")["companies"][0]["through"]
+    call("acknowledge_events", through=end)
+    assert call("get_attention")["portfolio"][0]["collection_holds"] == ["sale"]
+    for v, source in [(0, "factor"), (1, None), (1, "missing"), (1, "sale")]:
+        with pytest.raises(HTTPException):
+            review(v, "release", "Review outstanding", source)
+    assert reminder()["status"] == "hold"
+    call(
+        "add_document",
+        document_id="schedule",
+        title="Final schedule",
+        date="2045-01-05",
+        content="December sale excluded from assignment. Seller retains collection.",
+    )
+    review(1, "release", "The schedule expressly excludes the invoice", "schedule")
+    assert call("get_evidence_history")["reconsider"][0]["status"] == "withdrawn"
+    assert call("get_agenda")["companies"][0]["collection_holds"] == []
+    assert reminder()["status"] == "draft"
+    assert call("get_evidence_history")["reconsider"] == []

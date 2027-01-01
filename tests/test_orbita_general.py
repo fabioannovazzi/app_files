@@ -540,3 +540,178 @@ def test_restore_without_templates(call, tmp_path):
     orbita_local.snapshot(tmp_path, restored)
     result = orbita_local.call(restored, orbita.ADMIN, "list_companies", {})
     assert result["companies"][0]["revision"] == 1
+
+
+def test_portfolio(call):
+    call("create_company", **(ORG | dict(company="beta", name="Beta")))
+
+    def agenda():
+        return {
+            c["company"]: c for c in call("get_agenda", as_of="2045-08-01")["companies"]
+        }
+
+    def save(**kw):
+        return call(
+            "save_work_item",
+            **(
+                dict(
+                    company="atlas",
+                    key="report",
+                    version=0,
+                    title="Check",
+                    note="Check support",
+                    kind="task",
+                )
+                | kw
+            ),
+        )
+
+    save(kind="policy", key="rules")
+    save(key="source", status="waiting", due="2045-07-31")
+    save(depends_on=["source"])
+    with pytest.raises(HTTPException):
+        save(key="source", version=1, depends_on=["report"])
+    with pytest.raises(HTTPException):
+        save(version=1, status="done", refs=["memo"], depends_on=["source"])
+    with pytest.raises(HTTPException):
+        save(version=1, status="done", refs=["memo"])
+    a = agenda()
+    assert a["beta"]["memory"] == [] and len(a["atlas"]["memory"]) == 1
+    assert [x["state"] for x in a["atlas"]["work"]] == ["resume", "blocked"]
+    page = call("get_work_events", company="atlas", limit=1)
+    assert page["next_after"] == page["items"][0]["id"]
+    end = a["atlas"]["through"]
+    with pytest.raises(HTTPException):
+        call("acknowledge_events", company="beta", through=end)
+    save(key="source", version=1, due="2045-07-31", status="done", refs=["receipt"])
+    call("acknowledge_events", company="atlas", through=end)
+    a = agenda()["atlas"]
+    assert a["new_events"] == 1 and a["work"][0]["state"] == "open"
+    assert call("get_work_events", company="atlas")["items"][0]["ref"] == "source"
+
+
+def test_recurring_work(call, monkeypatch):
+    def save(version, due, **kw):
+        return call(
+            "save_work_item",
+            company="atlas",
+            key="month",
+            version=version,
+            kind="review",
+            due=due,
+            repeat_months=1,
+            title="Review",
+            note="Bank",
+            **kw,
+        )
+
+    monkeypatch.setattr(play.work, "work_date", lambda *args: "2048-01-30")
+    save(0, "2048-01-31")
+    with pytest.raises(HTTPException):
+        save(1, "2048-01-31", status="done", refs=["premature"])
+    monkeypatch.setattr(play.work, "work_date", lambda *args: "2048-01-31")
+    with pytest.raises(HTTPException):
+        save(1, "2048-01-31", status="done")
+    assert (
+        save(1, "2048-01-31", status="done", refs=["statement"])["due"] == "2048-02-29"
+    )
+    with pytest.raises(HTTPException):
+        save(1, "2048-01-31", status="done", refs=["statement"])
+    monkeypatch.setattr(play.work, "work_date", lambda *args: "2048-02-29")
+    assert (
+        save(3, "2048-02-29", status="done", refs=["statement2"])["due"] == "2048-03-31"
+    )
+    h = call("get_work_history", company="atlas", key="month")["items"]
+    assert len(h) == 5 and h[1]["refs"] == ["statement2"] and not h[0]["refs"]
+
+
+def test_attention_filter(call):
+    call("create_company", **(ORG | dict(company="beta", name="Beta")))
+    for c in call("get_agenda")["companies"]:
+        call("acknowledge_events", company=c["company"], through=c["through"])
+
+    def focus(date="2045-07-01"):
+        return call("get_attention", as_of=date)
+
+    assert focus()["needs_ai"] is False
+    item = dict(company="atlas", version=0, title="Follow up", note="Signed count")
+    call(
+        "save_work_item",
+        **item,
+        key="pending",
+        kind="task",
+        status="waiting",
+        due="2045-07-05",
+    )
+    call(
+        "save_work_item",
+        **item,
+        key="review",
+        kind="review",
+        due="2045-07-04",
+        depends_on=["pending"],
+    )
+    call("save_work_item", **item, key="sent", kind="task", status="escalated")
+    assert not focus()["needs_ai"]
+    assert ["blocked_deadline", "review"] in focus("2045-07-04")["companies"][0][
+        "reasons"
+    ]
+    assert ["work", "pending"] in focus("2045-07-05")["companies"][0]["reasons"]
+    call(
+        "add_document",
+        company="beta",
+        document_id="F1",
+        title="Notice",
+        content="Unconfirmed",
+        date="2045-07-02",
+    )
+    assert not focus()["needs_ai"]
+    active = focus("2045-07-02")["companies"]
+    assert len(active) == 1 and active[0]["company"] == "beta"
+    assert active[0]["documents"][0]["content"] == "Unconfirmed"
+    call("acknowledge_events", company="beta", through=active[0]["through"])
+    assert focus("2045-07-02")["needs_ai"]
+    call(
+        "record_document",
+        company="beta",
+        document_id="F1",
+        action="question",
+        reason="Awaiting evidence",
+        revision=active[0]["revision"],
+    )
+    assert not focus("2045-07-02")["needs_ai"]
+    assert (
+        call("get_agenda", company="beta", as_of="2045-07-02")["companies"][0][
+            "documents"
+        ]["2045-07"]["questions"]
+        == 1
+    )
+
+
+def test_portfolio_keeps_escalations_when_only_other_client_is_active(call):
+    call("create_company", **(ORG | dict(company="beta", name="Beta")))
+    call(
+        "save_work_item",
+        company="atlas",
+        key="check",
+        kind="task",
+        status="escalated",
+        version=0,
+        title="November",
+        note="Await accountant",
+    )
+    for c in call("get_agenda")["companies"]:
+        call("acknowledge_events", company=c["company"], through=c["through"])
+    call(
+        "add_document",
+        company="beta",
+        document_id="A31",
+        title="Bank",
+        content="Fee",
+        date="2045-12-31",
+    )
+    result = call("get_attention", as_of="2045-12-31")
+    assert [x["company"] for x in result["companies"]] == ["beta"]
+    atlas = next(x for x in result["portfolio"] if x["company"] == "atlas")
+    assert atlas["open_work"] == [dict(key="check", state="escalated", due=None)]
+    assert len(call("get_attention", company="beta")["portfolio"]) == 1

@@ -4,6 +4,14 @@ These instructions are for AI coding agents working in this repository. The
 first obligation is to answer from inspected evidence, not from agreement,
 mirroring, reassurance, or broad abstraction.
 
+## Orbita project continuity
+
+For Orbita work, read [the living project record](engineering/orbita/PROJECT.md).
+When a change affects architecture, capability, an experiment, release status or
+the next research priority, update that record in the same change. Follow its
+maintenance instructions and distinguish observed results from proposals.
+Keep blind sessions isolated from this record and from reference answers.
+
 ## 0. Evidence-First Response Discipline
 
 When answering questions about project state, architecture, product value,

@@ -55,6 +55,18 @@ class Claim(Args):
     cents: int = Field(gt=0)
 
 
+class CollectionReview(Args):
+    document_id: Key
+    version: int = Field(ge=0)
+    decision: Literal["challenge", "release"]
+    reason: str = Field(min_length=5, max_length=1500)
+    source: Key | None = None
+
+
+def collection_reviews(ev):
+    return {x["document_id"]: x for k, x, *_ in ev if k == "review_collection_scope"}
+
+
 class Reminder(Args):
     document_id: Key
     as_of: str
@@ -90,9 +102,13 @@ TOOLS = {
         Claim,
         "Admin. Register posted sale source, due date and amount in cents. Specify item_id for an open item on a shared account or use a dedicated invoice account.",
     ),
+    "review_collection_scope": (
+        CollectionReview,
+        "Challenge an invoice collection assumption at version 0 or the latest version in get_evidence_history. Suspends reminder drafts. Release only after documenting why direct collection is appropriate with a supporting source ID. Never determines ownership or posts payment.",
+    ),
     "prepare_reminder": (
         Reminder,
-        "Check overdue residual and verified payment coverage from invoice through ISO as_of. Returns draft only if eligible. Never sends.",
+        "Check overdue residual and verified payment coverage from invoice through ISO as_of. A draft is conditional on declared channels. Check assignment, offsets and other evidence first. Never sends.",
     ),
 }
 
@@ -213,6 +229,7 @@ def assess(db, uid, c, rows, ev, p, scope, relationships):
         complete=complete,
         fingerprint=token,
         review=last,
+        coverage_basis="Declared streams and known banking relationships only. Review possible omitted channels separately.",
         ready=complete and verified,
     )
 
@@ -263,6 +280,7 @@ def run(db, uid, role, email, name, m, s):
 
     if isinstance(m, History):
         return dict(
+            collection_reviews=collection_reviews(ev),
             reconsider=reconsider(ev, check, s),
             items=[
                 dict(action=k, data=x, actor=a, created=t)
@@ -281,7 +299,7 @@ def run(db, uid, role, email, name, m, s):
     if isinstance(m, Check) and not isinstance(m, Review):
         return {scope: check(m.period, scope) for scope in ["payment", "all"]}
     writer(role)
-    if isinstance(m, Reminder):
+    if isinstance(m, (Reminder, CollectionReview)):
         claim = next(
             (
                 x
@@ -291,6 +309,31 @@ def run(db, uid, role, email, name, m, s):
             None,
         )
         require(claim, "Unknown receivable")
+        review = collection_reviews(ev).get(m.document_id, {})
+        if isinstance(m, CollectionReview):
+            require(m.version == review.get("version", 0), "Refresh collection review")
+            require(len(m.reason.strip()) >= 5, "Explain the collection assumption")
+            if m.decision == "release":
+                require(
+                    review.get("decision") == "challenge"
+                    and m.source
+                    and m.source != m.document_id,
+                    "Open challenge and independent supporting document required",
+                )
+            result = m.model_dump()
+            if m.source:
+                doc = db.execute(
+                    "SELECT digest FROM orbita_sources WHERE owner=? AND company=? AND source=?",
+                    (uid, c, m.source),
+                ).fetchone()
+                require(doc, "Missing supporting document")
+                result["digest"] = doc[0]
+            result["version"] += 1
+            db.execute(
+                "INSERT INTO orbita_evidence(owner,company,kind,payload,actor) VALUES(?,?,?,?,?)",
+                (uid, c, name, json.dumps(result), email),
+            )
+            return result
         cut = day(m.as_of)
         start = day(claim["issued"])
         require(cut >= start, "Before issue")
@@ -316,8 +359,15 @@ def run(db, uid, role, email, name, m, s):
                 else "hold" if blocked or not 0 < balance <= claim["cents"] else "draft"
             )
         )
+        # A challenge suspends the action independently of bank coverage.
+        # Neither an account balance nor a coverage check establishes collection rights.
+        if review.get("decision") == "challenge":
+            status = "hold"
         result = dict(
             status=status,
+            collection_version=review.get("version", 0),
+            collection_review=review or None,
+            basis="Ledger residual and declared payment scope only. No finding of non-payment or entitlement to collect.",
             ledger_cents=balance,
             unverified_months=blocked,
             as_of=m.as_of,
@@ -467,6 +517,7 @@ def reconsider(ev, check, s):
     closed = s["meta"].get("closed", [])
     claims = {}
     latest = {}
+    reviews = collection_reviews(ev)
     drafts = {}
     for k, x, *_ in ev:
         if k == "register_receivable":
@@ -474,7 +525,8 @@ def reconsider(ev, check, s):
         elif k == "review_evidence":
             latest[x["period"], x["scope"]] = x
         elif k == "prepare_reminder":
-            drafts[x["document_id"], x["as_of"]] = x
+            if x["status"] == "draft":
+                drafts[x["document_id"], x["as_of"]] = x
     pending = []
     for (p, scope), x in latest.items():
         if x["conclusion"] == "verified" and not check(p, scope)["ready"]:
@@ -497,7 +549,10 @@ def reconsider(ev, check, s):
             if not check(p, "payment")["ready"]
             or x.get("reviews", {}).get(p) != check(p, "payment")["fingerprint"]
         ]
-        if stale:
+        changed = reviews.get(key, {}).get("version", 0) != x.get(
+            "collection_version", 0
+        )
+        if stale or changed:
             pending.append(
                 dict(
                     kind="reminder",
@@ -505,6 +560,7 @@ def reconsider(ev, check, s):
                     as_of=cut,
                     status="withdrawn",
                     months=stale,
+                    collection_scope_changed=changed,
                 )
             )
     return pending

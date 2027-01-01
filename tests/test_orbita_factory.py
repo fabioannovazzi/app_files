@@ -123,3 +123,74 @@ def test_unknown_iban_blocks_review(tmp_path):
             conclusion="verified",
             reason="Checked only the configured bank",
         )
+
+
+def test_reply_resumes_only_unblocked_work(tmp_path, monkeypatch):
+    from modules.hosted_services import orbita_grants, orbita_work as work
+
+    inbox = {"question": "ask"}
+    monkeypatch.setattr(work, "tickets", lambda db, who: inbox)
+    who = (1, "atlas")
+    with orbita_grants.session(True, root=tmp_path) as db:
+        for key, deps in [("check", []), ("finish", ["check"])]:
+            item = work.Item(
+                company="atlas",
+                key=key,
+                version=0,
+                kind="task",
+                title=key,
+                note="Review evidence",
+                status="waiting",
+                ticket="question",
+                depends_on=deps,
+            )
+            work.save(db, who, "test@example.org", item)
+
+        def states():
+            return {
+                x["key"]: x["state"]
+                for x in work.overview(db, who, "2045-01-01")["work"]
+            }
+
+        assert states() == {"finish": "blocked", "check": "waiting"}
+        inbox["question"] = "reply"
+        assert states() == {"finish": "blocked", "check": "resume"}
+
+
+def test_reply_wakes_attention(tmp_path, monkeypatch):
+    from modules.hosted_services import orbita_grants, orbita_work as work
+
+    inbox = {"query": "ask"}
+    monkeypatch.setattr(work, "tickets", lambda db, who: inbox)
+    with orbita_grants.session(True, root=tmp_path) as db:
+        assert not work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
+        inbox["query"] = "reply"
+        assert work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
+
+
+def test_mathematical_agreement_cannot_replace_legal_review():
+    from modules.hosted_services import orbita_calculations as register
+
+    events = [
+        dict(
+            kind="record",
+            data=dict(
+                run_id="example",
+                method="units",
+                version="v1",
+                origin="reported",
+                effective="2032-01-31",
+                jurisdiction="TEST",
+                framework="Fixture",
+                source_hash="example",
+                digest="case",
+            ),
+        ),
+        dict(
+            kind="verify",
+            data=dict(matches=True, suitability="appropriate", legal="uncertain"),
+        ),
+    ]
+    assert not register.status(events)["eligible_for_this_case"]
+    events[1]["data"]["legal"] = "supported"
+    assert register.status(events)["eligible_for_this_case"]
