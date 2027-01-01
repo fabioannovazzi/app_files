@@ -10,9 +10,12 @@ from .orbita_history import require
 from .orbita_registry import Args, Key, Slug, writer
 
 MANDATE = """Mandato professionale permanente di Orbita
-Quando ti viene affidata la contabilità, inizia da list_companies e get_agenda.
+Quando ti viene affidata la contabilità, inizia da list_companies e get_attention.
 Considera tutte le aziende affidate, mantieni separati incarichi e dati e usa la data di lavoro indicata.
-Leggi le novità con get_work_events, le risposte dei clienti, le politiche e gli impegni aperti.
+Lavora solo sulle priorità indicate da get_attention. Eventi, documenti e politiche inclusi sono già disponibili.
+Se manca qualcosa usa get_documents, get_work_events o get_agenda. Esamina le risposte dei clienti.
+Riconsidera le questioni sospese solo se pertinenti alle novità. Non anticipare le verifiche periodiche.
+Non ripetere richieste già inviate. Per i seguiti su ticket esistenti ometti client e refs.
 Organizza il lavoro per urgenza, rischio e dipendenze. Riprendi le attività sospese quando arriva la prova attesa.
 Il mandato generale autorizza le registrazioni ordinarie documentate nei libri della simulazione.
 Esegui il lavoro possibile, anche per l'altra azienda mentre attendi risposte. Verifica prima di registrare,
@@ -24,7 +27,7 @@ Non inviare comunicazioni esterne, disporre pagamenti, presentare dichiarazioni,
 esercizi, cambiare permessi o sostituire regole approvate senza autorizzazione specifica.
 Per un riesame periodico esamina anche l'andamento e ciò che manca, oltre alle eccezioni già segnalate.
 Documenta controlli, fonti ed esito. Non dichiarare conclusa un'attività priva di riscontro.
-Rileggi l'agenda al termine. Conferma solo gli eventi effettivamente esaminati con acknowledge_events.
+Rileggi get_attention al termine. Conferma solo gli eventi effettivamente esaminati con acknowledge_events.
 Riferisci per cliente ciò che hai fatto, le incertezze, le scadenze e le decisioni riservate al commercialista."""
 
 
@@ -32,6 +35,10 @@ class Portfolio(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     company: Slug | None = None
     as_of: str | None = None
+
+
+class Attention(Portfolio):
+    pass
 
 
 class Events(Args):
@@ -64,9 +71,13 @@ class History(Args):
 
 
 TOOLS = {
+    "get_attention": (
+        Attention,
+        "Daily triage. Only actionable companies. Includes evidence, events and context. Use get_agenda for the full backlog.",
+    ),
     "get_agenda": (
         Portfolio,
-        "Start an accounting session here. All companies by default. Returns open sources, correspondence, policies, deadlines, tasks and reviews with dependency state. Dates are ISO. "
+        "Full backlog. All companies by default. Returns open sources, correspondence, policies, deadlines, tasks and reviews with dependency state. Dates are ISO. "
         + MANDATE,
     ),
     "get_work_events": (
@@ -216,6 +227,11 @@ def save(db, who, email, m):
             seen.add(key)
             pending.extend(items[key]["depends_on"])
     if m.status == "done":
+        if m.kind in ("review", "deadline") and m.repeat_months:
+            require(
+                m.due <= work_date(db, who[0]), "Scheduled review period still open"
+            )
+
         require(
             m.refs and all(items[k]["status"] == "done" for k in m.depends_on),
             "Evidence and completed dependencies required",
@@ -325,6 +341,116 @@ def overview(db, who, today):
     )
 
 
+def work_date(db, uid):
+    clock = db.execute(
+        "SELECT stamp FROM orbita_work_clock WHERE owner=?", (uid,)
+    ).fetchone()
+    return clock[0] if clock else date.today().isoformat()
+
+
+def attention(db, who, today, details):
+    from . import orbita_play as play
+
+    agenda = overview(db, who, today)
+    reasons = []
+    tasks = []
+    for item in agenda["work"]:
+        due = item["due"]
+        if item["status"] == "escalated":
+            continue
+        if item["state"] == "blocked":
+            if due and due <= today:
+                reasons.append(["blocked_deadline", item["key"]])
+                tasks.append(item)
+        elif item["state"] == "resume" or (
+            item["state"] == "open" and (not due or due <= today)
+        ):
+            reasons.append(["work", item["key"]])
+            tasks.append(item)
+    for ticket, state in agenda["enquiries"].items():
+        if state == "reply":
+            reasons.append(["reply", ticket])
+    pending = list(
+        db.execute(
+            """SELECT source,stamp,title FROM orbita_sources s
+       WHERE owner=? AND company=? AND stamp<=? AND NOT EXISTS
+       (SELECT 1 FROM orbita_decisions d WHERE (d.owner,d.company,d.source)=(s.owner,s.company,s.source))
+       ORDER BY stamp,source LIMIT 7""",
+            (*who, today),
+        )
+    )
+    reasons.extend(["document", k] for k, _, _ in pending[:6])
+    start = cursor(db, who)
+    changes = list(
+        db.execute(
+            """SELECT seq,kind,ref FROM orbita_activity
+         WHERE owner=? AND company=? AND seq>? ORDER BY seq LIMIT 51""",
+            (*who, start),
+        )
+    )
+    # Outputs of prior work remain auditable but do not by themselves wake Codex.
+    if db.execute(
+        """SELECT 1 FROM orbita_activity WHERE owner=? AND company=? AND seq>?
+        AND kind NOT IN ('work','document','document_decision','ask','entry','journal','mcp_journal','accept','correct','escalate') LIMIT 1""",
+        (*who, start),
+    ).fetchone():
+        reasons.append(["changes", agenda["new_events"]])
+    if not reasons:
+        return None
+    result = dict(company=who[1], reasons=reasons, work=tasks)
+    if not details:
+        return result
+    result.update(
+        memory=agenda["memory"],
+        events=[dict(id=i, kind=k, ref=r) for i, k, r in changes[:50]],
+        more_events=len(changes) > 50,
+        through=changes[min(len(changes), 50) - 1][0] if changes else start,
+        more_documents=len(pending) > 6,
+        questions=[
+            dict(id=k, date=stamp, title=title)
+            for k, stamp, title in db.execute(
+                """SELECT source,stamp,title FROM orbita_sources s WHERE owner=? AND company=? AND stamp<=?
+         AND (SELECT json_extract(payload,'$.action') FROM orbita_decisions d WHERE (d.owner,d.company,d.source)=(s.owner,s.company,s.source) ORDER BY version DESC LIMIT 1)='question' ORDER BY stamp DESC LIMIT 10""",
+                (*who, today),
+            )
+        ],
+        unresolved={
+            k: v["questions"] for k, v in agenda["documents"].items() if v["questions"]
+        },
+        waiting=[
+            dict(key=x["key"], title=x["title"], state=x["state"], ticket=x["ticket"])
+            for x in agenda["work"]
+            if x not in tasks and x["state"] in ("waiting", "blocked", "escalated")
+        ],
+    )
+    if pending:
+        result["revision"] = play.snapshot(db, *who)["revision"]
+        result["documents"] = []
+        for key, stamp, title in pending[:6]:
+            content, digest = db.execute(
+                "SELECT substr(content,1,4001),digest FROM orbita_sources WHERE owner=? AND company=? AND source=?",
+                (*who, key),
+            ).fetchone()
+            result["documents"].append(
+                dict(
+                    id=key,
+                    date=stamp,
+                    title=title,
+                    version=0,
+                    digest=digest,
+                    content=content if len(content) <= 4000 else None,
+                    fetch_full=len(content) > 4000,
+                )
+            )
+    return result
+
+
+def triage(db, uid, companies, today, details=False):
+    parse(today)
+    active = [x for c in companies if (x := attention(db, (uid, c), today, details))]
+    return dict(as_of=today, needs_ai=bool(active), companies=active)
+
+
 def run(db, uid, role, email, m, root):
     from . import orbita_play as play
 
@@ -335,10 +461,9 @@ def run(db, uid, role, email, m, root):
         raise HTTPException(404)
     who = (uid, m.company)
     if isinstance(m, Portfolio):
-        clock = db.execute(
-            "SELECT stamp FROM orbita_work_clock WHERE owner=?", (uid,)
-        ).fetchone()
-        today = m.as_of or (clock[0] if clock else date.today().isoformat())
+        today = m.as_of or work_date(db, uid)
+        if isinstance(m, Attention):
+            return triage(db, uid, [m.company] if m.company else companies, today, True)
         parse(today)
         return dict(
             mandate=MANDATE,

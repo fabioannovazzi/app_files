@@ -155,3 +155,14 @@ def test_reply_resumes_only_unblocked_work(tmp_path, monkeypatch):
         assert states() == {"finish": "blocked", "check": "waiting"}
         inbox["question"] = "reply"
         assert states() == {"finish": "blocked", "check": "resume"}
+
+
+def test_reply_wakes_attention(tmp_path, monkeypatch):
+    from modules.hosted_services import orbita_grants, orbita_work as work
+
+    inbox = {"query": "ask"}
+    monkeypatch.setattr(work, "tickets", lambda db, who: inbox)
+    with orbita_grants.session(True, root=tmp_path) as db:
+        assert not work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
+        inbox["query"] = "reply"
+        assert work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
