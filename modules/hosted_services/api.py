@@ -1669,6 +1669,9 @@ def create_app() -> FastAPI:
         name="course-files",
     )
     app.mount("/static", StaticFiles(directory="static"), name="static")
+    from modules.hosted_services.mobile_release import app as mobile_release_router
+
+    app.include_router(mobile_release_router)
     app.include_router(auth_router)
     app.include_router(auth_site_router)
     app.include_router(site_router)
