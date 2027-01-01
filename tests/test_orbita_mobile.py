@@ -59,3 +59,23 @@ def test_one_decision(tmp_path, monkeypatch):
     assert "Respinta" in client.get(url).text
     data.update(decision="approve")
     assert post().status_code == 409
+
+
+def test_mobile_gate():
+    from engineering.orbita.mobile_gate import valid, OWNER
+
+    m = dict(previous="1" * 40, sha="2" * 40, id="a" * 32)
+    receipt = dict(**m, action="approve", actor=OWNER, at=100, digest="d")
+    m.update(created=90, expires=110, owner=OWNER)
+    assert valid(m, "d", receipt, 101)
+    for key, val in dict(
+        previous="3" * 40,
+        sha="3" * 40,
+        id="b" * 32,
+        action="reject",
+        digest="bad",
+        actor="other",
+        at=89,
+    ).items():
+        assert not valid(m, "d", receipt | {key: val}, 101)
+    assert not valid(m, "d", receipt, 110)
