@@ -228,7 +228,7 @@ def test_remote(tmp_path, monkeypatch, method):
     access = token(**refresh).json()["access_token"]
     assert token(**refresh).status_code == 400
 
-    def raw(name, bearer=access, **kw):
+    def raw(name, /, bearer=access, **kw):
         return c.post(
             "/orbita/mcp",
             headers={"Authorization": "Bearer " + bearer},
@@ -250,6 +250,10 @@ def test_remote(tmp_path, monkeypatch, method):
     assert active["workspace_email"] == email and len(active["companies"]) == 2
     check = dict(workspace_email=email, workspace_check=active["workspace_check"])
     for name in (
+        "create_company",
+        "manage_account",
+        "add_document",
+        "execute_accounting",
         "post_journal_entry",
         "record_document",
         "save_operation",
@@ -263,7 +267,7 @@ def test_remote(tmp_path, monkeypatch, method):
         ]["isError"]
         assert raw(name, bearer=t["access_token"], **check).json()["result"]["isError"]
 
-    def call(name, **kw):
+    def call(name, /, **kw):
         if name not in m.READS:
             kw.update(check)
         return raw(name, **kw)
@@ -716,6 +720,58 @@ def test_remote(tmp_path, monkeypatch, method):
         db.execute("UPDATE members SET active=0 WHERE email='other@example.org'")
     assert other.post("/orbita/play/join", headers=origin).status_code == 403
     assert "Accesso sospeso" in other.get("/orbita/play").text
+
+    # The same authenticated HTTP client exercises an unrelated company and year.
+    def external(name, /, **data):
+        result = call(name, company="textiles", **data).json()["result"]
+        assert not result.get("isError"), result
+        return result["structuredContent"]
+
+    external("create_company", name="Tela", first_year=2047, banks={"CC1": "Banca"})
+    external(
+        "manage_account",
+        code="SERV",
+        name="Servizi",
+        category="CE",
+        reason="consulenze",
+        event_id="account-1",
+        revision=0,
+    )
+    external(
+        "add_document",
+        document_id="P12",
+        date="2047-04-30",
+        title="Consulenza esterna",
+        content="Saldo consulenza EUR 42",
+    )
+    sources = external("get_documents", period="2047-04")
+    assert sources["documents"][0]["id"] == "P12"
+    booked = external(
+        "record_document",
+        document_id="P12",
+        revision=sources["revision"],
+        action="post",
+        reason="Prestazione saldata",
+        lines=[dict(account="SERV", cents=4200), dict(account="CC1", cents=-4200)],
+    )
+    assert "Consulenza esterna" in c.get(booked["url"]).text
+    assert (
+        external("get_statement", kind="balances", period="2047-04")["balances"]["SERV"]
+        == 4200
+    )
+    assert (
+        external(
+            "execute_accounting",
+            revision=2,
+            event_id="close-tela",
+            action="close",
+            data={"year": 2047},
+        )["revision"]
+        == 3
+    )
+    assert external("get_ledger")["open_year"] == 2048
+    assert not external("check_evidence", period="2048-01")["all"]["ready"]
+    assert not external("get_evidence_history")["items"]
     c.post("/orbita/oauth/disconnect", headers=origin)
     assert call("list_companies").status_code == 401
 

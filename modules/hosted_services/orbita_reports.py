@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from .orbita_play import reference
+from .orbita_periods import bounds, fiscal
 from .orbita_balances import project, income_accounts
 
 VIEWS = dict(
@@ -237,6 +238,32 @@ def outstanding(s, groups, docs, cut, related=None):
             related[b].add(a)
 
     items = []
+    if s["meta"].get("ledger", {}).get("managed") and not s["meta"]["ledger"].get(
+        "template"
+    ):
+        for key, item in s["meta"].get("outstanding", {}).items():
+            if item["date"] > cut:
+                continue
+            ref = bynum.get(item["voucher"])
+            left = item["amount"]
+            for voucher, link in s["meta"].get("links_by_voucher", {}).items():
+                if link["date"] > cut:
+                    continue
+                for target, v in link.get("parts", []):
+                    if target == key:
+                        left += -v if item["amount"] > 0 else v
+                        connect(ref, bynum.get(voucher))
+            items.append(
+                (
+                    ref,
+                    item["code"],
+                    item.get("document_no", key),
+                    item.get("due") or "",
+                    item["amount"],
+                    left,
+                )
+            )
+        return items
     if s["company"] == "napoli":
         archive = historical()
         if archive["seed"] == s["seed"]:
@@ -450,18 +477,29 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
     groups = defaultdict(list)
     for row in s["full_rows"]:
         groups[reference(row)].append(row)
-    years = sorted({k[:4] for k in groups}, reverse=True) or ["2032"]
+    cfg = s["meta"].get("ledger", {})
+    years = sorted({str(fiscal(cfg, k)) for k in groups}, reverse=True) or [
+        str(cfg.get("first_year", 2032))
+    ]
     if account and not year and re.fullmatch(r"[0-9]{4}-[0-9]{2}", q):
-        year, month = q.split("-")
+        year, month = str(fiscal(cfg, q)), q[5:]
     if voucher and not year:
-        year = max((k[:4] for k, g in groups.items() if g[0][1] == voucher), default="")
+        year = max(
+            (str(fiscal(cfg, k)) for k, g in groups.items() if g[0][1] == voucher),
+            default="",
+        )
     if year not in years:
         year = years[0]
     if kind and view not in ("partite", "iva", "operazioni"):
         kind = ""
     month = month if month in [f"{i:02}" for i in range(1, 13)] else ""
-    period = year + ("-" + month if month else "")
-    cut = period + ("-31" if month else "-12-31")
+    civil = str(
+        int(year) + (1 if month and int(month) < cfg.get("start_month", 1) else 0)
+    )
+    period = civil + ("-" + month if month else "")
+    first, cut = bounds(cfg, int(year))
+    if month:
+        first, cut = period + "-01", period + "-31"
     if voucher:
         view = "scrittura"
     elif account:
@@ -486,7 +524,7 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
 
     def entry(ref):
         d, n = ref.split("|", 1)
-        return url("giornale", year=d[:4], month="", voucher=n, day=d)
+        return url("giornale", year=str(fiscal(cfg,d)), month="", voucher=n, day=d)
 
     income = income_accounts(s)
     projection = project(s, period)
@@ -506,7 +544,7 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
     if voucher or view == "giornale":
         for r in sorted(s["rows"], key=lambda row: row[0]):
             d, n, k, t, v = r
-            if not d.startswith(period):
+            if not first <= d <= cut:
                 continue
             if voucher and n == voucher and (not day or d == day):
                 journal.append(r)
@@ -587,6 +625,19 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
                 if not value:
                     continue
                 label, shown = presentation(code, value, view, s["company"])
+                if s["meta"].get("ledger"):
+                    if view == "ce":
+                        label, shown = (
+                            ("Ricavi e proventi", -value)
+                            if value < 0
+                            else ("Costi e oneri", value)
+                        )
+                    elif code == s["meta"]["ledger"]["result"]:
+                        label, shown = "Patrimonio netto", -value
+                    else:
+                        label, shown = (
+                            ("Attività", value) if value > 0 else ("Passività", -value)
+                        )
                 sections[label].append((code, shown))
             if view == "sp":
                 sections["Patrimonio netto"].append(("", result))
@@ -618,9 +669,13 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
     elif view == "scrittura":
         rows = [details(ref) for ref in dict.fromkeys(reference(r) for r in journal)]
     elif view == "partite":
-        filters = list(dict.fromkeys(PARTIES[k] for k in PARTIES if k in names))
         items = outstanding(s, groups, docs, cut)
-        for k, label in PARTIES.items():
+        parties = PARTIES.copy()
+        if cfg:
+            for item in items:
+                parties.setdefault(item[1], names.get(item[1], item[1]))
+        filters = list(dict.fromkeys(parties[k] for k in parties if k in names))
+        for k, label in parties.items():
             if k not in names or kind and kind != label:
                 continue
             residual = balances.get(k, 0)
@@ -662,7 +717,7 @@ def workspace(s, notes, docs, view, year, month, account, voucher, q, page, kind
         hint = "Saldi netti a fine periodo, con segno negativo in avere. Le fatture storiche da verificare potrebbero essere già saldate. I pagamenti senza riferimento restano da abbinare."
     else:
         for ref, g in reversed(sorted(groups.items())):
-            if not ref.startswith(period):
+            if not first <= ref[:10] <= cut:
                 continue
             if view == "iva":
                 info = tax(g, s, docs.get(g[0][1], {}))

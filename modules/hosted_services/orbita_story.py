@@ -180,7 +180,7 @@ def timeline(db, uid, s, notes):
     for r in s["rows"]:
         for period in (r[0][:4], r[0][:7]):
             counts[period].add(play.reference(r))
-    stories = NAPOLI if company == "napoli" else GALACTIC
+    stories = {"napoli": NAPOLI, "galactic": GALACTIC}.get(company, ())
     slug = "napoli-1926" if company == "napoli" else "galactic-apple-factory"
     for period, title, facts, anchor in stories:
         chapters.append(

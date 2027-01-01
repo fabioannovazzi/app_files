@@ -1,12 +1,15 @@
 """Simulation-only double entry, settlement and bank workflow. Amounts are cents."""
 
 from copy import deepcopy
-from datetime import date
+from datetime import date, timedelta
+from .orbita_periods import bounds, fiscal
 
 from fastapi import HTTPException
 
 from .orbita_allocation import covers_payment
 
+# Six-element exercise seeds predate the company registry.
+LEGACY_FIRST_YEAR = 2031
 ASSETS = "1510005 1510010 1510015 1515005 1520005 1520010".split()
 ACCRUALS = {
     "Rateo attivo": "3305005",
@@ -46,8 +49,18 @@ def amount(value):
 
 def writable(meta, when):
     year = int(day(when)[:4])
+    if meta.get("ledger"):
+        first = meta["ledger"]["first_year"]
+        year = fiscal(meta["ledger"], when)
+        require(
+            year == first + len(meta.get("closed", []))
+            and str(year) not in meta.get("annual", {}),
+            "Esercizio chiuso o non disponibile",
+        )
+        return
+    first = meta.get("first_year", LEGACY_FIRST_YEAR)
     require(
-        2031 <= year <= max([2032] + [x + 1 for x in meta.get("closed", [])])
+        first <= year <= max([first + 1] + [x + 1 for x in meta.get("closed", [])])
         and year not in meta.get("closed", []),
         "Esercizio chiuso o non disponibile",
     )
@@ -147,8 +160,30 @@ VAT = {prefix + str(i) for prefix in ("272000", "520504") for i in range(5, 9)}
 FUNDS = {"16" + code[2:] for code in ASSETS}
 
 
-def tax_register(active, flag):
+def roles(cfg):
+    mapping = cfg.get("mappings", {})
+    return (
+        mapping.get("customer", SALES),
+        mapping.get("supplier", PURCHASES),
+        cfg.get("banks", [BANK])[0],
+        {
+            mapping.get(k, d)
+            for k, d in (
+                ("input_vat", "2720005"),
+                ("output_vat", "5205045"),
+                ("reverse_input", "2720007"),
+                ("reverse_output", "5205047"),
+            )
+        }
+        | (set() if cfg.get("managed") else VAT),
+    )
+
+
+def tax_register(active, flag, cfg=None):
     """Compare each local voucher separately, retaining legacy opening balances."""
+    cfg = cfg or {}
+    SALES, PURCHASES, BANK, VAT = roles(cfg)
+    mapping = cfg.get("mappings", {})
     register, groups, offsets, credited = {}, {}, {}, {}
     for r in active:
         groups.setdefault((len(r) <= 10, r[1]), []).append(r)
@@ -198,10 +233,20 @@ def tax_register(active, flag):
                 credited[original] = credited.get(original, 0) + base
             offsets[ref] = start
             tax = ((start + base) * rate + 50) // 100 - (start * rate + 50) // 100
-            key = "2720007" if reverse else ("5205045" if sale else "2720005")
+            key = (
+                mapping.get("reverse_input", "2720007")
+                if reverse
+                else (
+                    mapping.get("output_vat", "5205045")
+                    if sale
+                    else mapping.get("input_vat", "2720005")
+                )
+            )
             expected[key] = expected.get(key, 0) + (tax if value > 0 else -tax)
             if reverse:
-                expected["5205047"] = expected.get("5205047", 0) - tax
+                expected[mapping.get("reverse_output", "5205047")] = (
+                    expected.get(mapping.get("reverse_output", "5205047"), 0) - tax
+                )
         source = info.get("source")
         if source:
             try:
@@ -226,7 +271,8 @@ def tax_register(active, flag):
     return register
 
 
-def credit_interval_errors(journal, ends, only_line=None):
+def credit_interval_errors(journal, ends, only_line=None, cfg=None):
+    SALES, PURCHASES, BANK, VAT = roles(cfg or {})
     """Check dated credit VAT, including intervals erased by later reversals."""
     offsets, heads = {}, {}
     credits: dict[str, list[list]] = {}
@@ -561,7 +607,9 @@ def statement_key(line):
 
 
 def staging(meta, when):
-    return when.startswith("2033-01-") and meta.get("closed") == [2031]
+    if meta.get("ledger") or not meta.get("closed"):
+        return False
+    return when.startswith(f'{meta["closed"][-1]+2}-01-')
 
 
 def operate(seed, rows, meta, action, data, *, floor=899999):
@@ -569,7 +617,11 @@ def operate(seed, rows, meta, action, data, *, floor=899999):
     staged = rows.copy()
     state = deepcopy(meta)
     _operate(seed, staged, state, action, data, floor=floor)
-    if meta.get("closed") and action != "reopen":
+    if (
+        meta.get("closed")
+        and action != "reopen"
+        and not meta.get("ledger", {}).get("managed")
+    ):
         profile = seed[6] if len(seed) > 6 else {}
         old = locked_exceptions(seed[0], rows, meta, profile)
         for issue in locked_exceptions(
@@ -593,6 +645,14 @@ def operate(seed, rows, meta, action, data, *, floor=899999):
 
 
 def _operate(seed, rows, meta, action, data, *, floor=899999):
+    cfg = meta.get("ledger", {})
+    SALES, PURCHASES, BANK, VAT = roles(cfg)
+    mapping = cfg.get("mappings", {})
+    if cfg and BANK not in cfg["banks"]:
+        require(
+            action not in {"import", "match", "unmatch"},
+            "Usare bank_import e bank_match con il conto aziendale",
+        )
     history, _, _, chart, people, _ = seed[:6]
     closed = meta.setdefault("closed", [])
     bank = meta.setdefault("bank", [])
@@ -693,7 +753,11 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
     def write(when, prefix, title, lines, info, posted=True):
         writable(meta, when)
         require(
-            (action in ("reverse", "release") or len(rows) + len(lines) <= 10000)
+            (
+                meta.get("ledger")
+                or action in ("reverse", "release")
+                or len(rows) + len(lines) <= 10000
+            )
             and sum(x[1] for x in lines) == 0,
             "Scrittura non bilanciata o limite raggiunto",
         )
@@ -795,7 +859,15 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             if tax:
                 lines.append(
                     (
-                        "2720007" if reverse else ("5205045" if sale else "2720005"),
+                        (
+                            mapping.get("reverse_input", "2720007")
+                            if reverse
+                            else (
+                                mapping.get("output_vat", "5205045")
+                                if sale
+                                else mapping.get("input_vat", "2720005")
+                            )
+                        ),
                         -sign * tax,
                         note,
                         vat,
@@ -804,7 +876,16 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                     )
                 )
                 if reverse:
-                    lines.append(("5205047", -tax, note, vat, "", ""))
+                    lines.append(
+                        (
+                            mapping.get("reverse_output", "5205047"),
+                            -tax,
+                            note,
+                            vat,
+                            "",
+                            "",
+                        )
+                    )
         require(total < 10**12)
         origin = {}
         if "xml" in data:
@@ -1003,7 +1084,11 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         if tax:
             lines.append(
                 (
-                    "5205045" if sign == 1 else "2720005",
+                    (
+                        mapping.get("output_vat", "5205045")
+                        if sign == 1
+                        else mapping.get("input_vat", "2720005")
+                    ),
                     sign * tax,
                     note,
                     line[5],
@@ -1161,12 +1246,11 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         )
     elif action == "adjust":
         start, end = day(data.get("start")), day(data.get("end"))
-        cutoff = start[:4] + "-12-31"
+        cfg = meta.get("ledger", {})
+        cutoff = bounds(cfg, fiscal(cfg, start))[1]
         require(
-            start <= cutoff < end
-            and int(end[:4]) == int(start[:4]) + 1
-            and int(start[:4]) <= 2032,
-            "Indica due esercizi consecutivi, con inizio nel 2031 o 2032",
+            start <= cutoff < end and fiscal(cfg, end) == fiscal(cfg, start) + 1,
+            "Indica due esercizi consecutivi",
         )
         kind = text(data.get("kind"))
         require(kind in ACCRUALS)
@@ -1191,7 +1275,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         tail = (date.fromisoformat(end) - date.fromisoformat(cutoff)).days
         days = tail if kind.startswith("Risconto") else span - tail
         value = amount((total * days + span // 2) // span)
-        balance = ACCRUALS[kind]
+        balance = cfg.get("mappings", {}).get(kind, ACCRUALS[kind])
         signed = value if kind.endswith("attivo") else -value
         write(
             cutoff,
@@ -1217,7 +1301,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             "Assestamento non disponibile",
         )
         effective = max(
-            [str(int(pair[0][0][:4]) + 1) + "-01-01"]
+            [(date.fromisoformat(pair[0][0]) + timedelta(days=1)).isoformat()]
             + [
                 reversed_ids[r[1]]
                 for r in rows
@@ -1273,7 +1357,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         )
         if len(group[0]) > 11 and group[0][11].get("credit"):
             errors = credit_interval_errors(
-                active, {**reversed_ids, target: when}, group[0][11]["line"]
+                active, {**reversed_ids, target: when}, group[0][11]["line"], cfg
             )
             require(
                 next(errors, None) is None,
@@ -1282,8 +1366,15 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
         check_statement_reversal(ids, when, group[0][0])
         check_date(group[0], when)
         writable(meta, group[0][0])
-        require(when[:4] == group[0][0][:4], "Storna nello stesso esercizio")
+        require(
+            fiscal(meta.get("ledger", {}), when)
+            == fiscal(meta.get("ledger", {}), group[0][0]),
+            "Storna nello stesso esercizio",
+        )
         require(when >= group[0][0])
+        if len(group[0]) > 11 and "opening_item" in group[0][11]:
+            origin, item, settled = group[0][11]["opening_item"]
+            meta["settlements"][origin][item] -= settled
         removed = {ref: links[ref] for ref in ids if ref in links}
         for r in group:
             require(
@@ -1421,7 +1512,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                 "Pagamento precedente allo storno del movimento bancario",
             )
             if staging(meta, when):
-                require(r[0].startswith("2032-12-"))
+                require(r[0].startswith(f"{int(when[:4])-1}-12-"))
             if distant_match(r[0], when):
                 require(data.get("reason"), "Indica il motivo dello scarto tra le date")
                 meta.setdefault("match_reasons", {})[str(pos)] = text(
@@ -1444,17 +1535,30 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             del matches[str(pos)]
     elif action in ("close", "reopen"):
         year = data.get("year")
-        require(type(year) is int and year in (2031, 2032))
+        first = meta.get("ledger", {}).get(
+            "first_year", meta.get("first_year", LEGACY_FIRST_YEAR)
+        )
+        require(type(year) is int and first <= year <= 9998)
         if action == "close":
-            require(year == 2031 + len(closed), "Chiudi prima l’esercizio precedente")
+            require(year == first + len(closed), "Chiudi prima l’esercizio precedente")
             require(
-                not any(not r[10] and r[0].startswith(str(year)) for r in rows),
+                not any(not r[10] and fiscal(cfg, r[0]) == year for r in rows),
                 "Contabilizza o elimina le bozze",
             )
             require(
-                not sum(r[4] for r in active if r[0].startswith(str(year))),
+                not sum(r[4] for r in active if fiscal(cfg, r[0]) == year),
                 "Esercizio non bilanciato",
             )
+            if meta.get("ledger", {}).get("managed"):
+                from .orbita_registry import closing_checks
+
+                report = closing_checks(meta, rows, year)
+                require(
+                    not report["blocked"],
+                    "Verificare chiusura: " + ", ".join(report["exceptions"]),
+                )
+                closed.append(year)
+                return
             report = reconcile(history, rows, meta, year, profile_data)
             if report["blocked"]:
                 require(
@@ -1498,7 +1602,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             neutral = {r[1] for r in rows if reversed_ids.get(r[1]) == r[0]}
             require(
                 not any(
-                    int(r[0][:4]) > year
+                    fiscal(meta.get("ledger", {}), r[0]) > year
                     and not (
                         len(r) > 10
                         and (
@@ -1511,11 +1615,23 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
                     + [
                         b
                         for b in bank
-                        if year == 2032 and not b[0].startswith("2033-01-")
+                        if meta.get("ledger")
+                        or (year > first and not b[0].startswith(f"{year+1}-01-"))
                     ]
                 ),
                 "Sono presenti dati nel nuovo esercizio",
             )
+            if cfg.get("managed"):
+                require(
+                    not any(
+                        fiscal(cfg, line["date"]) > year
+                        for book in meta.get("cashbook", {})
+                        .get("accounts", {})
+                        .values()
+                        for line in book["lines"].values()
+                    ),
+                    "Movimenti bancari nel nuovo esercizio",
+                )
             closed.pop()
     else:
         raise HTTPException(422)

@@ -75,7 +75,7 @@
     {
       "path": "modules/invoice-xml/scripts/invoice_checks.py",
       "repository_path": "plugins/invoice-xml/scripts/invoice_checks.py",
-      "sha256": "3f7d16ce9845b5d8c604af825d626bda551218b0a26907fbe7aff3e101dda057"
+      "sha256": "af9e7e1fc8ef5c14e095ce6c8b997759360bd8c6ae172ace5be3a8955d47c61c"
     },
     {
       "path": "modules/invoice-xml/scripts/invoice_schema.py",

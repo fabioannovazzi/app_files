@@ -15,7 +15,7 @@ DDL = """CREATE TABLE IF NOT EXISTS play_enquiries(
 
 class Inbox(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    company: Literal["napoli", "galactic"]
+    company: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,62}$")
     ticket: str = Field(default="", pattern=r"^[A-Za-z0-9_.-]{0,64}$")
     office: str = Field(default="", max_length=254)
 
@@ -98,8 +98,6 @@ def history(db, uid, company, seed, ticket="", office=""):
 def run(db, uid, role, q):
     from . import orbita_play as play
 
-    if q.company not in play.companies():
-        raise HTTPException(404)
     owner = person(db, q.office) if q.office else uid
     if (
         q.office
