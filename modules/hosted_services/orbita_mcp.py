@@ -32,6 +32,7 @@ def problem(rid, code, message):
 
 READS = {
     "get_engine_assessments",
+    "get_method_catalogue",
     "get_calculations",
     "get_blind_calculation",
     "get_agenda",

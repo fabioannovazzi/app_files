@@ -61,6 +61,10 @@ class Verify(ReviewKey):
     valid_through: str
 
 
+class Catalogue(Args):
+    key: Key | None = None
+
+
 class Inventory(Args):
     pass
 
@@ -83,6 +87,10 @@ class Change(Args):
 
 
 TOOLS = {
+    "get_method_catalogue": (
+        Catalogue,
+        "Browse sanitised Python calculation examples. Omit key to list or supply a listed key for source. Inspect and test applicability before use. No approvals or client data.",
+    ),
     "get_engine_assessments": (
         Inventory,
         "Review estimated maturity, limitations and legal questions of built-in engines. These are not approvals.",
@@ -424,10 +432,17 @@ def run(db, email, m, root):
         return review(db, key, email, m, history(db, key))
     if m.company not in play.companies(db, uid, root):
         raise HTTPException(404)
+    from .orbita_catalogue import catalogue
+
+    if isinstance(m, Catalogue):
+        return dict(
+            samples=catalogue(m.key),
+            status="Illustrative only. No permission to post or promote.",
+        )
     if isinstance(m, Inventory):
         from .orbita_engine_review import inventory
 
-        return inventory()
+        return inventory() | dict(method_catalogue=catalogue())
     key = uid, m.company, m.run_id
     if isinstance(m, Register):
         if m.run_id:

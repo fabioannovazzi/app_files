@@ -377,3 +377,43 @@ def test_failed_method_is_not_promoted_by_cherry_picking(invoke):
         ]
         == 1
     )
+
+
+def test_catalogue_has_no_client_records(invoke):
+    import ast
+    import hashlib
+    import json
+
+    record(invoke, reviewer=None)
+    catalogue = invoke("get_method_catalogue", company="farm")["samples"]
+    assert catalogue == invoke("get_engine_assessments")["method_catalogue"]
+    assert len(catalogue) == len({m["key"] for m in catalogue}) == 4
+    for method in catalogue:
+        assert set(method) == {"key", "title", "scope", "sha256"}
+        item = invoke("get_method_catalogue", company="farm", key=method["key"])[
+            "samples"
+        ]
+        assert set(item) == set(method) | {"source"}
+        assert hashlib.sha256(item["source"].encode()).hexdigest() == method["sha256"]
+        assert all(
+            isinstance(node, (ast.FunctionDef, ast.Import, ast.ImportFrom, ast.Assign))
+            for node in ast.parse(item["source"]).body
+        )
+        assert not any(
+            v in json.dumps(item).lower()
+            for v in (
+                "napoli",
+                "ambrosia",
+                "np-72",
+                "fin847",
+                "240000",
+                "600000",
+                "replay@",
+                "meter",
+                "example.org",
+                "galactic",
+            )
+        )
+    with pytest.raises(HTTPException):
+        invoke("get_method_catalogue", company="farm", key="one")
+    assert not invoke("get_calculations", company="farm")["items"]
