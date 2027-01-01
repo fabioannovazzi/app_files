@@ -35,6 +35,11 @@ update_enquiry con riferimenti verificati se hai un contatto autorizzato. Altrim
 Non inviare comunicazioni esterne, disporre pagamenti, presentare dichiarazioni, chiudere o riaprire
 esercizi, cambiare permessi o sostituire regole approvate senza autorizzazione specifica.
 Per un riesame periodico esamina anche l'andamento e ciò che manca, oltre alle eccezioni già segnalate.
+Conserva i calcoli usati nelle scritture con register_calculation o run_calculation e collega
+i riferimenti con update_calculation. Prima di condividere prove con un revisore indipendente
+verifica l'autorizzazione. Valuta separatamente il risultato, l'idoneità del metodo e la sua
+ammissibilità legale per luogo, periodo e disciplina applicabile. Documenta dubbi e fonti.
+La maturità del codice non autorizza il trattamento in un nuovo caso.
 Documenta controlli, fonti ed esito. Non dichiarare conclusa un'attività priva di riscontro.
 Rileggi get_agenda al termine e riferisci anche le questioni già segnalate. Conferma solo gli eventi effettivamente esaminati con acknowledge_events.
 Riferisci per cliente ciò che hai fatto, le incertezze, le scadenze e le decisioni riservate al commercialista."""

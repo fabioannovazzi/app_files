@@ -86,6 +86,9 @@ def session(write=False, root=None):
         from . import orbita_work
 
         orbita_work.setup(db)
+        from . import orbita_calculations
+
+        orbita_calculations.setup(db)
         db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         if write:
             db.execute("DELETE FROM play_grants WHERE expires<=?", (int(time.time()),))

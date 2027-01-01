@@ -113,3 +113,7 @@ Run `python engineering/orbita/check_attention.py ROOT MEMBER` against a trusted
 Python evaluates each company independently. Unprocessed dated sources, client replies, open work ready to start, due follow-ups, blocked deadlines and unseen changes such as bank imports trigger attention. Acknowledging events cannot clear an undecided source. Internal posting and work events alone do not trigger another session. Escalations, previously questioned documents and waiting tasks remain in get_agenda. They provide context when other changes trigger attention. A waiting task needs a due date or a linked client enquiry for automatic resumption. The filter does not infer semantic connections or classify transactions.
 
 get_attention returns the first six pending documents, up to 50 events per active company, relevant work, policies and a sample of outstanding questions. Fetch long sources with get_documents. Process subsequent pages and acknowledge only events examined. Use get_agenda for the full portfolio even when get_attention is empty. Recurring deadlines and reviews cannot be completed before the actual work date. Preview dates never change the server clock.
+
+## Calculation maturity
+
+Follow the [calculation register and verification procedure](calculations.md). A matching number cannot establish suitability or legal admissibility. Keep the scoped legal conclusion separate from maturity and re-evaluate it for each use. The retrospective engine assessment is available through get_engine_assessments.

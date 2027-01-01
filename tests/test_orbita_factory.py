@@ -166,3 +166,31 @@ def test_reply_wakes_attention(tmp_path, monkeypatch):
         assert not work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
         inbox["query"] = "reply"
         assert work.triage(db, 1, ["atlas"], "2045-01-01")["needs_ai"]
+
+
+def test_mathematical_agreement_cannot_replace_legal_review():
+    from modules.hosted_services import orbita_calculations as register
+
+    events = [
+        dict(
+            kind="record",
+            data=dict(
+                run_id="example",
+                method="units",
+                version="v1",
+                origin="reported",
+                effective="2032-01-31",
+                jurisdiction="TEST",
+                framework="Fixture",
+                source_hash="example",
+                digest="case",
+            ),
+        ),
+        dict(
+            kind="verify",
+            data=dict(matches=True, suitability="appropriate", legal="uncertain"),
+        ),
+    ]
+    assert not register.status(events)["eligible_for_this_case"]
+    events[1]["data"]["legal"] = "supported"
+    assert register.status(events)["eligible_for_this_case"]

@@ -25,6 +25,7 @@ from . import (
     orbita_registry as registry,
     orbita_evidence as evidence,
     orbita_work as work,
+    orbita_calculations as calculations,
 )
 
 Company = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,62}$")]
@@ -215,6 +216,7 @@ class Chapter(Args):
 TOOLS = {
     **registry.TOOLS,
     **work.TOOLS,
+    **calculations.TOOLS,
     **evidence.TOOLS,
     **enquiries.TOOLS,
     "get_story": (
@@ -620,6 +622,8 @@ def _run(db, email, name, args, root):
         or any(c in NAMES for c in getattr(model, "companies", []))
     ):
         raise HTTPException(404, "Usare un registro locale")
+    if name in calculations.TOOLS:
+        return calculations.run(db,email,model,root)
     if name in work.TOOLS:
         return work.run(db, uid, role, email, model, root)
     if name in evidence.TOOLS:

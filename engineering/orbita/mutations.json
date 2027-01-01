@@ -7,5 +7,6 @@
  ["orbita_evidence.py","ready=complete and verified","ready=complete","test_coverage_requires_reconciliation"],
  ["orbita_evidence.py","not gaps and not pending","not gaps","test_unknown_iban_blocks_review"],
  ["orbita_work.py","if blocked else state","if False else state","test_reply_resumes_only_unblocked_work"],
- ["orbita_work.py","if state == \"reply\":","if False:","test_reply_wakes_attention"]
+ ["orbita_work.py","if state == \"reply\":","if False:","test_reply_wakes_attention"],
+ ["orbita_calculations.py", "and legal in (\"supported\", \"not_applicable\")", "and True", "test_mathematical_agreement_cannot_replace_legal_review"]
 ]
