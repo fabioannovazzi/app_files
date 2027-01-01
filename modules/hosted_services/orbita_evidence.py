@@ -5,10 +5,12 @@ import json
 from datetime import date, timedelta
 from hashlib import sha256
 from typing import Literal
+from functools import lru_cache
 from pydantic import Field
 from .orbita_history import require
 from .orbita_registry import Args, Key, Code, writer
 from .orbita_periods import bounds
+from . import orbita_relationships as banks
 
 
 class Plan(Args):
@@ -59,6 +61,7 @@ class Reminder(Args):
 
 
 TOOLS = {
+    **banks.TOOLS,
     "get_evidence_history": (
         History,
         "Review the company's evidence, reconciliation decisions and reminder attempts, in pages of 50.",
@@ -95,6 +98,7 @@ TOOLS = {
 
 
 def setup(db):
+    banks.setup(db)
     db.execute(
         """CREATE TABLE IF NOT EXISTS orbita_evidence(owner INTEGER,company TEXT,seq INTEGER PRIMARY KEY,kind TEXT,payload TEXT,actor TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP)"""
     )
@@ -128,7 +132,7 @@ def months(a, b):
         a = month(p)[1] + timedelta(days=1)
 
 
-def assess(db, uid, c, rows, ev, p, scope):
+def assess(db, uid, c, rows, ev, p, scope, relationships):
     lo, hi = month(p)
     withdrawn = {x["document_id"] for k, x, *_ in ev if k == "withdraw_coverage"}
     plan = next(
@@ -140,10 +144,22 @@ def assess(db, uid, c, rows, ev, p, scope):
         for s, v in (plan or {}).get("streams", {}).items()
         if scope == "all" or v == "payment"
     }
+    pending = []
+    active = {}
+    for item in relationships.values():
+        if item["since"] > str(hi) or item["status"] == "external":
+            continue
+        if item["status"] == "pending":
+            pending.append(item["iban"])
+        else:
+            code = item["code"]
+            if code not in streams:
+                active[code] = item["since"]
+            streams[code] = "payment"
     gaps = []
     sources = []
     for stream in streams:
-        cursor = lo
+        cursor = max(lo, day(active.get(stream, str(lo))))
         for start, end, key in sorted(
             (day(x["start"]), day(x["end"]), x["document_id"])
             for k, x, *_ in ev
@@ -151,7 +167,7 @@ def assess(db, uid, c, rows, ev, p, scope):
             and x["stream"] == stream
             and x["document_id"] not in withdrawn
         ):
-            if end < lo or start > hi:
+            if end < cursor or start > hi:
                 continue
             sources.append([stream, str(start), str(end), key])
             if start > cursor:
@@ -168,7 +184,8 @@ def assess(db, uid, c, rows, ev, p, scope):
     moves = [r[:5] for r in rows if str(lo) <= r[0] <= str(hi)]
     token = sha256(
         json.dumps(
-            [uid, c, p, scope, streams, sources, [list(x) for x in docs], moves],
+            [uid, c, p, scope, streams, sources, [list(x) for x in docs], moves]
+            + ([active, pending] if active or pending else []),
             sort_keys=True,
         ).encode()
     ).hexdigest()
@@ -183,11 +200,12 @@ def assess(db, uid, c, rows, ev, p, scope):
     verified = bool(
         last and last["fingerprint"] == token and last["conclusion"] == "verified"
     )
-    complete = bool(streams and not gaps)
+    complete = bool(plan and streams and not gaps and not pending)
     if scope == "all" and verified:
-        verified = assess(db, uid, c, rows, ev, p, "payment")["ready"]
+        verified = assess(db, uid, c, rows, ev, p, "payment", relationships)["ready"]
     return dict(
-        configured=bool(streams),
+        pending_ibans=pending,
+        configured=bool(plan and streams),
         through=str(hi),
         streams=streams,
         gaps=gaps,
@@ -199,7 +217,7 @@ def assess(db, uid, c, rows, ev, p, scope):
     )
 
 
-def guard_close(db, wid, year, cfg, rows):
+def guard_close(db, wid, year, cfg, rows, digest):
     if not db.execute(
         "SELECT 1 FROM sqlite_master WHERE name='orbita_evidence'"
     ).fetchone():
@@ -211,31 +229,54 @@ def guard_close(db, wid, year, cfg, rows):
     ).fetchone()
     uid, c = match or (wid, "galactic")
     ev = events(db, uid, c)
-    for k, x, *_ in ev:
-        if k == "define_evidence":
-            a, b = bounds(cfg, year)
-            for p in months(max(day(a), day(x["effective"])), day(b)):
-                require(
-                    assess(db, uid, c, rows, ev, p, "all")["ready"],
-                    "Evidence incomplete or unreviewed: " + p,
-                )
+    relationships = banks.register(
+        banks.scan(db, uid, c, cfg.get("origin", digest)), ev
+    )
+    a, b = bounds(cfg, year)
+    dates = [x["effective"] for k, x, *_ in ev if k == "define_evidence"]
+    dates.extend(
+        x["since"][:7] + "-01"
+        for x in relationships.values()
+        if x["status"] != "external"
+    )
+    if dates:
+        for p in months(max(day(a), day(min(dates))), day(b)):
+            require(
+                assess(db, uid, c, rows, ev, p, "all", relationships)["ready"],
+                "Evidence incomplete or unreviewed: " + p,
+            )
 
 
 def run(db, uid, role, email, name, m, s):
     c = m.company
     ev = events(db, uid, c)
+    relationships = banks.register(
+        banks.scan(db, uid, c, s["seed"], isinstance(m, banks.Resolve)), ev
+    )
+    if isinstance(m, banks.Resolve):
+        return banks.resolve(db, uid, role, email, m, s, relationships, ev)
+    rows = s["rows"]
+
+    @lru_cache(maxsize=None)
+    def check(p, scope):
+        return assess(db, uid, c, rows, ev, p, scope, relationships)
+
     if isinstance(m, History):
         return dict(
+            reconsider=reconsider(ev, check, s),
             items=[
                 dict(action=k, data=x, actor=a, created=t)
                 for k, x, a, t in ev[m.offset : m.offset + 50]
             ],
             next_offset=m.offset + 50 if len(ev) > m.offset + 50 else None,
         )
-    rows = s["rows"]
-
-    def check(p, scope):
-        return assess(db, uid, c, rows, ev, p, scope)
+    if isinstance(m, banks.Register):
+        return dict(
+            company=c,
+            revision=s["revision"],
+            items=list(relationships.values()),
+            reconsider=reconsider(ev, check, s),
+        )
 
     if isinstance(m, Check) and not isinstance(m, Review):
         return {scope: check(m.period, scope) for scope in ["payment", "all"]}
@@ -283,6 +324,9 @@ def run(db, uid, role, email, name, m, s):
             document_id=m.document_id,
         )
         if status == "draft":
+            result["reviews"] = {
+                p: check(p, "payment")["fingerprint"] for p in months(start, cut)
+            }
             result["draft"] = (
                 f"Si richiede verifica del saldo della fattura {m.document_id}, EUR {balance//100},{balance%100:02d}."
             )
@@ -327,11 +371,23 @@ def run(db, uid, role, email, name, m, s):
                 require(doc, "Missing source")
                 result["digest"] = doc[1]
                 if isinstance(m, Coverage):
+                    for item in relationships.values():
+                        if item["code"] == m.stream:
+                            require(
+                                m.document_id in item["documents"]
+                                and m.start >= item["since"],
+                                "Wrong bank evidence or start date",
+                            )
                     require(
                         day(m.start) <= day(m.end)
-                        and any(
-                            k == "define_evidence" and m.stream in x["streams"]
-                            for k, x, *_ in ev
+                        and (
+                            any(
+                                k == "define_evidence" and m.stream in x["streams"]
+                                for k, x, *_ in ev
+                            )
+                            or any(
+                                i["code"] == m.stream for i in relationships.values()
+                            )
                         ),
                         "Invalid coverage",
                     )
@@ -401,3 +457,54 @@ def run(db, uid, role, email, name, m, s):
         (uid, c, name, json.dumps(result), email),
     )
     return result
+
+
+def reconsider(ev, check, s):
+    """Re-evaluate old approvals against current facts without rewriting their history."""
+    from .orbita_periods import fiscal
+
+    cfg = s["meta"].get("ledger", {})
+    closed = s["meta"].get("closed", [])
+    claims = {}
+    latest = {}
+    drafts = {}
+    for k, x, *_ in ev:
+        if k == "register_receivable":
+            claims[x["document_id"]] = x["issued"]
+        elif k == "review_evidence":
+            latest[x["period"], x["scope"]] = x
+        elif k == "prepare_reminder":
+            drafts[x["document_id"], x["as_of"]] = x
+    pending = []
+    for (p, scope), x in latest.items():
+        if x["conclusion"] == "verified" and not check(p, scope)["ready"]:
+            pending.append(
+                dict(
+                    kind="review",
+                    period=p,
+                    scope=scope,
+                    status="recheck",
+                    closed=fiscal(cfg, p + "-01") in closed,
+                )
+            )
+    for (key, cut), x in drafts.items():
+        if x["status"] != "draft":
+            continue
+        periods = months(day(claims[key]), day(cut))
+        stale = [
+            p
+            for p in periods
+            if not check(p, "payment")["ready"]
+            or x.get("reviews", {}).get(p) != check(p, "payment")["fingerprint"]
+        ]
+        if stale:
+            pending.append(
+                dict(
+                    kind="reminder",
+                    document_id=key,
+                    as_of=cut,
+                    status="withdrawn",
+                    months=stale,
+                )
+            )
+    return pending

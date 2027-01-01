@@ -643,9 +643,14 @@ def run(db, uid, role, email, name, m):
         )
         if source(db, uid, m) != (m.date, m.title, m.kind, m.content, digest):
             raise HTTPException(409, "Documento già presente con dati diversi")
+        from . import orbita_relationships as banks
+
+        detected = banks.extract(m.title + "\n" + m.content)
+        banks.remember(db, uid, m.company, m.document_id, digest, detected)
         return dict(
             company=m.company,
             document_id=m.document_id,
+            ibans=detected,
             digest=digest,
             replayed=not cur.rowcount,
         )
@@ -723,7 +728,8 @@ def run(db, uid, role, email, name, m):
         )
     data = m.data
     require(
-        not isinstance(data, dict) or not set(data) & {"rent", "narrative", "checked"},
+        not isinstance(data, dict)
+        or not set(data) & {"rent", "narrative", "checked", "bank_relationship"},
         "Metadati riservati",
     )
     if m.document_id:
