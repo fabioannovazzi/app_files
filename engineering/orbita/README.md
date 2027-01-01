@@ -2,6 +2,8 @@
 
 Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. The hosted playground offers isolated simulated books. Vera is optional.
 
+Read [Orbita — where we are](PROJECT.md) for the project history, evidence, limits and next experiment.
+
 ## Architectural principle — calculations are conditional on their assumptions
 
 Python preserves the certainty of a calculation for specified inputs, dates, units, scope and method. It enforces accounting integrity, access rights and traceability. The accountant may challenge every assumption, examine all authorised evidence, seek missing evidence, propose alternative explanations and decide a method is inapplicable. No score, candidate list, work queue, supported posting path or token budget may limit professional inference. A failed check can stop execution while the investigation continues. An empty check cannot certify that nothing remains to investigate.
