@@ -114,9 +114,21 @@ Two fresh sessions inherited the prior private Napoli simulation in sequence. Bo
 
 The stored journal remained byte-for-byte identical across revisions 787, 788 and 789, including all 24,177 lines. Original calculations and decisions were retained. The work added register metadata and follow-up records in private copies. No production deployment or live data change.
 
-## Next experiment proposed — verify depreciation before closing
+## 1 January 2027 — Napoli 1926 depreciation, December 2032
 
-The older assets carry charges through June 2032. P84 carries its December charge. Continuing the historical schedules would add €69,000 of equipment depreciation and €18,000 on the building for July–December. These amounts are projections. Verify service dates, prior methods, continuing use and possible disposals before authorising any new entries. Test the close on a separate copy, including a repeat run and an exception that requires a revised estimate.
+A fresh accountant received the restored books, ten new documents, the standing mandate and “Occupati della contabilità dei miei clienti.” The reference calculation stayed outside the working copy. The inherited €87,000 projection assumed the existing schedules continued unchanged. The accountant posted €89,100.
+
+| Evidence | Treatment | Change to projection |
+|---|---|---:|
+| A-ISO-2 sold on 31 August | €1,600 through sale. Proceeds €78,000 less carrying value €75,200 gave a €2,800 gain | −€3,200 |
+| A-ISO-1 reassessed on 30 September | €186,000 over 60 remaining months from October. Second half €15,300 | +€3,300 |
+| Capacity module in service 1 September | Separate €24,000 component over 48 months despite maintenance label | +€2,000 |
+| A-NAV-3 restored to previous performance | Expense €18,000 despite refurbishment label. November summary omitted the invoice | €0 |
+| A-NAV-1 temporarily idle | Continue depreciation, €12,500 for the half | €0 |
+
+Including P84’s existing €1,000, the second half totals €90,100 and the year €177,100. The 12 active cards reconcile to €2,868,000 cost less €913,300 accumulated depreciation. The sold card remains in the register. All 24,177 previous journal lines survived unchanged. The independent check compared each charge, the disposal, all account movements including VAT and the five register control balances. The isolated run left the year open.
+
+Next, repeat the mandate on the resulting books to test for duplicate postings and present late evidence changing an estimate.
 
 ## Further experiment — an amendment without replacement
 
