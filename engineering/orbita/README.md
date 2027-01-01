@@ -119,3 +119,15 @@ get_attention returns the first six pending documents, up to 50 events per activ
 ## Calculation maturity
 
 Follow the [calculation register and verification procedure](calculations.md). A matching number cannot establish suitability or legal admissibility. Keep the scoped legal conclusion separate from maturity and re-evaluate it for each use. The retrospective engine assessment is available through get_engine_assessments.
+
+## Fixed assets already in the journal
+
+The acquisition and the creation of a card can occur at different times. The journal remains authoritative for booked amounts. A projection in a depreciation schedule does not establish that an expense has been posted.
+
+- Use `fa_buy` only for a new purchase. Its line key identifies an external source. Supplying an existing journal serial is rejected.
+- Use `fa_attach` for an existing acquisition. Read serials from `get_journal`. Supply the asset specification, date, evidence, rationale, allocations to purchase debits and allocations to both sides of every existing monthly depreciation charge through that date. Supply financing voucher references where applicable. Omit the optional command document ID for documents whose accounting decisions already exist. Each allocation is a positive amount in cents. Several purchase debits can form one asset and several cards can divide a debit.
+- The engine validates the posted lines, account, sign, dates, available amount, absence of reversal and agreement with the specified monthly schedule. A mismatch requires investigation. A voucher consumed by the register is protected from ordinary reversal. Financing references describe historical evidence and do not create a funding schedule or establish eligibility.
+- Use `fa_open` once for a fiscal opening supported by a prior closing voucher and existing cumulative depreciation vouchers by site and fund. It can follow current-year additions. Supply the last reconciled charge month and the remaining life at the beginning of that fiscal year. The register must preserve cards already created during the year.
+- Neither attachment nor opening may append a journal line. Both change register metadata and advance the revision. A retry with the same event ID must have only one effect. Later `fa_charge` starts after the last accounted month. The current asset statement compares the accounts represented by active cards with signed ledger balances through the latest journal month. A zero difference alone cannot establish completeness of unrepresented accounts or timely depreciation.
+
+Tests in `tests/test_orbita_asset_links.py` cover split and combined costs, a VAT invoice, limits, retries, reversals, partial register restoration and the next charge. The private `asset_replay.py` gate uses a disposable copy of the equipment grant checkpoint.

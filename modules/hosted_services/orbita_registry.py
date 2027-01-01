@@ -589,7 +589,7 @@ HELP = {
     "stock_rebate": "As stock_invoice with invoice reference",
     "stock_close": "{date,source,reason,opening,moves,recipes,counts,accounts:{staff_cost,waste_cost,variance}}",
     "stock_review": "Same input as stock_close, with updated evidence",
-    "fa_open": "{date,assets,closing,existing,source,reason}",
+    "fa_open": "Import opening register once, even after current-year additions. No new postings. {date:last posted depreciation month end,closing:prior fiscal closing voucher,assets:[{id,name,site,service,cost,opening:prior fund,life:remaining months at fiscal start,residual,account,fund,expense}],existing:{site/fund:posted cumulative depreciation voucher},source,reason}. Use one batch with site totals matching prior closing. Life 0 for land with residual=cost.",
     "adjust": "{start,end,kind,code,total,note}",
     "release": "{target,date}",
 }
@@ -828,10 +828,17 @@ def statement(s, m):
         if meta.get("ledger", {}).get("managed"):
             return closing_checks(meta, s["extra"], int(m.period))
         return orbita_books.reconcile(s["base_rows"], s["extra"], meta, int(m.period))
+    if m.kind == "assets":
+        latest = max((r[0] for r in s["rows"]), default="")
+        balances = orbita_balances.project(s, latest[:7]).balances if latest else {}
+        return dict(
+            company=m.company,
+            revision=s["revision"],
+            html=orbita_assets.statement(meta, balances, s["name"], latest),
+        )
     html = {
         "imu": lambda: orbita_imu.statement(meta, m.municipality, int(m.period)),
         "inventory": lambda: orbita_stock.statement(meta, m.period),
-        "assets": lambda: orbita_assets.statement(meta),
         "bank": lambda: orbita_bank.statement(meta, bank_rows(s)),
     }[m.kind]()
     return dict(company=m.company, revision=s["revision"], html=html)
@@ -871,7 +878,8 @@ def closing_checks(meta, rows, year):
 
 HELP.update(
     {
-        "fa_buy": "{date,source,reason,line,counter,asset:{id,name,site,service,cost,residual,life,account,fund,expense}}. Life in months.",
+        "fa_attach": "Register an existing asset without posting. Omit document_id for previously processed documents. {date,source,reason,asset:{id,name,site,service,cost,residual,life,account,fund,expense},purchases:[{line,amount}],charges:[{expense_line,fund_line,amount}],financing:[{kind,voucher}]}. Use get_journal serials and positive cents. Allocate purchase debits excluding VAT, split or combine lines. Include all posted monthly charges through date (or [] before first month end). Life in months. Optional financing references include grants. Read get_statement kind assets.",
+        "fa_buy": "Posts a NEW purchase only. For booked purchases use fa_attach. {date,source,reason,line,counter,asset:{id,name,site,service,cost,residual,life,account,fund,expense}}. Life in months.",
         "fa_charge": "{id,date,source,reason} month end",
         "fa_sell": "{id,date,source,reason,proceeds,counter,gain,loss}",
         "fa_correct": "{id,date,source,reason,life,residual}",

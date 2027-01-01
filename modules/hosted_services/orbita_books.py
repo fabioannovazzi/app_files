@@ -1208,6 +1208,7 @@ def _operate(seed, rows, meta, action, data, *, floor=899999):
             asset
             and len(asset) > 10
             and asset[4] > 0
+            and source not in meta.get("fixed", {}).get("allocated", {})
             and asset[2] in ASSETS
             and asset[1] not in reversed_ids
             and asset[7] in ("Prima nota di prova", "Fattura di acquisto"),

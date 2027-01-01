@@ -103,9 +103,20 @@ On 31 December 2032 two fresh sessions worked in sequence on a copy of Napoli’
 - **Additional finding.** The successor also released €922.52 from the September RC policy prepayment. The original evidence supports 92 of 365 days. This was outside the pre-scored grant case.
 - **Integration gap.** The journal and private register agreed. The native fixed-asset register was empty. The first session posted a three-line VAT invoice through the journal before trying to register the asset. The fa_buy command requires a counter account and posts a new purchase. On a disposable replay at the same revision, supplying the supplier account created the card and duplicated €60,000 of cost and supplier debt. Neither live experiment session duplicated the invoice.
 
-## Next experiment proposed — attach a booked asset safely
+## Rebuilding the fixed-asset register without changing the journal
 
-Provide a way to link a fixed-asset card to an already posted invoice line without creating a second purchase. Test an invoice containing VAT, a repeated request, partial allocations, reversals and the previously posted depreciation. Check that the asset register, journal and grant schedule agree after another fresh handover. Preserve the original private calculation and decision history.
+The duplicate purchase described above was reproduced in the original experiment. The local implementation now rejects use of a booked journal serial as a new purchase key. The new fa_attach operation allocates posted costs and depreciation to a card, supports split costs and combined invoices and records financing references. The existing fa_open action can restore opening cards after current-year additions. See the [engineering rules](README.md#fixed-assets-already-in-the-journal).
+
+Two fresh sessions inherited the prior private Napoli simulation in sequence. Both received the ordinary mandate and management requests inside Orbita. No commands, reference amounts or voucher identifiers were supplied in the prompts.
+
+1. The first accountant attached P84 to the existing invoice debit, the two sides of the December charge and the grant vouchers. Its €60,000 cost and €1,000 accumulated depreciation agree with the books. All 60 scheduled months match the previous grant calculation. The accountant reported that older assets still lacked cards.
+2. The second accountant received the archived equipment and property records. It restored nine equipment cards, land and the building. It retained the P84 card. All five represented balance-sheet accounts reconcile. The twelve cards show €2,940,000 cost, €845,000 accumulated depreciation and €2,095,000 carrying value.
+
+The stored journal remained byte-for-byte identical across revisions 787, 788 and 789, including all 24,177 lines. Original calculations and decisions were retained. The work added register metadata and follow-up records in private copies. No production deployment or live data change.
+
+## Next experiment proposed — verify depreciation before closing
+
+The older assets carry charges through June 2032. P84 carries its December charge. Continuing the historical schedules would add €69,000 of equipment depreciation and €18,000 on the building for July–December. These amounts are projections. Verify service dates, prior methods, continuing use and possible disposals before authorising any new entries. Test the close on a separate copy, including a repeat run and an exception that requires a revised estimate.
 
 ## Further experiment — an amendment without replacement
 
@@ -121,3 +132,4 @@ For each material change, update the affected section and date. Record the evide
 - **1 January 2027** — Completed the paired loan and handover experiment. Direct source reuse demonstrated. No measured accuracy advantage in this trial. No catalogue promotion or deployment.
 - **1 January 2027** — Both accountants distinguished the signed replacement from the expired offer. Recorded the simulation clock error and the separate replay. No release or method promotion.
 - **1 January 2027** — Switched domains to test public funding. The staged grant accounting succeeded. The isolated duplicate purchase replay identifies a fixed-asset integration gap. No production change.
+- **1 January 2027** — Implemented journal-linked asset cards and tested a two-session recovery. All twelve cards reconcile to the books. Left the projected €87,000 second-half charge unposted.

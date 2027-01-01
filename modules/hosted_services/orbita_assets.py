@@ -9,11 +9,20 @@ from datetime import date
 from html import escape
 from typing import Any
 
-from .orbita_books import writable
+from .orbita_books import day, writable
+from .orbita_periods import bounds, fiscal
 from .orbita_history import require
 
 __all__ = ["ACTIONS", "apply", "schedule", "statement"]
-ACTIONS = {"fa_open", "fa_buy", "fa_charge", "fa_estimate", "fa_correct", "fa_sell"}
+ACTIONS = {
+    "fa_attach",
+    "fa_open",
+    "fa_buy",
+    "fa_charge",
+    "fa_estimate",
+    "fa_correct",
+    "fa_sell",
+}
 Record = dict[str, Any]
 
 
@@ -63,6 +72,109 @@ def schedule(p: Record) -> list[Record]:
         )
         previous = total
     return result
+
+
+def _attach(register, rows, asset, data, revision):
+    """Allocate existing journal lines. No journal writer is available here."""
+    posted = [r for r in rows if r[10]]
+    reversed_ids = {
+        r[11]["reverses"]
+        for r in posted
+        if len(r) > 11 and isinstance(r[11], dict) and r[11].get("reverses")
+    }
+    by_line = {}
+    by_voucher = {}
+    for r in posted:
+        key = str(r[6])
+        by_line[key] = r if key not in by_line else None
+        by_voucher.setdefault(r[1], []).append(r)
+    allocations = register.setdefault("allocated", {})
+    refs = register["vouchers"]
+    # Several cards can share an allocated voucher, never a voucher generated
+    # by fa_buy, fa_charge, disposal or opening import.
+    linked = register.setdefault("linked", {})
+
+    def voucher(ref):
+        group = by_voucher.get(ref, [])
+        require(
+            group
+            and ref not in reversed_ids
+            and all(
+                r[0] <= data["date"]
+                and not (
+                    len(r) > 11 and isinstance(r[11], dict) and r[11].get("reverses")
+                )
+                for r in group
+            ),
+            "Protocollo assente, futuro o stornato",
+        )
+        return group
+
+    def take(line, code, amount):
+        key = str(line)
+        r = by_line.get(key)
+        require(
+            r and r[2] == code and r[4] * amount > 0,
+            "Riga non univoca, conto o segno errato",
+        )
+        ref = r[1]
+        voucher(ref)
+        require(ref not in refs or ref in linked, "Protocollo già gestito dal registro")
+        used = allocations.get(key, 0) + abs(amount)
+        require(used <= abs(r[4]), "Importo già allocato o eccedente")
+        allocations[key] = used
+        linked[ref] = True
+        refs.setdefault(ref, revision)
+        if ref not in asset["refs"]:
+            asset["refs"].append(ref)
+        return r
+
+    purchases = data["purchases"]
+    require(isinstance(purchases, list) and purchases, "Indicare le righe di acquisto")
+    cost = 0
+    for part in purchases:
+        amount = number(part["amount"], 1)
+        r = take(part["line"], asset["account"], amount)
+        require(r[0] <= asset["service"], "Acquisto successivo all'entrata in funzione")
+        cost += amount
+    require(cost == asset["cost"], "Costo non riconciliato")
+    asset["purchases"] = purchases
+
+    # Each allocation consumes both sides of an existing charge. A single
+    # batch may cover several assets, but no cent may be assigned twice.
+    charges = data["charges"]
+    require(isinstance(charges, list), "Indicare le quote già registrate")
+    actual = Counter()
+    for part in charges:
+        value = number(part["amount"], 1)
+        dr = take(part["expense_line"], asset["expense"], value)
+        cr = take(part["fund_line"], asset["fund"], -value)
+        require(
+            dr[:2] == cr[:2] and dr[0] >= asset["service"], "Quota non riconciliata"
+        )
+        actual[month(dr[0])] += value
+    cutoff = month(data["date"])
+    if data["date"] != end(cutoff):
+        cutoff -= 1
+    expected = {
+        month(x["date"]): x["amount"]
+        for x in schedule(asset["plans"][0])
+        if x["date"] <= data["date"] and x["amount"]
+    }
+    require(
+        dict(actual) == expected,
+        "Quote contabilizzate diverse dal piano fino alla data indicata",
+    )
+    asset.update(charges=charges, through=cutoff, accumulated=sum(actual.values()))
+    funding = data.get("financing", [])
+    require(isinstance(funding, list), "Elenco finanziamenti non valido")
+    for item in funding:
+        require(
+            isinstance(item["kind"], str) and item["kind"].strip(),
+            "Specificare il finanziamento",
+        )
+        voucher(item["voucher"])
+    asset["financing"] = funding
 
 
 def apply(
@@ -133,9 +245,17 @@ def apply(
 
     def create(spec: Record, start: int, opening: int) -> Record:
         key = spec["id"]
+        day(spec["service"])
         require(
-            key and key not in items and spec["site"] and spec["name"],
-            "Cespite duplicato o incompleto",
+            all(
+                isinstance(spec[k], str) and spec[k].strip()
+                for k in ("id", "name", "site")
+            ),
+            "Identificare cespite, descrizione e sede",
+        )
+        require(
+            key not in items,
+            "Cespite duplicato",
         )
         codes = [spec[k] for k in ("account", "fund", "expense")]
         require(
@@ -145,6 +265,10 @@ def apply(
             "Conti cespite",
         )
         p = plan(start, spec["cost"], opening, spec["life"], spec["residual"])
+        require(
+            not {"purchases", "charges", "financing"}.intersection(spec),
+            "Usare i collegamenti del comando fa_attach",
+        )
         a = dict(
             spec,
             plans=[p],
@@ -158,33 +282,54 @@ def apply(
         return a
 
     if action == "fa_open":
+        cfg = meta.get("ledger", {})
+        start = month(bounds(cfg, fiscal(cfg, dt))[0])
         require(
-            not items and dt == end(cursor) and d["assets"], "Apertura non disponibile"
+            dt == end(cursor)
+            and d["assets"]
+            and not any(e["action"] == "fa_open" for e in register["events"][:-1])
+            and all(month(a["service"]) >= start for a in items.values()),
+            "Apertura già acquisita o cespiti preesistenti",
         )
         closing = d["closing"]
+        require(
+            closing
+            and closing not in refs
+            and not any(
+                len(r) > 11
+                and isinstance(r[11], dict)
+                and r[11].get("reverses") == closing
+                for r in rows
+            ),
+            "Chiusura non disponibile",
+        )
         actual: Counter = Counter()
         expected: Counter = Counter()
         groups: dict = {}
         for spec in d["assets"]:
-            a = create(spec, cursor - cursor % 12, spec["opening"])
+            a = create(spec, start, spec["opening"])
             require(
-                month(a["service"]) < cursor - cursor % 12,
+                month(a["service"]) < start,
                 "Entrata successiva all'apertura",
             )
             site = a["site"]
             expected[site, a["account"]] -= a["cost"]
             expected[site, a["fund"]] += a["opening"]
-            part = sum(r["amount"] for r in schedule(a["plans"][0])[: cursor % 12 + 1])
+            part = sum(
+                r["amount"] for r in schedule(a["plans"][0])[: cursor - start + 1]
+            )
             a.update(through=cursor, accumulated=a["opening"] + part)
             if part:
                 groups.setdefault((site, a["expense"], a["fund"]), []).append((a, part))
         for r in rows:
-            if r[1] == closing and r[10] and r[0] == end(cursor - cursor % 12 - 1):
+            if r[1] == closing and r[10] and r[0] == end(start - 1):
                 actual[r[3].split(" |")[0], r[2]] += r[4]
         require(
             all(actual[k] == v for k, v in expected.items()),
             "Chiusura non riconciliata",
         )
+        refs[closing] = revision
+        register["opening_start"] = start
         for (site, expense, fund), parts in groups.items():
             total = sum(v for _, v in parts)
             ref = d["existing"][site + "/" + fund]
@@ -200,7 +345,22 @@ def apply(
                 a["refs"].append(ref)
         return
 
+    if action == "fa_attach":
+        spec = d["asset"]
+        require(spec["service"] <= dt, "Cespite non ancora in funzione")
+        require(
+            month(spec["service"]) >= register.get("opening_start", 0),
+            "Verificare la ripresa iniziale",
+        )
+        a = create(spec, month(spec["service"]), 0)
+        _attach(register, rows, a, d, revision)
+        return
+
     if action == "fa_buy":
+        require(
+            not any(str(r[6]) == str(d["line"]) for r in rows),
+            "Riga contabile esistente. Utilizzare fa_attach senza ripetere l'acquisto",
+        )
         a = create(d["asset"], month(d["asset"]["service"]), 0)
         require(
             a["service"] >= dt
@@ -281,9 +441,9 @@ def apply(
     a["last"] = dt
 
 
-def statement(meta: Record) -> str:
+def statement(meta: Record, balances=None, company="", as_of="") -> str:
     """Produce a standalone reconciliation and versioned calculation statement."""
-    reg = meta["fixed"]
+    reg = meta.get("fixed", {"items": {}, "events": []})
 
     def eur(v: int) -> str:
         return f"{v/100:,.2f}".translate(str.maketrans(",.", ".,"))
@@ -305,8 +465,16 @@ def statement(meta: Record) -> str:
     out = [
         """<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbita · Registro cespiti</title><style>body{font:16px/1.55 system-ui;color:#15304a;margin:4% auto;width:92%;max-width:1120px}h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.04em}h2{margin-top:2em}div{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;white-space:nowrap;padding:9px;border-bottom:1px solid #dae4eb}th,summary{color:#09588c}details{padding:12px 0;border-bottom:1px solid #dae4eb}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<body><b>ORBITA　 /　 NAPOLI 1926　 /　 SIMULAZIONE</b><h1>Registro dei cespiti</h1>"""
+<body><b>ORBITA　 /　 CESPITI</b><h1>Registro dei cespiti</h1>"""
     ]
+    if company:
+        out.append(
+            "<p>"
+            + escape(company)
+            + " · Ultimo movimento "
+            + escape(as_of or "—")
+            + "</p>"
+        )
     active = [a for a in reg["items"].values() if not a["sold"]]
     cost = sum(a["cost"] for a in active)
     fund = sum(a["accumulated"] for a in active)
@@ -320,7 +488,17 @@ def statement(meta: Record) -> str:
                 [
                     a["id"],
                     a["name"],
-                    end(a["through"]),
+                    (
+                        "Non ammortizzabile"
+                        if not a["life"]
+                        and not a["sold"]
+                        and a["residual"] == a["cost"]
+                        else (
+                            end(a["through"])
+                            if a["through"] >= month(a["service"])
+                            else "Nessuna quota"
+                        )
+                    ),
                     eur(a["cost"]),
                     eur(a["accumulated"]),
                     eur(a["cost"] - a["accumulated"]),
@@ -330,7 +508,55 @@ def statement(meta: Record) -> str:
             ],
         )
     )
+    if balances is not None:
+        totals = Counter()
+        for a in active:
+            totals[a["account"]] += a["cost"]
+            totals[a["fund"]] -= a["accumulated"]
+        if totals:
+            out.append(
+                "<h2>Raccordo con il giornale</h2><p>Conti delle schede attive. Lo scarto può includere beni privi di scheda.</p>"
+            )
+            out.append(
+                table(
+                    "Conto|Schede €|Saldo contabile €|Scarto €",
+                    [
+                        [
+                            k,
+                            eur(v),
+                            eur(balances.get(k, 0)),
+                            eur(balances.get(k, 0) - v),
+                        ]
+                        for k, v in sorted(totals.items())
+                    ],
+                )
+            )
     for a in reg["items"].values():
+        if a.get("purchases"):
+            out.append("<h2>Collegamenti · " + escape(a["id"]) + "</h2>")
+            out.append(
+                table(
+                    "Riga acquisto|Importo allocato €",
+                    [[p["line"], eur(p["amount"])] for p in a["purchases"]],
+                )
+            )
+            if a["charges"]:
+                out.append(
+                    table(
+                        "Riga costo|Riga fondo|Quota €",
+                        [
+                            [p["expense_line"], p["fund_line"], eur(p["amount"])]
+                            for p in a["charges"]
+                        ],
+                    )
+                )
+            if a["financing"]:
+                out.append(
+                    table(
+                        "Finanziamento|Protocollo",
+                        [[f["kind"], f["voucher"]] for f in a["financing"]],
+                    )
+                )
         if a["sold"]:
             s = a["sold"]
             out.append(
