@@ -86,6 +86,9 @@ def session(write=False, root=None):
         from . import orbita_work
 
         orbita_work.setup(db)
+        from . import orbita_archive
+
+        orbita_archive.setup(db)
         from . import orbita_calculations
 
         orbita_calculations.setup(db)

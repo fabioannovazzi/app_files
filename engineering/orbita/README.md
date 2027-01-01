@@ -131,3 +131,17 @@ The acquisition and the creation of a card can occur at different times. The jou
 - Neither attachment nor opening may append a journal line. Both change register metadata and advance the revision. A retry with the same event ID must have only one effect. Later `fa_charge` starts after the last accounted month. The current asset statement compares the accounts represented by active cards with signed ledger balances through the latest journal month. A zero difference alone cannot establish completeness of unrepresented accounts or timely depreciation.
 
 Tests in `tests/test_orbita_asset_links.py` cover split and combined costs, a VAT invoice, limits, retries, reversals, partial register restoration and the next charge. The private `asset_replay.py` gate uses a disposable copy of the equipment grant checkpoint.
+
+## Original document archive
+
+In the company workspace choose **Archivio documenti**. Select or drop one or more files, verify the filing date and click **Carica**. The date defaults to the workspace clock. It does not establish invoice date or competence. A batch reports each file separately. Repeating the same bytes in one company returns the first original. Identical files in different companies remain separate.
+
+For an existing local company run
+```
+python engineering/orbita/inbox.py ROOT OWNER_EMAIL COMPANY --watch
+```
+Omit `--watch` for a single sync. The first pass creates and prints the incoming folder. Put complete files there. The command checks every 30 seconds and leaves input files untouched. Year folders under the adjacent Archivio hold verified copies. Changed exports stop synchronisation. Keep the database and originals together in backups.
+
+Both paths retain up to 10 MiB per file in workspace SQLite with an owner and company key, original filename, byte digest, source text and extraction state. The source text digest remains separate. Browser downloads use attachment mode and the ZIP includes all registered sources, with text copies for older text-only sources. Historical simulation fixtures outside the source table stay in their existing package.
+
+Use search_archive across periods, get_documents by ID for extracted text and get_original for original bytes in chunks. Entries from record_document and execute_accounting carry links. Use link_document for other evidence. Neither import nor linking posts anything. PDF text extraction, UTF-8 text, XML and XLSX are supported. Images, scans, incomplete extraction and mail attachments can require manual inspection. No OCR or statutory preservation service is included. Before public rollout validate storage budgets, parser resource isolation and backup capacity with representative file sizes.

@@ -1,0 +1,53 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archivio documenti · {{ s.name }} · Orbita</title>
+<link rel="stylesheet" href="/static/css/orbita-brand.css?v=4">
+<style>
+*{box-sizing:border-box}body{max-width:1100px;padding:0 5%;margin:auto;color:#102e56;font:16px/1.5 system-ui}
+header,form,article,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header,article,.bar{justify-content:space-between}header,article{border-bottom:1px solid #dae2ee;padding:18px 0}
+a{color:#06488e;text-underline-offset:4px}h1{letter-spacing:-.04em;font-size:clamp(26px,4vw,38px)}
+input,button{max-width:100%;font:inherit;border:1px solid #a6b6c7;border-radius:5px;padding:8px 12px;background:white;color:inherit}
+button{background:#10386a;color:white;cursor:pointer}input[type=search]{flex:1;min-width:130px}
+.bar{margin-bottom:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:16px;background:#f3f7fc}#drop{padding:24px;background:#f3f7fc;border:1px dashed #83a0bf;margin-bottom:24px}#drop.over{background:#deebfc}
+small{display:block;color:#516782}article div{min-width:0;overflow-wrap:anywhere}#messages{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header><a href="/orbita/companies?company={{ company }}">← {{ s.name }}</a><a href="/orbita/play" class="orbita-brand">Orbita</a></header>
+<main><div class="bar"><h1>Archivio documenti</h1><a href="/orbita/archive/download?company={{ company }}">Scarica tutto (.zip)</a></div>
+{% if preview %}<a href="?company={{ company }}">← Tutti i documenti</a>{% else %}
+{% if role in ['admin','accountant'] %}
+<section id="drop"><strong>Trascina qui i documenti di {{ s.name }}</strong>
+<p>Puoi scegliere più file. Massimo 10 MB ciascuno. Controlla la data prima di caricarli.</p>
+<form id="upload"><label>Data di archiviazione <input id="stamp" required type="date" value="{{ today }}"></label>
+<input aria-label="Documenti" id="files" type="file" multiple required><button>Carica</button></form>
+<div role="status" id="messages"></div><a hidden id="refresh" href="?company={{ company }}">Mostra i documenti aggiornati</a></section>
+<script nonce="{{ nonce }}">
+const el=id=>document.getElementById(id), drop=el('drop'), files=el('files');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');files.files=e.dataTransfer.files};
+el('upload').onsubmit=async e=>{
+ e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
+ const stamp=el('stamp').value;el('messages').textContent='';
+ for(const file of Array.from(files.files)){
+ let message;
+ try{
+ const params=new URLSearchParams({company:{{ company|tojson }},stamp});
+ const r=await fetch('/orbita/archive?'+params,{method:'POST',headers:{'x-orbita':'1','x-orbita-filename':encodeURIComponent(file.name),'x-orbita-workspace':encodeURIComponent({{ email|tojson }})},body:file});
+ const data=await r.json();
+ message=r.ok?(data.duplicate?'Già presente':data.extraction==='review'?'Archiviato · verifica il testo':'Archiviato'):(data.detail||'Caricamento non riuscito');
+ }catch{message='Verifica la connessione e riprova'}
+ el('messages').textContent+=file.name+' · '+message+'\n';
+ }
+ button.disabled=false;el('refresh').hidden=false;
+};
+</script>{% endif %}
+<form><input type="hidden" name="company" value="{{ company }}"><input type="search" aria-label="Cerca" name="q" maxlength="200" value="{{ q }}" placeholder="Cerca nel nome o nel testo"><button>Cerca</button></form>
+{% endif %}
+{% for item in items %}
+<article><div>{% if preview %}<strong>{{ item.title }}</strong>{% else %}<a href="?company={{company}}&amp;document={{item.id|urlencode}}"><strong>{{ item.title }}</strong></a>{% endif %}<small>{{ item.date }} · {{ item.kind }}{% if item.extraction=='review' %} · Testo da verificare{% endif %}</small>
+{% for ref,url in item.links %}<a href="{{url}}">Scrittura {{ ref }}</a> {% endfor %}</div>
+<a href="/orbita/archive/download?company={{company}}&amp;source={{item.id|urlencode}}">{{ 'Scarica originale' if item.sha256 else 'Scarica testo' }}</a></article>
+{% else %}<p>Nessun documento trovato.</p>{% endfor %}
+{% if preview %}<p>Ricevuto il {{ preview.received }} UTC</p><h2>Testo archiviato</h2><pre>{{ preview.content }}</pre>{% endif %}
+{% if offset %}<a href="?company={{company}}&amp;q={{q|urlencode}}&amp;offset={{offset-50}}">Precedenti</a>{% endif %}
+{% if next_offset %}<a href="?company={{company}}&amp;q={{q|urlencode}}&amp;offset={{next_offset}}">Successivi</a>{% endif %}</main></html>

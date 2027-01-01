@@ -147,3 +147,9 @@ For each material change, update the affected section and date. Record the evide
 - **1 January 2027** — Both accountants distinguished the signed replacement from the expired offer. Recorded the simulation clock error and the separate replay. No release or method promotion.
 - **1 January 2027** — Switched domains to test public funding. The staged grant accounting succeeded. The isolated duplicate purchase replay identifies a fixed-asset integration gap. No production change.
 - **1 January 2027** — Implemented journal-linked asset cards and tested a two-session recovery. All twelve cards reconcile to the books. Left the projected €87,000 second-half charge unposted.
+
+## 1 January 2027 — original documents and blind handover
+
+The development playground and local inbox now feed one company-scoped archive. An isolated Chromium session exercised the FastAPI playground routes with a test identity and the December 2032 Napoli books. Five uploads produced four originals. The renamed invoice was an exact duplicate. A fresh, memory-free accountant received the standing mandate, ordinary instruction and access through Orbita MCP. The expected amounts were set separately before launch.
+
+The accountant used the contract and XML service report to distinguish a repair from an unordered €4,800 option. Voucher LAB1000318 recorded €1,250 maintenance and €275 input VAT against €1,525 due to the supplier. The VAT treatment remains a review question. All 24,310 previous lines were preserved. The first browser check exposed a missing invoice link because native command receipts store an array of references. The archive now reads both receipt forms. Rechecking the saved books confirmed four document links and navigation in both directions. The test used a local playground copy with simulated authentication. Public deployment and real professional acceptance remain separate.
