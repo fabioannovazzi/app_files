@@ -65,6 +65,8 @@ The [catalogue](../../modules/hosted_services/orbita_catalogue.py) preserves all
 
 The Engineering Factory covers permanent specifications, preserved simulation evidence and reference answers, automated regression and mutation checks, independent AI acceptance tests, and monitoring and recovery. Keep it reusable by Vera, Clara and Lucia. Retain human approval for production releases and recovery affecting accounting data. Preserve diagnostic evidence and turn incidents into regression tests. Track local verification, deployment and real professional acceptance separately.
 
+The January 2027 playground candidate includes the practice agenda, evidence challenges, calculation register, reviewed method catalogue and fixed-asset linkage. The release excludes private simulation books and experimental postings. Verify the deployed revision and authenticated operations after mobile approval.
+
 ## Three similar loans — method selection and handover
 
 Two first-round sessions received the same 4,982 Galactic journal lines, six new documents in the same shuffled order, the ordinary mandate and the same prompt. Only one had access to the shared method catalogue. Both retained private calculation registers. We fixed the reference answers and the amendment release rule before the run. Two fresh successors inherited the respective books and client replies without earlier chats or working folders. All amounts below are simulated.
