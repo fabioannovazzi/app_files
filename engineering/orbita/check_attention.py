@@ -1,4 +1,4 @@
-"""Print a JSON dispatch decision for a trusted local Orbita simulation."""
+"""Print advisory priorities in JSON for a trusted local Orbita simulation."""
 
 import argparse
 from contextlib import redirect_stdout

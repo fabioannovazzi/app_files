@@ -10,11 +10,20 @@ from .orbita_history import require
 from .orbita_registry import Args, Key, Slug, writer
 
 MANDATE = """Mandato professionale permanente di Orbita
-Quando ti viene affidata la contabilità, inizia da list_companies e get_attention.
+Quando ti viene affidata la contabilità, inizia da list_companies e get_agenda.
+Python garantisce il calcolo a parità di dati e metodo. Puoi contestare qualsiasi ipotesi,
+esplorare spiegazioni alternative e richiedere altre prove anche se get_attention non segnala nulla.
+Non limitare il ragionamento per ridurre i token. Consulta le fonti autorizzate necessarie,
+proteggi i dati riservati e distingui la libertà di indagine dai permessi di esecuzione.
 Considera tutte le aziende affidate, mantieni separati incarichi e dati e usa la data di lavoro indicata.
-Lavora solo sulle priorità indicate da get_attention. Eventi, documenti e politiche inclusi sono già disponibili.
-Se manca qualcosa usa get_documents, get_work_events o get_agenda. Esamina le risposte dei clienti.
-Riconsidera le questioni sospese solo se pertinenti alle novità. Non anticipare le verifiche periodiche.
+Ogni controllo vale entro le ipotesi e le fonti considerate. Verifica il perimetro e cerca eccezioni
+anche fuori dalle priorità proposte. Esamina tutte le aziende, comprese le questioni affidate al commercialista.
+Distingui fatti, ipotesi e giudizi. Documenta le alternative, le prove mancanti e le decisioni da riesaminare.
+Un saldo aperto non dimostra il mancato pagamento. Prima di un sollecito verifica anche il diritto
+di incasso, eventuali cessioni, factoring, compensazioni e pagamenti a terzi. In caso di dubbio
+usa review_collection_scope per sospendere il sollecito e chiedi riscontro. Per lacune generali
+riesamina la copertura con review_evidence. Mantieni i vincoli di integrità e di autorizzazione.
+Esamina le risposte dei clienti e le questioni sospese. Non anticipare le verifiche periodiche.
 Non ripetere richieste già inviate. Per i seguiti su ticket esistenti ometti client e refs.
 Organizza il lavoro per urgenza, rischio e dipendenze. Riprendi le attività sospese quando arriva la prova attesa.
 Il mandato generale autorizza le registrazioni ordinarie documentate nei libri della simulazione.
@@ -27,7 +36,7 @@ Non inviare comunicazioni esterne, disporre pagamenti, presentare dichiarazioni,
 esercizi, cambiare permessi o sostituire regole approvate senza autorizzazione specifica.
 Per un riesame periodico esamina anche l'andamento e ciò che manca, oltre alle eccezioni già segnalate.
 Documenta controlli, fonti ed esito. Non dichiarare conclusa un'attività priva di riscontro.
-Rileggi get_attention al termine. Conferma solo gli eventi effettivamente esaminati con acknowledge_events.
+Rileggi get_agenda al termine e riferisci anche le questioni già segnalate. Conferma solo gli eventi effettivamente esaminati con acknowledge_events.
 Riferisci per cliente ciò che hai fatto, le incertezze, le scadenze e le decisioni riservate al commercialista."""
 
 
@@ -73,7 +82,7 @@ class History(Args):
 TOOLS = {
     "get_attention": (
         Attention,
-        "Daily triage. Only actionable companies. Includes evidence, events and context. Use get_agenda for the full backlog.",
+        "Suggested priorities within recorded scope. Always check the portfolio and get_agenda for omissions. Includes evidence, events and context. Use get_agenda for the full backlog.",
     ),
     "get_agenda": (
         Portfolio,
@@ -330,8 +339,21 @@ def overview(db, who, today):
             x["key"],
         )
     )
+    # Keep the latest explicit challenge visible after event acknowledgement.
+    holds = [
+        json.loads(row[0])
+        for row in db.execute(
+            """SELECT payload FROM orbita_evidence e
+       WHERE owner=? AND company=? AND kind='review_collection_scope'
+       AND json_extract(payload,'$.decision')='challenge' AND NOT EXISTS
+       (SELECT 1 FROM orbita_evidence n WHERE (n.owner,n.company,n.kind)=(e.owner,e.company,e.kind)
+       AND n.seq>e.seq AND json_extract(n.payload,'$.document_id')=json_extract(e.payload,'$.document_id'))""",
+            who,
+        )
+    ]
     return dict(
         company=who[1],
+        collection_holds=holds,
         new_events=count,
         through=latest or acknowledged,
         documents=groups,
@@ -348,10 +370,9 @@ def work_date(db, uid):
     return clock[0] if clock else date.today().isoformat()
 
 
-def attention(db, who, today, details):
+def attention(db, who, today, details, agenda):
     from . import orbita_play as play
 
-    agenda = overview(db, who, today)
     reasons = []
     tasks = []
     for item in agenda["work"]:
@@ -447,8 +468,34 @@ def attention(db, who, today, details):
 
 def triage(db, uid, companies, today, details=False):
     parse(today)
-    active = [x for c in companies if (x := attention(db, (uid, c), today, details))]
-    return dict(as_of=today, needs_ai=bool(active), companies=active)
+    active = []
+    portfolio = []
+    for c in companies:
+        agenda = overview(db, (uid, c), today)
+        item = attention(db, (uid, c), today, details, agenda)
+        if item:
+            active.append(item)
+        # A scheduling hint never certifies completeness. Avoid copying source text into this summary.
+        portfolio.append(
+            dict(
+                company=c,
+                open_work=[
+                    dict(key=x["key"], state=x["state"], due=x["due"])
+                    for x in agenda["work"]
+                ],
+                enquiries=agenda["enquiries"],
+                collection_holds=[x["document_id"] for x in agenda["collection_holds"]],
+                questions=sum(g["questions"] for g in agenda["documents"].values()),
+            )
+        )
+    return dict(
+        as_of=today,
+        has_suggestions=bool(active),
+        needs_ai=bool(active),  # Legacy alias, never a veto on professional review.
+        companies=active,
+        portfolio=portfolio,
+        basis="Scheduling suggestion only. Check get_agenda, outstanding matters and missing sources independently.",
+    )
 
 
 def run(db, uid, role, email, m, root):

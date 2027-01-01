@@ -2,6 +2,14 @@
 
 Orbita is a local accounting engine designed to enable autonomous bookkeeping using an existing AI subscription. The hosted playground offers isolated simulated books. Vera is optional.
 
+## Architectural principle — calculations are conditional on their assumptions
+
+Python preserves the certainty of a calculation for specified inputs, dates, units, scope and method. It enforces accounting integrity, access rights and traceability. The accountant may challenge every assumption, examine all authorised evidence, seek missing evidence, propose alternative explanations and decide a method is inapplicable. No score, candidate list, work queue, supported posting path or token budget may limit professional inference. A failed check can stop execution while the investigation continues. An empty check cannot certify that nothing remains to investigate.
+
+For each engine change document the inputs and their provenance, policy owner, omissions, available challenge and consequences for existing decisions. Test both a valid calculation and a plausible case outside its assumptions. A correction preserves prior evidence. Measure tokens separately from correctness, completeness, privacy and professional judgment. Minimise disclosure by retrieving relevant authorised evidence as needed. Preserve the ability to investigate beyond initial suggestions.
+
+See [the engine review and challenge register](assumptions.md) for limitations that remain in the implementation.
+
 ## Trust and accounting boundaries
 
 The AI interprets evidence, asks questions and proposes treatment. Python owns validation, integer calculations, ledger changes and read models. The registered workspace, company and source revision identify the books. orbita_grants opens transactional storage. orbita_mcp enforces the workspace identity and exposes the tool catalogue. orbita_play validates calls and builds snapshots. orbita_balances projects the same period for orbita_reports, account queries and the browser. orbita_enquiries keeps shared correspondence separate from private decisions. Seed files and database backups stay outside Git.
@@ -98,9 +106,9 @@ Orbita supplies the standing Italian mandate in MCP initialization and get_agend
 
 For a trusted offline test run engineering/orbita/local_mcp.py with the path of a disposable simulation snapshot and its test member email as positional arguments over stdio. The operator selects the identity locally. Never expose this adapter as a network service. Use the authenticated endpoint for shared installations. Keep the agent in an empty directory with only the general mandate and the MCP connection. Keep expected results, fixtures and the verifier outside its workspace. Compare posted lines, unanswered enquiries, next dates and blocked tasks after reopening storage.
 
-## Deciding when to run the accountant
+## Advisory priorities for the accountant
 
-Run `python engineering/orbita/check_attention.py ROOT MEMBER` against a trusted local simulation after intake and on calendar changes. Launch the accountant only on successful JSON output with `needs_ai` true. Treat errors as failed checks. The command does not launch Codex or consume events. Use the same root and member for the session. Online clients can read get_attention over authenticated MCP. No scheduler is installed by these commands.
+Run `python engineering/orbita/check_attention.py ROOT MEMBER` against a trusted local simulation after intake and on calendar changes. The legacy `needs_ai` field means a known trigger fired. Never use it as an exclusive dispatch gate. Continue regular professional reviews even with zero triggers. Treat errors as failed checks. The command does not launch Codex or consume events. Use the same root and member for the session. Online clients can read get_attention over authenticated MCP. No scheduler is installed by these commands.
 
 Python evaluates each company independently. Unprocessed dated sources, client replies, open work ready to start, due follow-ups, blocked deadlines and unseen changes such as bank imports trigger attention. Acknowledging events cannot clear an undecided source. Internal posting and work events alone do not trigger another session. Escalations, previously questioned documents and waiting tasks remain in get_agenda. They provide context when other changes trigger attention. A waiting task needs a due date or a linked client enquiry for automatic resumption. The filter does not infer semantic connections or classify transactions.
 

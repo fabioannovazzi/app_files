@@ -686,3 +686,32 @@ def test_attention_filter(call):
         ]["2045-07"]["questions"]
         == 1
     )
+
+
+def test_portfolio_keeps_escalations_when_only_other_client_is_active(call):
+    call("create_company", **(ORG | dict(company="beta", name="Beta")))
+    call(
+        "save_work_item",
+        company="atlas",
+        key="check",
+        kind="task",
+        status="escalated",
+        version=0,
+        title="November",
+        note="Await accountant",
+    )
+    for c in call("get_agenda")["companies"]:
+        call("acknowledge_events", company=c["company"], through=c["through"])
+    call(
+        "add_document",
+        company="beta",
+        document_id="A31",
+        title="Bank",
+        content="Fee",
+        date="2045-12-31",
+    )
+    result = call("get_attention", as_of="2045-12-31")
+    assert [x["company"] for x in result["companies"]] == ["beta"]
+    atlas = next(x for x in result["portfolio"] if x["company"] == "atlas")
+    assert atlas["open_work"] == [dict(key="check", state="escalated", due=None)]
+    assert len(call("get_attention", company="beta")["portfolio"]) == 1

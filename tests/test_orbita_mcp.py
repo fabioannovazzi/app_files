@@ -247,6 +247,9 @@ def test_remote(tmp_path, monkeypatch, method):
     ).json()["result"]
     assert email in init["instructions"]
     assert "Mandato professionale permanente" in init["instructions"]
+    assert "Puoi contestare qualsiasi ipotesi" in init["instructions"]
+    assert "Lavora solo sulle priorità" not in init["instructions"]
+    assert "review_collection_scope" in init["instructions"]
     assert "needs_ai" in raw("get_attention").json()["result"]["structuredContent"]
     agenda = raw("get_agenda").json()["result"]["structuredContent"]
     assert {c["company"] for c in agenda["companies"]} == {"galactic", "napoli"}
@@ -266,6 +269,7 @@ def test_remote(tmp_path, monkeypatch, method):
         "update_enquiry",
         "save_work_item",
         "acknowledge_events",
+        "review_collection_scope",
     ):
         assert raw(name).json()["result"]["isError"]
         assert raw(name, **(check | dict(workspace_email="other@example.org"))).json()[
