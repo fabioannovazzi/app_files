@@ -31,6 +31,8 @@ def problem(rid, code, message):
 
 
 READS = {
+    "search_archive",
+    "get_original",
     "get_engine_assessments",
     "get_method_catalogue",
     "get_calculations",
@@ -284,6 +286,9 @@ def companies(
         uid, role = orbita.member(db, email)
         s = play.snapshot(db, uid, company)
         options = play.companies(db, uid)
+        attachments = []
+        if voucher:
+            attachments = play.archive.attached(db, uid, company, voucher, day)
         labels = play.NAMES | play.registry.names(db, uid)
         enquiries = []
         incoming = []
@@ -342,6 +347,7 @@ def companies(
     return HTMLResponse(
         orbita_signup.templates.get_template("orbita_workspace.html").render(
             **report,
+            attachments=attachments,
             register=register,
             enquiries=enquiries,
             incoming=incoming,
@@ -386,3 +392,169 @@ def update_enquiry(
     with auth.session(True) as db:
         uid, role = orbita.member(db, email)
         return play.enquiries.run(db, uid, role, body)
+
+
+@router.get("/orbita/archive")
+def archive_page(
+    company: play.Company,
+    q: str = "",
+    offset: int = 0,
+    document: str = "",
+    user=Depends(orbita.require_authenticated_user_for_site),
+):
+
+    email = orbita.identity(user)
+    if len(q) > 200 or offset < 0:
+        raise HTTPException(422)
+    with auth.session() as db:
+        uid, role = orbita.member(db, email)
+        s = play.snapshot(db, uid, company)
+        today = play.work.work_date(db, uid)
+        preview = None
+        if document:
+            record = db.execute(
+                "SELECT title,content,stamp,created FROM orbita_sources WHERE owner=? AND company=? AND source=?",
+                (uid, company, document),
+            ).fetchone()
+            if not record:
+                raise HTTPException(404)
+            preview = dict(
+                title=record[0], content=record[1], date=record[2], received=record[3]
+            )
+            preview["report"] = play.archive.report(db, uid, company, document)
+            has_file = db.execute(
+                "SELECT digest,extraction FROM orbita_originals WHERE owner=? AND company=? AND source=?",
+                (uid, company, document),
+            ).fetchone()
+            result = dict(
+                company=company,
+                items=[
+                    dict(
+                        id=document,
+                        title=record[0],
+                        date=record[2],
+                        kind="Documento",
+                        sha256=has_file[0] if has_file else None,
+                        extraction=has_file[1] if has_file else "text",
+                        refs=play.archive.references(db, uid, company, document),
+                    )
+                ],
+                next_offset=None,
+            )
+        else:
+            result = play.run(
+                db,
+                email,
+                "search_archive",
+                dict(company=company, query=q, offset=offset),
+            )
+        for item in result["items"]:
+            item["links"] = [
+                (
+                    ref,
+                    "/orbita/companies?"
+                    + urlencode(dict(company=company, day=ref[:10], voucher=ref[11:])),
+                )
+                for ref in item["refs"]
+            ]
+    nonce = secrets.token_urlsafe(24)
+    headers = auth.HEADERS.copy()
+    headers[
+        "Content-Security-Policy"
+    ] += f"; script-src 'nonce-{nonce}'; connect-src 'self'"
+    return HTMLResponse(
+        orbita_signup.templates.get_template("orbita_archive.html").render(
+            s=s,
+            role=role,
+            email=email,
+            nonce=nonce,
+            q=q,
+            today=today,
+            preview=preview,
+            offset=offset,
+            **result,
+        ),
+        headers=headers,
+    )
+
+
+@router.post("/orbita/archive")
+async def archive_upload(
+    request: Request,
+    company: play.Company,
+    stamp: str,
+    user=Depends(orbita.require_authenticated_user),
+):
+    orbita.same_site(request)
+    email = orbita.identity(user)
+    from urllib.parse import unquote
+
+    filename = unquote(request.headers.get("x-orbita-filename", ""))
+    if email != unquote(request.headers.get("x-orbita-workspace", "")):
+        raise HTTPException(409, "Account cambiato")
+    from datetime import date
+
+    try:
+        if date.fromisoformat(stamp).isoformat() != stamp:
+            raise ValueError
+    except ValueError:
+        raise HTTPException(422, "Data non valida")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > play.archive.LIMIT:
+            raise HTTPException(413, "Massimo 10 MB")
+        data.extend(chunk)
+
+    def save():
+        return play.archive.receive(
+            email, company, stamp, filename, bytes(data), "browser"
+        )
+
+    return JSONResponse(await run_in_threadpool(save), headers=auth.HEADERS)
+
+
+@router.get("/orbita/archive/download")
+def archive_download(
+    company: play.Company,
+    source: str = "",
+    user=Depends(orbita.require_authenticated_user_for_site),
+):
+    from urllib.parse import quote
+    from tempfile import SpooledTemporaryFile
+    from zipfile import ZipFile
+    from fastapi.responses import StreamingResponse
+
+    with auth.session() as db:
+        uid, _ = orbita.member(db, orbita.identity(user))
+        play.snapshot(db, uid, company)
+        rows = play.archive.files(db, uid, company, source)
+        if source:
+            row = next(rows, None)
+            if not row:
+                raise HTTPException(404)
+            name = row[1].split("/", 1)[1][len(source) + 1 :]
+            return Response(
+                row[2],
+                media_type="application/octet-stream",
+                headers=auth.HEADERS
+                | {
+                    "Content-Disposition": "attachment; filename*=UTF-8''"
+                    + quote(name, safe="")
+                },
+            )
+        stream = SpooledTemporaryFile(max_size=8 * 1024 * 1024)
+        with ZipFile(stream, "w") as archive:
+            for _, name, data in rows:
+                archive.writestr(name, data)
+
+    def blocks():
+        with stream:
+            stream.seek(0)
+            yield from iter(lambda: stream.read(65536), b"")
+
+    return StreamingResponse(
+        blocks(),
+        media_type="application/zip",
+        headers=auth.HEADERS
+        | {"Content-Disposition": f"attachment; filename={company}.zip"},
+    )
