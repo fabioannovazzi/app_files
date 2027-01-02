@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
+import packaging
 import subprocess
 import sys
 from pathlib import Path
@@ -40,6 +42,23 @@ def successful_runner(
             target
             / f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages"
         )
+        # The shared manager checks actual installed metadata before reuse.
+        shutil.copytree(Path(packaging.__file__).parent, site / "packaging")
+        lock = json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-I",
+                    "-S",
+                    str(CLARA_ROOT / "scripts/_locked_dependencies.py"),
+                    str(CLARA_ROOT / "requirements-shared-ocr.lock"),
+                ]
+            )
+        )
+        for dist, ver in lock.items():
+            info = site / (dist.replace("-", "_") + "-" + ver + ".dist-info")
+            info.mkdir()
+            (info / "METADATA").write_text(f"Name: {dist}\nVersion: {ver}\n")
         for name in ("PIL", "cv2", "paddleocr", "paddle"):
             folder = site / name
             folder.mkdir()
@@ -60,16 +79,43 @@ def test_clara_install_is_reused_by_vera(
         "vera_managed_ocr_runtime",
         VERA_ENGINE_ROOT / "scripts" / "managed_ocr_runtime.py",
     )
-    clara_requirements = CLARA_ROOT / "requirements-ocr.txt"
-    vera_requirements = VERA_ENGINE_ROOT / "requirements-ocr.txt"
+    # Stage two independent product roots. Their package checkers inspect the
+    # simulated OCR imports without requiring a signed GUI distribution.
+    for name in ("clara", "vera"):
+        root = tmp_path / name
+        scripts = root / "scripts"
+        scripts.mkdir(parents=True)
+        source = ROOT / "plugins" / name
+        for path in source.glob("requirements*"):
+            if path.is_file():
+                shutil.copy(path, root)
+        for file in (
+            "_shared_python_runtime.py",
+            "_managed_python_runtime.py",
+            "_locked_dependencies.py",
+        ):
+            shutil.copy(source / "scripts" / file, scripts)
+        (scripts / "check_dependencies.py").write_text(
+            "import PIL,cv2,paddleocr,paddle\n"
+        )
+    clara_requirements = tmp_path / "clara/requirements-ocr.txt"
+    vera_requirements = tmp_path / "vera/requirements-ocr.txt"
     first = clara.install_ocr_runtime(
         clara_requirements,
         runner=successful_runner,
     )
 
+    assert first.status == "ready", first.detail
+
     def unexpected_runner(
         command: list[str], **_: Any
     ) -> subprocess.CompletedProcess[str]:
+        if (
+            ("-I" in command and "-S" in command)
+            or "--check-requirements" in command
+            or "--managed-verify" in command
+        ):
+            return subprocess.run(command, **_)
         pytest.fail(f"Persistent runtime should be reused, not installed: {command}")
 
     reused = vera.install_ocr_runtime(

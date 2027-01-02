@@ -1,6 +1,6 @@
 # Orbita — where we are
 
-Updated 1 January 2027 · Simulation dates extend beyond the date of this review.
+Updated 2 January 2027 · Simulation dates extend beyond the date of this review.
 
 **Un programma di contabilità progettato per l’intelligenza artificiale.**
 
@@ -163,3 +163,7 @@ A fresh, memory-free accountant received the ordinary mandate and an isolated Na
 The accountant posted SL427 for €1,342 and NC97 for −€122. The net expense of €1,000 and €220 input VAT left one €1,220 payable due 28 February 2033. All nine originals had journal links. The 24,313 preceding lines and close status remained unchanged. It also added 100 links to older vouchers. Their targets exist, but their supporting relevance has not been graded. An unrelated enquiry remained unsent because no authorised contact was available.
 
 The scan test used RapidOCR locally. PaddleOCR stalled during the separate reader trial. The existing Clara-to-Vera managed OCR reuse test also fails at the preceding revision. The shared source, standalone packaging checks and isolated playground experiment do not establish a public deployment or an installed Vera update.
+
+## 2 January 2027 — playground release candidate
+
+Vera's dependency check now honours the selected RapidOCR backend. The simulated Clara-to-Vera installation test models locked distribution metadata and allows read-only verification while rejecting a second install. A separate staged Vera intake and standalone Orbita worker produced identical OCR text on the image-only OP 427 acceptance report. Scans still require review. The server uses an operator-provisioned reader environment with a readiness marker, process timeout and Linux resource limits. No customer books or experiment fixtures are bundled. Deployment and authenticated acceptance require separate verification.

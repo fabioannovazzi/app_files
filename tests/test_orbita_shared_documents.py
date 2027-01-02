@@ -136,3 +136,25 @@ def test_same_invoice_different_originals(tmp_path, monkeypatch):
         dict(id=copy["document_id"], basis="invoice")
     ]
     assert not get("second")["extraction_report"]["possible_duplicates"]
+
+
+def test_dedicated_reader_is_opt_in(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    for key in ("ORBITA_DOCUMENT_PYTHON", "MP_DOCUMENT_OCR_BACKEND", "ORBITA_OCR"):
+        monkeypatch.delenv(key, raising=False)
+    calls = []
+
+    def worker(cmd, **kwargs):
+        calls.append((cmd[0], kwargs["env"]))
+        return subprocess.CompletedProcess(cmd, 0, b'["abc","txt","text",{}]')
+
+    monkeypatch.setattr(subprocess, "run", worker)
+    archive.read_original("a.txt", b"abc")
+    assert calls[-1][0] == sys.executable and "ORBITA_OCR" not in calls[-1][1]
+    folder = tmp_path / ".local/share/OrbitaFactory/reader-1"
+    folder.mkdir(parents=True)
+    (folder / "ready").touch()
+    archive.read_original("a.txt", b"abc")
+    exe, env = calls[-1]
+    assert exe == str(folder / "env/bin/python")
+    assert env["MP_DOCUMENT_OCR_BACKEND"] == "rapidocr" and env["ORBITA_OCR"] == "1"

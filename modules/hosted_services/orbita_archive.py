@@ -69,7 +69,16 @@ def setup(db):
 
 def read_original(name, data):
     worker = Path(__file__).with_name("orbita_document_worker.py")
-    python = os.environ.get("ORBITA_DOCUMENT_PYTHON") or sys.executable
+    # An operator opts into the dedicated OCR environment after testing it.
+    runtime = Path.home() / ".local/share/OrbitaFactory/reader-1"
+    dedicated = (
+        runtime / "ready"
+    ).is_file() and "ORBITA_DOCUMENT_PYTHON" not in os.environ
+    python = (
+        str(runtime / "env/bin/python")
+        if dedicated
+        else os.environ.get("ORBITA_DOCUMENT_PYTHON") or sys.executable
+    )
     env = {
         k: v
         for k, v in os.environ.items()
@@ -86,6 +95,9 @@ def read_original(name, data):
             "MPLCONFIGDIR",
         }
     }
+    if dedicated:
+        env.setdefault("MP_DOCUMENT_OCR_BACKEND", "rapidocr")
+        env.setdefault("ORBITA_OCR", "1")
     env.update(
         PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK="True",
         OMP_NUM_THREADS="1",

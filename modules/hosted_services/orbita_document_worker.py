@@ -5,6 +5,17 @@ import json, sys, os
 from contextlib import redirect_stdout
 
 if __name__ == "__main__":
+    if sys.platform.startswith("linux"):
+        import resource
+
+        for kind, limit in [
+            (resource.RLIMIT_CPU, 120),
+            (resource.RLIMIT_AS, 4 * 1024**3),
+            (resource.RLIMIT_FSIZE, 64 * 1024**2),
+        ]:
+            soft, hard = resource.getrlimit(kind)
+            if soft == resource.RLIM_INFINITY or soft > limit:
+                resource.setrlimit(kind, (limit, hard))
     root = Path(__file__).resolve().parents[2]
     modules = root / "modules"
     if not (modules / "vera_documents").is_dir():
