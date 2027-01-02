@@ -56,6 +56,7 @@
     },
     "vera": {
       "module_roots": [
+        "vera_documents",
         "vera_assurance",
         "vera_financial_analysis",
         "vera_ocr",
@@ -95,6 +96,7 @@
     },
     "client-file-preparation": {
       "module_roots": [
+        "vera_documents",
         "vera_assurance"
       ]
     },

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import csv
 import hashlib
 import json
@@ -540,7 +541,7 @@ def _write_environment_report(
         lines.append(labels["ready"])
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(missing), any(
-        dependency.label == "PaddleOCR" for dependency in available
+        dependency.label in ("PaddleOCR", "RapidOCR") for dependency in available
     )
 
 
@@ -1984,6 +1985,12 @@ def build_file_preparation_outputs(
         language=language,
     )
     write_inventory_csv(records, out_dir / "01_document_inventory.csv")
+    if enable_ocr and os.environ.get("MP_DOCUMENT_OCR_BACKEND") != "rapidocr":
+        from managed_ocr_runtime import activate_ocr_runtime
+
+        activate_ocr_runtime(
+            Path(__file__).resolve().parents[1] / "requirements-ocr.txt"
+        )
     document_evidence = extract_documents(
         records,
         root,

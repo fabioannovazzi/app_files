@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import importlib.util
 import re
 import shutil
@@ -193,14 +194,28 @@ def check_dependencies(
 ) -> tuple[list[Dependency], list[Dependency]]:
     """Return available and missing dependencies."""
 
-    if require_ocr:
+    rapid = os.environ.get("MP_DOCUMENT_OCR_BACKEND") == "rapidocr"
+    if require_ocr and not rapid:
         _activate_shared_ocr_runtime()
     if requirement_files is not None:
         dependencies = dependencies_from_requirements(requirement_files)
     else:
         dependencies = list(CORE_DEPENDENCIES)
         if require_ocr:
-            dependencies.extend(OCR_DEPENDENCIES)
+            if rapid:
+                dependencies.extend(
+                    [
+                        OCR_DEPENDENCIES[0],
+                        Dependency(
+                            label="RapidOCR",
+                            module="rapidocr_onnxruntime",
+                            required_for="OCR locale",
+                            install_hint="python -m pip install rapidocr-onnxruntime==1.4.4",
+                        ),
+                    ]
+                )
+            else:
+                dependencies.extend(OCR_DEPENDENCIES)
     available: list[Dependency] = []
     missing: list[Dependency] = []
     for dependency in dependencies:
@@ -225,8 +240,10 @@ def _print_report(
             print(f"- {dependency.label} ({dependency.required_for})")
         print()
     if missing:
-        if require_ocr and any(
-            dependency in OCR_DEPENDENCIES for dependency in missing
+        if (
+            require_ocr
+            and os.environ.get("MP_DOCUMENT_OCR_BACKEND") != "rapidocr"
+            and any(dependency in OCR_DEPENDENCIES for dependency in missing)
         ):
             print(f"OCR_SETUP_REQUIRED: {OCR_SETUP_PROMPT}")
             print()
@@ -250,7 +267,7 @@ def _print_report(
         if require_ocr:
             print(
                 "OCR_REQUIRED: contenuto visivo senza testo rilevato; "
-                "il runtime PaddleOCR condiviso è pronto."
+                "il runtime OCR locale è pronto."
             )
             print()
         print("Ambiente pronto.")
