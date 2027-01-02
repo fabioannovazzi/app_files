@@ -21,6 +21,7 @@ from datetime import date
 
 __all__ = ["TOOLS", "run", "snapshot", "companies"]
 
+from . import orbita_archive as archive
 from . import (
     orbita_registry as registry,
     orbita_evidence as evidence,
@@ -216,6 +217,7 @@ class Chapter(Args):
 TOOLS = {
     **registry.TOOLS,
     **work.TOOLS,
+    **archive.TOOLS,
     **calculations.TOOLS,
     **evidence.TOOLS,
     **enquiries.TOOLS,
@@ -622,6 +624,8 @@ def _run(db, email, name, args, root):
         or any(c in NAMES for c in getattr(model, "companies", []))
     ):
         raise HTTPException(404, "Usare un registro locale")
+    if name in archive.TOOLS:
+        return archive.run(db, uid, role, email, model)
     if name in calculations.TOOLS:
         return calculations.run(db, email, model, root)
     if name in work.TOOLS:

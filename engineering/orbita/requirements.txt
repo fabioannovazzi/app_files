@@ -41,3 +41,6 @@ python-docx
 rapidfuzz
 PyYAML
 cryptography
+pdfplumber
+PyMuPDF
+Pillow

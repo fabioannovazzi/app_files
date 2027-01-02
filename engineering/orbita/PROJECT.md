@@ -1,6 +1,6 @@
 # Orbita — where we are
 
-Updated 1 January 2027 · Simulation dates extend beyond the date of this review.
+Updated 2 January 2027 · Simulation dates extend beyond the date of this review.
 
 **Un programma di contabilità progettato per l’intelligenza artificiale.**
 
@@ -147,3 +147,25 @@ For each material change, update the affected section and date. Record the evide
 - **1 January 2027** — Both accountants distinguished the signed replacement from the expired offer. Recorded the simulation clock error and the separate replay. No release or method promotion.
 - **1 January 2027** — Switched domains to test public funding. The staged grant accounting succeeded. The isolated duplicate purchase replay identifies a fixed-asset integration gap. No production change.
 - **1 January 2027** — Implemented journal-linked asset cards and tested a two-session recovery. All twelve cards reconcile to the books. Left the projected €87,000 second-half charge unposted.
+
+## 1 January 2027 — original documents and blind handover
+
+The development playground and local inbox now feed one company-scoped archive. An isolated Chromium session exercised the FastAPI playground routes with a test identity and the December 2032 Napoli books. Five uploads produced four originals. The renamed invoice was an exact duplicate. A fresh, memory-free accountant received the standing mandate, ordinary instruction and access through Orbita MCP. The expected amounts were set separately before launch.
+
+The accountant used the contract and XML service report to distinguish a repair from an unordered €4,800 option. Voucher LAB1000318 recorded €1,250 maintenance and €275 input VAT against €1,525 due to the supplier. The VAT treatment remains a review question. All 24,310 previous lines were preserved. The first browser check exposed a missing invoice link because native command receipts store an array of references. The archive now reads both receipt forms. Rechecking the saved books confirmed four document links and navigation in both directions. The test used a local playground copy with simulated authentication. Public deployment and real professional acceptance remain separate.
+
+## 1 January 2027 — shared readers and the Stock Lab handover
+
+Vera and Orbita now build their document readers from one Python package. Folder scanning, native PDF and image extraction, optional OCR, Office and EML reading, duplicate indications, fiscal fields and FatturaPA summaries share source. Product-specific engagement checks, archives and posting rules remain separate.
+
+A fresh, memory-free accountant received the ordinary mandate and an isolated Napoli playground through MCP. Chromium uploaded nine documents through the FastAPI application with a test identity. A hidden rate worksheet, cached formula results, contract amendment, scanned acceptance and payment records, invoice, forwarded XML, credit note and correspondence had to be considered together. Only the sealed reference was used for scoring. The €1,500 worksheet covered 30 hours. Eight cancelled hours and two duplicate hours left 20 at the amended €50 rate.
+
+The accountant posted SL427 for €1,342 and NC97 for −€122. The net expense of €1,000 and €220 input VAT left one €1,220 payable due 28 February 2033. All nine originals had journal links. The 24,313 preceding lines and close status remained unchanged. It also added 100 links to older vouchers. Their targets exist, but their supporting relevance has not been graded. An unrelated enquiry remained unsent because no authorised contact was available.
+
+The scan test used RapidOCR locally. PaddleOCR stalled during the separate reader trial. The existing Clara-to-Vera managed OCR reuse test also fails at the preceding revision. The shared source, standalone packaging checks and isolated playground experiment do not establish a public deployment or an installed Vera update.
+
+## 2 January 2027 — playground release candidate
+
+Vera's dependency check now honours the selected RapidOCR backend. The simulated Clara-to-Vera installation test models locked distribution metadata and allows read-only verification while rejecting a second install. A separate staged Vera intake and standalone Orbita worker produced identical OCR text on the image-only OP 427 acceptance report. Scans still require review. The server uses an operator-provisioned reader environment with a readiness marker, process timeout and Linux resource limits. No customer books or experiment fixtures are bundled. Deployment and authenticated acceptance require separate verification.
+
+Release scope. This playground change includes the shared Python source and standalone Orbita reader only. PR 1305 retains the Vera adapter, packaging change, OCR reuse fixture and cross-product tests pending a separate Vera course release review. The independent Vera result above was observed on the staged candidate, not an installed package.

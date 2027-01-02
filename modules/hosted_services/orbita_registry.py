@@ -512,6 +512,11 @@ def documents(db, uid, role, email, m):
             )
             if ids:
                 item.update(content=content, history=history)
+                from . import orbita_archive
+
+                extraction = orbita_archive.report(db, uid, m.company, key)
+                if extraction:
+                    item["extraction_report"] = extraction
             result.append(item)
         return dict(
             company=m.company,
